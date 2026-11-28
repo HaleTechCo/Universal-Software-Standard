@@ -51,6 +51,19 @@ requests.
   branches are deleted.
 - The topics are set, and Projects is off.
 
+The standard now covers these settings.
+
+- Eight new rules: USS-SUP-017 to USS-SUP-020, USS-SEC-034, USS-REL-013,
+  USS-DOC-008 and USS-DOC-009.
+- Four changed rules. USS-SEC-005 and USS-SEC-028 now say "on every change",
+  and a scan that the host runs counts when it blocks the merge. USS-DEP-007
+  and USS-SEC-029 also changed.
+- A GitHub profile and a GitLab profile, under `standard/vendors/`. Each maps
+  the rules to host settings and gives the commands that read them.
+- A change to the conventions, so that a profile can describe a host.
+- The release template runs on a pushed release tag. It attaches the report
+  to a draft release. Publish the draft after the job passes.
+
 ## 1. Reminders
 
 - [ ] **A second admin (USS-CTB-016).** Invite the second person as owner of
@@ -86,6 +99,14 @@ requests.
       `git config user.email` to the GitHub noreply address. Past commits keep
       the old address.
 
+- [ ] **Require code scanning results.** Add this rule to the `main` ruleset.
+      It is free on a public repository. Set both thresholds to "All", as the
+      baseline of the GitHub profile says. CodeQL default setup does not scan
+      pull requests from forks, and the merge gate skips Dependabot pull
+      requests. So the setting meets USS-SEC-028 only in part. A CodeQL
+      workflow in CI (advanced setup), with the ruleset rule, is the fuller
+      route. See also the CodeQL decision in section 3.
+
 ## 2. The trial
 
 - [ ] Run the trial as the README section "Try USS before its first release"
@@ -108,8 +129,8 @@ requests.
 | USS-DOC-007 | Request the free copy of ASD-STE100 Issue 9, and reword the Verify. | 2.3 |
 | USS-PRF-001 | A budget of 150 ms for `uss check` (median of 20 warm runs), with `cargo xtask bench`. | 2.3 |
 | USS-DEP-006 | Build serde-saphyr with `deserialize` only, which drops nohash-hasher. | 2.3 |
-| CodeQL and USS-CTB-003 | CodeQL default setup is on for USS-SEC-028, and it runs only in CI. Make a ruling or a Standard Deviation for USS-CTB-003. Or rule that Clippy with a security lint set counts as the SAST tool. | 4.4 |
-| Repository host settings in USS | Decide how the standard covers the settings of "Done on 2026-11-28". USS-SUP, USS-SEC, USS-DEP, USS-CTB and USS-CON cover most of them. Some, such as blocking secrets at push and immutable releases, have no rule. | — |
+| CodeQL and USS-CTB-003 | CodeQL default setup is on for USS-SEC-028, and it runs only in CI. Add "Require code scanning results" to the ruleset (section 1). Make a ruling or a Standard Deviation for USS-CTB-003. Or rule that Clippy with a security lint set counts as the SAST tool. | 4.4 |
+| USS-SUP-010 on GitLab | The Verify names the GitHub mechanism ("for GitHub, a top-level `permissions` block…"). GitLab cannot meet it at any tier, because `CI_JOB_TOKEN` takes the role of the user who started the pipeline. Decide whether to reword the rule (for example, "where the CI system offers token permissions"), or accept that a GitLab project needs a Standard Deviation. USS-SUP-007 has the same kind of gap: its release-tag part has no confirmed route on GitLab Free. A live test of a protected tag that only a deploy key may create could give one. | — |
 | Additions to rulings R4, R5 and R9 | Add the sentences of the report to AGENTS.md. | 2.5 |
 | USS-BAK-007 | Cite the US-CERT paper in place of "USS's own reading". | 2.5 |
 
@@ -133,20 +154,17 @@ they can go into 0.1.0.
       `CHANGELOG.md` (4.6). Under the new step 16, the audit judges this
       workflow before the first release. Releases are immutable now, so the
       workflow attaches every asset to a draft release, then publishes it.
-- [ ] **The CI template and immutable releases:**
-      `templates/ci/uss-release.yml` runs when a release is published. It then
-      uploads `uss-report.md` with `--clobber`. GitHub says to attach every
-      asset to the draft before publishing, and does not say whether a later
-      upload works. Change the template to upload to the draft, or test it
-      on a release first.
+      The workflow must publish only after the USS release job has attached
+      the report to the draft.
 - [ ] **Commit practices for the next audit:** a health column in
       `docs/dependencies.md` with a test, and the commit types (4.7).
 - [ ] **Tool improvements:** filters for `uss applicable --full`, and
       `uss check` on results files (4.8).
 - [ ] **References:** EN 301 549 V4.1.1, USS-CRA-004, CIS Controls 11.3, CEF,
       and a scheduled check of the vendor profiles (4.9).
-- [ ] **Metadata rules:** USS-DST-017 to DST-022 and the module refinements
-      (section 7).
+- [ ] **Metadata rules:** USS-DST-017 to DST-021 and the module refinements
+      (section 7). The rules for the description and the topics are USS-DOC-008
+      and USS-DOC-009.
 - [ ] **Locale rules:** USS-I18N-007 to I18N-019 behind
       `offers-multiple-languages` (8A); the record key `project.language` and
       "Language of the audit" in AGENTS.md (8B); English as the normative text
@@ -161,10 +179,16 @@ they can go into 0.1.0.
   - USS-SEC-028 can pass with CodeQL, after the USS-CTB-003 decision;
   - USS-TST-003 and USS-DEP-006 change under their new texts;
   - the host settings now exist for USS-SUP-007, USS-SUP-008, USS-CON-003 and
-    USS-CTB-012.
+    USS-CTB-012;
+  - the eight new rules apply (USS-SUP-017 to USS-SUP-020, USS-SEC-034,
+    USS-REL-013, USS-DOC-008 and USS-DOC-009), and USS-SEC-005, USS-SEC-028,
+    USS-DEP-007 and USS-SEC-029 have new texts.
 
 ## 5. Later work
 
+- [ ] Cite the OSPS Baseline in the other rules that match, such as
+      USS-SUP-014, USS-DOC-002, the licence rules, USS-TST-001 and
+      USS-SEC-031.
 - [ ] Translations of USS itself, after 0.1.0 (report 8C).
 - [ ] The items of spec section 11, in the order of report section 6.
 - [ ] 1.0.0 when the maintainer declares it, after the record format settles.

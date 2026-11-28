@@ -1,7 +1,8 @@
 # Repository host settings: design
 
-Date: 2026-11-28. Status: for the maintainer's approval. A builder check
-was done; its questions are answered below.
+Date: 2026-11-28. Status: Approved by the maintainer on 2026-11-28;
+implemented by this plan. A builder check was done; its questions are
+answered below.
 
 ## Intent
 
