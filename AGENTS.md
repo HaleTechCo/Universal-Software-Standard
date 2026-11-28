@@ -86,7 +86,8 @@ These workflows apply USS to one project. They use these terms:
    the file in parts. Read the rules one area at a time.
 8. Read sections 5, 8, 9, 11 and 12 of the conventions with
    `uss show standard/conventions.md`. Section 12 tells you how to examine a
-   tool at a version outside its vendor profile.
+   tool at a version outside its vendor profile. It also describes the
+   profiles of repository hosts.
 9. If the record pins that version, read the rules that apply with
    `uss applicable --full .uss/record.yaml`. The output gives the rules in
    the order of their IDs, so the rules of each area are together.
@@ -223,10 +224,14 @@ in `USS-SEC-013`.
         result: pass
         evidence: src/db/query.go:42
     ```
-19. If the repository is on GitHub or GitLab, read its host profile. Run
+19. If the repository is on a host that has a profile under
+    `standard/vendors/`, read that profile. GitHub and GitLab have one. Run
     `uss show standard/vendors/github/github.md` or
     `uss show standard/vendors/gitlab/gitlab.md`. Use the mapping table and
-    the commands of the profile to read the host settings.
+    the commands of the profile to read the host settings. The profiles cover
+    GitHub.com and GitLab.com. On another instance, such as a self-managed
+    server, judge each setting by the rule. The rule decides. Where a row
+    expects more than the Verify, judge by the Verify.
 
 #### Judge each rule
 
@@ -296,6 +301,12 @@ in `USS-SEC-013`.
     not write a USS rule ID.
 22. If the project gives no reason for a suppression, write
     "no reason given".
+23. Add each finding of a secret scan or a static analysis that the
+    repository host dismissed to `suppressions`. USS-SEC-005 and USS-SEC-028
+    count such a finding as a suppression. Write its path as `file`, or its
+    URL when it has no path. Add its line as `line` when the host gives one.
+    Write its query or its secret type as `rule`. Write its dismissal comment
+    as `reason`, or "no reason given" when it has none.
 
 #### Finish the audit
 
@@ -372,8 +383,11 @@ differences:
 In CI, the workflow from `templates/ci/uss-release.yml` runs
 `uss release-check` when you push a release tag. It attaches the report to a
 draft release, and makes the draft if none exists. Publish the draft after
-the job passes. A CI job that runs `uss release-check` needs the full
-Git history: with `actions/checkout`, set `fetch-depth: 0`.
+the job passes. Another release workflow on the same tag must add its files
+to this draft and publish it, not create its own release. The robust route is
+to move the job into that workflow, with `needs: release-check` on its
+publish job. A CI job that runs `uss release-check` needs the full Git
+history: with `actions/checkout`, set `fetch-depth: 0`.
 `uss release-check --require-compliant` also fails when a record is not
 compliant.
 
