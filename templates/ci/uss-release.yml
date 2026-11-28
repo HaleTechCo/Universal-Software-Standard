@@ -21,8 +21,14 @@
 # draft. If the release is already published, the job stops and changes
 # nothing.
 #
-# If another workflow publishes your releases, make it publish after this job
-# passes.
+# If another workflow also releases on the tag push, it must add its files to
+# the draft that this job makes, then publish that draft. It must never create
+# a release of its own. Many release tools create one by default, because a
+# lookup of a release by its tag does not find a draft. That release is then
+# published without the report, the draft of this job stays unpublished, and
+# an immutable release cannot take the report later. The robust route is one
+# workflow: move the release-check job and the env values into it, and set
+# `needs: release-check` on its publish job.
 name: USS release audit
 
 on:
@@ -66,6 +72,8 @@ jobs:
       - name: Check the release
         run: uss release-check --out uss-report.md
 
+      # The JSON field isImmutable needs gh 2.76.0 or later, which
+      # GitHub-hosted runners have. An older gh fails with "Unknown JSON field".
       - name: Attach the report to a draft release
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1903,6 +1903,11 @@ mod tests {
         for banned in ["gh release edit", "--notes-file", "-F ", "--notes"] {
             assert!(!all_runs.contains(banned), "notes written: {banned}");
         }
+        // Another release workflow publishes this job's draft. A release of
+        // its own would go out without the report (USS-REL-012).
+        for needle in ["must never create", "`needs: release-check`"] {
+            assert!(text.contains(needle), "missing in comments: {needle}");
+        }
     }
 
     /// Each toolchain that the repository pins, or that a document installs
