@@ -30,7 +30,7 @@ The standard is made of these files:
 | `standard/applicability.md` | The applicability facts (section 5). |
 | `standard/core/<area>.md` | Area files. Each one holds the core rules of one area, such as security. |
 | `standard/modules/<group>/<module>.md` | Module files. Each one holds the rules for one technology, such as a language or a tool, in a group directory such as `languages`. |
-| `standard/vendors/<vendor>/<product>.md` | Vendor profiles. Each one states how one checking tool meets the rules (section 12). |
+| `standard/vendors/<vendor>/<product>.md` | Vendor profiles. Each one states how one checking tool or repository host meets the rules (section 12). |
 
 A module under `standard/modules/regulations/` is a regulation module
 (section 13).
@@ -715,28 +715,31 @@ the audits describe the release commit:
 
 ## 12. Vendor profiles
 
-A vendor profile states how one checking tool meets rules of the standard. It
-holds the configuration of a separate tool whose rule set sets a floor, such as
-a linter, a type checker or a scanner. The modules name the tool and its
-profile. Neither side restates the other's content.
+A vendor profile states how one checking tool or repository host meets rules of
+the standard. A tool profile holds the configuration of a separate tool whose
+rule set sets a floor, such as a linter, a type checker or a scanner. A host
+profile holds the settings of a repository host, such as GitHub or GitLab. The
+modules name the tool and its profile. Neither side restates the other's
+content. No module names a host profile. AGENTS.md names it.
 
 A profile is in `standard/vendors/<vendor>/<product>.md`: exactly one
 directory below `standard/vendors/`. `<vendor>` is the lowercase name of the
-organisation that owns the tool's source repository. A profile is labelled
-`community` (written by USS contributors until the vendor takes it over) or
-`vendor`. The vendor's maintainers own a vendor-maintained profile through
-CODEOWNERS. Profiles ship with USS releases, and adding one is a MINOR
-release (section 10).
+organisation that owns the tool's source repository. For a host, it is the
+lowercase name of the organisation that runs the host, such as `github` or
+`gitlab`. A profile is labelled `community` (written by USS contributors until
+the vendor takes it over) or `vendor`. The vendor's maintainers own a
+vendor-maintained profile through CODEOWNERS. Profiles ship with USS releases,
+and adding one is a MINOR release (section 10).
 
 The header comes after the `#` title and has these fields, and no other:
 
 | Field | Present | Value |
 |---|---|---|
 | Kind | always | `profile`. |
-| Product | always | The tool's name. |
+| Product | always | The tool's or the host's name. |
 | Vendor | always | The vendor's name. |
 | Maintainer | always | `community` or `vendor`. |
-| Versions | always | The tool versions that the profile was checked against, as a range such as `>=0.14.0, <0.15.0`. |
+| Versions | always | For a tool, the versions that the profile was checked against, as a range such as `>=0.14.0, <0.15.0`. For a hosted service without versions, the service and the date its documentation was read, such as `GitHub.com (read 2026-11-28)`. For GitLab, also the tiers that the profile covers. |
 | Prefix | only when the profile has rules | The prefix of the profile's rules (section 2). |
 | Applies when | only when the profile has rules | A condition for the profile's rules (section 5). |
 
@@ -749,11 +752,16 @@ The profile has these `##` sections, and no other:
 
 1. `## Baseline configuration`: exactly one fenced code block that holds the
    configuration of the tool, ready to copy. It is the floor that the
-   check-integrity rules refer to (section 7).
+   check-integrity rules refer to (section 7). For a host, the block lists each
+   setting with its expected value, grouped by the API endpoint that reads it.
+   It is YAML keyed by endpoint, so that an auditor can compare it with the
+   output of `gh api` or `glab api`.
 2. `## Mappings`: one table, below.
 3. `## Check-integrity guards`: the tool's own settings that make it report a
    disabled check, a blanket suppression or a suppression that no longer
    suppresses anything. A profile MUST list them when the tool has any.
+   For a host, they are the settings that stop a rule from being switched off
+   quietly, such as an active ruleset with an empty bypass list.
 4. `## Rules`: the tool-specific rules, only when the profile has rules.
 
 The mapping table has this header, exactly:
