@@ -123,7 +123,7 @@ check-integrity rules USS-QLT-006 to USS-QLT-014.
 
 **Rationale:** A blocked merge keeps a secret caught by the scan out of the
 default branch. An alert alone lets the change merge. USS-SEC-034 stops a
-secret earlier, before the push reaches the host.
+secret earlier, before the host stores it in the repository.
 
 ### USS-SEC-006: Load secrets at run time
 
@@ -715,8 +715,9 @@ meets this rule. A block that a person can skip meets it only when the host
 records each skip. A client-side hook does not meet it, because a developer
 can skip it and leave no record.
 
-**Rationale:** A secret that reaches the host can be read there, and it has to
-be revoked even after a later commit removes it. A block at the push stops the
-secret before it reaches the host, which is earlier than the scan of
-USS-SEC-005. This is a SHOULD rule because some hosts offer the feature only on
-paid plans, or only for public repositories.
+**Rationale:** A secret in the repository on the host can be read there, and it
+has to be revoked even after a later commit removes it. The host receives a
+blocked push but rejects it, so the block stops the secret before the host
+stores it in the repository. That is earlier than the scan of USS-SEC-005.
+This is a SHOULD rule because some hosts offer the feature only on paid plans,
+or only for public repositories.

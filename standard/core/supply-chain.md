@@ -4,14 +4,15 @@
 - **Kind:** area
 
 This area covers the inputs to a build and the path from source to release:
-toolchains and build inputs, protection of the source and of CI, and the SBOM,
-signatures and provenance of release artifacts. Its rules count toward Safety
-by default. Library and package dependencies are in the Dependencies area
-(DEP), and this area has no rule for them. A tool that a dependency manifest
-declares (such as `typescript` in `devDependencies`, or a Maven or Gradle
-plugin) belongs to the Dependencies area; a tool installed outside a manifest
-belongs to this area. Installing toolchains per project, rather than for the
-whole system, is a Contributability (CTB) rule (USS-CTB-002).
+toolchains and build inputs, protection of the source and of CI, the SBOM,
+signatures and provenance of release artifacts, and the accounts and settings
+of the repository host. Its rules count toward Safety by default. Library and
+package dependencies are in the Dependencies area (DEP), and this area has no
+rule for them. A tool that a dependency manifest declares (such as
+`typescript` in `devDependencies`, or a Maven or Gradle plugin) belongs to the
+Dependencies area; a tool installed outside a manifest belongs to this area.
+Installing toolchains per project, rather than for the whole system, is a
+Contributability (CTB) rule (USS-CTB-002).
 
 ## Toolchains and build inputs
 
@@ -362,12 +363,12 @@ compromised build cannot forge provenance.
   example the GitHub organisation setting "Require two-factor authentication
   for everyone in your organization", or the GitLab group setting "All users
   in this group must set up two-factor authentication"), to the server, or to
-  a required single sign-on provider. Some accounts are outside every such
-  setting, such as a collaborator on a repository that a personal account
-  owns, or a member added directly to a project in a GitLab group. For each of
-  them, the host or the account holder shows that two-factor authentication
-  is on. Without that evidence for an account, the auditor records
-  `unverified`.
+  a required single sign-on provider. Without access to the settings, the
+  auditor records `unverified`. Some accounts are outside every such setting,
+  such as a collaborator on a repository that a personal account owns, or a
+  member added directly to a project in a GitLab group. For each of them, the
+  host or the account holder shows that two-factor authentication is on.
+  Without that evidence for an account, the auditor records `unverified`.
 - **References:** OpenSSF OSPS Baseline v2026.08.28 (OSPS-AC-01.01); GitHub
   Docs, Requiring two-factor authentication in your organization (read
   2026-11-28); GitLab Docs, Enforce two-factor authentication (read
