@@ -55,9 +55,10 @@ The standard now covers these settings.
 
 - Eight new rules: USS-SUP-017 to USS-SUP-020, USS-SEC-034, USS-REL-013,
   USS-DOC-008 and USS-DOC-009.
-- Four changed rules. USS-SEC-005 and USS-SEC-028 now say "on every change",
-  and a scan that the host runs counts when it blocks the merge. USS-DEP-007
-  and USS-SEC-029 also changed.
+- Four changed rules. USS-SEC-005 is now "Scan every change for secrets", and
+  USS-SEC-028 is "Run static security analysis on every change". In both, a
+  scan that the host runs counts when it blocks the merge. USS-DEP-007 and
+  USS-SEC-029 also changed.
 - A GitHub profile and a GitLab profile, under `standard/vendors/`. Each maps
   the rules to host settings and gives the commands that read them.
 - A change to the conventions, so that a profile can describe a host.
@@ -129,10 +130,13 @@ The standard now covers these settings.
 | USS-DOC-007 | Request the free copy of ASD-STE100 Issue 9, and reword the Verify. | 2.3 |
 | USS-PRF-001 | A budget of 150 ms for `uss check` (median of 20 warm runs), with `cargo xtask bench`. | 2.3 |
 | USS-DEP-006 | Build serde-saphyr with `deserialize` only, which drops nohash-hasher. | 2.3 |
-| CodeQL and USS-CTB-003 | CodeQL default setup is on for USS-SEC-028, and it runs only in CI. Add "Require code scanning results" to the ruleset (section 1). Make a ruling or a Standard Deviation for USS-CTB-003. Or rule that Clippy with a security lint set counts as the SAST tool. | 4.4 |
+| CodeQL and USS-CTB-003 | CodeQL default setup is on, and it runs only in CI. It does not analyse pull requests from forks, so USS-SEC-028 needs a CodeQL workflow (advanced setup) with "Require code scanning results" in the ruleset (section 1). Make a ruling or a Standard Deviation for USS-CTB-003. Or rule that Clippy with a security lint set counts as the SAST tool. | 4.4 |
 | USS-SUP-010 on GitLab | The Verify names the GitHub mechanism ("for GitHub, a top-level `permissions` block…"). GitLab cannot meet it at any tier, because `CI_JOB_TOKEN` takes the role of the user who started the pipeline. Decide whether to reword the rule (for example, "where the CI system offers token permissions"), or accept that a GitLab project needs a Standard Deviation. USS-SUP-007 has the same kind of gap: its release-tag part has no confirmed route on GitLab Free. A live test of a protected tag that only a deploy key may create could give one. | — |
 | Additions to rulings R4, R5 and R9 | Add the sentences of the report to AGENTS.md. | 2.5 |
 | USS-BAK-007 | Cite the US-CERT paper in place of "USS's own reading". | 2.5 |
+| USS-QLT-012 and host dismissals | USS-SEC-005 and USS-SEC-028 now count a finding that the host dismissed as a suppression. Decide whether USS-QLT-012 (fail on stale suppressions) applies to such a dismissal, and how an auditor checks it. | — |
+| USS-SUP-009 and stale approvals | The rule needs an approval from someone other than the author, not an approval of the latest commits. Both host profiles recommend more (`require_last_push_approval`, `reset_approvals_on_push`). Decide whether the rule requires the approval of the latest commits. | — |
+| Release audit through a pull request | USS-SUP-018 makes every change go through a pull request. A squash merge gives the audited commit a new SHA, but the audit and fix steps of AGENTS.md assume direct commits to the default branch. Decide how a release audit goes through a pull request, and change "Release audit" and "Fix the project" to match. | — |
 
 ## 4. The release plan for 0.1.0
 
@@ -147,15 +151,20 @@ they can go into 0.1.0.
       setup command (4.3).
 - [ ] **Scanners (USS-SEC-004, USS-SEC-005):** gitleaks in
       `cargo xtask check` through a pinned, hash-checked download (4.4).
-      CodeQL covers USS-SEC-028 after the USS-CTB-003 decision.
+      After the USS-CTB-003 decision, USS-SEC-028 needs a CodeQL workflow
+      (advanced setup) with the ruleset rule. Default setup does not analyse
+      pull requests from forks.
 - [ ] **The release workflow:** dist, an SBOM with cargo-cyclonedx, GitHub
       artifact attestations (available now that the repository is public), a
       notices file with cargo-about, rebuild steps, and a 0.1.0 entry in
       `CHANGELOG.md` (4.6). Under the new step 16, the audit judges this
       workflow before the first release. Releases are immutable now, so the
       workflow attaches every asset to a draft release, then publishes it.
-      The workflow must publish only after the USS release job has attached
-      the report to the draft.
+      Make the USS release check a job of the dist release workflow, with the
+      publish job set to `needs: release-check`. Set `create-release = false`
+      in the dist configuration. dist then uploads to the existing draft and
+      publishes it, and creates no release of its own (dist config reference,
+      `create-release`, read 2026-11-28).
 - [ ] **Commit practices for the next audit:** a health column in
       `docs/dependencies.md` with a test, and the commit types (4.7).
 - [ ] **Tool improvements:** filters for `uss applicable --full`, and
@@ -176,7 +185,10 @@ they can go into 0.1.0.
   - USS-LIC-004, USS-DST-014, USS-REL-003 and USS-REL-011 fail under the new
     step 16 until the release workflow exists;
   - USS-SEC-004 can pass with gitleaks;
-  - USS-SEC-028 can pass with CodeQL, after the USS-CTB-003 decision;
+  - USS-SEC-028 can pass with a CodeQL workflow (advanced setup) and the
+    ruleset rule, after the USS-CTB-003 decision; default setup with the
+    ruleset rule still fails it, because it does not analyse pull requests
+    from forks, and this repository accepts external contributions;
   - USS-TST-003 and USS-DEP-006 change under their new texts;
   - the host settings now exist for USS-SUP-007, USS-SUP-008, USS-CON-003 and
     USS-CTB-012;
