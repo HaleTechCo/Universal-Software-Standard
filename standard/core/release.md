@@ -5,13 +5,14 @@
 - **Applies when:** publishes-releases
 
 This area covers how the project numbers, tags, supports and describes its
-releases, how it handles breaking changes, how each release is audited, and how
-a published release is kept from change. Its rules count toward Maintainability
-by default; the rules on breaking changes count toward Compatibility, and the
-rule on immutable releases counts toward Safety. Signing release artifacts is
-USS-SUP-014, in the Supply chain (SUP) area. The Distribution and install (DST)
-area holds how releases are installed and upgraded, and the Security (SEC) area
-holds the security policy and its advisories (USS-SEC-031).
+releases, how it handles breaking changes, and how each release is audited. It
+also covers how a published release is kept from change. Its rules count toward
+Maintainability by default; the rules on breaking changes count toward
+Compatibility, and the rule on immutable releases counts toward Safety. Signing
+release artifacts is USS-SUP-014, in the Supply chain (SUP) area. The
+Distribution and install (DST) area holds how releases are installed and
+upgraded, and the Security (SEC) area holds the security policy and its
+advisories (USS-SEC-031).
 
 ## Versions
 
@@ -266,41 +267,48 @@ edited to look better.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** List each channel where the project publishes the files of a
-  release, such as the release page of the repository host, a package
-  registry, a container registry or a download site. Take each release since
-  the last audit, or the last 12 months when there is none. Each channel
-  refuses to change or replace a file of the release, and to point the
-  release's version at other content. The version is the release's Git tag,
-  its version in a registry, or an image tag that holds the version. A tag
-  that holds no version, such as `latest`, is outside this rule. A deletion
-  followed by new content under the same name counts as a replacement. A
-  setting of the channel can make it refuse (for example the GitHub
-  repository setting "Enable release immutability", or the organisation
-  policy that turns it on, read through the host's settings or API). Some
-  hosts apply such a setting only to the releases published after it was
-  turned on (for example GitHub, which marks each such release "Immutable").
-  The policy of a registry can also make it refuse (for example npm, PyPI,
-  Maven Central, and the Go module proxy with its checksum database). A
-  protected tag alone does not pass where the files of a release can still
-  change (for example GitLab, where the Release links API can change the URL
-  of a release's link). A channel that lets a file or a version of a
-  published release change fails. Without access to the settings, the
-  auditor records `unverified`.
+  release. Such a channel can be the release page of the repository host, a
+  package registry, a container registry or a download site. Take each
+  release since the last audit, or the last 12 months when there is none.
+  Each channel refuses to change or replace a published file, and to point a
+  published version at other content. The version of a release is its Git
+  tag, its version in a registry, or an image tag that holds the version. A
+  tag that names only part of the version, or none (such as `1`, `1.2` or
+  `latest`), is outside this rule. A deletion followed by new content under
+  the same name counts as a replacement. A file added to a published release
+  counts as a replacement when an installer could take it in place of a
+  published file. For example, a wheel with a build tag, next to the
+  published wheel, counts. Other added files, such as a signature of a
+  published file, do not count. A setting of the channel can make it refuse.
+  For example, GitHub has the repository setting "Enable release
+  immutability" and an organisation policy that turns it on. Some hosts apply
+  such a setting only to the releases published after it was turned on. For
+  example, GitHub marks each release that the setting covers "Immutable", and
+  earlier releases stay open to change. The policy of a registry can also make
+  it refuse. For example, npm, Maven Central and the Go module proxy, with its
+  checksum database, refuse by policy. A protected tag alone does not pass
+  where the files of a release can still change. For example, the GitLab
+  Release links API can change the URL of a release's link. A channel that
+  lets a published file or version change fails. Without access to the
+  settings, the auditor records `unverified`.
 - **References:** GitHub Docs, Immutable releases (read 2026-11-28); GitHub
   Docs, Preventing changes to your releases (read 2026-11-28); GitLab Docs,
   Release links API (read 2026-11-28), Update a release link; npm Docs, npm
-  Unpublish Policy (read 2026-11-28); PyPI Docs, Publishing projects to PyPI,
-  Troubleshooting (read 2026-11-28), "Filename or contents already exists"
-  error; Maven Central Documentation, Immutability (read 2026-11-28); Go
-  Modules Reference (read 2026-11-28), Checksum database; Go Module Mirror,
-  Index, and Checksum Database (read 2026-11-28), FAQ
+  Unpublish Policy (read 2026-11-28); Maven Central Documentation,
+  Immutability (read 2026-11-28); Go Modules Reference (read 2026-11-28),
+  Checksum database; Go Module Mirror, Index, and Checksum Database (read
+  2026-11-28), FAQ
 
-Each channel where the project publishes the files of a release SHOULD refuse
-any change to a published release. The channel refuses to change or replace a
-file of the release, and to point the release's version at other content. The
-version is the release's Git tag, its version in a registry, or an image tag
-that holds the version. A deletion followed by new content under the same name
-counts as a replacement.
+Each channel that holds the release files SHOULD refuse to change or replace a
+published file, and to point a published version at other content. The
+version of a release is its Git tag, its version in a registry, or an image
+tag that holds the version. A tag that names only part of the version, or none
+(such as `1`, `1.2` or `latest`), is outside this rule. A deletion followed by
+new content under the same name counts as a replacement. A file added to a
+published release counts as a replacement when an installer could take it in
+place of a published file. For example, a wheel with a build tag, next to the
+published wheel, counts. Other added files, such as a signature of a published
+file, do not count.
 
 **Rationale:** Each user then gets the same files, and a checksum, a signature
 or a lockfile that matched a release once still matches it. An attacker who
