@@ -132,6 +132,7 @@ decisions:
   USS-DST-008: { adopt: true }
   USS-EXT-001: { adopt: false }
   USS-I18N-006: { adopt: false }
+  USS-SUP-020: { adopt: true }
 
 # One entry for every approved Standard Deviation, each written from
 # templates/standard-deviation.md. Form:

@@ -163,7 +163,8 @@ a pin.
   read through the host's settings or API) block force-pushes and deletion of
   the default branch and of release tags. Without access to the settings, the
   auditor records `unverified`.
-- **References:** OpenSSF Scorecard v5.7.0 (Branch-Protection)
+- **References:** OpenSSF Scorecard v5.7.0 (Branch-Protection); OpenSSF OSPS
+  Baseline v2026.08.28 (OSPS-AC-03.02)
 
 The default branch and release tags MUST be protected against force-pushes and
 deletion.
@@ -183,7 +184,8 @@ the record of what was released.
   standard's rules require, such as the scans of USS-SEC-005, USS-SEC-028 and
   USS-DEP-007. Without access to the settings, the auditor records
   `unverified`.
-- **References:** OpenSSF Scorecard v5.7.0 (Branch-Protection)
+- **References:** OpenSSF Scorecard v5.7.0 (Branch-Protection); OpenSSF OSPS
+  Baseline v2026.08.28 (OSPS-QA-03.01)
 
 A change MUST reach the default branch only after the required CI checks pass.
 The required checks include every CI check that this standard's rules require.
@@ -204,7 +206,7 @@ branch.
   the last 12 months when there is none, shows such an approval. Without access
   to either, the auditor records `unverified`.
 - **References:** OpenSSF Scorecard v5.7.0 (Code-Review); SLSA v1.2, Source
-  track (two-party review)
+  track (two-party review); OpenSSF OSPS Baseline v2026.08.28 (OSPS-QA-07.01)
 
 Each change MUST be approved by someone other than its author before it
 merges.
@@ -226,7 +228,7 @@ nobody else can approve.
 - **References:** OpenSSF Scorecard v5.7.0 (Token-Permissions); GitHub Docs,
   Secure use reference (read 2026-11-23), Use secrets for sensitive
   information (Principle of least privilege) and Restricting permissions for
-  tokens
+  tokens; OpenSSF OSPS Baseline v2026.08.28 (OSPS-AC-04.01, OSPS-AC-04.02)
 
 Each CI job MUST run with the least token permissions it needs, read-only by
 default.
@@ -246,7 +248,8 @@ with fewer permissions limits the damage.
   checkout of the change's code.
 - **References:** OpenSSF Scorecard v5.7.0 (Dangerous-Workflow); GitHub
   Security Lab, Keeping your GitHub Actions and workflows secure Part 1:
-  Preventing pwn requests (read 2026-11-23)
+  Preventing pwn requests (read 2026-11-23); OpenSSF OSPS Baseline v2026.08.28
+  (OSPS-BR-01.03)
 
 CI MUST NOT run code from an untrusted change (such as a pull request from a
 fork) in a job that has secrets or a write token.
@@ -265,7 +268,7 @@ every permission of the job that runs it.
   variable or a file.
 - **References:** OpenSSF Scorecard v5.7.0 (Dangerous-Workflow); GitHub Docs,
   Secure use reference (read 2026-11-23), Good practices for mitigating script
-  injection attacks; CWE-78
+  injection attacks; OpenSSF OSPS Baseline v2026.08.28 (OSPS-BR-01.01); CWE-78
 
 CI MUST NOT insert untrusted event data (titles, branch names, commit
 messages, comments) into a script it runs, and it passes such data through
@@ -345,3 +348,120 @@ Releases SHOULD meet SLSA Build Level 3.
 **Rationale:** At this level the build platform keeps builds apart from one
 another and keeps the signing secret away from the build steps, so a single
 compromised build cannot forge provenance.
+
+## Accounts and host settings
+
+### USS-SUP-017: Require two-factor authentication for write access
+
+- **Level:** MUST
+- **Applies when:** always
+- **Category:** Safety
+- **Verify:** Where the host can enforce two-factor authentication for an
+  account with write access to the repository, a setting enforces it. Such a
+  setting belongs to the organisation or group that owns the repository (for
+  example the GitHub organisation setting "Require two-factor authentication
+  for everyone in your organization", or the GitLab group setting "All users
+  in this group must set up two-factor authentication"), to the server, or to
+  a required single sign-on provider. Some accounts are outside every such
+  setting, such as a collaborator on a repository that a personal account
+  owns, or a member added directly to a project in a GitLab group. For each of
+  them, the host or the account holder shows that two-factor authentication
+  is on. Without that evidence for an account, the auditor records
+  `unverified`.
+- **References:** OpenSSF OSPS Baseline v2026.08.28 (OSPS-AC-01.01); GitHub
+  Docs, Requiring two-factor authentication in your organization (read
+  2026-11-28); GitLab Docs, Enforce two-factor authentication (read
+  2026-11-28), Enforce 2FA for all users in a group and 2FA in projects;
+  GitLab Docs, Roles and permissions (read 2026-11-28), Project user
+  management
+
+Every account with write access to the repository (one that can push, merge
+or change settings) MUST use two-factor authentication. Where the host can
+enforce this, a setting enforces it.
+
+**Rationale:** A stolen password is then not enough to change the code or the
+settings of the repository. A setting keeps the requirement for each account
+that joins later, and for an account that turns two-factor authentication
+off.
+
+### USS-SUP-018: Send every change through a pull or merge request
+
+- **Level:** MUST
+- **Applies when:** always
+- **Category:** Safety
+- **Verify:** The repository host's settings (for example a GitHub ruleset
+  that requires a pull request before merging and has an empty bypass list,
+  or a GitLab protected branch whose "Allowed to push and merge" is "No one",
+  read through the host's settings or API) block direct pushes to the default
+  branch for every account and deploy key, maintainers and administrators
+  included. Without access to the settings, the auditor records `unverified`.
+- **References:** OpenSSF OSPS Baseline v2026.08.28 (OSPS-AC-03.01); GitHub
+  Docs, Available rules for rulesets (read 2026-11-28), Require a pull request
+  before merging; GitHub Docs, Creating rulesets for a repository (read
+  2026-11-28), Granting bypass permissions for your branch or tag ruleset;
+  GitLab Docs, Protected branches (read 2026-11-28), Require merge requests
+  and Enable deploy key access
+
+Every change MUST reach the default branch through a pull or merge request.
+The host blocks direct pushes to the default branch for every account and
+deploy key, maintainers and administrators included. USS-SUP-008 sets the
+checks that the request passes before it merges.
+
+**Rationale:** A pull or merge request keeps a record of each change, and its
+checks and its review come before the change lands. A direct push skips all of
+these. An attacker who takes over a maintainer's account gets the rights of
+that account, so the block covers maintainers too.
+
+### USS-SUP-019: Limit the default access of new collaborators
+
+- **Level:** MUST
+- **Applies when:** always
+- **Category:** Safety
+- **Verify:** No default of the repository, or of the organisation or group
+  that owns it, gives a person more than read access to the repository (for
+  example, a GitHub organisation base permission of "Read" or "No permission"
+  passes, and "Write" fails). A role chosen at each invitation (for example in
+  GitLab) is not a default. On some hosts, each collaborator on a repository
+  that a personal account owns gets write access, and only the owner can
+  invite one (for example GitHub). That access is the owner's choice at each
+  invitation, not a default. Without access to the settings, the auditor
+  records `unverified`.
+- **References:** OpenSSF OSPS Baseline v2026.08.28 (OSPS-AC-02.01); GitHub
+  Docs, Setting base permissions for an organization (read 2026-11-28); GitHub
+  Docs, Permission levels for a personal account repository (read
+  2026-11-28); GitLab Docs, Members of a project (read 2026-11-28), Add users
+  to a project
+
+A person who is added to the repository, or to the organisation or group that
+owns it, MUST get at most read access to the repository, unless someone
+chooses a higher level for that person.
+
+**Rationale:** Every account with write access can change the code and its
+releases. A default that gives write access to each new member grows that
+group without a decision about each person.
+
+### USS-SUP-020: Make the CI host enforce commit pins
+
+- **Level:** MAY
+- **Applies when:** always
+- **Category:** Safety
+- **Verify:** The CI host's settings (for example the GitHub Actions policy
+  "Require actions to be pinned to a full-length commit SHA", set for the
+  repository or for the organisation that owns it, read through the host's
+  settings or API) make the host refuse to run a CI component that is not
+  pinned to a full commit SHA. A setting that covers only some kinds of
+  component passes, such as GitHub's, which leaves out reusable workflows.
+  Without access to the settings, the auditor records `unverified`.
+- **References:** GitHub Docs, Managing GitHub Actions settings for a
+  repository (read 2026-11-28), Managing GitHub Actions permissions for your
+  repository; GitHub Docs, Disabling or limiting GitHub Actions for your
+  organization (read 2026-11-28), Managing GitHub Actions permissions for your
+  organization
+
+The project MAY have its CI host refuse to run a CI component that is not
+pinned to a full commit SHA. USS-SUP-003 still requires the pins themselves,
+whether or not the host enforces them.
+
+**Rationale:** The host then stops an unpinned component before it runs, not
+at the next audit. This is a MAY rule because only some hosts have such a
+setting.
