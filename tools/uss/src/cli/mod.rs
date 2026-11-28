@@ -1895,10 +1895,14 @@ mod tests {
             "gh release upload",
             "isDraft",
             "exit 1",
+            "isImmutable",
+            "release not found",
         ] {
             assert!(all_runs.contains(needle), "missing in run steps: {needle}");
         }
-        assert!(!all_runs.contains("gh release edit"));
+        for banned in ["gh release edit", "--notes-file", "-F ", "--notes"] {
+            assert!(!all_runs.contains(banned), "notes written: {banned}");
+        }
     }
 
     /// Each toolchain that the repository pins, or that a document installs

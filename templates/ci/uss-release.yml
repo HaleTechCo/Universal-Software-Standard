@@ -10,15 +10,19 @@
 #   1. Audit the release commit.
 #   2. Commit the record, the results file and the report.
 #   3. Tag the commit.
-#   4. Push the tag.
+#   4. Push the tag on its own: `git push origin <tag>`.
 #   5. Wait for this job to pass.
 #   6. Publish the draft release that the job makes.
 #
 # When you push a release tag, this workflow runs `uss release-check`. It
 # attaches the report uss-report.md to a draft release, and makes the draft
-# if none exists. It runs before you publish, because an immutable release
-# refuses new files after it is published. If the release is already
-# published, the job stops and changes nothing.
+# if none exists. It runs before you publish. GitHub locks the files of an
+# immutable release when you publish it, and says to attach every file to the
+# draft. If the release is already published, the job stops and changes
+# nothing.
+#
+# If another workflow publishes your releases, make it publish after this job
+# passes.
 name: USS release audit
 
 on:
@@ -68,11 +72,20 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          if ! gh release view "$TAG" > /dev/null 2>&1; then
+          err="${RUNNER_TEMP}/gh-err.txt"
+          if info=$(gh release view "$TAG" --json isDraft,isImmutable 2> "$err"); then
+            if [ "$(echo "$info" | jq -r .isDraft)" = "true" ]; then
+              gh release upload "$TAG" uss-report.md --clobber
+            elif [ "$(echo "$info" | jq -r .isImmutable)" = "true" ]; then
+              echo "Error: release $TAG is published and immutable. Do not delete it. GitHub does not let you reuse its tag. Release a new version in the order that this file gives." >&2
+              exit 1
+            else
+              echo "Error: release $TAG is already published. Delete the release. Keep the tag. Re-run this job. Then publish the draft." >&2
+              exit 1
+            fi
+          elif grep -q "release not found" "$err"; then
             gh release create "$TAG" --draft --verify-tag --title "$TAG" uss-report.md
-          elif [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = "true" ]; then
-            gh release upload "$TAG" uss-report.md --clobber
           else
-            echo "Error: release $TAG is already published. Delete the release, push the tag again, and publish the draft that this job makes." >&2
+            cat "$err" >&2
             exit 1
           fi
