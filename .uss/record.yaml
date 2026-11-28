@@ -124,6 +124,7 @@ facts:
 # uss applicable .uss/record.yaml to list the rules that apply. Form:
 #   USS-<PREFIX>-<NNN>: { adopt: true }
 decisions:
+  USS-DOC-009: { adopt: true }
   USS-DST-001: { adopt: false }
   USS-DST-002: { adopt: true }
   USS-DST-003: { adopt: false }

@@ -6,8 +6,10 @@
 This area covers the documents that tell people what the software is, how it is
 built and how to use and configure it: the README, the architecture document,
 the configuration reference, the API reference, the troubleshooting guide and
-the language of instructions. Its rules count toward Maintainability by default;
-the rule on instructions counts toward Accessibility & Usability. Other areas
+the language of instructions. It also covers the description and the topics of
+the repository on its host. Its rules count toward Maintainability by default;
+the rule on instructions counts toward Accessibility & Usability, and the rules
+on the description and the topics count toward Contributability. Other areas
 hold the documents that they own: the Contributability (CTB) area holds the
 development setup and how to run the checks, the Release (REL) area holds the
 changelog and migration guides, the Distribution and install (DST) area holds
@@ -155,3 +157,51 @@ have the project's language as their first one, by people under stress during
 an incident and by agents. This rule refers to the specification and does not
 reproduce it; ASD gives out a copy free of charge on request at
 asd-ste100.org.
+
+### USS-DOC-008: Describe the repository on its host
+
+- **Level:** SHOULD
+- **Applies when:** is-foss
+- **Category:** Contributability
+- **Verify:** The repository has a description on its host that says what the
+  software does (for example the description of a GitHub repository or of a
+  GitLab project, read through the host's page or API). An empty description,
+  or one that gives only the name of the project, fails. Without access to the
+  repository's page, the auditor records `unverified`.
+- **References:** GitHub Docs, Searching for repositories (read 2026-11-28),
+  Search by repository name, description, or contents of the README file;
+  GitHub Docs, REST API endpoints for repositories (read 2026-11-28), Update a
+  repository; GitLab Docs, Manage projects (read 2026-11-28), Edit a project
+
+The repository SHOULD have a description on its host that says what the
+software does.
+
+**Rationale:** The host shows the description with the repository, and its
+search matches the words of the description (for example GitHub's repository
+search). A person who finds the project there can tell at once whether it does
+what they need. The rule applies to free software (`is-foss`), because USS has
+no fact for a public repository.
+
+### USS-DOC-009: Tag the repository with topics
+
+- **Level:** MAY
+- **Applies when:** is-foss
+- **Category:** Contributability
+- **Verify:** The repository has one or more topics on its host that classify
+  the software by its purpose, its subject area, its community or its
+  language (for example GitHub topics or GitLab project topics, read through
+  the host's page or API). Without access to the repository's page, the
+  auditor records `unverified`.
+- **References:** GitHub Docs, Classifying your repository with topics (read
+  2026-11-28); GitHub Docs, Searching for repositories (read 2026-11-28),
+  Search by repository name, description, or contents of the README file;
+  GitLab Docs, Project topics (read 2026-11-28)
+
+The repository MAY have one or more topics on its host that classify the
+software by its purpose, its subject area, its community or its language.
+
+**Rationale:** A person can open a topic on the host and find each project
+that has it, and the host's search matches topics too (for example GitHub's
+repository search). Topics add to the description of USS-DOC-008, so this is a
+MAY rule. The rule applies to free software (`is-foss`), because USS has no
+fact for a public repository.
