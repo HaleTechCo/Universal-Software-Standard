@@ -223,6 +223,10 @@ in `USS-SEC-013`.
         result: pass
         evidence: src/db/query.go:42
     ```
+19. If the repository is on GitHub or GitLab, read its host profile. Run
+    `uss show standard/vendors/github/github.md` or
+    `uss show standard/vendors/gitlab/gitlab.md`. Use the mapping table and
+    the commands of the profile to read the host settings.
 
 #### Judge each rule
 
