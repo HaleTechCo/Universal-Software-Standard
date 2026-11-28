@@ -185,7 +185,8 @@ to expect and whom to tell when it fails.
   commit of a pull request has one. The project asks for no contributor licence
   agreement (CLA). The commits since the last audit, or the last 12 months when
   there is none, that came from outside the team have the line.
-- **References:** Developer Certificate of Origin 1.1
+- **References:** Developer Certificate of Origin 1.1; OpenSSF OSPS Baseline
+  v2026.08.28 (OSPS-LE-01.01)
 
 Contributors SHOULD certify their right to contribute by Developer
 Certificate of Origin sign-off, which CI checks, and no contributor licence
