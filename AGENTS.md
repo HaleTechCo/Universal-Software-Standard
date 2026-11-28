@@ -366,8 +366,9 @@ differences:
 5. Put the release tag on the commit that holds the results.
 
 In CI, the workflow from `templates/ci/uss-release.yml` runs
-`uss release-check` when the project publishes a release. It attaches the
-report to the release. A CI job that runs `uss release-check` needs the full
+`uss release-check` when you push a release tag. It attaches the report to a
+draft release, and makes the draft if none exists. Publish the draft after
+the job passes. A CI job that runs `uss release-check` needs the full
 Git history: with `actions/checkout`, set `fetch-depth: 0`.
 `uss release-check --require-compliant` also fails when a record is not
 compliant.
