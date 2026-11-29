@@ -43,8 +43,7 @@ requests.
   force pushes. It requires a pull request (0 approvals) and the checks
   `check (ubuntu-latest)`, `check (windows-latest)` and
   `check (macos-latest)`, on a branch that is up to date with `main`. It also
-  requires code scanning results from CodeQL: security alerts at "All", and
-  alerts at "Errors".
+  requires code scanning results from CodeQL, with both thresholds at "All".
 - The organisation's "GitHub recommended" security configuration is the
   default for new repositories.
 - Ruleset `release tags` on `refs/tags/v*`: it blocks updates, deletion and
@@ -74,34 +73,32 @@ it, such as a project on GitLab, records a Standard Deviation. Because the
 rule is a MUST, that project is "not compliant". The same applies to the
 release-tag part of USS-SUP-007 on GitLab Free. The GitLab profile says so.
 
-The worktrees under `.claude/worktrees/` and their branches are removed, and
-the stale remote-tracking branches are pruned.
+Decision: USS-QLT-012 does not apply to a finding that the host dismissed.
+The host ties the dismissal to that one finding, so a new finding raises a
+new alert. USS-SEC-005 and USS-SEC-028 still need a reason for each
+dismissal: its dismissal comment.
+
+Decision: USS-I18N-006 stays declined (`adopt: false` in `.uss/record.yaml`),
+because `uss` speaks English only.
+
+The old history is gone from this machine. The worktrees under
+`.claude/worktrees/` and their branches are removed, and the stale
+remote-tracking branches are pruned. The reflogs are expired, and
+`git gc --prune=now` removed the old commits.
 
 ## 1. Reminders
 
 - [ ] **A second admin (USS-CTB-016).** Invite the second person as owner of
       the organisation. Then name them in `GOVERNANCE.md`, and raise the
       required approvals of the `main` ruleset to 1 (report 2.1 and 2.3).
-- [ ] **Optional settings, left off.** Secret scanning of non-provider
-      patterns, and validity checks. The DCO sign-off setting goes with the
-      USS-CTB-009 decision.
-- [ ] **Confirm the USS-I18N-006 decision.** The rule now applies to `uss`
-      through `has-cli`. `.uss/record.yaml` declines it (`adopt: false`),
-      because `uss` speaks English only.
-- [ ] **Finish removing the old history from this machine.** The reflogs
-      still keep 191 commits that hold the notes files. Run
-      `git reflog expire --expire=now --all` and `git gc --prune=now`. Both
-      steps are permanent. The backup repository is deleted, so these
-      commits are the last copy of the old history.
+- [ ] **Optional settings, left off.** Secret scanning of generic
+      (non-provider) patterns, and validity checks. The DCO sign-off setting
+      goes with the USS-CTB-009 decision.
 - [ ] **The commit email.** The history keeps the personal address, as
       decided. To keep it out of future commits, set
       `git config user.email` to the GitHub noreply address. Past commits keep
       the old address.
 
-- [ ] **The code scanning thresholds.** The `main` ruleset sets alerts to
-      "Errors". The baseline of the GitHub profile sets both thresholds to
-      "All". Raise it to "All", or keep "Errors": USS-SEC-028 asks only
-      about security findings, and those are at "All" already.
 - [ ] **A live test on GitLab Free (optional).** Protect a tag that only a
       deploy key may create. Then try to delete it as a Maintainer. If
       GitLab refuses, the GitLab profile can give a Free route for the
@@ -132,7 +129,6 @@ the stale remote-tracking branches are pruned.
 | CodeQL and USS-CTB-003 | CodeQL default setup is on, and it runs only in CI. It does not analyse pull requests from forks, so USS-SEC-028 needs a CodeQL workflow (advanced setup) with "Require code scanning results" in the ruleset (section 1). Make a ruling or a Standard Deviation for USS-CTB-003. Or rule that Clippy with a security lint set counts as the SAST tool. | 4.4 |
 | Additions to rulings R4, R5 and R9 | Add the sentences of the report to AGENTS.md. | 2.5 |
 | USS-BAK-007 | Cite the US-CERT paper in place of "USS's own reading". | 2.5 |
-| USS-QLT-012 and host dismissals | USS-SEC-005 and USS-SEC-028 now count a finding that the host dismissed as a suppression. Decide whether USS-QLT-012 (fail on stale suppressions) applies to such a dismissal, and how an auditor checks it. | — |
 | USS-SUP-009 and stale approvals | The rule needs an approval from someone other than the author, not an approval of the latest commits. Both host profiles recommend more (`require_last_push_approval`, `reset_approvals_on_push`). Decide whether the rule requires the approval of the latest commits. | — |
 | Release audit through a pull request | USS-SUP-018 makes every change go through a pull request. A squash merge gives the audited commit a new SHA, but the audit and fix steps of AGENTS.md assume direct commits to the default branch. Decide how a release audit goes through a pull request, and change "Release audit" and "Fix the project" to match. | — |
 
