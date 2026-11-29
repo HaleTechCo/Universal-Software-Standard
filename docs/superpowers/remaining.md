@@ -25,8 +25,8 @@ released, and no alpha, beta or release candidate is planned before it.
 - gitleaks 8.30.1 scanned the full history before and after the rewrite (149
   and 162 commits): no leaks.
 - The repository was recreated as a public repository with the rewritten
-  history. The old private repository is kept as
-  `HaleTechCo/Universal-Software-Standard-old`.
+  history. The old private repository,
+  `HaleTechCo/Universal-Software-Standard-old`, was deleted on 2026-11-28.
 
 ## Done on 2026-11-28
 
@@ -42,7 +42,11 @@ requests.
 - Ruleset `main` on the default branch, with no bypass: it blocks deletion and
   force pushes. It requires a pull request (0 approvals) and the checks
   `check (ubuntu-latest)`, `check (windows-latest)` and
-  `check (macos-latest)`, on a branch that is up to date with `main`.
+  `check (macos-latest)`, on a branch that is up to date with `main`. It also
+  requires code scanning results from CodeQL: security alerts at "All", and
+  alerts at "Errors".
+- The organisation's "GitHub recommended" security configuration is the
+  default for new repositories.
 - Ruleset `release tags` on `refs/tags/v*`: it blocks updates, deletion and
   force pushes. Tags can still be created.
 - Releases are immutable once published.
@@ -65,48 +69,43 @@ The standard now covers these settings.
 - The release template runs on a pushed release tag. It attaches the report
   to a draft release. Publish the draft after the job passes.
 
+Decision: USS-SUP-010 stays as written. A project whose CI system cannot meet
+it, such as a project on GitLab, records a Standard Deviation. Because the
+rule is a MUST, that project is "not compliant". The same applies to the
+release-tag part of USS-SUP-007 on GitLab Free. The GitLab profile says so.
+
+The worktrees under `.claude/worktrees/` and their branches are removed, and
+the stale remote-tracking branches are pruned.
+
 ## 1. Reminders
 
 - [ ] **A second admin (USS-CTB-016).** Invite the second person as owner of
       the organisation. Then name them in `GOVERNANCE.md`, and raise the
       required approvals of the `main` ruleset to 1 (report 2.1 and 2.3).
 - [ ] **Optional settings, left off.** Secret scanning of non-provider
-      patterns, and validity checks. The organisation's "GitHub recommended"
-      configuration as the default for new public repositories. The DCO
-      sign-off setting goes with the USS-CTB-009 decision.
+      patterns, and validity checks. The DCO sign-off setting goes with the
+      USS-CTB-009 decision.
 - [ ] **Confirm the USS-I18N-006 decision.** The rule now applies to `uss`
       through `has-cli`. `.uss/record.yaml` declines it (`adopt: false`),
       because `uss` speaks English only.
-- [ ] **Remove the old history from this machine.** The four worktrees under
-      `.claude/worktrees/` and their branches still hold the old commits. End
-      the Claude Code sessions that use them first. Then run, for each
-      worktree:
-
-      ```sh
-      git worktree unlock .claude/worktrees/<name>
-      git worktree remove .claude/worktrees/<name>
-      git branch -D worktree-<name>
-      ```
-
-      The names are `uss-plan2-security`, `uss-plan3-core-areas`,
-      `uss-plan4-modules` and `uss-plan5-workflows`. `-D` is needed, because
-      the new `main` holds new copies of those commits. Then run
-      `git reflog expire --expire=now --all` and `git gc --prune=now`.
-- [ ] **Delete the backup repository** when you no longer need it:
-      `gh repo delete HaleTechCo/Universal-Software-Standard-old`. Its
-      history still holds the two notes files.
+- [ ] **Finish removing the old history from this machine.** The reflogs
+      still keep 191 commits that hold the notes files. Run
+      `git reflog expire --expire=now --all` and `git gc --prune=now`. Both
+      steps are permanent. The backup repository is deleted, so these
+      commits are the last copy of the old history.
 - [ ] **The commit email.** The history keeps the personal address, as
       decided. To keep it out of future commits, set
       `git config user.email` to the GitHub noreply address. Past commits keep
       the old address.
 
-- [ ] **Require code scanning results.** Add this rule to the `main` ruleset.
-      It is free on a public repository. Set both thresholds to "All", as the
-      baseline of the GitHub profile says. CodeQL default setup does not scan
-      pull requests from forks, and the merge gate skips Dependabot pull
-      requests. So the setting meets USS-SEC-028 only in part. A CodeQL
-      workflow in CI (advanced setup), with the ruleset rule, is the fuller
-      route. See also the CodeQL decision in section 3.
+- [ ] **The code scanning thresholds.** The `main` ruleset sets alerts to
+      "Errors". The baseline of the GitHub profile sets both thresholds to
+      "All". Raise it to "All", or keep "Errors": USS-SEC-028 asks only
+      about security findings, and those are at "All" already.
+- [ ] **A live test on GitLab Free (optional).** Protect a tag that only a
+      deploy key may create. Then try to delete it as a Maintainer. If
+      GitLab refuses, the GitLab profile can give a Free route for the
+      release tags of USS-SUP-007.
 
 ## 2. The trial
 
@@ -131,7 +130,6 @@ The standard now covers these settings.
 | USS-PRF-001 | A budget of 150 ms for `uss check` (median of 20 warm runs), with `cargo xtask bench`. | 2.3 |
 | USS-DEP-006 | Build serde-saphyr with `deserialize` only, which drops nohash-hasher. | 2.3 |
 | CodeQL and USS-CTB-003 | CodeQL default setup is on, and it runs only in CI. It does not analyse pull requests from forks, so USS-SEC-028 needs a CodeQL workflow (advanced setup) with "Require code scanning results" in the ruleset (section 1). Make a ruling or a Standard Deviation for USS-CTB-003. Or rule that Clippy with a security lint set counts as the SAST tool. | 4.4 |
-| USS-SUP-010 on GitLab | The Verify names the GitHub mechanism ("for GitHub, a top-level `permissions` block…"). GitLab cannot meet it at any tier, because `CI_JOB_TOKEN` takes the role of the user who started the pipeline. Decide whether to reword the rule (for example, "where the CI system offers token permissions"), or accept that a GitLab project needs a Standard Deviation. USS-SUP-007 has the same kind of gap: its release-tag part has no confirmed route on GitLab Free. A live test of a protected tag that only a deploy key may create could give one. | — |
 | Additions to rulings R4, R5 and R9 | Add the sentences of the report to AGENTS.md. | 2.5 |
 | USS-BAK-007 | Cite the US-CERT paper in place of "USS's own reading". | 2.5 |
 | USS-QLT-012 and host dismissals | USS-SEC-005 and USS-SEC-028 now count a finding that the host dismissed as a suppression. Decide whether USS-QLT-012 (fail on stale suppressions) applies to such a dismissal, and how an auditor checks it. | — |
