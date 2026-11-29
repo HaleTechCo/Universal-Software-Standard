@@ -53,6 +53,10 @@ requests.
   description as the commit message. Auto-merge is allowed, and merged
   branches are deleted.
 - The topics are set, and Projects is off.
+- Secret scanning of generic (non-provider) patterns and validity checks are
+  not offered. Under "Secret Protection", the settings show only push
+  protection. They appear to need GitHub Secret Protection, which an
+  organisation on the Free plan cannot buy.
 
 The standard now covers these settings.
 
@@ -91,9 +95,6 @@ remote-tracking branches are pruned. The reflogs are expired, and
 - [ ] **A second admin (USS-CTB-016).** Invite the second person as owner of
       the organisation. Then name them in `GOVERNANCE.md`, and raise the
       required approvals of the `main` ruleset to 1 (report 2.1 and 2.3).
-- [ ] **Optional settings, left off.** Secret scanning of generic
-      (non-provider) patterns, and validity checks. The DCO sign-off setting
-      goes with the USS-CTB-009 decision.
 - [ ] **The commit email.** The history keeps the personal address, as
       decided. To keep it out of future commits, set
       `git config user.email` to the GitHub noreply address. Past commits keep
@@ -121,7 +122,7 @@ remote-tracking branches are pruned. The reflogs are expired, and
 | Time to fix security reports | Change 90 days to 60 for medium or higher severity, with 30 for critical, in `SECURITY.md`. | 2.1 |
 | Code of conduct contact (USS-CTB-008) | A role address that forwards to the maintainer and the second admin. | 2.1 |
 | Succession text | Name the second admin, and where the release credentials are. | 2.1 |
-| USS-CTB-009 | Require the Developer Certificate of Origin with a CI job. | 2.3 |
+| USS-CTB-009 | Require the Developer Certificate of Origin with a CI job. The GitHub setting "Require contributors to sign off on web-based commits" covers only the commits made in the web editor. A squash merge that uses the pull request description may drop the `Signed-off-by` lines from `main`, and the rule reads the commits. | 2.3 |
 | USS-BAK-013 | A workflow that mirrors to GitLab or Codeberg. | 2.3 |
 | USS-DOC-007 | Request the free copy of ASD-STE100 Issue 9, and reword the Verify. | 2.3 |
 | USS-PRF-001 | A budget of 150 ms for `uss check` (median of 20 warm runs), with `cargo xtask bench`. | 2.3 |
