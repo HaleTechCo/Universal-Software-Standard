@@ -104,9 +104,10 @@ access, so it is no longer a secret.
   CI check that USS-SUP-008 requires, or through a host setting (read through
   the host's settings or API). Alerts alone, such as GitHub secret scanning
   alerts on their own, do not block the merge. Each suppression has a
-  recorded reason, and a finding dismissed on the host counts as a
-  suppression. Without access to a host setting that the scan or the block
-  relies on, the auditor records `unverified`.
+  recorded reason. A finding dismissed on the host counts as a suppression,
+  and its dismissal comment gives the reason. Without access to a host
+  setting that the scan or the block relies on, the auditor records
+  `unverified`.
 - **References:** OWASP Secrets Management Cheat Sheet (read 2026-11-23),
   8 Detection; OpenSSF Concise Guide for Developing More Secure Software
   (2023-06-14), item 9; GitHub Docs, About GitHub Advanced Security (read
@@ -118,8 +119,10 @@ block the merge of a pull request until the secret is removed or the finding
 is suppressed with a reason. The merge is blocked in one of two ways: a
 finding fails a CI check, and USS-SUP-008 makes that check block the merge; or
 a host setting blocks the merge. An alert alone does not block the merge. A
-finding dismissed on the host is a suppression. Suppressions follow the
-check-integrity rules USS-QLT-006 to USS-QLT-014.
+finding dismissed on the host is a suppression, and its dismissal comment
+gives the reason. USS-QLT-012 does not apply to it, because the host ties the
+dismissal to that one finding. Other suppressions follow the check-integrity
+rules USS-QLT-006 to USS-QLT-014.
 
 **Rationale:** A blocked merge keeps a secret caught by the scan out of the
 default branch. An alert alone lets the change merge. USS-SEC-034 stops a
@@ -563,10 +566,10 @@ modules in approved mode meet it.
   the pull request, through a failing CI check that USS-SUP-008 requires, or
   through a host setting (for example a GitHub ruleset that requires code
   scanning results, read through the host's settings or API). Alerts alone do
-  not block the merge. Each suppression has a recorded reason, and a finding
-  dismissed on the host counts as a suppression. Without access to a host
-  setting that the analysis or the block relies on, the auditor records
-  `unverified`.
+  not block the merge. Each suppression has a recorded reason. A finding
+  dismissed on the host counts as a suppression, and its dismissal comment
+  gives the reason. Without access to a host setting that the analysis or the
+  block relies on, the auditor records `unverified`.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.7.2; GitHub Docs, Available
   rules for rulesets (read 2026-11-28), Require code scanning results
 
@@ -576,8 +579,10 @@ push to the default branch. A finding MUST block the merge of a pull request
 until it is fixed or suppressed with a reason. The merge is blocked in one of
 two ways: a finding fails a CI check, and USS-SUP-008 makes that check block
 the merge; or a host setting blocks the merge. An alert alone does not block
-the merge. A finding dismissed on the host is a suppression. Suppressions
-follow the check-integrity rules USS-QLT-006 to USS-QLT-014.
+the merge. A finding dismissed on the host is a suppression, and its
+dismissal comment gives the reason. USS-QLT-012 does not apply to it, because
+the host ties the dismissal to that one finding. Other suppressions follow the
+check-integrity rules USS-QLT-006 to USS-QLT-014.
 
 **Rationale:** Static analysis finds many classes of flaw before they ship, and
 a finding that does not block the merge is easy to ignore.

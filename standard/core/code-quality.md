@@ -243,7 +243,9 @@ problem is fixed, and then hides the next problem on that line.
   `error`), mypy's `warn_unused_ignores` and Rust's
   `unfulfilled_lint_expectations`. Where the toolchain offers no such check,
   a CI script that finds stale suppressions and fails passes; with neither,
-  the rule fails.
+  the rule fails. A finding that the repository host dismissed is not judged
+  here (USS-SEC-005, USS-SEC-028). The host ties the dismissal to that one
+  finding, so a new finding raises a new alert.
 - **References:** Ruff, unused-noqa (RUF100) (read 2026-11-24); golangci-lint,
   nolintlint settings (read 2026-11-24); ESLint, command line interface,
   `--report-unused-disable-directives` (read 2026-11-24); mypy configuration
