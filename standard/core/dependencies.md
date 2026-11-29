@@ -207,21 +207,37 @@ project that uses it.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** The CI configuration has a job that scans all dependencies
-  against a database of known vulnerabilities: those in the lockfile or the
-  resolved dependency graph, so that transitive ones are included, and
-  vendored code through the record of USS-DEP-010. The job runs on each pull
-  request and each push to the default branch, and on a schedule trigger. A
-  scanner that reads only the manifest, or only direct dependencies, is a
-  failure. Without access to the CI configuration, the auditor records
+- **Verify:** A scan checks all dependencies against a database of known
+  vulnerabilities: those in the lockfile or the resolved dependency graph, so
+  that transitive ones are included, and vendored code through the record of
+  USS-DEP-010. The scan runs at two times, and each can run in CI or on the
+  repository host. First, it checks each pull request and each push to the
+  default branch. A finding blocks the merge of the pull request, through a
+  failing CI check that USS-SUP-008 requires, or through a host setting (read
+  through the host's settings or API). Second, it checks the unchanged code
+  again, on a schedule or each time its vulnerability database adds an
+  advisory. A finding of this second scan raises an alert or fails the run.
+  Alerts alone, such as GitHub Dependabot alerts on their own, do not block
+  the merge. A finding dismissed on the host is a recorded assessment, which
+  USS-DEP-008 judges. A scanner that reads only the manifest, or only direct
+  dependencies, is a failure. Without access to the CI configuration, or to a
+  host setting that a scan or the block relies on, the auditor records
   `unverified`.
 - **References:** NIST SP 800-218 (SSDF 1.1) RV.1.1; OSV schema 1.9.2 (a
-  format for vulnerability data that scanners read)
+  format for vulnerability data that scanners read); GitHub Docs, Dependabot
+  alerts (read 2026-11-28)
 
-CI MUST scan all dependencies, direct, transitive and vendored, for known
-vulnerabilities on every change and on a schedule. Every change means each
-pull request and each push to the default branch. A scheduled scan finds a
-vulnerability that is published after the last change.
+CI or the repository host MUST scan all dependencies, direct, transitive and
+vendored, for known vulnerabilities on every change, and again while the code
+is unchanged. Every change means each pull request and each push to the
+default branch. A finding MUST block the merge of a pull request until it is
+fixed or has an assessment (USS-DEP-008). The merge is blocked in one of two
+ways: a finding fails a CI check, and USS-SUP-008 makes that check block the
+merge; or a host setting blocks the merge. An alert alone does not block the
+merge. A finding dismissed on the host is a recorded assessment. The scan of
+unchanged code runs on a schedule, or each time its vulnerability database
+adds an advisory, so it finds a vulnerability that is published after the
+last change.
 
 **Rationale:** Vulnerabilities in a dependency are found and published after
 the project has used it, so a check that runs only when the code changes

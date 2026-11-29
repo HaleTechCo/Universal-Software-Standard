@@ -1846,8 +1846,8 @@ mod tests {
         let text = include_str!("../../../../templates/ci/uss-release.yml");
         let doc: serde_json::Value = crate::yaml::from_slice(text.as_bytes()).unwrap();
         // How serde-saphyr reads the key `on`: as the string "on".
-        let release = &doc["on"]["release"];
-        assert_eq!(release["types"], serde_json::json!(["published"]));
+        assert_eq!(doc["on"]["push"]["tags"], serde_json::json!(["v*"]));
+        assert!(doc["on"].get("release").is_none());
         assert_eq!(doc["permissions"], serde_json::json!({"contents": "read"}));
         // `install_toolchain_is_rust_version` checks USS_RUST_TOOLCHAIN.
 
@@ -1856,6 +1856,7 @@ mod tests {
         let mut checkout = false;
         let mut release_check = false;
         let mut installs = 0;
+        let mut all_runs = String::new();
         for job in doc["jobs"].as_object().unwrap().values() {
             for step in job["steps"].as_array().unwrap() {
                 if let Some(action) = step["uses"].as_str() {
@@ -1869,6 +1870,8 @@ mod tests {
                 }
                 if let Some(run) = step["run"].as_str() {
                     assert!(!run.contains("${{"), "expression in run: {run}");
+                    all_runs.push_str(run);
+                    all_runs.push('\n');
                     release_check |= run.lines().any(|l| l.starts_with("uss release-check"));
                     // Each cargo command names the toolchain, so that a
                     // rust-toolchain.toml file of the project does not apply.
@@ -1883,6 +1886,28 @@ mod tests {
             }
         }
         assert!(uses > 0 && checkout && release_check && installs > 0);
+        // The report goes to a draft. A published release stops the job. No
+        // step edits the notes: a report can pass the notes limit.
+        for needle in [
+            "gh release create",
+            "--draft",
+            "--verify-tag",
+            "gh release upload",
+            "isDraft",
+            "exit 1",
+            "isImmutable",
+            "release not found",
+        ] {
+            assert!(all_runs.contains(needle), "missing in run steps: {needle}");
+        }
+        for banned in ["gh release edit", "--notes-file", "-F ", "--notes"] {
+            assert!(!all_runs.contains(banned), "notes written: {banned}");
+        }
+        // Another release workflow publishes this job's draft. A release of
+        // its own would go out without the report (USS-REL-012).
+        for needle in ["must never create", "`needs: release-check`"] {
+            assert!(text.contains(needle), "missing in comments: {needle}");
+        }
     }
 
     /// Each toolchain that the repository pins, or that a document installs

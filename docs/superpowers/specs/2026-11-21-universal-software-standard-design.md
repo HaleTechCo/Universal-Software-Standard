@@ -530,6 +530,7 @@ checkers, security scanners, tests and coverage.
 
 ### 6.6 Vendor profiles
 
+A profile can describe a checking tool or a repository host (GitHub, GitLab).
 Tool vendors (companies or open-source projects, e.g. Astral for Ruff, the
 Rust project for Clippy) can add their own sections to this repository stating
 exactly how their tool satisfies USS rules. USS names the best tools; vendors

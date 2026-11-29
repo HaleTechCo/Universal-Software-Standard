@@ -474,6 +474,69 @@ mod tests {
     }
 
     #[test]
+    fn host_profile_valid() {
+        let mut m = testfixture::standard();
+        let text = String::from_utf8(m.0.remove(LINT).unwrap()).unwrap();
+        let text = text
+            .replace("# Lint", "# Example")
+            .replace("**Product:** Lint", "**Product:** Example")
+            .replace("**Vendor:** Acme", "**Vendor:** Example")
+            .replace(
+                "**Versions:** >=1.0.0, <2.0.0",
+                "**Versions:** Example.com (read 2026-11-28)",
+            )
+            .replace(
+                "```toml\n[lint]\nselect = [\"ALL\"]\n```",
+                "```yaml\nrepos/{owner}/{repo}:\n  private_vulnerability_reporting: true\n```",
+            );
+        assert!(text.contains("```yaml"), "fixture lacks the yaml block");
+        let file = "standard/vendors/example/example.md";
+        m.0.insert(file.to_string(), text.into_bytes());
+        let c = load(&m).unwrap();
+        assert_eq!(c.profiles.len(), 1);
+        let p = &c.profiles[0];
+        assert_eq!(p.file, file);
+        assert_eq!(p.versions, "Example.com (read 2026-11-28)");
+        assert_eq!(p.mappings.len(), 2);
+    }
+
+    /// Parses the YAML baseline of each host profile. `uss lint` counts the
+    /// code blocks but does not parse them, so a YAML error fails here.
+    #[test]
+    fn host_profile_baselines_parse() {
+        use crate::source::{Embedded, Source};
+        for file in [
+            "standard/vendors/github/github.md",
+            "standard/vendors/gitlab/gitlab.md",
+        ] {
+            let data = Embedded
+                .read(file)
+                .unwrap_or_else(|| panic!("{file} is not embedded"));
+            let (doc, _) = parse_doc(file, &data);
+            let group = doc
+                .groups
+                .iter()
+                .find(|g| g.heading == "Baseline configuration")
+                .unwrap_or_else(|| panic!("{file} has no baseline"));
+            assert_eq!(code_blocks(&group.lines), 1, "{file}: one code block");
+            let fenced: Vec<&str> = group
+                .lines
+                .iter()
+                .filter(|l| l.fenced)
+                .map(|l| l.text.as_str())
+                .collect();
+            let (open, rest) = fenced.split_first().unwrap();
+            let (close, body) = rest.split_last().unwrap();
+            assert_eq!(*open, "```yaml", "{file}: the fence must say yaml");
+            assert_eq!(*close, "```", "{file}: the block must close");
+            let yaml = body.join("\n");
+            let value: serde_json::Value = crate::yaml::from_slice(yaml.as_bytes())
+                .unwrap_or_else(|e| panic!("{file}: the baseline is not YAML: {e}"));
+            assert!(value.is_object(), "{file}: the baseline is not a mapping");
+        }
+    }
+
+    #[test]
     #[expect(
         clippy::too_many_lines,
         reason = "one table row per check keeps every pinned message in one place"

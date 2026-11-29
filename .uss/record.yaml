@@ -124,6 +124,7 @@ facts:
 # uss applicable .uss/record.yaml to list the rules that apply. Form:
 #   USS-<PREFIX>-<NNN>: { adopt: true }
 decisions:
+  USS-DOC-009: { adopt: true }
   USS-DST-001: { adopt: false }
   USS-DST-002: { adopt: true }
   USS-DST-003: { adopt: false }
@@ -132,6 +133,7 @@ decisions:
   USS-DST-008: { adopt: true }
   USS-EXT-001: { adopt: false }
   USS-I18N-006: { adopt: false }
+  USS-SUP-020: { adopt: true }
 
 # One entry for every approved Standard Deviation, each written from
 # templates/standard-deviation.md. Form:

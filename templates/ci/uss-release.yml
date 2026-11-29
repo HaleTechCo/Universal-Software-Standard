@@ -3,16 +3,38 @@
 # To use this file:
 #   1. Copy it to .github/workflows/uss-release.yml in your project.
 #   2. Set USS_VERSION below to the version that .uss/record.yaml pins.
-#   3. Audit the release commit and commit the results before you publish the
-#      release. See "Release audit" in `uss show AGENTS.md`.
+#   3. Change the tag pattern below to match your release tags.
 #
-# When you publish a release, this workflow runs `uss release-check`. It
-# attaches the report uss-report.md to the release.
+# To release, do these steps in this order. See "Release audit" in
+# `uss show AGENTS.md`.
+#   1. Audit the release commit.
+#   2. Commit the record, the results file and the report.
+#   3. Tag the commit.
+#   4. Push the tag on its own: `git push origin <tag>`.
+#   5. Wait for this job to pass.
+#   6. Publish the draft release that the job makes.
+#
+# When you push a release tag, this workflow runs `uss release-check`. It
+# attaches the report uss-report.md to a draft release, and makes the draft
+# if none exists. It runs before you publish. GitHub locks the files of an
+# immutable release when you publish it, and says to attach every file to the
+# draft. If the release is already published, the job stops and changes
+# nothing.
+#
+# If another workflow also releases on the tag push, it must add its files to
+# the draft that this job makes, then publish that draft. It must never create
+# a release of its own. Many release tools create one by default, because a
+# lookup of a release by its tag does not find a draft. That release is then
+# published without the report, the draft of this job stays unpublished, and
+# an immutable release cannot take the report later. The robust route is one
+# workflow: move the release-check job and the env values into it, and set
+# `needs: release-check` on its publish job.
 name: USS release audit
 
 on:
-  release:
-    types: [published]
+  push:
+    # Change this pattern to match your release tags.
+    tags: ["v*"]
 
 permissions:
   contents: read
@@ -29,7 +51,7 @@ jobs:
   release-check:
     runs-on: ubuntu-latest
     permissions:
-      # Upload the report to the release.
+      # Make the draft release and upload the report to it.
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,8 +72,28 @@ jobs:
       - name: Check the release
         run: uss release-check --out uss-report.md
 
-      - name: Attach the report to the release
+      # The JSON field isImmutable needs gh 2.76.0 or later, which
+      # GitHub-hosted runners have. An older gh fails with "Unknown JSON field".
+      - name: Attach the report to a draft release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" uss-report.md --clobber
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          err="${RUNNER_TEMP}/gh-err.txt"
+          if info=$(gh release view "$TAG" --json isDraft,isImmutable 2> "$err"); then
+            if [ "$(echo "$info" | jq -r .isDraft)" = "true" ]; then
+              gh release upload "$TAG" uss-report.md --clobber
+            elif [ "$(echo "$info" | jq -r .isImmutable)" = "true" ]; then
+              echo "Error: release $TAG is published and immutable. Do not delete it. GitHub does not let you reuse its tag. Release a new version in the order that this file gives." >&2
+              exit 1
+            else
+              echo "Error: release $TAG is already published. Delete the release. Keep the tag. Re-run this job. Then publish the draft." >&2
+              exit 1
+            fi
+          elif grep -q "release not found" "$err"; then
+            gh release create "$TAG" --draft --verify-tag --title "$TAG" uss-report.md
+          else
+            cat "$err" >&2
+            exit 1
+          fi

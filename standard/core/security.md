@@ -6,8 +6,9 @@
 This area covers how software is designed, built, tested and supported so that
 it resists attack: secrets, input and output handling, authentication and
 authorization, web applications and APIs, transport and cryptography, security
-testing, and vulnerability handling. Its rules count toward Safety by default.
-Supply chain and dependency rules are in their own areas.
+testing, vulnerability handling, and the settings of the repository host. Its
+rules count toward Safety by default. Supply chain and dependency rules are in
+their own areas.
 
 The OWASP ASVS rules (USS-SEC-019 to USS-SEC-021) each require a whole ASVS
 assessment. A gap that another rule of this area also covers, such as a query
@@ -83,7 +84,7 @@ rights.
   credential, key or token. The only exceptions are clearly fake example and
   test values, and credentials that the scanner's configuration suppresses with
   a reason that records their revocation.
-- **References:** CWE-798
+- **References:** CWE-798; OpenSSF OSPS Baseline v2026.08.28 (OSPS-BR-07.01)
 
 The project MUST NOT commit any secret to the repository or its history.
 
@@ -92,26 +93,37 @@ clone, can read every secret in its history. Removing a secret from the latest
 commit does not remove it from the history. A revoked credential grants no
 access, so it is no longer a secret.
 
-### USS-SEC-005: Scan for secrets in CI
+### USS-SEC-005: Scan every change for secrets
 
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** The CI configuration runs a secret scanner on each pull request
-  and each push to the default branch, and a finding fails that CI check. Each
-  suppression has a recorded reason.
+- **Verify:** A secret scanner checks each pull request and each push to the
+  default branch. It runs in CI, or the repository host runs it from its
+  settings. A finding blocks the merge of the pull request, through a failing
+  CI check that USS-SUP-008 requires, or through a host setting (read through
+  the host's settings or API). Alerts alone, such as GitHub secret scanning
+  alerts on their own, do not block the merge. Each suppression has a
+  recorded reason, and a finding dismissed on the host counts as a
+  suppression. Without access to a host setting that the scan or the block
+  relies on, the auditor records `unverified`.
 - **References:** OWASP Secrets Management Cheat Sheet (read 2026-11-23),
   8 Detection; OpenSSF Concise Guide for Developing More Secure Software
-  (2023-06-14), item 9
+  (2023-06-14), item 9; GitHub Docs, About GitHub Advanced Security (read
+  2026-11-28), GitHub Secret Protection
 
-CI MUST run a secret scanner on every change, and a finding MUST fail that CI
-check until the secret is removed or the finding is suppressed with a reason.
-Every change means each pull request and each push to the default branch.
-Suppressions follow the check-integrity rules USS-QLT-006 to USS-QLT-014.
+CI or the repository host MUST scan every change for secrets. Every change
+means each pull request and each push to the default branch. A finding MUST
+block the merge of a pull request until the secret is removed or the finding
+is suppressed with a reason. The merge is blocked in one of two ways: a
+finding fails a CI check, and USS-SUP-008 makes that check block the merge; or
+a host setting blocks the merge. An alert alone does not block the merge. A
+finding dismissed on the host is a suppression. Suppressions follow the
+check-integrity rules USS-QLT-006 to USS-QLT-014.
 
-**Rationale:** A failing check blocks the merge (USS-SUP-008), so a secret
-caught by the scan never reaches the history, and it does not have to be
-revoked.
+**Rationale:** A blocked merge keeps a secret caught by the scan out of the
+default branch. An alert alone lets the change merge. USS-SEC-034 stops a
+secret earlier, before the host stores it in the repository.
 
 ### USS-SEC-006: Load secrets at run time
 
@@ -540,24 +552,35 @@ modules in approved mode meet it.
 
 ## Security testing
 
-### USS-SEC-028: Run static security analysis in CI
+### USS-SEC-028: Run static security analysis on every change
 
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** The CI configuration runs a static application security testing
-  (SAST) tool on each pull request and each push to the default branch, and a
-  finding fails that CI check. Each suppression has a recorded reason.
-- **References:** NIST SP 800-218 (SSDF 1.1) PW.7.2
+- **Verify:** A static application security testing (SAST) tool analyses each
+  pull request and each push to the default branch. It runs in CI, or the
+  repository host runs it from its settings. A finding blocks the merge of
+  the pull request, through a failing CI check that USS-SUP-008 requires, or
+  through a host setting (for example a GitHub ruleset that requires code
+  scanning results, read through the host's settings or API). Alerts alone do
+  not block the merge. Each suppression has a recorded reason, and a finding
+  dismissed on the host counts as a suppression. Without access to a host
+  setting that the analysis or the block relies on, the auditor records
+  `unverified`.
+- **References:** NIST SP 800-218 (SSDF 1.1) PW.7.2; GitHub Docs, Available
+  rules for rulesets (read 2026-11-28), Require code scanning results
 
-CI MUST run a static application security testing (SAST) tool on every change,
-and a finding MUST fail that CI check until it is fixed or suppressed with a
-reason. Every change means each pull request and each push to the default
-branch. Suppressions follow the check-integrity rules USS-QLT-006 to
-USS-QLT-014.
+CI or the repository host MUST run a static application security testing
+(SAST) tool on every change. Every change means each pull request and each
+push to the default branch. A finding MUST block the merge of a pull request
+until it is fixed or suppressed with a reason. The merge is blocked in one of
+two ways: a finding fails a CI check, and USS-SUP-008 makes that check block
+the merge; or a host setting blocks the merge. An alert alone does not block
+the merge. A finding dismissed on the host is a suppression. Suppressions
+follow the check-integrity rules USS-QLT-006 to USS-QLT-014.
 
 **Rationale:** Static analysis finds many classes of flaw before they ship, and
-a finding that does not fail the check is easy to ignore.
+a finding that does not block the merge is easy to ignore.
 
 ## Vulnerability handling
 
@@ -568,17 +591,31 @@ a finding that does not fail the check is easy to ignore.
 - **Category:** Safety
 - **Verify:** The repository holds a security policy (such as `SECURITY.md`)
   that says how to report a vulnerability privately, and what happens after a
-  report.
+  report. The private channel that the policy names is open. A host feature
+  that it names is switched on (for example GitHub private vulnerability
+  reporting, or GitLab Service Desk, read through the host's settings or
+  API). An email address or a web form that it names belongs to the project
+  or one of its maintainers, and can receive a report. The auditor tests that
+  it can receive a report: the mail domain has a mail server, or the form
+  loads. Without access to a host setting that the policy names, the auditor
+  records `unverified`.
 - **References:** ISO/IEC 29147:2018; CISA et al., Establishing a Coordinated
   Vulnerability Disclosure Program to Work With Security Researchers
   (2026-07-15); CISA Secure by Design Pledge (read 2026-11-23), vulnerability
-  disclosure policy goal
+  disclosure policy goal; OpenSSF OSPS Baseline v2026.08.28 (OSPS-VM-02.01,
+  OSPS-VM-03.01); GitHub Docs, Configuring private vulnerability reporting for
+  a repository (read 2026-11-28); GitLab Docs, Configure Service Desk (read
+  2026-11-28)
 
 The repository MUST have a security policy (such as `SECURITY.md`) that says how
-to report a vulnerability privately and what happens next.
+to report a vulnerability privately and what happens next. The private channel
+that the policy names is open: a host feature that it names is switched on,
+and an email address or a web form that it names belongs to the project or one
+of its maintainers and can receive a report.
 
 **Rationale:** Researchers who find a flaw and see no way to report it privately
-often disclose it in public.
+often disclose it in public. A policy that names a closed channel leaves them
+no private way either.
 
 ### USS-SEC-030: State response times
 
@@ -587,7 +624,8 @@ often disclose it in public.
 - **Category:** Safety
 - **Verify:** The security policy states a target time to acknowledge a report,
   a target time to assess it and a target time to release a fix.
-- **References:** ISO/IEC 30111:2019
+- **References:** ISO/IEC 30111:2019; OpenSSF OSPS Baseline v2026.08.28
+  (OSPS-VM-01.01)
 
 The security policy SHOULD state target times to acknowledge a report, assess
 it and release a fix.
@@ -649,3 +687,37 @@ Each web service that the project operates SHOULD serve
 
 **Rationale:** The file lets researchers find the reporting channel for a
 running service without searching.
+
+## Repository host settings
+
+### USS-SEC-034: Block pushes that contain secrets
+
+- **Level:** SHOULD
+- **Applies when:** always
+- **Category:** Safety
+- **Verify:** The repository host scans each push to the repository for
+  secrets and rejects a push in which it finds one. A host feature does this
+  (for example GitHub push protection or GitLab secret push protection, read
+  through the host's settings or API), or a server-side hook, such as a Git
+  `pre-receive` hook on a self-hosted server. A client-side hook, such as a
+  `pre-commit` or `pre-push` hook, does not count. A block that a person can
+  skip passes when the host records each skip. Without access to the settings
+  or the hook, the auditor records `unverified`.
+- **References:** OpenSSF OSPS Baseline v2026.08.28 (OSPS-BR-07.01); GitHub
+  Docs, Push protection (read 2026-11-28); GitHub Docs, About GitHub Advanced
+  Security (read 2026-11-28), GitHub Secret Protection; GitLab Docs, Secret
+  push protection (read 2026-11-28); Git 2.56.1 documentation, githooks
+  (pre-receive, pre-commit and pre-push) and git-push (`--no-verify`)
+
+The repository host SHOULD scan each push to the repository for secrets and
+reject a push in which it finds one. A host feature or a server-side hook
+meets this rule. A block that a person can skip meets it only when the host
+records each skip. A client-side hook does not meet it, because a developer
+can skip it and leave no record.
+
+**Rationale:** A secret in the repository on the host can be read there, and it
+has to be revoked even after a later commit removes it. The host receives a
+blocked push but rejects it, so the block stops the secret before the host
+stores it in the repository. That is earlier than the scan of USS-SEC-005.
+This is a SHOULD rule because some hosts offer the feature only on paid plans,
+or only for public repositories.
