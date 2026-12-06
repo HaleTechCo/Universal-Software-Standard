@@ -6,6 +6,10 @@ is the version that `.uss/record.yaml` pins.
 - Before you change the project, run `uss applicable --full .uss/record.yaml`.
   Save its output to a file outside the project. Read the rules one area at a
   time.
+- Before you build a planned item, read its roadmap rules with
+  `uss applicable --roadmap --full .uss/record.yaml`.
+- When a planned item is built, tell the developer, so that it moves out of
+  `planned`.
 - Follow every applicable MUST and MUST NOT rule. A Standard Deviation from
   one makes the project not compliant.
 - Follow every applicable SHOULD and SHOULD NOT rule. Skip one only if the

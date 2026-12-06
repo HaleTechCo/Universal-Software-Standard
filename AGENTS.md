@@ -112,8 +112,10 @@ in `USS-SEC-013`.
    and the score category of each rule. The developer answers each area in
    one reply. A MAY rule has three answers: adopt it, decline it, or plan
    it in `planned.adopt`.
-   - If a rule has `Enables` or `Adoption requires`, name the rules that it
-     brings in or the facts that it needs.
+   - A MAY rule that applies only through planned items has two answers:
+     plan it or decline it.
+   - For a rule with `Enables`, name the rules that it brings in. For a rule
+     with `Adoption requires`, name the facts that it needs.
 4. In an audit, add what the scan found to each question. For example, say
    if the project meets the rule now.
 5. For each SHOULD or SHOULD NOT rule that the developer declines, ask for the
@@ -144,9 +146,12 @@ in `USS-SEC-013`.
    changed.
 6. Read the rules that apply with `uss applicable --full .uss/record.yaml`.
    Build the project to these rules.
-7. Meet every MUST and MUST NOT rule. Only a Standard Deviation excuses one,
+7. If the record plans items, read the roadmap rules with
+   `uss applicable --roadmap --full .uss/record.yaml`. Build each planned
+   item to these rules.
+8. Meet every MUST and MUST NOT rule. Only a Standard Deviation excuses one,
    and the project is then "not compliant".
-8. To get a report, do the steps in "Audit an existing project".
+9. To get a report, do the steps in "Audit an existing project".
 
 #### Start the record
 
@@ -205,7 +210,8 @@ in `USS-SEC-013`.
 9. If the project has a record, compare its `facts` and its `planned` items
    with the scan. Ask the developer about each fact that the scan does not
    agree with. If the code already does a planned item, ask the developer.
-   The item then moves to `facts`.
+   The item then moves out of `planned`. A fact moves to `facts`, and a
+   stack entry to `stack`. A rule moves to `decisions`, as `adopt: true`.
 10. If a fact changes, run `uss applicable .uss/record.yaml`. Ask about the
     new rules only. If a planned item changes, run
     `uss applicable --roadmap .uss/record.yaml`. Ask about the new rules only.
@@ -272,8 +278,8 @@ in `USS-SEC-013`.
    For `deviation`, name the Standard Deviation.
 6. For a search, give the full command, with its revision and its paths. Give
    its matches. If you leave out matches, say which and why.
-7. Write results only for the rules that apply. Do not write
-   `not-applicable` for a rule that applies.
+7. Write results only for the rules that apply now, or for roadmap rules as
+   below. Do not write `not-applicable` for a rule that applies.
    - Judge the rules that apply now. They decide compliance and scores.
    - Judge a roadmap rule only where something exists to judge. A roadmap
      rule is one that `uss applicable --roadmap` lists.
@@ -304,10 +310,10 @@ in `USS-SEC-013`.
     workflow or the documented steps that build and publish a release.
     - Examine each document now. Examples are the rebuild steps, the
       instructions to verify signatures and the definition of the public API.
-    - For a rule about how an artifact is built, such as a flag or a build
-      option, examine the commands that build the shipped artifact. Examples
-      are a Containerfile and a build task. Write `fail` only when no such
-      command exists.
+    - Some rules are about how an artifact is built, such as a flag or a
+      build option. For such a rule, examine the commands that build the
+      shipped artifact. Examples are a Containerfile and a build task. Write
+      `fail` only when no such command exists.
     - If a Verify covers a set of release items, follow section 8 of the
       conventions. Examples are signed artifacts, not-affected
       vulnerabilities and breaking changes. An empty set passes. The rule that
@@ -315,10 +321,10 @@ in `USS-SEC-013`.
     - If a Verify runs a published artifact, build it from the audited commit
       as the substitute. Name the substitute in the evidence.
     - If a Verify needs an earlier release, write `pass` until one exists.
-    - For each output that only a release makes and that a rule requires,
-      judge the release process at the audited commit. Examples are an SBOM,
-      signatures, provenance and a notices file. If the process makes the
-      output, write `pass`. If it does not, write `fail`.
+    - A rule can require an output that only a release makes. For such an
+      output, judge the release process at the audited commit. Examples are
+      an SBOM, signatures, provenance and a notices file. If the process
+      makes the output, write `pass`. If it does not, write `fail`.
 17. Save the results file after each area, so that a stopped audit can
     continue.
 18. Add each suppression in the checks of the project to `suppressions`, with
@@ -344,6 +350,8 @@ in `USS-SEC-013`.
 1. Compare the rule IDs in the results file with the IDs that
    `uss applicable .uss/record.yaml` lists. Give each rule that applies one
    result.
+   - Keep each result for a roadmap rule. Such a rule is one that
+     `uss applicable --roadmap .uss/record.yaml` lists.
 2. A rule that applies with no result counts as `unverified`. The exception
    is a MAY rule that the record declines: it counts as `declined`.
 3. Add the audit to `audits` in the record, with `date`, `results` and
@@ -353,7 +361,8 @@ in `USS-SEC-013`.
 5. Run `uss report .uss/audits/<date>.yaml`. It examines the results file. If
    it reports a problem, correct the results file. Run it again.
 6. `uss report` writes the report, then prints the compliance statement and
-   the scores. Do not edit the report.
+   the scores. If the record plans items, it also prints the roadmap line.
+   Do not edit the report.
 7. Commit the record, the results file and the report together. Show the
    statement, the scores and the roadmap line to the developer.
 
@@ -404,14 +413,14 @@ differences:
 
 1. If the project has a record and the scan agrees with every fact in it, ask
    nothing.
-2. To release from your computer, audit the commit to release. Commit the
-   record, the results file and the report.
-3. Run `uss release-check`. It examines the latest audit of each record. It
-   writes the reports to `uss-report.md`.
-4. Delete `uss-report.md` after you read it. Do not commit it.
-5. Put the release tag on the commit that holds the results.
-6. Make sure that the fact `publishes-releases` is true. `uss release-check`
+2. Make sure that the fact `publishes-releases` is true. `uss release-check`
    refuses a record that lists it in `planned`.
+3. To release from your computer, audit the commit to release. Commit the
+   record, the results file and the report.
+4. Run `uss release-check`. It examines the latest audit of each record. It
+   writes the reports to `uss-report.md`.
+5. Delete `uss-report.md` after you read it. Do not commit it.
+6. Put the release tag on the commit that holds the results.
 
 In CI, the workflow from `templates/ci/uss-release.yml` runs
 `uss release-check` when you push a release tag. It attaches the report to a

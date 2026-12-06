@@ -68,8 +68,9 @@ The options `--json` and `--full` cannot be used together. With both, `uss`
 exits with 2.
 
 With `--roadmap`, `uss` lists the rules that the planned items of the record
-bring in. It needs no results file. A record with no planned items gives no
-output. The three formats change in this way:
+bring in. It needs no results file. A record with no planned items lists no
+rule: the lines and `--full` formats print nothing, and `--json` prints `[]`.
+The three formats change in this way:
 
 - The lines have a fifth field, `ITEMS`. It lists the planned items that bring
   in the rule, joined by `, `. It reads `more than one planned item` when the
