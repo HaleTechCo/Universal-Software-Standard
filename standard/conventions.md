@@ -568,7 +568,10 @@ A Standard Deviation records an approved decision not to follow a rule.
   with `rule`, `document`, `approved-by`, `date` and, when set, `review-by`.
   `document` MUST name a file that exists.
 - A deviation MUST be for a MUST, MUST NOT, SHOULD or SHOULD NOT rule that
-  applies to the project. A MAY rule takes a decision instead.
+  applies to the project now or is on the roadmap (section 11, `planned`). A
+  MAY rule takes a decision instead.
+- A deviation for a roadmap rule does not count in compliance. It counts once
+  the rule applies now.
 - A record MUST NOT list two deviations for one rule.
 - `review-by` MUST NOT be earlier than `date`.
 
