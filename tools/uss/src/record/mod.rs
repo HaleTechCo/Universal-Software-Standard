@@ -85,6 +85,18 @@ pub struct AuditRef {
     pub report: String,
 }
 
+/// What a project has decided to build but has not built yet.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "kebab-case", default)]
+pub struct Planned {
+    /// Asked fact IDs that will become true.
+    pub facts: Vec<String>,
+    /// Stack entries that will be added.
+    pub stack: Stack,
+    /// MAY rule IDs that the project will adopt.
+    pub adopt: Vec<String>,
+}
+
 /// The inputs to compliance for one independently released unit.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
@@ -101,6 +113,9 @@ pub struct Record {
     /// Decisions on MAY rules, by rule ID.
     #[serde(default)]
     pub decisions: BTreeMap<String, Decision>,
+    /// What the project has decided to build but has not built yet.
+    #[serde(default)]
+    pub planned: Planned,
     /// Approved deviations.
     #[serde(default)]
     pub deviations: Vec<Deviation>,
@@ -275,6 +290,41 @@ mod tests {
                 "{want}: {err}"
             );
             assert!(err.problems.iter().all(|p| !p.contains('\n')), "{err}");
+        }
+    }
+
+    #[test]
+    fn parses_planned_block() {
+        let text = format!(
+            "{RECORD}planned: {{ facts: [has-ui], stack: {{ frameworks: [react] }}, adopt: [USS-EXT-001] }}\n"
+        );
+        let r = parse_record(&Embedded, ".uss/record.yaml", text.as_bytes()).unwrap();
+        assert_eq!(r.planned.facts, ["has-ui"]);
+        assert_eq!(r.planned.stack.frameworks, ["react"]);
+        assert_eq!(r.planned.adopt, ["USS-EXT-001"]);
+    }
+
+    #[test]
+    fn planned_defaults_to_empty() {
+        let a = parse_record(&Embedded, "r.yaml", RECORD.as_bytes()).unwrap();
+        assert_eq!(a.planned, Planned::default());
+        let text = format!("{RECORD}planned: {{}}\n");
+        let b = parse_record(&Embedded, "r.yaml", text.as_bytes()).unwrap();
+        assert_eq!(b.planned, Planned::default());
+    }
+
+    #[test]
+    fn planned_schema_errors() {
+        for planned in [
+            "{ bogus: [] }",
+            "{ facts: [has-ui, has-ui] }",
+            "{ adopt: [not-a-rule] }",
+        ] {
+            let err = record_err(&format!("{RECORD}planned: {planned}\n"));
+            assert!(
+                err.problems.iter().any(|p| p.contains("/planned")),
+                "{planned}: {err}"
+            );
         }
     }
 

@@ -4,8 +4,9 @@ use std::collections::BTreeSet;
 
 use crate::catalog::{Catalog, Diagnostic, FactSource, Level};
 use crate::evaluate::components::walk;
+use crate::evaluate::facts::planned_stack_facts;
 use crate::evaluate::project::{ProjectFiles, SubProject};
-use crate::evaluate::{applicable, resolve_facts};
+use crate::evaluate::{applicable, resolve_facts, resolve_planned_facts};
 use crate::record::Record;
 use crate::source::Source;
 
@@ -85,11 +86,18 @@ fn check_own(c: &Catalog, r: &Record, project: &dyn ProjectFiles, out: &mut Vec<
     }
 
     let facts = resolve_facts(c, r);
-    let applies = |id: &str| {
+    let planned = resolve_planned_facts(c, r);
+    let applies_now = |id: &str| {
         c.rule(id)
             .and_then(|rule| rule.active())
             .is_some_and(|a| a.applies.eval(&facts))
     };
+    let applies_planned = |id: &str| {
+        c.rule(id)
+            .and_then(|rule| rule.active())
+            .is_some_and(|a| a.applies.eval(&planned))
+    };
+    let applies = |id: &str| applies_now(id) || applies_planned(id);
     let level = |id: &str| c.rule(id).and_then(|rule| rule.active()).map(|a| a.level);
 
     for id in r.decisions.keys() {
@@ -101,6 +109,14 @@ fn check_own(c: &Catalog, r: &Record, project: &dyn ProjectFiles, out: &mut Vec<
             ));
         } else if !applies(id) {
             add(format!("decision for {id}, which does not apply"));
+        } else if r.decisions[id].adopt && !applies_now(id) {
+            add(format!(
+                "decision adopt: true for {id}, which applies only through planned items; list it in planned.adopt"
+            ));
+        } else if r.decisions[id].adopt {
+            for fact in adoption_requires(c, id).filter(|f| !facts.contains(*f)) {
+                add(format!("{id} is adopted, so fact \"{fact}\" must be true"));
+            }
         }
     }
     for rule in applicable(c, r) {
@@ -140,6 +156,8 @@ fn check_own(c: &Catalog, r: &Record, project: &dyn ProjectFiles, out: &mut Vec<
         }
     }
 
+    check_planned(c, r, &facts, &mut add);
+
     for a in &r.audits {
         if leaves_project(&a.results) {
             add(format!(
@@ -155,6 +173,61 @@ fn check_own(c: &Catalog, r: &Record, project: &dyn ProjectFiles, out: &mut Vec<
     }
 }
 
+/// The asked facts that adopting the MAY rule `id` makes true.
+fn adoption_requires<'a>(c: &'a Catalog, id: &str) -> impl Iterator<Item = &'a str> {
+    c.rule(id)
+        .and_then(|rule| rule.active())
+        .into_iter()
+        .flat_map(|a| a.adoption_requires.iter().map(String::as_str))
+}
+
+/// Checks the `planned` block of `r`. `now` is the set of true facts now.
+fn check_planned(c: &Catalog, r: &Record, now: &BTreeSet<String>, add: &mut dyn FnMut(String)) {
+    for id in &r.planned.facts {
+        match c.facts.get(id).map(|f| &f.source) {
+            None => add(format!("unknown planned fact \"{id}\"")),
+            Some(FactSource::EnabledBy(rule)) => add(format!(
+                "planned fact \"{id}\" is set by {rule}; list that rule in planned.adopt"
+            )),
+            Some(FactSource::Question(_)) if now.contains(id) => {
+                add(format!("planned fact \"{id}\" is already true"));
+            }
+            Some(FactSource::Question(_)) => {}
+        }
+    }
+    let have: BTreeSet<String> = planned_stack_facts(&r.stack).into_iter().collect();
+    for entry in planned_stack_facts(&r.planned.stack) {
+        if have.contains(&entry) {
+            add(format!(
+                "planned stack entry \"{entry}\" is already in the stack"
+            ));
+        }
+    }
+    let planned = resolve_planned_facts(c, r);
+    for id in &r.planned.adopt {
+        let active = c.rule(id).and_then(|rule| rule.active());
+        if c.rule(id).is_none() {
+            add(format!("planned adoption of unknown rule {id}"));
+        } else if let Some(l) = active.map(|a| a.level).filter(|l| *l != Level::May) {
+            add(format!(
+                "planned adoption of {id}, a {l} rule; only MAY rules are adopted"
+            ));
+        } else if r.decisions.contains_key(id) {
+            add(format!("{id} is both in planned.adopt and in decisions"));
+        } else if !active.is_some_and(|a| a.applies.eval(&planned)) {
+            add(format!("planned adoption of {id}, which does not apply"));
+        } else {
+            for fact in
+                adoption_requires(c, id).filter(|f| !now.contains(*f) && !planned.contains(*f))
+            {
+                add(format!(
+                    "{id} is planned for adoption, so fact \"{fact}\" must be true or planned"
+                ));
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -162,7 +235,7 @@ mod tests {
     use crate::evaluate::project::MemProject;
     use crate::record::parse_record;
     use crate::source::{Embedded, MemSource};
-    use crate::testfixture::standard;
+    use crate::testfixture::{roadmap_catalog, roadmap_standard, standard};
 
     const FACTS: &str = "facts: { has-ui: false, has-web-ui: false, uses-database: true }\n";
     const DECISIONS: &str = "decisions: { USS-EXT-001: { adopt: true } }\n";
@@ -372,6 +445,243 @@ mod tests {
         let body = "facts: { has-ui: false, has-web-ui: false, uses-database: false }\ndecisions: { USS-EXT-001: { adopt: true }, USS-SEC-005: { adopt: true } }\n";
         let got = messages(&c, &record(body), &project(&[]));
         assert_eq!(got, ["decision for USS-SEC-005, which does not apply"]);
+    }
+
+    const ASKED: &str = "has-ui: false, has-web-ui: false, uses-database: false, uses-sql: false";
+
+    fn roadmap_body(facts: &str, rest: &str) -> String {
+        format!(
+            "facts: {{ {facts} }}
+decisions: {{ USS-EXT-001: {{ adopt: false }} }}
+{rest}"
+        )
+    }
+
+    #[test]
+    fn check_planned_problems() {
+        let with_decision =
+            "facts: { has-ui: false, has-web-ui: false, uses-database: false, uses-sql: false }
+decisions: { USS-EXT-001: { adopt: true } }
+planned: { adopt: [USS-EXT-001] }
+";
+        let cases: Vec<(String, &str)> = vec![
+            (
+                roadmap_body(
+                    ASKED,
+                    "planned: { facts: [bogus] }
+",
+                ),
+                "unknown planned fact \"bogus\"",
+            ),
+            (
+                roadmap_body(
+                    ASKED,
+                    "planned: { facts: [has-plugin-interface] }
+",
+                ),
+                "planned fact \"has-plugin-interface\" is set by USS-EXT-001; list that rule in planned.adopt",
+            ),
+            (
+                roadmap_body(
+                    "has-ui: true, has-web-ui: false, uses-database: false, uses-sql: false",
+                    "planned: { facts: [has-ui] }
+",
+                ),
+                "planned fact \"has-ui\" is already true",
+            ),
+            (
+                roadmap_body(
+                    "has-ui: false, has-web-ui: true, uses-database: false, uses-sql: false",
+                    "planned: { facts: [has-ui] }
+",
+                ),
+                "planned fact \"has-ui\" is already true",
+            ),
+            (
+                roadmap_body(
+                    ASKED,
+                    "stack: { languages: [go] }
+planned: { stack: { languages: [go] } }
+",
+                ),
+                "planned stack entry \"lang.go\" is already in the stack",
+            ),
+            (
+                roadmap_body(
+                    ASKED,
+                    "planned: { adopt: [USS-ZZZ-001] }
+",
+                ),
+                "planned adoption of unknown rule USS-ZZZ-001",
+            ),
+            (
+                roadmap_body(
+                    ASKED,
+                    "planned: { adopt: [USS-SEC-001] }
+",
+                ),
+                "planned adoption of USS-SEC-001, a MUST rule; only MAY rules are adopted",
+            ),
+            (
+                with_decision.to_string(),
+                "USS-EXT-001 is both in planned.adopt and in decisions",
+            ),
+            (
+                roadmap_body(
+                    ASKED,
+                    "planned: { adopt: [USS-CMB-003] }
+",
+                ),
+                "planned adoption of USS-CMB-003, which does not apply",
+            ),
+            (
+                format!(
+                    "facts: {{ {ASKED} }}
+decisions: {{ USS-EXT-001: {{ adopt: false }}, USS-CMB-003: {{ adopt: true }} }}
+planned: {{ facts: [uses-database] }}
+"
+                ),
+                "decision adopt: true for USS-CMB-003, which applies only through planned items; list it in planned.adopt",
+            ),
+        ];
+        let c = roadmap_catalog();
+        for (body, want) in cases {
+            let got = messages(&c, &record(&body), &project(&[]));
+            assert_eq!(got, [want], "body: {body}");
+        }
+    }
+
+    #[test]
+    fn check_adoption_requires() {
+        let uses_db = "has-ui: false, has-web-ui: false, uses-database: true, uses-sql: false";
+        let cases: Vec<(String, Vec<&str>)> = vec![
+            (
+                format!(
+                    "facts: {{ {uses_db} }}
+decisions: {{ USS-EXT-001: {{ adopt: false }}, USS-CMB-003: {{ adopt: true }} }}
+"
+                ),
+                vec!["USS-CMB-003 is adopted, so fact \"has-web-ui\" must be true"],
+            ),
+            (
+                format!(
+                    "facts: {{ {uses_db} }}
+decisions: {{ USS-EXT-001: {{ adopt: false }} }}
+planned: {{ adopt: [USS-CMB-003] }}
+"
+                ),
+                vec![
+                    "USS-CMB-003 is planned for adoption, so fact \"has-web-ui\" must be true or planned",
+                ],
+            ),
+            (
+                format!(
+                    "facts: {{ {uses_db} }}
+decisions: {{ USS-EXT-001: {{ adopt: false }} }}
+planned: {{ facts: [has-web-ui], adopt: [USS-CMB-003] }}
+"
+                ),
+                vec![],
+            ),
+        ];
+        let c = roadmap_catalog();
+        for (body, want) in cases {
+            let got = messages(&c, &record(&body), &project(&[]));
+            assert_eq!(got, want, "body: {body}");
+        }
+    }
+
+    #[test]
+    fn check_adoption_requires_implied_planned_fact() {
+        let mut src = roadmap_standard();
+        let extra = "
+### USS-CMB-004: Offer a UI
+
+- **Level:** MAY
+- **Applies when:** uses-database
+- **Category:** Features
+- **Verify:** Check for a UI.
+- **References:** none
+- **Adoption requires:** has-ui
+
+A project MAY offer a UI.
+";
+        let file = src.0.get_mut("standard/core/combo.md").unwrap();
+        file.extend_from_slice(extra.as_bytes());
+        let c = load(&src).unwrap();
+        let uses_db = "has-ui: false, has-web-ui: false, uses-database: true, uses-sql: false";
+        let decisions =
+            "decisions: { USS-EXT-001: { adopt: false }, USS-CMB-003: { adopt: false } }";
+
+        // has-web-ui implies has-ui, so the planned has-web-ui plans has-ui.
+        let implied = format!(
+            "facts: {{ {uses_db} }}
+{decisions}
+planned: {{ facts: [has-web-ui], adopt: [USS-CMB-004] }}
+"
+        );
+        assert_eq!(
+            messages(&c, &record(&implied), &project(&[])),
+            Vec::<String>::new()
+        );
+
+        let missing = format!(
+            "facts: {{ {uses_db} }}
+{decisions}
+planned: {{ adopt: [USS-CMB-004] }}
+"
+        );
+        assert_eq!(
+            messages(&c, &record(&missing), &project(&[])),
+            ["USS-CMB-004 is planned for adoption, so fact \"has-ui\" must be true or planned"]
+        );
+    }
+
+    #[test]
+    fn check_roadmap_decisions_and_deviations_allowed() {
+        let c = roadmap_catalog();
+        let dev = DEVIATION;
+        let files = project(&[(DOC, "doc")]);
+
+        let decline = format!(
+            "facts: {{ {ASKED} }}
+decisions: {{ USS-EXT-001: {{ adopt: false }}, USS-CMB-003: {{ adopt: false }} }}
+planned: {{ facts: [uses-database] }}
+"
+        );
+        assert_eq!(
+            messages(&c, &record(&decline), &files),
+            Vec::<String>::new()
+        );
+
+        let planned = roadmap_body(
+            ASKED,
+            &format!(
+                "planned: {{ facts: [uses-database] }}
+{dev}"
+            ),
+        );
+        assert_eq!(
+            messages(&c, &record(&planned), &files),
+            Vec::<String>::new()
+        );
+
+        let none = roadmap_body(ASKED, dev);
+        assert_eq!(
+            messages(&c, &record(&none), &files),
+            ["deviation for USS-SEC-002, which does not apply"]
+        );
+
+        // The roadmap MAY rule USS-CMB-003 has no decision and no problem.
+        let undecided = roadmap_body(
+            ASKED,
+            "planned: { facts: [uses-database] }
+",
+        );
+        assert_eq!(
+            messages(&c, &record(&undecided), &files),
+            Vec::<String>::new()
+        );
     }
 
     #[test]

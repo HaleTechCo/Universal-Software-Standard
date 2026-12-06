@@ -4,6 +4,8 @@ A fact is a yes or no statement about a project. Rules use facts in their `Appli
 
 An agent infers each fact from the code. Then it confirms the answer with the developer.
 
+A fact is true when the software at the audited commit does it. This includes its build, its CI and its documents. A project can decide on something that the code does not show yet. The record lists such an item in its `planned` block, and the developer confirms each planned item. The facts about how the software is offered have a fixed reading, which their Definitions give.
+
 Some facts imply others. If a fact is yes, every fact it implies is also yes.
 
 ### has-ui
@@ -140,13 +142,13 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 ### ships-container-image
 
 - **Question:** Does it publish a container image?
-- **Definition:** Yes when it publishes an OCI container image.
+- **Definition:** Yes when it publishes an OCI container image. It is true once the repository holds a build of the image with a step that publishes it, even before the first release. A Containerfile, a Dockerfile and a ko, Jib or buildpacks configuration are such builds. If it publishes no image yet and the repository holds no such build, the fact is planned.
 - **Implies:** uses-container-images, publishes-releases
 
 ### deploys-to-kubernetes
 
 - **Question:** Does it ship Kubernetes manifests or Helm charts?
-- **Definition:** Yes when it ships Kubernetes manifests or Helm charts.
+- **Definition:** Yes when it ships Kubernetes manifests or Helm charts. It is true once the repository holds the chart or the manifests, even before the first release. If it ships none yet and the repository holds none, the fact is planned.
 - **Implies:** uses-container-images
 
 ### uses-container-images
@@ -156,8 +158,8 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 
 ### is-library
 
-- **Question:** Do others use it as a library or SDK?
-- **Definition:** Yes when other projects use it as a library or an SDK.
+- **Question:** Does it offer a library or SDK for other projects to use?
+- **Definition:** Yes when its code offers a public library or SDK API for other projects to use. The fact is true whether or not anyone uses it yet.
 
 ### is-developer-tool
 
@@ -167,13 +169,13 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 ### distributed-as-package
 
 - **Question:** Is it released as a package, a binary, a chart, or a plugin or extension of another tool?
-- **Definition:** Yes when it is released as something that people install or that another tool fetches or loads: a package in a registry (such as crates.io, npm, PyPI or Maven Central), a library module that others fetch, a binary, a Helm chart, or a plugin, extension or action for another tool (such as a Claude Code plugin, a VS Code extension or a GitHub Action). A container image alone does not count: `ships-container-image` covers it.
+- **Definition:** Yes when it is released as something that people install or that another tool fetches or loads: a package in a registry (such as crates.io, npm, PyPI or Maven Central), a library module that others fetch, a binary, a Helm chart, or a plugin, extension or action for another tool (such as a Claude Code plugin, a VS Code extension or a GitHub Action). A container image alone does not count: `ships-container-image` covers it. It is true once the repository holds a package or plugin manifest, or an install source, even before the first release. An install script and a Homebrew formula are examples of an install source. If it is not released this way yet and the repository holds none of these, the fact is planned.
 - **Implies:** publishes-releases
 
 ### publishes-releases
 
 - **Question:** Does it publish versioned releases?
-- **Definition:** Yes when the project publishes numbered versions of its software for others to install, run or build on, such as packages, binaries, container images, charts or tagged source releases. A service that only the project itself deploys does not count.
+- **Definition:** Yes when the project publishes numbered versions of its software for others to install, run or build on, such as packages, binaries, container images, charts or tagged source releases. A service that only the project itself deploys does not count. It is true once the repository holds a release process, as a CI workflow or as written steps, even before the first release. If it publishes no release yet and the repository holds no release process, the fact is planned.
 
 ### has-dependencies
 
@@ -226,17 +228,17 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 ### is-commercial
 
 - **Question:** Is any part of it sold?
-- **Definition:** Yes when any edition, tier, feature or licence of it is sold.
+- **Definition:** Yes when any edition, tier, feature or licence of it is sold. It is true once the repository holds the terms of sale, even before the first sale. If no part of it is sold yet and the repository holds no terms of sale, the fact is planned.
 
 ### is-foss
 
 - **Question:** Is it released under an OSI-approved licence?
-- **Definition:** Yes when it is released under a licence that the Open Source Initiative (OSI) has approved.
+- **Definition:** Yes when it is released under a licence that the Open Source Initiative (OSI) has approved. It is true once the repository holds a licence file for an OSI-approved licence, even before the first release. If it is not released under such a licence yet and the repository holds no such file, the fact is planned.
 
 ### sold-in-eu
 
 - **Question:** Is it placed on the EU market?
-- **Definition:** Yes when it is placed on the market of the European Union: made available as a product, such as installable software, firmware or a device, in the course of a commercial activity. A service that the project only runs for its users does not count.
+- **Definition:** Yes when it is placed on the market of the European Union: made available as a product, such as installable software, firmware or a device, in the course of a commercial activity. A service that the project only runs for its users does not count. It is true once the repository holds terms of sale that offer it in the EU, by naming the EU or by setting no territory limit, even before the first release. If it is not on the EU market yet and the repository holds no such terms, the fact is planned.
 - **Implies:** publishes-releases
 
 ### processes-eu-personal-data

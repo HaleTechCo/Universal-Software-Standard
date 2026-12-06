@@ -130,6 +130,7 @@ have this form, and the prefix in its ID MUST be the file's `Prefix`.
 | Verify | always | How an auditor determines pass or fail from the project's artifacts. |
 | References | always | The external standards, CWEs and specifications that the rule relies on, with their versions, or `none`. |
 | Enables | MAY rules only, when needed | The facts that become true when a project adopts the rule (section 5). |
+| Adoption requires | MAY rules only, when needed | The asked facts that adopting the rule makes true. `uss check` refuses an adoption whose facts are not true for Now, or a planned adoption whose facts are not true for Planned (section 5). |
 | Refines | module and profile rules only, when needed | The IDs of the core rules that this rule makes concrete for its technology. Each one MUST be a rule in an area file, and the rule MUST apply only where each of them applies. |
 | Status | retired rules | `Retired` (section 4). A rule without `Status` is active. |
 | Retired in | retired rules | The version of the standard that retired the rule. |
@@ -233,6 +234,9 @@ words joined by hyphens (`^[a-z0-9]+(-[a-z0-9]+)*$`).
   cycle.
 - When a fact is true, every fact that it implies is true too, whatever the
   record answers for that fact.
+- The `facts` of a record describe the software at the audited commit. Put
+  an item that is decided but not built in `planned` (section 11). The file
+  `applicability.md` tells how to read each fact.
 
 ### Stack identifiers
 
@@ -301,13 +305,45 @@ rule. For example, a MAY rule to provide a plugin interface can enable
 
 ### Resolving facts
 
-The true facts of a project are found in this order:
+`uss` resolves the facts in two views.
+
+**Now** finds the true facts in this order:
 
 1. The facts that the record answers `true`.
 2. The stack facts from the record's stack lists.
 3. Then, until nothing changes: each fact that a true fact implies, and each
    fact that an applicable MAY rule enables when the record adopts that rule
    (`adopt: true`).
+
+**Planned** uses the same steps. Its start adds these items from the
+`planned` block of the record:
+
+- each fact in `planned.facts`;
+- each stack entry in `planned.stack`;
+- each rule in `planned.adopt`, which counts as adopted.
+
+### Planned items and the roadmap
+
+The two views split the rules into two lists.
+
+- A rule applies now when its expression is true for Now. A rule in
+  `planned.adopt` does not apply now.
+- A rule is a roadmap rule when its expression is true for Planned and false
+  for Now. A rule in `planned.adopt` that is true for Planned is also a
+  roadmap rule.
+- A rule that is true for Now and false for Planned applies now.
+
+A planned item is one fact, one stack entry or one adopted rule. The group of
+an item holds each roadmap rule that passes one of these tests:
+
+1. Own rule: the item adopts the rule.
+2. Added alone: the rule applies for Now plus the item alone, and it
+   does not apply now.
+3. Needed: the rule applies for Planned, but not for Planned without the
+   item.
+
+A rule can be in the group of two items. List a roadmap rule that is in no
+group under "More than one planned item". The totals count each rule once.
 
 ## 6. Score categories
 
@@ -429,7 +465,7 @@ An audit gives each applicable rule exactly one outcome:
 | `deviation` | The rule is not met, and the record lists a Standard Deviation for it (section 9). | MUST, MUST NOT, SHOULD and SHOULD NOT rules |
 | `declined` | The project chose not to adopt the rule. | MAY rules that the record declines (`adopt: false`) |
 | `unverified` | The auditor could not decide; a human has to confirm. | any rule |
-| `not-applicable` | The rule does not apply to the project. | active rules that do not apply |
+| `not-applicable` | The rule does not apply to the project. | active rules that neither apply now nor are on the roadmap |
 
 - A `pass`, `fail` or `deviation` result MUST give evidence, such as a
   `file:line`, a configuration key or a CI job.
@@ -447,12 +483,13 @@ An audit gives each applicable rule exactly one outcome:
 - `not-applicable` is ignored: it is in no count and no score. On a rule that
   applies, it is an error.
 - A result for an unknown rule or a retired rule is an error. So is a result
-  other than `not-applicable` for a rule that does not apply.
+  other than `not-applicable` for a rule that neither applies now nor is on
+  the roadmap.
 
 ### Compliance
 
-Compliance answers "are all gaps justified?". It is pass or fail. A project is
-compliant when:
+Compliance answers "are all gaps justified?". It is pass or fail. It covers
+only the rules that apply now. A project is compliant when:
 
 - every applicable MUST and MUST NOT rule is `pass`;
 - every applicable SHOULD and SHOULD NOT rule is `pass` or `deviation`;
@@ -465,7 +502,8 @@ not affect compliance.
 
 ### Scores
 
-Scores answer "how much of the ideal is actually there?".
+Scores answer "how much of the ideal is actually there?". They cover only the
+rules that apply now.
 
 - The score of a category is floor(passed × 100 ÷ applicable): *applicable* is
   the number of applicable rules in the category, and *passed* is how many of
@@ -485,6 +523,24 @@ Scores answer "how much of the ideal is actually there?".
 A project is **as perfect as it can be** when it is compliant, with 100% in
 every category that has applicable rules. This means zero deviations and
 every applicable MAY rule adopted.
+
+### Roadmap
+
+A roadmap rule is a rule that planned items bring in (section 5). The audit
+may record a result for it. It does not have to. The roadmap status of the
+rule comes from that result and from the record:
+
+| Status | When |
+|---|---|
+| `done` | The result is `pass`. |
+| `to do` | The result is `fail` or `unverified`, or there is no result and no row below applies. |
+| `to decide` | The rule is a MAY rule with no decision, not in `planned.adopt`, with no result. |
+| `deviation` | The result is `deviation`, or the record lists a Standard Deviation for the rule with no result. |
+| `declined` | The result is `declined`, or the record declines the MAY rule with no result. |
+
+- A `not-applicable` result for a roadmap rule is an error.
+- A roadmap rule is in no compliance count and no score. A Standard Deviation
+  for a roadmap rule does not count until the rule applies now.
 
 ### Statements
 
@@ -519,6 +575,16 @@ Safety 100%, Reliability 94%, Efficiency 88%, Maintainability 97%, Contributabil
 Not compliant with USS 1.0.0 as of 2026-11-21: 1 documented MUST deviation, 2 unverified rules.
 ```
 
+When the record has planned items, a roadmap line follows the score line. It
+reads `Roadmap: <N> rules for <K> planned items`, then `: ` and each count
+that is not zero, in this order: `done`, `to do`, `to decide`, `deviations`,
+`declined`. It ends with `.`. When a count is 1, the word is singular, such as
+`1 rule` or `1 deviation`. For example:
+
+```text
+Roadmap: 41 rules for 5 planned items: 9 done, 30 to do, 2 to decide.
+```
+
 ## 9. Standard Deviations
 
 A Standard Deviation records an approved decision not to follow a rule.
@@ -533,7 +599,10 @@ A Standard Deviation records an approved decision not to follow a rule.
   with `rule`, `document`, `approved-by`, `date` and, when set, `review-by`.
   `document` MUST name a file that exists.
 - A deviation MUST be for a MUST, MUST NOT, SHOULD or SHOULD NOT rule that
-  applies to the project. A MAY rule takes a decision instead.
+  applies to the project now or is on the roadmap (section 11, `planned`). A
+  MAY rule takes a decision instead.
+- A deviation for a roadmap rule does not count in compliance. It counts once
+  the rule applies now.
 - A record MUST NOT list two deviations for one rule.
 - `review-by` MUST NOT be earlier than `date`.
 
@@ -595,6 +664,7 @@ does not match the schema, including one with an unknown key. Start from
 | `stack` | when needed | `languages`, `frameworks`, `platforms` and `tools`: lists of stack identifiers (section 5), each without duplicates. |
 | `facts` | always | `<fact-id>: true` or `<fact-id>: false` for each asked fact (section 5). |
 | `decisions` | when needed | `<rule-id>: { adopt: true }` or `<rule-id>: { adopt: false }` for each applicable MAY rule. |
+| `planned` | when needed | `facts`, `stack` and `adopt`: what the project will build but has not built (section 5). |
 | `deviations` | when needed | One entry for each Standard Deviation (section 9). |
 | `audits` | when needed | One entry for each audit: `date`, `results` (the results file) and `report` (the report file). |
 | `components` | when needed | The directories of child components (see "Components"). |
@@ -602,7 +672,14 @@ does not match the schema, including one with an unknown key. Start from
 - The record MUST answer every fact that has a `Question`. It MUST NOT answer
   an unknown fact or a fact that a rule enables.
 - The record MUST have a decision for every applicable MAY rule, and MUST NOT
-  have a decision for any other rule.
+  have a decision for any other rule. A decision is allowed for a rule that
+  applies now or on the roadmap.
+- `planned.facts` MUST hold only asked facts that are not true now.
+- `planned.stack` MUST NOT repeat an entry of `stack`.
+- `planned.adopt` MUST hold only MAY rules that apply for Planned (section 5).
+- A rule in `planned.adopt` MUST NOT have an entry in `decisions`.
+- A decision MUST NOT be `adopt: true` for a rule that applies only through
+  planned items. List such a rule in `planned.adopt`.
 - The results file of each audit MUST exist.
 - Dates have the form `YYYY-MM-DD`.
 - A path in the record is relative to the project root: the directory that

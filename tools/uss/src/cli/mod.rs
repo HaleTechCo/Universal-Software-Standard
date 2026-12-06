@@ -7,7 +7,8 @@ use clap::{Parser, Subcommand};
 
 use crate::catalog::{Catalog, ExportRule, Rule, load, load_registry, rule_markdown};
 use crate::evaluate::{
-    applicable, check_record, evaluate, leaves_project, normalise, version_mismatch, walk,
+    applicable, check_record, evaluate, leaves_project, normalise, resolve_facts,
+    resolve_planned_facts, roadmap, version_mismatch, walk,
 };
 use crate::record::{Record, Results, parse_results};
 use crate::release::only_uss_changes;
@@ -54,6 +55,9 @@ enum Command {
         /// Print the full text of each rule instead of one line.
         #[arg(long, conflicts_with = "json")]
         full: bool,
+        /// List the roadmap rules of the planned items instead.
+        #[arg(long)]
+        roadmap: bool,
         /// The project record (`.uss/record.yaml`).
         record: PathBuf,
     },
@@ -255,6 +259,7 @@ fn run_applicable(
     src: &dyn Source,
     record_path: &Path,
     format: ApplicableFormat,
+    roadmap_only: bool,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
@@ -263,9 +268,25 @@ fn run_applicable(
         Err(code) => return code,
     };
     let json = format == ApplicableFormat::Json;
-    if format == ApplicableFormat::Full {
-        let texts: Vec<String> = applicable(&catalog, &record)
+    // Each rule with the names of the planned items that bring it in; `None` off the roadmap.
+    let listed: Vec<(&Rule, Option<Vec<String>>)> = if roadmap_only {
+        roadmap(&catalog, &record)
             .into_iter()
+            .map(|x| {
+                let names = x.items.iter().map(ToString::to_string).collect();
+                (x.rule, Some(names))
+            })
+            .collect()
+    } else {
+        applicable(&catalog, &record)
+            .into_iter()
+            .map(|rule| (rule, None))
+            .collect()
+    };
+    if format == ApplicableFormat::Full {
+        let texts: Vec<String> = listed
+            .iter()
+            .map(|(rule, _)| *rule)
             .filter_map(|rule| rule_markdown(&ExportRule::from(rule)))
             .collect();
         let written = texts
@@ -274,30 +295,47 @@ fn run_applicable(
             .try_for_each(|(i, text)| writeln!(out, "{}{text}", if i == 0 { "" } else { "\n" }));
         return written.map_or(EXIT_USAGE, |()| 0);
     }
-    let rows: Vec<(&Rule, String, &str)> = applicable(&catalog, &record)
+    let rows: Vec<(&Rule, String, &str, Option<Vec<String>>)> = listed
         .into_iter()
-        .filter_map(|rule| {
+        .filter_map(|(rule, items)| {
             rule.active()
-                .map(|a| (rule, a.level.to_string(), a.category.as_str()))
+                .map(|a| (rule, a.level.to_string(), a.category.as_str(), items))
         })
         .collect();
     let written = if json {
         let items: Vec<serde_json::Value> = rows
             .iter()
-            .map(|(rule, level, category)| {
-                serde_json::json!({
+            .map(|(rule, level, category, items)| {
+                let mut object = serde_json::json!({
                     "id": rule.id,
                     "title": rule.title,
                     "level": level,
                     "category": category,
                     "file": rule.file,
-                })
+                });
+                if let Some(names) = items {
+                    object["planned-by"] = serde_json::json!(names);
+                }
+                object
             })
             .collect();
         writeln!(out, "{}", serde_json::Value::Array(items))
     } else {
-        rows.iter().try_for_each(|(rule, level, category)| {
-            writeln!(out, "{}\t{level}\t{category}\t{}", rule.id, rule.title)
+        rows.iter().try_for_each(|(rule, level, category, items)| {
+            let tail = items.as_ref().map_or_else(String::new, |names| {
+                // No planned item means that more than one item brings the rule in.
+                let joined = if names.is_empty() {
+                    "more than one planned item".to_string()
+                } else {
+                    names.join(", ")
+                };
+                format!("\t{joined}")
+            });
+            writeln!(
+                out,
+                "{}\t{level}\t{category}\t{}{tail}",
+                rule.id, rule.title
+            )
         })
     };
     if written.is_err() {
@@ -404,7 +442,12 @@ fn run_report(
         return 1;
     }
     let written = writeln!(out, "{}", evaluation.statement())
-        .and_then(|()| writeln!(out, "{}", evaluation.score_line()));
+        .and_then(|()| writeln!(out, "{}", evaluation.score_line()))
+        .and_then(|()| {
+            evaluation
+                .roadmap_line()
+                .map_or(Ok(()), |line| writeln!(out, "{line}"))
+        });
     written.map_or(EXIT_USAGE, |()| 0)
 }
 
@@ -526,6 +569,14 @@ fn run_release_check(
         } else {
             repo.join(&found.dir).join(".uss").join("record.yaml")
         };
+        if resolve_planned_facts(&catalog, &found.record).contains("publishes-releases")
+            && !resolve_facts(&catalog, &found.record).contains("publishes-releases")
+        {
+            problems.push(format!(
+                "{}: publishes-releases is planned; a release publishes, so answer it true and remove it from planned",
+                shown(&path)
+            ));
+        }
         match audit_record(src, &catalog, &repo, &path, &found.record, &mut problems) {
             Ok(Some(a)) => audited.push(a),
             Ok(None) => {}
@@ -565,13 +616,18 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
             match cli.command {
                 Command::Version => run_version(src.as_ref(), out, err),
                 Command::Lint => run_lint(src.as_ref(), out),
-                Command::Applicable { json, full, record } => {
+                Command::Applicable {
+                    json,
+                    full,
+                    roadmap,
+                    record,
+                } => {
                     let format = match (json, full) {
                         (true, _) => ApplicableFormat::Json,
                         (_, true) => ApplicableFormat::Full,
                         _ => ApplicableFormat::Lines,
                     };
-                    run_applicable(src.as_ref(), &record, format, out, err)
+                    run_applicable(src.as_ref(), &record, format, roadmap, out, err)
                 }
                 Command::Show { path } => run_show(src.as_ref(), path.as_deref(), out, err),
                 Command::Export { json } => run_export(src.as_ref(), json, out, err),
@@ -1485,6 +1541,35 @@ mod tests {
     }
 
     #[test]
+    fn release_check_refuses_planned_releases() {
+        let Some(repo) = new_repo() else { return };
+        let template =
+            String::from_utf8(Embedded.read("templates/record.yaml").unwrap().into_owned())
+                .unwrap();
+        let planned = template.replace("  facts: []\n", "  facts: [publishes-releases]\n");
+        assert_ne!(planned, template);
+        write_file(repo.path(), ".uss/record.yaml", &planned);
+        commit_all(repo.path(), "first");
+        let record = repo.path().join(".uss/record.yaml");
+        let out_file = repo.path().join("uss-report.md");
+        let (code, out, err) = run_capture(&[
+            "release-check",
+            "--record",
+            record.to_str().unwrap(),
+            "--out",
+            out_file.to_str().unwrap(),
+        ]);
+        assert_eq!(code, 1, "stdout: {out} stderr: {err}");
+        assert!(
+            out.contains(
+                "record.yaml: publishes-releases is planned; a release publishes, so answer it true and remove it from planned\n"
+            ),
+            "stdout: {out}"
+        );
+        assert!(!out_file.exists());
+    }
+
+    #[test]
     fn release_check_require_compliant() {
         let Some(repo) = new_repo() else { return };
         let std_root = fixture_root();
@@ -2006,5 +2091,88 @@ mod tests {
                 .collect();
             assert!(!named.is_empty(), "{name} names no heading of AGENTS.md");
         }
+    }
+
+    /// Writes a record that answers `has-web-ui: false` and plans it.
+    fn write_roadmap_record(dir: &Path, planned: &str) -> String {
+        let path = dir.join("road.yaml");
+        let text = format!(
+            concat!(
+                "standard: {{ version: 0.1.0 }}
+",
+                "project: {{ name: p }}
+",
+                "facts: {{ has-web-ui: false }}
+",
+                "{}",
+            ),
+            planned
+        );
+        std::fs::write(&path, text).unwrap();
+        path.to_str().unwrap().to_string()
+    }
+
+    #[test]
+    fn run_applicable_roadmap_formats() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let rec = write_roadmap_record(
+            dir.path(),
+            "planned: { facts: [has-web-ui] }
+",
+        );
+        let (code, out, err) = run_capture(&["applicable", "--roadmap", &rec]);
+        assert_eq!(code, 0, "stderr: {err}");
+        assert_ne!(out, "");
+        for line in out.lines() {
+            let fields: Vec<&str> = line.split('\t').collect();
+            assert_eq!(fields.len(), 5, "{line}");
+            assert_eq!(fields[4], "has-web-ui", "{line}");
+        }
+        let (code, out, err) = run_capture(&["applicable", "--roadmap", "--json", &rec]);
+        assert_eq!(code, 0, "stderr: {err}");
+        let v: serde_json::Value = serde_json::from_str(&out).unwrap();
+        let arr = v.as_array().unwrap();
+        assert_ne!(arr.len(), 0);
+        assert!(
+            arr.iter()
+                .all(|o| o["planned-by"] == serde_json::json!(["has-web-ui"]))
+        );
+        let (code, out, err) = run_capture(&["applicable", "--roadmap", "--full", &rec]);
+        assert_eq!(code, 0, "stderr: {err}");
+        assert!(out.contains("### USS-"), "{out}");
+    }
+
+    #[test]
+    fn run_applicable_roadmap_empty() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let rec = write_roadmap_record(dir.path(), "");
+        let (code, out, err) = run_capture(&["applicable", "--roadmap", &rec]);
+        assert_eq!(code, 0, "stderr: {err}");
+        assert_eq!(out, "");
+    }
+
+    #[test]
+    fn run_report_prints_roadmap_line() {
+        let std_root = fixture_root();
+        let std_arg = std_root.path().to_str().unwrap();
+        let proj = tempfile::TempDir::new().unwrap();
+        let rec = write_project(proj.path(), "docs/d.md", &["docs/d.md"]);
+        let mut text = std::fs::read_to_string(&rec).unwrap();
+        text.push_str(
+            "planned: { facts: [has-ui] }
+",
+        );
+        std::fs::write(&rec, text).unwrap();
+        let res = write_results(proj.path(), GOOD_RESULTS);
+        let (code, out, err) =
+            run_capture(&["--standard-root", std_arg, "report", "--record", &rec, &res]);
+        assert_eq!(
+            code, 0,
+            "stderr: {err}
+stdout: {out}"
+        );
+        let lines: Vec<&str> = out.lines().collect();
+        assert_eq!(lines.len(), 3, "{out}");
+        assert!(lines[2].starts_with("Roadmap: "), "{out}");
     }
 }

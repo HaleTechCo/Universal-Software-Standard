@@ -37,13 +37,14 @@ const FORBIDDEN: [&str; 6] = [
 const HEADER: [&str; 3] = ["Prefix", "Kind", "Applies when"];
 
 /// The fields a rule section may have.
-const ALLOWED: [&str; 10] = [
+const ALLOWED: [&str; 11] = [
     "Level",
     "Applies when",
     "Category",
     "Verify",
     "References",
     "Enables",
+    "Adoption requires",
     "Refines",
     "Status",
     "Retired in",
@@ -120,6 +121,8 @@ pub struct Active {
     pub references: String,
     /// IDs of the facts a `MAY` rule enables.
     pub enables: Vec<String>,
+    /// IDs of the asked facts that adopting a `MAY` rule makes true.
+    pub adoption_requires: Vec<String>,
     /// IDs of the rules a module rule refines.
     pub refines: Vec<String>,
     /// The rule text after the field block.
@@ -357,6 +360,15 @@ pub(crate) fn parse_rule(
             "\"Enables\" is only allowed on a MAY rule".to_string(),
         ));
     }
+    let adoption_requires = s.fields.get("Adoption requires");
+    if let Some(f) = adoption_requires
+        && level != Level::May
+    {
+        diags.push(at(
+            f.line,
+            "\"Adoption requires\" is only allowed on a MAY rule".to_string(),
+        ));
+    }
     let refines = s.fields.get("Refines");
     if let Some(f) = refines
         && kind == FileKind::Area
@@ -376,6 +388,7 @@ pub(crate) fn parse_rule(
         verify: get("Verify").unwrap_or_default(),
         references: get("References").unwrap_or_default(),
         enables: enables.map_or_else(Vec::new, |f| list(&f.value)),
+        adoption_requires: adoption_requires.map_or_else(Vec::new, |f| list(&f.value)),
         refines: refines.map_or_else(Vec::new, |f| list(&f.value)),
         body: s.body.clone(),
     })))
@@ -602,6 +615,18 @@ mod tests {
             (
                 rule("area", &format!("{FIELDS}- **Enables:** has-ui\n"), ok),
                 "\"Enables\" is only allowed on a MAY rule",
+            ),
+            (
+                rule(
+                    "area",
+                    &format!(
+                        "{}- **Adoption requires:** has-ui
+",
+                        FIELDS.replace("MUST", "SHOULD")
+                    ),
+                    "It SHOULD hold.",
+                ),
+                "\"Adoption requires\" is only allowed on a MAY rule",
             ),
             (
                 rule(

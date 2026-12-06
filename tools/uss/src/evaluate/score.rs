@@ -1,11 +1,12 @@
 //! Compliance status and category scores.
 
 use std::collections::BTreeSet;
+use std::fmt;
 
 use crate::catalog::{Catalog, Diagnostic, Level, Rule};
 use crate::record::{Deviation, Outcome, Record, Results, Suppression};
 
-use super::applicable;
+use super::{PlannedItem, RoadmapRule, applicable, planned_items, roadmap};
 
 /// The outcome of one applicable rule.
 #[derive(Debug, Clone)]
@@ -48,6 +49,90 @@ pub struct Score {
     pub percent: Option<u32>,
 }
 
+/// The status of a roadmap rule.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RoadmapStatus {
+    /// The audit passed the rule.
+    Done,
+    /// The rule failed, is unverified, or has no result and no other status.
+    ToDo,
+    /// A `MAY` rule with no decision.
+    ToDecide,
+    /// The audit says `deviation`, or the record lists a Standard Deviation
+    /// and the rule has no result.
+    Deviation,
+    /// The record declines the `MAY` rule.
+    Declined,
+}
+
+impl fmt::Display for RoadmapStatus {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Done => "done",
+            Self::ToDo => "to do",
+            Self::ToDecide => "to decide",
+            Self::Deviation => "deviation",
+            Self::Declined => "declined",
+        })
+    }
+}
+
+/// The outcome of one roadmap rule.
+#[derive(Debug, Clone)]
+pub struct RoadmapOutcome<'c> {
+    /// The rule.
+    pub rule: &'c Rule,
+    /// The planned items that bring it in. Empty means "More than one
+    /// planned item".
+    pub items: Vec<PlannedItem>,
+    /// Its status.
+    pub status: RoadmapStatus,
+    /// The evidence recorded for it, or empty.
+    pub evidence: String,
+}
+
+/// How many roadmap rules have each status.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct RoadmapCounts {
+    /// Rules that are done.
+    pub done: usize,
+    /// Rules to do.
+    pub to_do: usize,
+    /// Rules to decide.
+    pub to_decide: usize,
+    /// Rules with a Standard Deviation.
+    pub deviations: usize,
+    /// Rules declined.
+    pub declined: usize,
+}
+
+/// Writes the roadmap line for `rules` rules, `items` planned items and
+/// `counts`.
+#[must_use]
+pub fn roadmap_sentence(rules: usize, items: usize, counts: &RoadmapCounts) -> String {
+    let parts: Vec<String> = [
+        (counts.done, "done", "done"),
+        (counts.to_do, "to do", "to do"),
+        (counts.to_decide, "to decide", "to decide"),
+        (counts.deviations, "deviation", "deviations"),
+        (counts.declined, "declined", "declined"),
+    ]
+    .into_iter()
+    .filter(|(n, _, _)| *n > 0)
+    .map(|(n, one, many)| count(n, one, many))
+    .collect();
+    let head = format!(
+        "Roadmap: {} for {}",
+        count(rules, "rule", "rules"),
+        count(items, "planned item", "planned items")
+    );
+    if parts.is_empty() {
+        format!("{head}.")
+    } else {
+        format!("{head}: {}.", parts.join(", "))
+    }
+}
+
 /// The result of evaluating a project against the catalog.
 #[derive(Debug, Clone)]
 pub struct Evaluation<'c> {
@@ -73,6 +158,10 @@ pub struct Evaluation<'c> {
     /// `platform.<id>`, `tool.<id>`) that no module file's `Applies when`
     /// names, sorted.
     pub uncovered_stack: Vec<String>,
+    /// One outcome per roadmap rule, sorted by ID.
+    pub roadmap: Vec<RoadmapOutcome<'c>>,
+    /// The planned items of the record.
+    pub planned_items: Vec<PlannedItem>,
 }
 
 /// Returns the stack facts of `r` that no module of `c` names, sorted.
@@ -112,7 +201,14 @@ pub fn evaluate<'c>(
     res: &Results,
 ) -> Result<Evaluation<'c>, Vec<Diagnostic>> {
     let rules = applicable(c, r);
-    let diags = consistency(c, r, res, &rules);
+    let road = roadmap(c, r);
+    let applies: BTreeSet<&str> = rules
+        .iter()
+        .copied()
+        .chain(road.iter().map(|x| x.rule))
+        .map(|rule| rule.id.as_str())
+        .collect();
+    let diags = consistency(c, r, res, &applies);
     if !diags.is_empty() {
         return Err(diags);
     }
@@ -173,8 +269,32 @@ pub fn evaluate<'c>(
         && status.unverified == 0
         && status.missing_decisions == 0;
 
-    let scores = c
-        .registry
+    let scores = scores(c, &outcomes);
+
+    let roadmap_outcomes = road
+        .into_iter()
+        .map(|x| roadmap_outcome(r, res, x))
+        .collect();
+
+    Ok(Evaluation {
+        version: res.standard.version.clone(),
+        date: res.date.clone(),
+        commit: res.commit.clone(),
+        auditor: res.auditor.clone(),
+        status,
+        scores,
+        rules: outcomes,
+        suppressions: res.suppressions.clone(),
+        deviations: r.deviations.clone(),
+        uncovered_stack: uncovered_stack(c, r),
+        roadmap: roadmap_outcomes,
+        planned_items: planned_items(r),
+    })
+}
+
+/// Computes one score per registry category from the outcomes.
+fn scores(c: &Catalog, outcomes: &[RuleOutcome<'_>]) -> Vec<Score> {
+    c.registry
         .categories
         .iter()
         .map(|cat| {
@@ -195,24 +315,42 @@ pub fn evaluate<'c>(
                 percent,
             }
         })
-        .collect();
+        .collect()
+}
 
-    Ok(Evaluation {
-        version: res.standard.version.clone(),
-        date: res.date.clone(),
-        commit: res.commit.clone(),
-        auditor: res.auditor.clone(),
+/// Gives the status of one roadmap rule from the record and the results.
+fn roadmap_outcome<'c>(r: &Record, res: &Results, x: RoadmapRule<'c>) -> RoadmapOutcome<'c> {
+    let entry = res.results.get(&x.rule.id);
+    let may = x.rule.active().is_some_and(|a| a.level == Level::May);
+    let decision = r.decisions.get(&x.rule.id).map(|d| d.adopt);
+    let status = match entry.map(|e| e.result) {
+        Some(Outcome::Pass) => RoadmapStatus::Done,
+        Some(Outcome::Deviation) => RoadmapStatus::Deviation,
+        Some(Outcome::Declined) => RoadmapStatus::Declined,
+        None if r.deviations.iter().any(|d| d.rule == x.rule.id) => RoadmapStatus::Deviation,
+        None if may && decision == Some(false) => RoadmapStatus::Declined,
+        None if may && decision.is_none() && !r.planned.adopt.contains(&x.rule.id) => {
+            RoadmapStatus::ToDecide
+        }
+        _ => RoadmapStatus::ToDo,
+    };
+    RoadmapOutcome {
+        rule: x.rule,
+        items: x.items,
         status,
-        scores,
-        rules: outcomes,
-        suppressions: res.suppressions.clone(),
-        deviations: r.deviations.clone(),
-        uncovered_stack: uncovered_stack(c, r),
-    })
+        evidence: entry.map_or_else(String::new, |e| e.evidence.clone()),
+    }
 }
 
 /// Checks the results against the record and the catalog.
-fn consistency(c: &Catalog, r: &Record, res: &Results, rules: &[&Rule]) -> Vec<Diagnostic> {
+///
+/// `applies` holds the IDs of the rules that apply now or are on the roadmap.
+fn consistency(
+    c: &Catalog,
+    r: &Record,
+    res: &Results,
+    applies: &BTreeSet<&str>,
+) -> Vec<Diagnostic> {
     let mut diags = Vec::new();
     let mut add = |message: String| {
         diags.push(Diagnostic {
@@ -227,7 +365,6 @@ fn consistency(c: &Catalog, r: &Record, res: &Results, rules: &[&Rule]) -> Vec<D
             res.standard.version, r.standard.version
         ));
     }
-    let applies: BTreeSet<&str> = rules.iter().map(|rule| rule.id.as_str()).collect();
     for (id, entry) in &res.results {
         let Some(rule) = c.rule(id) else {
             add(format!("{id}: unknown rule"));
@@ -327,12 +464,35 @@ impl Evaluation<'_> {
             .collect();
         format!("{}.", parts.join(", "))
     }
+
+    /// The roadmap line, `None` when the record has no planned items.
+    #[must_use]
+    pub fn roadmap_line(&self) -> Option<String> {
+        if self.planned_items.is_empty() {
+            return None;
+        }
+        let mut counts = RoadmapCounts::default();
+        for o in &self.roadmap {
+            match o.status {
+                RoadmapStatus::Done => counts.done += 1,
+                RoadmapStatus::ToDo => counts.to_do += 1,
+                RoadmapStatus::ToDecide => counts.to_decide += 1,
+                RoadmapStatus::Deviation => counts.deviations += 1,
+                RoadmapStatus::Declined => counts.declined += 1,
+            }
+        }
+        Some(roadmap_sentence(
+            self.roadmap.len(),
+            self.planned_items.len(),
+            &counts,
+        ))
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::testfixture::{DEVIATION, catalog, record, results};
+    use crate::testfixture::{DEVIATION, catalog, record, results, roadmap_catalog};
 
     const DECLINE_EXT: &str = "decisions: { USS-EXT-001: { adopt: false } }\n";
     const ADOPT_EXT: &str = "decisions: { USS-EXT-001: { adopt: true } }\n";
@@ -556,5 +716,208 @@ mod tests {
         let diags = evaluate(&c, &r, &res).unwrap_err();
         assert_eq!(diags.len(), 3);
         assert!(diags[0].message.contains("0.2.0") && diags[0].message.contains("0.1.0"));
+    }
+
+    fn rec_planned(extra: &str) -> Record {
+        record(&format!(
+            "facts: {{}}
+{extra}"
+        ))
+    }
+
+    fn rstatus(e: &Evaluation<'_>, id: &str) -> RoadmapStatus {
+        e.roadmap.iter().find(|o| o.rule.id == id).unwrap().status
+    }
+
+    #[test]
+    fn roadmap_sentence_forms() {
+        let rc = |done, to_do, to_decide, deviations, declined| RoadmapCounts {
+            done,
+            to_do,
+            to_decide,
+            deviations,
+            declined,
+        };
+        let cases = [
+            (
+                41,
+                5,
+                rc(9, 30, 2, 0, 0),
+                "Roadmap: 41 rules for 5 planned items: 9 done, 30 to do, 2 to decide.",
+            ),
+            (
+                1,
+                1,
+                rc(0, 1, 0, 0, 0),
+                "Roadmap: 1 rule for 1 planned item: 1 to do.",
+            ),
+            (
+                0,
+                1,
+                RoadmapCounts::default(),
+                "Roadmap: 0 rules for 1 planned item.",
+            ),
+            (
+                3,
+                2,
+                rc(0, 0, 0, 1, 2),
+                "Roadmap: 3 rules for 2 planned items: 1 deviation, 2 declined.",
+            ),
+            (
+                4,
+                2,
+                rc(0, 0, 0, 2, 0),
+                "Roadmap: 4 rules for 2 planned items: 2 deviations.",
+            ),
+        ];
+        for (rules, items, counts, want) in cases {
+            assert_eq!(roadmap_sentence(rules, items, &counts), want);
+        }
+    }
+
+    #[test]
+    fn roadmap_statuses() {
+        let c = roadmap_catalog();
+        let r = rec_planned(
+            "planned: { facts: [has-ui, uses-database] }
+decisions: { USS-EXT-001: { adopt: false } }
+",
+        );
+        let res = results(&[
+            ("USS-SEC-003", Outcome::Pass),
+            ("USS-SEC-002", Outcome::Fail),
+            ("USS-SEC-001", Outcome::Pass),
+        ]);
+        let e = evaluate(&c, &r, &res).unwrap();
+        assert_eq!(rstatus(&e, "USS-SEC-003"), RoadmapStatus::Done);
+        assert_eq!(rstatus(&e, "USS-SEC-002"), RoadmapStatus::ToDo);
+        assert_eq!(rstatus(&e, "USS-CMB-001"), RoadmapStatus::ToDo);
+        assert_eq!(rstatus(&e, "USS-CMB-003"), RoadmapStatus::ToDecide);
+        let ids: Vec<&str> = e.rules.iter().map(|o| o.rule.id.as_str()).collect();
+        assert_eq!(ids, ["USS-CMB-002", "USS-EXT-001", "USS-SEC-001"]);
+        assert_eq!(e.status.missing_decisions, 0);
+        assert_eq!(e.planned_items.len(), 2);
+        assert_eq!(
+            e.roadmap_line().unwrap(),
+            "Roadmap: 4 rules for 2 planned items: 1 done, 2 to do, 1 to decide."
+        );
+    }
+
+    #[test]
+    fn roadmap_other_statuses() {
+        let c = roadmap_catalog();
+        let r = rec_planned(
+            "planned: { facts: [uses-database] }
+decisions: { USS-CMB-003: { adopt: false } }
+",
+        );
+        let e = evaluate(&c, &r, &results(&[("USS-SEC-002", Outcome::Unverified)])).unwrap();
+        assert_eq!(rstatus(&e, "USS-SEC-002"), RoadmapStatus::ToDo);
+        assert_eq!(rstatus(&e, "USS-CMB-003"), RoadmapStatus::Declined);
+        let res = results(&[("USS-CMB-003", Outcome::Declined)]);
+        let e = evaluate(&c, &r, &res).unwrap();
+        assert_eq!(rstatus(&e, "USS-CMB-003"), RoadmapStatus::Declined);
+    }
+
+    #[test]
+    fn roadmap_deviation_is_not_a_current_deviation() {
+        let c = roadmap_catalog();
+        let dev = "deviations:
+  - { rule: USS-SEC-002, document: d.md, approved-by: a, date: 2026-11-01 }
+";
+        let r = rec_planned(&format!(
+            "planned: {{ facts: [uses-database] }}
+decisions: {{ USS-EXT-001: {{ adopt: false }} }}
+{dev}"
+        ));
+        let res = results(&[
+            ("USS-SEC-001", Outcome::Pass),
+            ("USS-SEC-002", Outcome::Deviation),
+        ]);
+        let e = evaluate(&c, &r, &res).unwrap();
+        assert_eq!(rstatus(&e, "USS-SEC-002"), RoadmapStatus::Deviation);
+        assert_eq!(e.status.must_deviations, 0);
+        assert_eq!(e.status.should_failures, 0);
+        assert!(e.rules.iter().all(|o| o.rule.id != "USS-SEC-002"));
+    }
+
+    #[test]
+    fn roadmap_deviation_without_result_is_deviation() {
+        let c = roadmap_catalog();
+        let r = rec_planned(
+            "planned: { facts: [uses-database] }
+decisions: { USS-EXT-001: { adopt: false } }
+deviations:
+  - { rule: USS-SEC-002, document: d.md, approved-by: a, date: 2026-11-01 }
+",
+        );
+        let e = evaluate(&c, &r, &results(&[("USS-SEC-001", Outcome::Pass)])).unwrap();
+        assert_eq!(rstatus(&e, "USS-SEC-002"), RoadmapStatus::Deviation);
+        assert_eq!(
+            e.roadmap_line().unwrap(),
+            "Roadmap: 2 rules for 1 planned item: 1 to decide, 1 deviation."
+        );
+    }
+
+    #[test]
+    fn planned_adoption_counts_as_decision() {
+        let c = roadmap_catalog();
+        let r = rec_planned(
+            "planned: { adopt: [USS-EXT-001] }
+",
+        );
+        let e = evaluate(&c, &r, &results(&[])).unwrap();
+        assert_eq!(e.status.missing_decisions, 0);
+        assert_eq!(rstatus(&e, "USS-EXT-001"), RoadmapStatus::ToDo);
+        assert_eq!(rstatus(&e, "USS-EXT-002"), RoadmapStatus::ToDo);
+    }
+
+    #[test]
+    fn roadmap_results_consistency() {
+        let c = roadmap_catalog();
+        let r = rec_planned(
+            "planned: { facts: [uses-database] }
+",
+        );
+        assert!(evaluate(&c, &r, &results(&[("USS-SEC-002", Outcome::Pass)])).is_ok());
+        let d = evaluate(&c, &r, &results(&[("USS-SEC-002", Outcome::NotApplicable)])).unwrap_err();
+        assert!(
+            d.iter()
+                .any(|d| d.message == "USS-SEC-002: not-applicable, but the rule applies")
+        );
+
+        let r = rec_planned(
+            "planned: { adopt: [USS-EXT-001] }
+",
+        );
+        let d = evaluate(&c, &r, &results(&[("USS-EXT-001", Outcome::Declined)])).unwrap_err();
+        assert!(
+            d.iter()
+                .any(|d| d.message == "USS-EXT-001: declined without `adopt: false` in the record")
+        );
+    }
+
+    #[test]
+    fn roadmap_line_absent_without_planned_items() {
+        let c = roadmap_catalog();
+        let r = rec_planned(
+            "decisions: { USS-EXT-001: { adopt: false } }
+",
+        );
+        let e = evaluate(&c, &r, &results(&[])).unwrap();
+        assert_eq!(e.roadmap_line(), None);
+        assert!(e.roadmap.is_empty());
+    }
+
+    #[test]
+    fn roadmap_line_with_no_rules() {
+        let c = roadmap_catalog();
+        let r = rec_planned(
+            "planned: { facts: [has-ui] }
+decisions: { USS-EXT-001: { adopt: false } }
+",
+        );
+        let e = evaluate(&c, &r, &results(&[])).unwrap();
+        assert!(e.roadmap_line().is_some());
     }
 }

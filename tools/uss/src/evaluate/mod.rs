@@ -4,15 +4,20 @@ mod check;
 mod components;
 mod facts;
 mod project;
+mod roadmap;
 mod score;
 
 pub use check::check_record;
 #[cfg(feature = "cli")]
 pub(crate) use check::{leaves_project, normalise};
 pub use components::{Found, Walk, walk};
-pub use facts::{applicable, resolve_facts};
+pub use facts::{applicable, resolve_facts, resolve_planned_facts};
 pub use project::{MemProject, ProjectFiles, SubProject, project_root};
-pub use score::{Evaluation, RuleOutcome, Score, Status, evaluate};
+pub use roadmap::{PlannedItem, RoadmapRule, planned_items, roadmap};
+pub use score::{
+    Evaluation, RoadmapCounts, RoadmapOutcome, RoadmapStatus, RuleOutcome, Score, Status, evaluate,
+    roadmap_sentence,
+};
 
 /// The message for a record that pins another version of the standard than
 /// the one `carried` by this build. `None` when the versions are equal.
@@ -147,7 +152,7 @@ mod tests {
             .into_iter()
             .filter(|rule| is_core(rule))
             .count();
-        assert_eq!((floor, core), (64, 326));
+        assert_eq!((floor, core), (64, 327));
         assert!(
             applicable(&c, &r).iter().all(|rule| is_core(rule)),
             "a non-core rule applies to the all-false record"

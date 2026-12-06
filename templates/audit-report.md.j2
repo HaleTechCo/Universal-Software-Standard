@@ -15,6 +15,46 @@
 {% endfor %}
 
 {% endif %}
+{% if roadmap %}
+## Roadmap
+
+{{ roadmap.line }}
+
+The rules below apply to the planned items in the record. They affect neither compliance nor the scores.
+
+{% if roadmap.categories %}
+| Category | Done | Roadmap rules |
+| --- | --- | --- |
+{% for c in roadmap.categories %}
+| {{ c.category | cell }} | {{ c.done }} | {{ c.rules }} |
+{% endfor %}
+
+{% endif %}
+{% for item in roadmap.items %}
+### {{ item.heading | cell }}
+
+{% if item.rows %}
+| Rule | Level | Category | Title | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+{% for r in item.rows %}
+| {{ r.id }} | {{ r.level }} | {{ r.category | cell }} | {{ r.title | cell }} | {{ r.status }} | {{ r.evidence | cell }} |
+{% endfor %}
+{% else %}
+This item brings in no rule.
+{% endif %}
+
+{% endfor %}
+{% if roadmap.shared %}
+### More than one planned item
+
+| Rule | Level | Category | Title | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+{% for r in roadmap.shared %}
+| {{ r.id }} | {{ r.level }} | {{ r.category | cell }} | {{ r.title | cell }} | {{ r.status }} | {{ r.evidence | cell }} |
+{% endfor %}
+
+{% endif %}
+{% endif %}
 {% if uncovered_stack %}
 ## Stack without a module
 

@@ -65,8 +65,8 @@ not want to use a package manager, such as in a locked-down environment.
   release pipeline pushes the image to a registry, and the documentation says
   how to pull and run it. Pull the image of the latest release and run it as
   the documentation says: the software starts. The record answers
-  `ships-container-image` `true`; a record that answers `false` fails once the
-  MAY is adopted.
+  `ships-container-image` `true`.
+- **Adoption requires:** ships-container-image
 - **References:** OCI Image Format Specification v1.1.1
 
 The software MAY be released as an OCI container image.
@@ -104,8 +104,8 @@ a trial or a small deployment.
   documentation names, and the release publishes it (a chart repository or an
   OCI registry). `helm lint` passes on it, and `helm template` renders it
   without error with its default values. The record answers
-  `deploys-to-kubernetes` `true`; a record that answers `false` fails once the
-  MAY is adopted.
+  `deploys-to-kubernetes` `true`.
+- **Adoption requires:** deploys-to-kubernetes
 - **References:** Helm documentation, Chart Best Practices (read 2026-11-24)
 
 The software MAY be released with a Helm chart.
@@ -144,8 +144,8 @@ and an extension puts it there.
   documentation says how to run it and how to connect an MCP client to it.
   Connect an MCP client (such as the MCP Inspector) to it: the connection
   completes, and the client lists the functions that the documentation names.
-  The record answers `exposes-mcp-server` `true`; a record that answers
-  `false` fails once the MAY is adopted.
+  The record answers `exposes-mcp-server` `true`.
+- **Adoption requires:** exposes-mcp-server
 - **References:** Model Context Protocol Specification, revision 2026-07-28
 
 The software MAY offer its functions to AI agents through an MCP server.

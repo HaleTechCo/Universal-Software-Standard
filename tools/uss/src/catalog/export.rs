@@ -103,6 +103,8 @@ pub struct ExportRule {
     pub references: Option<String>,
     /// IDs of the facts a `MAY` rule enables.
     pub enables: Vec<String>,
+    /// IDs of the asked facts that adopting a `MAY` rule makes true.
+    pub adoption_requires: Vec<String>,
     /// IDs of the rules a module rule refines.
     pub refines: Vec<String>,
     /// `active` or `retired`.
@@ -144,6 +146,7 @@ impl From<&Rule> for ExportRule {
             verify: None,
             references: None,
             enables: Vec::new(),
+            adoption_requires: Vec::new(),
             refines: Vec::new(),
             status: "retired",
             retired_in: None,
@@ -159,6 +162,7 @@ impl From<&Rule> for ExportRule {
                 verify: Some(a.verify.clone()),
                 references: Some(a.references.clone()),
                 enables: a.enables.clone(),
+                adoption_requires: a.adoption_requires.clone(),
                 refines: a.refines.clone(),
                 status: "active",
                 body: Some(a.body.clone()),
@@ -203,6 +207,12 @@ pub fn rule_markdown(rule: &ExportRule) -> Option<String> {
     lines.push(format!("- **References:** {references}"));
     if !rule.enables.is_empty() {
         lines.push(format!("- **Enables:** {}", rule.enables.join(", ")));
+    }
+    if !rule.adoption_requires.is_empty() {
+        lines.push(format!(
+            "- **Adoption requires:** {}",
+            rule.adoption_requires.join(", ")
+        ));
     }
     lines.push(format!("- **File:** {}", rule.file));
     lines.push(String::new());
@@ -315,6 +325,36 @@ mod tests {
     }
 
     #[test]
+    fn adoption_requires_exported() {
+        let src = edited_fixture();
+        let catalog = load(&src).unwrap();
+        let export = catalog.export();
+        let rule = export.rules.iter().find(|r| r.id == "USS-EXT-001").unwrap();
+        assert_eq!(rule.adoption_requires, ["has-ui"]);
+        let json = serde_json::to_value(rule).unwrap();
+        assert_eq!(json["adoptionRequires"][0], "has-ui");
+        let md = super::rule_markdown(rule).unwrap();
+        assert!(
+            md.contains(
+                "- **Enables:** has-plugin-interface\n- **Adoption requires:** has-ui\n- **File:**"
+            ),
+            "{md}"
+        );
+    }
+
+    fn edited_fixture() -> crate::source::MemSource {
+        let mut m = testfixture::standard();
+        let path = "standard/core/extensibility.md";
+        let text = String::from_utf8(m.0[path].clone()).unwrap();
+        let text = text.replace(
+            "- **Enables:** has-plugin-interface",
+            "- **Enables:** has-plugin-interface\n- **Adoption requires:** has-ui",
+        );
+        m.0.insert(path.to_string(), text.into_bytes());
+        m
+    }
+
+    #[test]
     fn rule_markdown_retired_is_none() {
         assert_eq!(super::rule_markdown(&export_rule("USS-SEC-004")), None);
     }
@@ -338,6 +378,7 @@ mod tests {
         assert_eq!(
             keys(go),
             [
+                "adoptionRequires",
                 "appliesWhen",
                 "body",
                 "category",
