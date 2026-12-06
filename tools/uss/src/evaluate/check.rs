@@ -113,6 +113,10 @@ fn check_own(c: &Catalog, r: &Record, project: &dyn ProjectFiles, out: &mut Vec<
             add(format!(
                 "decision adopt: true for {id}, which applies only through planned items; list it in planned.adopt"
             ));
+        } else if r.decisions[id].adopt {
+            for fact in adoption_requires(c, id).filter(|f| !facts.contains(*f)) {
+                add(format!("{id} is adopted, so fact \"{fact}\" must be true"));
+            }
         }
     }
     for rule in applicable(c, r) {
@@ -169,6 +173,14 @@ fn check_own(c: &Catalog, r: &Record, project: &dyn ProjectFiles, out: &mut Vec<
     }
 }
 
+/// The asked facts that adopting the MAY rule `id` makes true.
+fn adoption_requires<'a>(c: &'a Catalog, id: &str) -> impl Iterator<Item = &'a str> {
+    c.rule(id)
+        .and_then(|rule| rule.active())
+        .into_iter()
+        .flat_map(|a| a.adoption_requires.iter().map(String::as_str))
+}
+
 /// Checks the `planned` block of `r`. `now` is the set of true facts now.
 fn check_planned(c: &Catalog, r: &Record, now: &BTreeSet<String>, add: &mut dyn FnMut(String)) {
     for id in &r.planned.facts {
@@ -204,6 +216,14 @@ fn check_planned(c: &Catalog, r: &Record, now: &BTreeSet<String>, add: &mut dyn 
             add(format!("{id} is both in planned.adopt and in decisions"));
         } else if !active.is_some_and(|a| a.applies.eval(&planned)) {
             add(format!("planned adoption of {id}, which does not apply"));
+        } else {
+            for fact in adoption_requires(c, id)
+                .filter(|f| !now.contains(*f) && !r.planned.facts.iter().any(|p| p == f))
+            {
+                add(format!(
+                    "{id} is planned for adoption, so fact \"{fact}\" must be true or planned"
+                ));
+            }
         }
     }
 }
@@ -528,6 +548,46 @@ planned: {{ facts: [uses-database] }}
         for (body, want) in cases {
             let got = messages(&c, &record(&body), &project(&[]));
             assert_eq!(got, [want], "body: {body}");
+        }
+    }
+
+    #[test]
+    fn check_adoption_requires() {
+        let uses_db = "has-ui: false, has-web-ui: false, uses-database: true, uses-sql: false";
+        let cases: Vec<(String, Vec<&str>)> = vec![
+            (
+                format!(
+                    "facts: {{ {uses_db} }}
+decisions: {{ USS-EXT-001: {{ adopt: false }}, USS-CMB-003: {{ adopt: true }} }}
+"
+                ),
+                vec!["USS-CMB-003 is adopted, so fact \"has-web-ui\" must be true"],
+            ),
+            (
+                format!(
+                    "facts: {{ {uses_db} }}
+decisions: {{ USS-EXT-001: {{ adopt: false }} }}
+planned: {{ adopt: [USS-CMB-003] }}
+"
+                ),
+                vec![
+                    "USS-CMB-003 is planned for adoption, so fact \"has-web-ui\" must be true or planned",
+                ],
+            ),
+            (
+                format!(
+                    "facts: {{ {uses_db} }}
+decisions: {{ USS-EXT-001: {{ adopt: false }} }}
+planned: {{ facts: [has-web-ui], adopt: [USS-CMB-003] }}
+"
+                ),
+                vec![],
+            ),
+        ];
+        let c = roadmap_catalog();
+        for (body, want) in cases {
+            let got = messages(&c, &record(&body), &project(&[]));
+            assert_eq!(got, want, "body: {body}");
         }
     }
 

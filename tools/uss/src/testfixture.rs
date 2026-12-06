@@ -272,6 +272,7 @@ A project without a UI SHOULD say so.
 - **Category:** Features
 - **Verify:** Check for a web UI.
 - **References:** none
+- **Adoption requires:** has-web-ui
 
 A project MAY offer a web UI.
 ";

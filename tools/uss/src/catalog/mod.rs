@@ -470,6 +470,16 @@ impl Catalog {
                 },
             }
         }
+        for id in &a.adoption_requires {
+            match self.facts.get(id).map(|f| &f.source) {
+                None => diags.push(at(format!("{} requires unknown fact \"{id}\"", rule.id))),
+                Some(FactSource::EnabledBy(_)) => diags.push(at(format!(
+                    "{} requires fact \"{id}\", which is not asked as a question",
+                    rule.id
+                ))),
+                Some(FactSource::Question(_)) => {}
+            }
+        }
         for target in &a.refines {
             match self.rule(target) {
                 None => diags.push(at(format!("{} refines unknown rule {target}", rule.id))),
@@ -633,6 +643,22 @@ mod tests {
                     "**Enables:** has-nothing",
                 ),
                 "unknown fact \"has-nothing\"",
+            ),
+            (
+                edited(
+                    ext,
+                    "**Enables:** has-plugin-interface",
+                    "**Enables:** has-plugin-interface\n- **Adoption requires:** nope",
+                ),
+                "USS-EXT-001 requires unknown fact \"nope\"",
+            ),
+            (
+                edited(
+                    ext,
+                    "**Enables:** has-plugin-interface",
+                    "**Enables:** has-plugin-interface\n- **Adoption requires:** has-plugin-interface",
+                ),
+                "USS-EXT-001 requires fact \"has-plugin-interface\", which is not asked as a question",
             ),
             (
                 edited(
