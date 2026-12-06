@@ -170,6 +170,15 @@ facts:
 #   USS-<PREFIX>-<NNN>: { adopt: true }
 decisions: {}
 
+# What the project has decided to build but has not built yet.
+planned:
+  # Asked facts that will become true. Answer each one false above.
+  facts: []
+  # Stack entries that will be added, in the lists that stack uses.
+  stack: {}
+  # MAY rules that the project will adopt. They have no entry in decisions.
+  adopt: []
+
 # One entry for every approved Standard Deviation, each written from
 # templates/standard-deviation.md. Form:
 #   - rule: USS-<PREFIX>-<NNN>

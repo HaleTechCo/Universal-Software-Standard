@@ -595,6 +595,7 @@ does not match the schema, including one with an unknown key. Start from
 | `stack` | when needed | `languages`, `frameworks`, `platforms` and `tools`: lists of stack identifiers (section 5), each without duplicates. |
 | `facts` | always | `<fact-id>: true` or `<fact-id>: false` for each asked fact (section 5). |
 | `decisions` | when needed | `<rule-id>: { adopt: true }` or `<rule-id>: { adopt: false }` for each applicable MAY rule. |
+| `planned` | when needed | `facts`, `stack` and `adopt`: what the project will build but has not built (section 5). |
 | `deviations` | when needed | One entry for each Standard Deviation (section 9). |
 | `audits` | when needed | One entry for each audit: `date`, `results` (the results file) and `report` (the report file). |
 | `components` | when needed | The directories of child components (see "Components"). |
@@ -602,7 +603,9 @@ does not match the schema, including one with an unknown key. Start from
 - The record MUST answer every fact that has a `Question`. It MUST NOT answer
   an unknown fact or a fact that a rule enables.
 - The record MUST have a decision for every applicable MAY rule, and MUST NOT
-  have a decision for any other rule.
+  have a decision for any other rule. A decision is allowed for a rule that
+  applies now or on the roadmap.
+- A rule in `planned.adopt` MUST NOT have an entry in `decisions`.
 - The results file of each audit MUST exist.
 - Dates have the form `YYYY-MM-DD`.
 - A path in the record is relative to the project root: the directory that
