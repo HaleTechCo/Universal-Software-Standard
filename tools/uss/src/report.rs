@@ -5,7 +5,7 @@ use minijinja::{AutoEscape, Environment};
 use serde::Serialize;
 
 use crate::catalog::Level;
-use crate::evaluate::Evaluation;
+use crate::evaluate::{Evaluation, PlannedItem, RoadmapOutcome, RoadmapStatus};
 use crate::record::Outcome;
 use crate::source::Source;
 use crate::text;
@@ -35,6 +35,7 @@ struct View {
     deviations: Vec<DeviationRow>,
     suppressions: Vec<SuppressionRow>,
     uncovered_stack: Vec<String>,
+    roadmap: Option<RoadmapView>,
 }
 
 #[derive(Serialize)]
@@ -58,6 +59,39 @@ struct RuleRow {
     level: String,
     category: String,
     title: String,
+    evidence: String,
+}
+
+/// The roadmap section; only built when the record has planned items.
+#[derive(Serialize)]
+struct RoadmapView {
+    line: String,
+    categories: Vec<RoadmapCategory>,
+    items: Vec<RoadmapItem>,
+    shared: Vec<RoadmapRow>,
+}
+
+#[derive(Serialize)]
+struct RoadmapCategory {
+    category: String,
+    done: usize,
+    rules: usize,
+}
+
+/// One planned item with the roadmap rules that it brings in.
+#[derive(Serialize)]
+struct RoadmapItem {
+    heading: String,
+    rows: Vec<RoadmapRow>,
+}
+
+#[derive(Serialize)]
+struct RoadmapRow {
+    id: String,
+    level: String,
+    category: String,
+    title: String,
+    status: String,
     evidence: String,
 }
 
@@ -87,6 +121,82 @@ fn level_rank(level: Level) -> u8 {
         Level::ShouldNot => 3,
         Level::May => 4,
     }
+}
+
+/// Builds the rows of `outcomes`, sorted by level rank, then ID.
+fn roadmap_rows(outcomes: &[&RoadmapOutcome<'_>]) -> Vec<RoadmapRow> {
+    let mut rows: Vec<(u8, RoadmapRow)> = outcomes
+        .iter()
+        .filter_map(|o| {
+            let active = o.rule.active()?;
+            Some((
+                level_rank(active.level),
+                RoadmapRow {
+                    id: o.rule.id.clone(),
+                    level: active.level.to_string(),
+                    category: active.category.clone(),
+                    title: o.rule.title.clone(),
+                    status: o.status.to_string(),
+                    evidence: o.evidence.clone(),
+                },
+            ))
+        })
+        .collect();
+    rows.sort_by(|a, b| (a.0, &a.1.id).cmp(&(b.0, &b.1.id)));
+    rows.into_iter().map(|(_, row)| row).collect()
+}
+
+/// Builds the roadmap section, or `None` when nothing is planned.
+fn roadmap_view(ev: &Evaluation) -> Option<RoadmapView> {
+    let line = ev.roadmap_line()?;
+    let categories = ev
+        .scores
+        .iter()
+        .filter_map(|s| {
+            let in_cat = || {
+                ev.roadmap
+                    .iter()
+                    .filter(|o| o.rule.active().is_some_and(|a| a.category == s.category))
+            };
+            let rules = in_cat().count();
+            (rules > 0).then(|| RoadmapCategory {
+                category: s.category.clone(),
+                done: in_cat().filter(|o| o.status == RoadmapStatus::Done).count(),
+                rules,
+            })
+        })
+        .collect();
+    let items = ev
+        .planned_items
+        .iter()
+        .map(|item| {
+            let heading = match item {
+                PlannedItem::Adopt(id) => ev
+                    .roadmap
+                    .iter()
+                    .find(|o| &o.rule.id == id)
+                    .map_or_else(|| id.clone(), |o| format!("{id}: {}", o.rule.title)),
+                other => other.to_string(),
+            };
+            let mine: Vec<&RoadmapOutcome<'_>> = ev
+                .roadmap
+                .iter()
+                .filter(|o| o.items.contains(item))
+                .collect();
+            RoadmapItem {
+                heading,
+                rows: roadmap_rows(&mine),
+            }
+        })
+        .collect();
+    let shared: Vec<&RoadmapOutcome<'_>> =
+        ev.roadmap.iter().filter(|o| o.items.is_empty()).collect();
+    Some(RoadmapView {
+        line,
+        categories,
+        items,
+        shared: roadmap_rows(&shared),
+    })
 }
 
 fn view(project: &str, ev: &Evaluation) -> View {
@@ -157,6 +267,7 @@ fn view(project: &str, ev: &Evaluation) -> View {
             })
             .collect(),
         uncovered_stack: ev.uncovered_stack.clone(),
+        roadmap: roadmap_view(ev),
     }
 }
 
@@ -219,7 +330,7 @@ mod tests {
     use crate::evaluate::evaluate;
     use crate::record::{Outcome, Suppression};
     use crate::source::{Embedded, MemSource};
-    use crate::testfixture::{DEVIATION, catalog, record, results};
+    use crate::testfixture::{DEVIATION, catalog, record, results, roadmap_catalog};
 
     const GOLDEN: &str = "src/testdata/report.golden.md";
 
@@ -340,5 +451,91 @@ mod tests {
         let ev = evaluate(&c, &r, &results(&[])).unwrap();
         let err = render(&MemSource::default(), "p", &ev).unwrap_err();
         assert!(err.contains("templates/audit-report.md.j2"), "{err}");
+    }
+
+    #[test]
+    fn report_renders_roadmap() {
+        let c = roadmap_catalog();
+        let r = record(
+            "facts: {}
+planned: { facts: [has-ui, uses-database] }
+decisions: { USS-EXT-001: { adopt: false } }
+",
+        );
+        let ev = evaluate(&c, &r, &results(&[])).unwrap();
+        let text = render(&Embedded, "p", &ev).unwrap();
+        assert!(
+            text.contains(
+                "## Roadmap
+
+Roadmap: "
+            ),
+            "{text}"
+        );
+        assert!(text.contains(&ev.roadmap_line().unwrap()), "{text}");
+        assert!(
+            text.contains(
+                "### has-ui
+"
+            ),
+            "{text}"
+        );
+        assert!(
+            text.contains(
+                "### uses-database
+"
+            ),
+            "{text}"
+        );
+        assert!(!text.contains("### More than one planned item"), "{text}");
+        assert!(
+            text.contains(
+                "| USS-SEC-002 | SHOULD | Safety | Use a least-privilege database account | to do |"
+            ),
+            "{text}"
+        );
+        let at = |h: &str| text.find(h).unwrap();
+        assert!(at("## Scores") < at("## Roadmap"), "{text}");
+        assert!(at("## Roadmap") < at("## Results"), "{text}");
+    }
+
+    #[test]
+    fn report_lists_item_without_rules() {
+        let c = roadmap_catalog();
+        let r = record(
+            "facts: {}
+stack: {}
+planned: { stack: { frameworks: [vue] } }
+decisions: { USS-EXT-001: { adopt: false } }
+",
+        );
+        let ev = evaluate(&c, &r, &results(&[])).unwrap();
+        let text = render(&Embedded, "p", &ev).unwrap();
+        assert!(
+            text.contains(
+                "### framework.vue
+
+This item brings in no rule.
+"
+            ),
+            "{text}"
+        );
+        assert!(
+            text.contains("Roadmap: 0 rules for 1 planned item."),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn report_without_planned_has_no_roadmap() {
+        let c = roadmap_catalog();
+        let r = record(
+            "facts: {}
+decisions: { USS-EXT-001: { adopt: false } }
+",
+        );
+        let ev = evaluate(&c, &r, &results(&[])).unwrap();
+        let text = render(&Embedded, "p", &ev).unwrap();
+        assert!(!text.contains("## Roadmap"), "{text}");
     }
 }

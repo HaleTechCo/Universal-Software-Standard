@@ -58,12 +58,26 @@ List the rules that apply to a project. The form is `uss applicable <RECORD>`.
 `RECORD` is the path of the record, such as `.uss/record.yaml`. It has no
 default.
 
-| Option   | Default                                | Effect                            |
-| -------- | -------------------------------------- | --------------------------------- |
-| `--json` | Off. Output is tab-separated lines.    | Print a JSON array instead.       |
-| `--full` | Off. Output is one line for each rule. | Print the full text of each rule. |
+| Option      | Default                                | Effect                               |
+| ----------- | -------------------------------------- | ------------------------------------ |
+| `--json`    | Off. Output is tab-separated lines.    | Print a JSON array instead.          |
+| `--full`    | Off. Output is one line for each rule. | Print the full text of each rule.    |
+| `--roadmap` | Off. Output lists the rules now.       | List the roadmap rules in its place. |
 
-The two options cannot be used together. With both, `uss` exits with 2.
+The options `--json` and `--full` cannot be used together. With both, `uss`
+exits with 2.
+
+With `--roadmap`, `uss` lists the rules that the planned items of the record
+bring in. It needs no results file. A record with no planned items gives no
+output. The three formats change in this way:
+
+- The lines have a fifth field, `ITEMS`. It lists the planned items that bring
+  in the rule, joined by `, `. It reads `more than one planned item` when the
+  rule needs more than one item.
+- With `--json`, each object has the extra key `planned-by`. Its value is an
+  array of the planned items. It is empty when the rule needs more than one
+  item.
+- With `--full`, the output is the full text of each roadmap rule.
 
 ### `uss export`
 
@@ -89,8 +103,10 @@ Write the Markdown audit report for a results file. The form is
 | `--record <RECORD>` | `.uss/record.yaml`                       | The project record.        |
 | `--out <OUT>`       | `RESULTS` with `.yaml` replaced by `.md` | Where to write the report. |
 
-It prints the compliance statement and the score line. It writes no report
-when the record or the results have problems.
+It prints the compliance statement and the score line. When the record has
+planned items, it also prints the roadmap line. The report then has a
+"Roadmap" section. It writes no report when the record or the results have
+problems.
 
 ### `uss release-check`
 
