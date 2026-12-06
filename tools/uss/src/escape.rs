@@ -11,7 +11,12 @@ pub(crate) fn cell(value: &str) -> String {
     escape(value, Mode::Cell)
 }
 
-/// Escapes `value` for evidence text in a list item. Line breaks stay.
+/// Escapes `value` for evidence text in a list item.
+///
+/// A fence keeps its line breaks. It opens with three or more backticks that
+/// start a line, and it closes with a run that starts a line. Trailing spaces
+/// and tabs go from each of its lines. Any other code span is inline: each
+/// line break in it becomes one space, so no line inside it can start a block.
 pub(crate) fn text(value: &str) -> String {
     escape(value, Mode::Text)
 }
@@ -36,6 +41,16 @@ fn find_close(chars: &[char], from: usize, n: usize) -> Option<usize> {
         }
     }
     None
+}
+
+/// True when only spaces and tabs come before `at` on its line, and the line
+/// is not the first line of the text.
+fn closes_line(chars: &[char], at: usize) -> bool {
+    let mut k = at;
+    while k > 0 && (chars[k - 1] == ' ' || chars[k - 1] == '\t') {
+        k -= 1;
+    }
+    k > 0 && chars[k - 1] == '\n'
 }
 
 /// Length of the bare URL that starts at `at`, or 0.
@@ -127,8 +142,17 @@ fn escape(value: &str, mode: Mode) -> String {
         if c == '`' {
             let n = run_len(&chars, i, '`');
             if let Some(close) = find_close(&chars, i + n, n) {
+                let fence = n >= 3 && at_start && closes_line(&chars, close);
+                let mut floor = out.len();
                 for &x in &chars[i..close + n] {
-                    push_plain(&mut out, x, mode);
+                    if mode == Mode::Text && x == '\n' {
+                        let keep = out.trim_end_matches([' ', '\t']).len().max(floor);
+                        out.truncate(keep);
+                        out.push(if fence { '\n' } else { ' ' });
+                        floor = out.len();
+                    } else {
+                        push_plain(&mut out, x, mode);
+                    }
                 }
                 i = close + n;
             } else {
@@ -249,5 +273,65 @@ mod tests {
     fn text_normalises_lines() {
         assert_eq!(text("a\r\n\r\n\r\nb  "), "a\n\nb");
         assert_eq!(text("\n  \nx\n"), "x");
+    }
+
+    #[test]
+    fn text_flattens_inline_code_spans() {
+        assert_eq!(
+            text(
+                "see `a
+---
+b` x"
+            ),
+            "see `a --- b` x"
+        );
+        assert_eq!(
+            text(
+                "`- uses: x
+- run: y`"
+            ),
+            "`- uses: x - run: y`"
+        );
+        assert_eq!(
+            text(
+                "`*a*
+
+_b_`"
+            ),
+            "`*a*  _b_`"
+        );
+        assert_eq!(
+            text(
+                "x ```
+# a
+```"
+            ),
+            "x ``` # a ```"
+        );
+        assert_eq!(
+            text(
+                "`a 
+b`"
+            ),
+            "`a b`"
+        );
+    }
+
+    #[test]
+    fn text_trims_lines_inside_fences() {
+        assert_eq!(
+            text(
+                "```
+foo  
+  
+bar
+```"
+            ),
+            "```
+foo
+
+bar
+```"
+        );
     }
 }
