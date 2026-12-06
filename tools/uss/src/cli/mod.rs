@@ -7,7 +7,8 @@ use clap::{Parser, Subcommand};
 
 use crate::catalog::{Catalog, ExportRule, Rule, load, load_registry, rule_markdown};
 use crate::evaluate::{
-    applicable, check_record, evaluate, leaves_project, normalise, roadmap, version_mismatch, walk,
+    applicable, check_record, evaluate, leaves_project, normalise, resolve_facts,
+    resolve_planned_facts, roadmap, version_mismatch, walk,
 };
 use crate::record::{Record, Results, parse_results};
 use crate::release::only_uss_changes;
@@ -568,6 +569,14 @@ fn run_release_check(
         } else {
             repo.join(&found.dir).join(".uss").join("record.yaml")
         };
+        if resolve_planned_facts(&catalog, &found.record).contains("publishes-releases")
+            && !resolve_facts(&catalog, &found.record).contains("publishes-releases")
+        {
+            problems.push(format!(
+                "{}: publishes-releases is planned; a release publishes, so answer it true and remove it from planned",
+                shown(&path)
+            ));
+        }
         match audit_record(src, &catalog, &repo, &path, &found.record, &mut problems) {
             Ok(Some(a)) => audited.push(a),
             Ok(None) => {}
@@ -1529,6 +1538,35 @@ mod tests {
                 "line appears twice: {line}\nstdout: {out}"
             );
         }
+    }
+
+    #[test]
+    fn release_check_refuses_planned_releases() {
+        let Some(repo) = new_repo() else { return };
+        let template =
+            String::from_utf8(Embedded.read("templates/record.yaml").unwrap().into_owned())
+                .unwrap();
+        let planned = template.replace("  facts: []\n", "  facts: [publishes-releases]\n");
+        assert_ne!(planned, template);
+        write_file(repo.path(), ".uss/record.yaml", &planned);
+        commit_all(repo.path(), "first");
+        let record = repo.path().join(".uss/record.yaml");
+        let out_file = repo.path().join("uss-report.md");
+        let (code, out, err) = run_capture(&[
+            "release-check",
+            "--record",
+            record.to_str().unwrap(),
+            "--out",
+            out_file.to_str().unwrap(),
+        ]);
+        assert_eq!(code, 1, "stdout: {out} stderr: {err}");
+        assert!(
+            out.contains(
+                "record.yaml: publishes-releases is planned; a release publishes, so answer it true and remove it from planned\n"
+            ),
+            "stdout: {out}"
+        );
+        assert!(!out_file.exists());
     }
 
     #[test]
