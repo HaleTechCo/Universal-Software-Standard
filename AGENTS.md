@@ -172,11 +172,14 @@ in `USS-SEC-013`.
    The developer chooses.
 9. Run `uss applicable .uss/record.yaml`.
 10. Ask about the SHOULD, SHOULD NOT and MAY rules that apply.
-11. Write each MAY answer in `decisions`, as `<RULE-ID>: { adopt: true }` or
-    `<RULE-ID>: { adopt: false }`. Write no decision for a rule of another
-    level.
+11. Write each adopted or declined MAY rule in `decisions`, as
+    `<RULE-ID>: { adopt: true }` or `<RULE-ID>: { adopt: false }`. Write a
+    planned MAY rule in `planned.adopt`, with no entry in `decisions`. Write
+    no decision for a rule of another level.
 12. If the developer adopts a MAY rule, run `uss applicable .uss/record.yaml`
-    again. Ask about the new rules only. Do this until no new rules apply.
+    again. For a planned adoption, run
+    `uss applicable --roadmap .uss/record.yaml`. Ask about the new rules
+    only. Do this until no new rules apply.
 13. Run `uss check .uss/record.yaml`. Correct each problem that it reports.
     Run it again until it reports no problems.
 
