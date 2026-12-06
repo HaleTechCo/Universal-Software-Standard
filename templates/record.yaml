@@ -109,7 +109,7 @@ facts:
   # Does the repository use container images?
   # Answer this. false is not a default.
   uses-container-images: false
-  # Do others use it as a library or SDK?
+  # Does it offer a library or SDK for other projects to use?
   # Answer this. false is not a default.
   is-library: false
   # Is it a tool that software developers use in their work?

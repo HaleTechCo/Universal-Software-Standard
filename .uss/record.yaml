@@ -82,7 +82,7 @@ facts:
   deploys-to-kubernetes: false
   # Does the repository use container images?
   uses-container-images: false
-  # Do others use it as a library or SDK?
+  # Does it offer a library or SDK for other projects to use?
   is-library: false
   # Is it a tool that software developers use in their work?
   is-developer-tool: true

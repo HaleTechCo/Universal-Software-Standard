@@ -465,7 +465,7 @@ An audit gives each applicable rule exactly one outcome:
 | `deviation` | The rule is not met, and the record lists a Standard Deviation for it (section 9). | MUST, MUST NOT, SHOULD and SHOULD NOT rules |
 | `declined` | The project chose not to adopt the rule. | MAY rules that the record declines (`adopt: false`) |
 | `unverified` | The auditor could not decide; a human has to confirm. | any rule |
-| `not-applicable` | The rule does not apply to the project. | active rules that do not apply |
+| `not-applicable` | The rule does not apply to the project. | active rules that neither apply now nor are on the roadmap |
 
 - A `pass`, `fail` or `deviation` result MUST give evidence, such as a
   `file:line`, a configuration key or a CI job.
@@ -483,7 +483,8 @@ An audit gives each applicable rule exactly one outcome:
 - `not-applicable` is ignored: it is in no count and no score. On a rule that
   applies, it is an error.
 - A result for an unknown rule or a retired rule is an error. So is a result
-  other than `not-applicable` for a rule that does not apply.
+  other than `not-applicable` for a rule that neither applies now nor is on
+  the roadmap.
 
 ### Compliance
 
@@ -673,7 +674,12 @@ does not match the schema, including one with an unknown key. Start from
 - The record MUST have a decision for every applicable MAY rule, and MUST NOT
   have a decision for any other rule. A decision is allowed for a rule that
   applies now or on the roadmap.
+- `planned.facts` MUST hold only asked facts that are not true now.
+- `planned.stack` MUST NOT repeat an entry of `stack`.
+- `planned.adopt` MUST hold only MAY rules that apply for Planned (section 5).
 - A rule in `planned.adopt` MUST NOT have an entry in `decisions`.
+- A decision MUST NOT be `adopt: true` for a rule that applies only through
+  planned items. List such a rule in `planned.adopt`.
 - The results file of each audit MUST exist.
 - Dates have the form `YYYY-MM-DD`.
 - A path in the record is relative to the project root: the directory that
