@@ -462,6 +462,33 @@ mod tests {
     }
 
     #[test]
+    fn render_empty_evidence_leaves_no_trailing_space() {
+        let c = catalog();
+        let r = record(
+            "facts: {}
+decisions: { USS-EXT-001: { adopt: false } }
+",
+        );
+        let mut res = results(&[
+            ("USS-EXT-001", Outcome::Declined),
+            ("USS-SEC-001", Outcome::Unverified),
+        ]);
+        res.results.get_mut("USS-EXT-001").unwrap().evidence = String::new();
+        res.results.get_mut("USS-SEC-001").unwrap().evidence = "   ".to_string();
+        let ev = evaluate(&c, &r, &res).unwrap();
+        let text = render(&Embedded, "p", &ev).unwrap();
+        assert!(text.lines().any(|l| l == "- **USS-EXT-001:**"), "{text}");
+        assert!(text.lines().any(|l| l == "- **USS-SEC-001:**"), "{text}");
+        for line in text.lines() {
+            assert!(
+                !line.ends_with('\t'),
+                "{line:?}
+{text}"
+            );
+        }
+    }
+
+    #[test]
     fn render_sorts_by_level_then_id() {
         let c = catalog();
         let r = record(

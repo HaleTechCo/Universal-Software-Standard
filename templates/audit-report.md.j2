@@ -94,7 +94,7 @@ No USS module covers these stack entries, so the audit applied the core rules to
 Evidence:
 
 {% for r in section.rows %}
-- **{{ r.id }}:** {{ r.evidence | text | indent(2) }}
+- **{{ r.id }}:**{{ (" " ~ (r.evidence | text | indent(2))) if r.evidence | trim }}
 {% endfor %}
 
 {% endfor %}
