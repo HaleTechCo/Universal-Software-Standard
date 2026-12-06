@@ -91,7 +91,7 @@ pub fn roadmap<'c>(c: &'c Catalog, r: &Record) -> Vec<RoadmapRule<'c>> {
                 .enumerate()
                 .filter(|(n, item)| {
                     matches!(item, PlannedItem::Adopt(id) if *id == rule.id)
-                        || true_in(rule, &alone[*n])
+                        || (true_in(rule, &alone[*n]) && !true_in(rule, &now_facts))
                         || !true_in(rule, &without[*n])
                 })
                 .map(|(_, item)| item.clone())
@@ -212,6 +212,16 @@ mod tests {
                 entry("USS-SEC-003", &["has-web-ui"]),
             ]
         );
+    }
+
+    #[test]
+    fn planned_adoption_of_applicable_rule_stays_under_own_item() {
+        let r = rec(
+            "planned: { facts: [has-web-ui], adopt: [USS-EXT-001] }
+",
+            "",
+        );
+        assert!(road(&r).contains(&entry("USS-EXT-001", &["USS-EXT-001"])));
     }
 
     #[test]

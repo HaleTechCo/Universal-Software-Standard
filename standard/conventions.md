@@ -336,7 +336,8 @@ A planned item is one fact, one stack entry or one adopted rule. The group of
 an item holds each roadmap rule that passes one of these tests:
 
 1. Own rule: the item adopts the rule.
-2. Added alone: the rule applies for Now plus the item alone.
+2. Added alone: the rule applies for Now plus the item alone, and it
+   does not apply now.
 3. Needed: the rule applies for Planned, but not for Planned without the
    item.
 
