@@ -217,8 +217,8 @@ fn check_planned(c: &Catalog, r: &Record, now: &BTreeSet<String>, add: &mut dyn 
         } else if !active.is_some_and(|a| a.applies.eval(&planned)) {
             add(format!("planned adoption of {id}, which does not apply"));
         } else {
-            for fact in adoption_requires(c, id)
-                .filter(|f| !now.contains(*f) && !r.planned.facts.iter().any(|p| p == f))
+            for fact in
+                adoption_requires(c, id).filter(|f| !now.contains(*f) && !planned.contains(*f))
             {
                 add(format!(
                     "{id} is planned for adoption, so fact \"{fact}\" must be true or planned"
@@ -235,7 +235,7 @@ mod tests {
     use crate::evaluate::project::MemProject;
     use crate::record::parse_record;
     use crate::source::{Embedded, MemSource};
-    use crate::testfixture::{roadmap_catalog, standard};
+    use crate::testfixture::{roadmap_catalog, roadmap_standard, standard};
 
     const FACTS: &str = "facts: { has-ui: false, has-web-ui: false, uses-database: true }\n";
     const DECISIONS: &str = "decisions: { USS-EXT-001: { adopt: true } }\n";
@@ -589,6 +589,52 @@ planned: {{ facts: [has-web-ui], adopt: [USS-CMB-003] }}
             let got = messages(&c, &record(&body), &project(&[]));
             assert_eq!(got, want, "body: {body}");
         }
+    }
+
+    #[test]
+    fn check_adoption_requires_implied_planned_fact() {
+        let mut src = roadmap_standard();
+        let extra = "
+### USS-CMB-004: Offer a UI
+
+- **Level:** MAY
+- **Applies when:** uses-database
+- **Category:** Features
+- **Verify:** Check for a UI.
+- **References:** none
+- **Adoption requires:** has-ui
+
+A project MAY offer a UI.
+";
+        let file = src.0.get_mut("standard/core/combo.md").unwrap();
+        file.extend_from_slice(extra.as_bytes());
+        let c = load(&src).unwrap();
+        let uses_db = "has-ui: false, has-web-ui: false, uses-database: true, uses-sql: false";
+        let decisions =
+            "decisions: { USS-EXT-001: { adopt: false }, USS-CMB-003: { adopt: false } }";
+
+        // has-web-ui implies has-ui, so the planned has-web-ui plans has-ui.
+        let implied = format!(
+            "facts: {{ {uses_db} }}
+{decisions}
+planned: {{ facts: [has-web-ui], adopt: [USS-CMB-004] }}
+"
+        );
+        assert_eq!(
+            messages(&c, &record(&implied), &project(&[])),
+            Vec::<String>::new()
+        );
+
+        let missing = format!(
+            "facts: {{ {uses_db} }}
+{decisions}
+planned: {{ adopt: [USS-CMB-004] }}
+"
+        );
+        assert_eq!(
+            messages(&c, &record(&missing), &project(&[])),
+            ["USS-CMB-004 is planned for adoption, so fact \"has-ui\" must be true or planned"]
+        );
     }
 
     #[test]

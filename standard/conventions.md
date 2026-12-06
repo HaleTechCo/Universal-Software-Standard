@@ -130,7 +130,7 @@ have this form, and the prefix in its ID MUST be the file's `Prefix`.
 | Verify | always | How an auditor determines pass or fail from the project's artifacts. |
 | References | always | The external standards, CWEs and specifications that the rule relies on, with their versions, or `none`. |
 | Enables | MAY rules only, when needed | The facts that become true when a project adopts the rule (section 5). |
-| Adoption requires | MAY rules only, when needed | The asked facts that adopting the rule makes true. `uss check` refuses an adoption whose facts are not true, or planned for a planned adoption. |
+| Adoption requires | MAY rules only, when needed | The asked facts that adopting the rule makes true. `uss check` refuses an adoption whose facts are not true for Now, or a planned adoption whose facts are not true for Planned (section 5). |
 | Refines | module and profile rules only, when needed | The IDs of the core rules that this rule makes concrete for its technology. Each one MUST be a rule in an area file, and the rule MUST apply only where each of them applies. |
 | Status | retired rules | `Retired` (section 4). A rule without `Status` is active. |
 | Retired in | retired rules | The version of the standard that retired the rule. |
@@ -527,14 +527,14 @@ every applicable MAY rule adopted.
 
 A roadmap rule is a rule that planned items bring in (section 5). The audit
 may record a result for it. It does not have to. The roadmap status of the
-rule comes from that result:
+rule comes from that result and from the record:
 
 | Status | When |
 |---|---|
 | `done` | The result is `pass`. |
-| `to do` | The result is `fail` or `unverified`, or there is no result. |
+| `to do` | The result is `fail` or `unverified`, or there is no result and no row below applies. |
 | `to decide` | The rule is a MAY rule with no decision, not in `planned.adopt`, with no result. |
-| `deviation` | The result is `deviation`. |
+| `deviation` | The result is `deviation`, or the record lists a Standard Deviation for the rule with no result. |
 | `declined` | The result is `declined`, or the record declines the MAY rule with no result. |
 
 - A `not-applicable` result for a roadmap rule is an error.

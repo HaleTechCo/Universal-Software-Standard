@@ -54,11 +54,12 @@ pub struct Score {
 pub enum RoadmapStatus {
     /// The audit passed the rule.
     Done,
-    /// The rule failed, is unverified or has no result.
+    /// The rule failed, is unverified, or has no result and no other status.
     ToDo,
     /// A `MAY` rule with no decision.
     ToDecide,
-    /// The record lists a Standard Deviation and the audit says `deviation`.
+    /// The audit says `deviation`, or the record lists a Standard Deviation
+    /// and the rule has no result.
     Deviation,
     /// The record declines the `MAY` rule.
     Declined,
@@ -326,6 +327,7 @@ fn roadmap_outcome<'c>(r: &Record, res: &Results, x: RoadmapRule<'c>) -> Roadmap
         Some(Outcome::Pass) => RoadmapStatus::Done,
         Some(Outcome::Deviation) => RoadmapStatus::Deviation,
         Some(Outcome::Declined) => RoadmapStatus::Declined,
+        None if r.deviations.iter().any(|d| d.rule == x.rule.id) => RoadmapStatus::Deviation,
         None if may && decision == Some(false) => RoadmapStatus::Declined,
         None if may && decision.is_none() && !r.planned.adopt.contains(&x.rule.id) => {
             RoadmapStatus::ToDecide
@@ -837,6 +839,24 @@ decisions: {{ USS-EXT-001: {{ adopt: false }} }}
         assert_eq!(e.status.must_deviations, 0);
         assert_eq!(e.status.should_failures, 0);
         assert!(e.rules.iter().all(|o| o.rule.id != "USS-SEC-002"));
+    }
+
+    #[test]
+    fn roadmap_deviation_without_result_is_deviation() {
+        let c = roadmap_catalog();
+        let r = rec_planned(
+            "planned: { facts: [uses-database] }
+decisions: { USS-EXT-001: { adopt: false } }
+deviations:
+  - { rule: USS-SEC-002, document: d.md, approved-by: a, date: 2026-11-01 }
+",
+        );
+        let e = evaluate(&c, &r, &results(&[("USS-SEC-001", Outcome::Pass)])).unwrap();
+        assert_eq!(rstatus(&e, "USS-SEC-002"), RoadmapStatus::Deviation);
+        assert_eq!(
+            e.roadmap_line().unwrap(),
+            "Roadmap: 2 rules for 1 planned item: 1 to decide, 1 deviation."
+        );
     }
 
     #[test]

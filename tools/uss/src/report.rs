@@ -500,6 +500,27 @@ Roadmap: "
     }
 
     #[test]
+    fn report_renders_more_than_one_planned_item() {
+        let c = roadmap_catalog();
+        let r = record(
+            "facts: {}
+planned: { facts: [has-web-ui, has-ui, uses-sql, uses-database] }
+decisions: { USS-EXT-001: { adopt: false } }
+",
+        );
+        let ev = evaluate(&c, &r, &results(&[])).unwrap();
+        let text = render(&Embedded, "p", &ev).unwrap();
+        let heading = "### More than one planned item\n";
+        let row = "| USS-CMB-001 | MUST | Safety | Check the UI's queries | to do |  |\n";
+        assert!(text.contains(heading), "{text}");
+        let section = &text[text.find(heading).unwrap()..];
+        let end = section[heading.len()..]
+            .find("\n#")
+            .map_or(section.len(), |i| i + heading.len());
+        assert!(section[..end].contains(row), "{text}");
+    }
+
+    #[test]
     fn report_lists_item_without_rules() {
         let c = roadmap_catalog();
         let r = record(
