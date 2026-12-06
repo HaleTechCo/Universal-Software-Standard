@@ -3,6 +3,7 @@
 pub mod catalog;
 #[cfg(feature = "cli")]
 pub mod cli;
+mod escape;
 pub mod evaluate;
 pub mod expr;
 pub mod record;

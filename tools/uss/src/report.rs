@@ -276,19 +276,6 @@ fn percent(value: Option<u32>) -> String {
     value.map_or_else(|| "n/a".to_string(), |p| format!("{p}%"))
 }
 
-/// Template filter: makes text safe inside a Markdown table cell. `&`, `<`
-/// and `>` become entities, so text such as `Option<u32>` is not read as
-/// HTML; `|` is escaped, and a line break becomes `<br>`.
-fn cell(value: &str) -> String {
-    value
-        .replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('|', "\\|")
-        .replace("\r\n", "<br>")
-        .replace(['\n', '\r'], "<br>")
-}
-
 /// Renders the audit report for `project` from the template in `src`.
 ///
 /// The report is LF-only and ends with exactly one newline.
@@ -313,7 +300,8 @@ pub fn render(src: &dyn Source, project: &str, ev: &Evaluation) -> Result<String
     env.set_syntax(syntax);
     env.set_auto_escape_callback(|_| AutoEscape::None);
     env.add_filter("percent", percent);
-    env.add_filter("cell", cell);
+    env.add_filter("cell", crate::escape::cell);
+    env.add_filter("text", crate::escape::text);
     env.add_template_owned(TEMPLATE, text)
         .map_err(|e| format!("{TEMPLATE}: {e:#}"))?;
 
@@ -395,7 +383,7 @@ mod tests {
         let ev = evaluate(&c, &r, &res).unwrap();
         let text = render(&Embedded, "p", &ev).unwrap();
         assert!(
-            text.contains("| a\\|b<br>c returns Option&lt;u32&gt; &amp; more |"),
+            text.contains("| a\\|b c returns Option&lt;u32&gt; &amp; more |"),
             "{text}"
         );
         assert!(
