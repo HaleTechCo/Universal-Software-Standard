@@ -4,14 +4,16 @@ mod check;
 mod components;
 mod facts;
 mod project;
+mod roadmap;
 mod score;
 
 pub use check::check_record;
 #[cfg(feature = "cli")]
 pub(crate) use check::{leaves_project, normalise};
 pub use components::{Found, Walk, walk};
-pub use facts::{applicable, resolve_facts};
+pub use facts::{applicable, resolve_facts, resolve_planned_facts};
 pub use project::{MemProject, ProjectFiles, SubProject, project_root};
+pub use roadmap::{PlannedItem, RoadmapRule, planned_items, roadmap};
 pub use score::{Evaluation, RuleOutcome, Score, Status, evaluate};
 
 /// The message for a record that pins another version of the standard than

@@ -233,6 +233,9 @@ words joined by hyphens (`^[a-z0-9]+(-[a-z0-9]+)*$`).
   cycle.
 - When a fact is true, every fact that it implies is true too, whatever the
   record answers for that fact.
+- The `facts` of a record describe the software at the audited commit. Put
+  an item that is decided but not built in `planned` (section 11). The file
+  `applicability.md` tells how to read each fact.
 
 ### Stack identifiers
 
@@ -301,13 +304,44 @@ rule. For example, a MAY rule to provide a plugin interface can enable
 
 ### Resolving facts
 
-The true facts of a project are found in this order:
+`uss` resolves the facts in two views.
+
+**Now** finds the true facts in this order:
 
 1. The facts that the record answers `true`.
 2. The stack facts from the record's stack lists.
 3. Then, until nothing changes: each fact that a true fact implies, and each
    fact that an applicable MAY rule enables when the record adopts that rule
    (`adopt: true`).
+
+**Planned** uses the same steps. Its start adds these items from the
+`planned` block of the record:
+
+- each fact in `planned.facts`;
+- each stack entry in `planned.stack`;
+- each rule in `planned.adopt`, which counts as adopted.
+
+### Planned items and the roadmap
+
+The two views split the rules into two lists.
+
+- A rule applies now when its expression is true for Now. A rule in
+  `planned.adopt` does not apply now.
+- A rule is a roadmap rule when its expression is true for Planned and false
+  for Now. A rule in `planned.adopt` that is true for Planned is also a
+  roadmap rule.
+- A rule that is true for Now and false for Planned applies now.
+
+A planned item is one fact, one stack entry or one adopted rule. The group of
+an item holds each roadmap rule that passes one of these tests:
+
+1. Own rule: the item adopts the rule.
+2. Added alone: the rule applies for Now plus the item alone.
+3. Needed: the rule applies for Planned, but not for Planned without the
+   item.
+
+A rule can be in the group of two items. List a roadmap rule that is in no
+group under "More than one planned item". The totals count each rule once.
 
 ## 6. Score categories
 

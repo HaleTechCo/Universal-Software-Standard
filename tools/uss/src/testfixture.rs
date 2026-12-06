@@ -239,3 +239,66 @@ pub(crate) fn standard() -> MemSource {
     }
     m
 }
+
+const COMBO: &str = "# Combinations
+
+- **Prefix:** CMB
+- **Kind:** area
+
+### USS-CMB-001: Check the UI's queries
+
+- **Level:** MUST
+- **Applies when:** has-ui and uses-database
+- **Category:** Safety
+- **Verify:** Check the queries that the UI sends.
+- **References:** none
+
+A UI MUST check the queries that it sends.
+
+### USS-CMB-002: Explain the missing UI
+
+- **Level:** SHOULD
+- **Applies when:** not has-ui
+- **Category:** Features
+- **Verify:** Check that the documents explain the missing UI.
+- **References:** none
+
+A project without a UI SHOULD say so.
+
+### USS-CMB-003: Offer a web UI
+
+- **Level:** MAY
+- **Applies when:** uses-database
+- **Category:** Features
+- **Verify:** Check for a web UI.
+- **References:** none
+
+A project MAY offer a web UI.
+";
+
+const SQL_FACT: &str = "
+### uses-sql
+
+- **Question:** Does it use SQL?
+- **Definition:** Yes when it sends SQL to a database.
+- **Implies:** uses-database
+";
+
+/// The mini-standard plus the fact `uses-sql` and the file `combo.md`.
+pub(crate) fn roadmap_standard() -> MemSource {
+    let mut m = standard();
+    m.0.insert(
+        "standard/applicability.md".to_string(),
+        format!("{APPLICABILITY}{SQL_FACT}").into_bytes(),
+    );
+    m.0.insert(
+        "standard/core/combo.md".to_string(),
+        COMBO.as_bytes().to_vec(),
+    );
+    m
+}
+
+/// The catalog of `roadmap_standard()`.
+pub(crate) fn roadmap_catalog() -> Catalog {
+    load(&roadmap_standard()).unwrap()
+}
