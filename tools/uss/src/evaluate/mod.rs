@@ -14,7 +14,10 @@ pub use components::{Found, Walk, walk};
 pub use facts::{applicable, resolve_facts, resolve_planned_facts};
 pub use project::{MemProject, ProjectFiles, SubProject, project_root};
 pub use roadmap::{PlannedItem, RoadmapRule, planned_items, roadmap};
-pub use score::{Evaluation, RuleOutcome, Score, Status, evaluate};
+pub use score::{
+    Evaluation, RoadmapCounts, RoadmapOutcome, RoadmapStatus, RuleOutcome, Score, Status, evaluate,
+    roadmap_sentence,
+};
 
 /// The message for a record that pins another version of the standard than
 /// the one `carried` by this build. `None` when the versions are equal.

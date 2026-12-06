@@ -487,8 +487,8 @@ An audit gives each applicable rule exactly one outcome:
 
 ### Compliance
 
-Compliance answers "are all gaps justified?". It is pass or fail. A project is
-compliant when:
+Compliance answers "are all gaps justified?". It is pass or fail. It covers
+only the rules that apply now. A project is compliant when:
 
 - every applicable MUST and MUST NOT rule is `pass`;
 - every applicable SHOULD and SHOULD NOT rule is `pass` or `deviation`;
@@ -501,7 +501,8 @@ not affect compliance.
 
 ### Scores
 
-Scores answer "how much of the ideal is actually there?".
+Scores answer "how much of the ideal is actually there?". They cover only the
+rules that apply now.
 
 - The score of a category is floor(passed × 100 ÷ applicable): *applicable* is
   the number of applicable rules in the category, and *passed* is how many of
@@ -521,6 +522,24 @@ Scores answer "how much of the ideal is actually there?".
 A project is **as perfect as it can be** when it is compliant, with 100% in
 every category that has applicable rules. This means zero deviations and
 every applicable MAY rule adopted.
+
+### Roadmap
+
+A roadmap rule is a rule that planned items bring in (section 5). The audit
+may record a result for it. It does not have to. The roadmap status of the
+rule comes from that result:
+
+| Status | When |
+|---|---|
+| `done` | The result is `pass`. |
+| `to do` | The result is `fail` or `unverified`, or there is no result. |
+| `to decide` | The rule is a MAY rule with no decision, not in `planned.adopt`, with no result. |
+| `deviation` | The result is `deviation`. |
+| `declined` | The result is `declined`, or the record declines the MAY rule with no result. |
+
+- A `not-applicable` result for a roadmap rule is an error.
+- A roadmap rule is in no compliance count and no score. A Standard Deviation
+  for a roadmap rule does not count until the rule applies now.
 
 ### Statements
 
@@ -553,6 +572,16 @@ Safety 100%, Reliability 94%, Efficiency 88%, Maintainability 97%, Contributabil
 
 ```text
 Not compliant with USS 1.0.0 as of 2026-11-21: 1 documented MUST deviation, 2 unverified rules.
+```
+
+When the record has planned items, a roadmap line follows the score line. It
+reads `Roadmap: <N> rules for <K> planned items`, then `: ` and each count
+that is not zero, in this order: `done`, `to do`, `to decide`, `deviations`,
+`declined`. It ends with `.`. When a count is 1, the word is singular, such as
+`1 rule` or `1 deviation`. For example:
+
+```text
+Roadmap: 41 rules for 5 planned items: 9 done, 30 to do, 2 to decide.
 ```
 
 ## 9. Standard Deviations
