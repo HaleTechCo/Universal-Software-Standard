@@ -93,6 +93,8 @@ struct RoadmapRow {
     title: String,
     status: String,
     evidence: String,
+    /// True when `evidence` is not empty after trimming.
+    has_evidence: bool,
 }
 
 #[derive(Serialize)]
@@ -138,6 +140,7 @@ fn roadmap_rows(outcomes: &[&RoadmapOutcome<'_>]) -> Vec<RoadmapRow> {
                     title: o.rule.title.clone(),
                     status: o.status.to_string(),
                     evidence: o.evidence.clone(),
+                    has_evidence: !o.evidence.trim().is_empty(),
                 },
             ))
         })
@@ -383,11 +386,77 @@ mod tests {
         let ev = evaluate(&c, &r, &res).unwrap();
         let text = render(&Embedded, "p", &ev).unwrap();
         assert!(
-            text.contains("| a\\|b c returns Option&lt;u32&gt; &amp; more |"),
+            text.contains("| src/a.rs |  | lint\\|&lt;T&gt;&amp; | r |"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn render_lists_evidence_under_tables() {
+        let c = catalog();
+        let r = record("facts: {}\ndecisions: { USS-EXT-001: { adopt: false } }\n");
+        let mut res = results(&[("USS-SEC-001", Outcome::Fail)]);
+        res.results.get_mut("USS-SEC-001").unwrap().evidence =
+            "a|b\nc returns Option<u32> & more".to_string();
+        let ev = evaluate(&c, &r, &res).unwrap();
+        let text = render(&Embedded, "p", &ev).unwrap();
+        assert!(
+            text.contains("| USS-SEC-001 | MUST | Safety | Validate input |"),
             "{text}"
         );
         assert!(
-            text.contains("| src/a.rs |  | lint\\|&lt;T&gt;&amp; | r |"),
+            text.contains(
+                "Evidence:\n\n- **USS-SEC-001:** a|b\n  c returns Option&lt;u32&gt; &amp; more"
+            ),
+            "{text}"
+        );
+        assert!(!text.contains("| Evidence |"), "{text}");
+    }
+
+    #[test]
+    fn render_has_no_br_and_no_trailing_space() {
+        let c = roadmap_catalog();
+        let r = record(
+            "facts: {}\nplanned: { facts: [has-ui, uses-database] }\ndecisions: { USS-EXT-001: { adopt: false } }\n",
+        );
+        let mut res = results(&[
+            ("USS-SEC-001", Outcome::Pass),
+            ("USS-SEC-003", Outcome::Pass),
+        ]);
+        res.results.get_mut("USS-SEC-001").unwrap().evidence = "one\n\ntwo\n".to_string();
+        res.results.get_mut("USS-SEC-003").unwrap().evidence = "x \n \ny\n".to_string();
+        let ev = evaluate(&c, &r, &res).unwrap();
+        let text = render(&Embedded, "p", &ev).unwrap();
+        assert!(text.contains("## Roadmap"), "{text}");
+        assert!(!text.contains("<br>"), "{text}");
+        for line in text.lines() {
+            assert!(
+                !line.ends_with(' ') && !line.ends_with('\t'),
+                "{line:?}\n{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn report_roadmap_evidence_only_when_present() {
+        let c = roadmap_catalog();
+        let r = record(
+            "facts: {}\nplanned: { facts: [has-ui, uses-database] }\ndecisions: { USS-EXT-001: { adopt: false } }\n",
+        );
+        let mut res = results(&[("USS-SEC-003", Outcome::Pass)]);
+        res.results.get_mut("USS-SEC-003").unwrap().evidence = "seen in ui.rs".to_string();
+        let ev = evaluate(&c, &r, &res).unwrap();
+        let text = render(&Embedded, "p", &ev).unwrap();
+        let block = |h: &str| {
+            let rest = &text[text.find(h).unwrap() + h.len()..];
+            &rest[..rest.find("\n#").unwrap_or(rest.len())]
+        };
+        assert!(
+            block("### has-ui\n").contains("Evidence:\n\n- **USS-SEC-003:** seen in ui.rs"),
+            "{text}"
+        );
+        assert!(
+            !block("### uses-database\n").contains("Evidence:"),
             "{text}"
         );
     }
@@ -408,7 +477,10 @@ mod tests {
         let at = |id: &str| text.find(&format!("| {id} |")).unwrap();
         assert!(at("USS-SEC-001") < at("USS-SEC-003"), "{text}");
         assert!(at("USS-SEC-003") < at("USS-SEC-002"), "{text}");
-        assert!(text.ends_with("|\n") && !text.ends_with("\n\n"), "{text}");
+        let item = |id: &str| text.find(&format!("- **{id}:**")).unwrap();
+        assert!(item("USS-SEC-001") < item("USS-SEC-003"), "{text}");
+        assert!(item("USS-SEC-003") < item("USS-SEC-002"), "{text}");
+        assert!(text.ends_with('\n') && !text.ends_with("\n\n"), "{text}");
         assert!(!text.contains('\r'));
     }
 
@@ -499,7 +571,7 @@ decisions: { USS-EXT-001: { adopt: false } }
         let ev = evaluate(&c, &r, &results(&[])).unwrap();
         let text = render(&Embedded, "p", &ev).unwrap();
         let heading = "### More than one planned item\n";
-        let row = "| USS-CMB-001 | MUST | Safety | Check the UI's queries | to do |  |\n";
+        let row = "| USS-CMB-001 | MUST | Safety | Check the UI's queries | to do |\n";
         assert!(text.contains(heading), "{text}");
         let section = &text[text.find(heading).unwrap()..];
         let end = section[heading.len()..]

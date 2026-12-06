@@ -34,11 +34,20 @@ The rules below apply to the planned items in the record. They affect neither co
 ### {{ item.heading | cell }}
 
 {% if item.rows %}
-| Rule | Level | Category | Title | Status | Evidence |
-| --- | --- | --- | --- | --- | --- |
+| Rule | Level | Category | Title | Status |
+| --- | --- | --- | --- | --- |
 {% for r in item.rows %}
-| {{ r.id }} | {{ r.level }} | {{ r.category | cell }} | {{ r.title | cell }} | {{ r.status }} | {{ r.evidence | cell }} |
+| {{ r.id }} | {{ r.level }} | {{ r.category | cell }} | {{ r.title | cell }} | {{ r.status }} |
 {% endfor %}
+{% set shown = item.rows | selectattr("has_evidence") | list %}
+{% if shown %}
+
+Evidence:
+
+{% for r in shown %}
+- **{{ r.id }}:** {{ r.evidence | text | indent(2) }}
+{% endfor %}
+{% endif %}
 {% else %}
 This item brings in no rule.
 {% endif %}
@@ -47,11 +56,20 @@ This item brings in no rule.
 {% if roadmap.shared %}
 ### More than one planned item
 
-| Rule | Level | Category | Title | Status | Evidence |
-| --- | --- | --- | --- | --- | --- |
+| Rule | Level | Category | Title | Status |
+| --- | --- | --- | --- | --- |
 {% for r in roadmap.shared %}
-| {{ r.id }} | {{ r.level }} | {{ r.category | cell }} | {{ r.title | cell }} | {{ r.status }} | {{ r.evidence | cell }} |
+| {{ r.id }} | {{ r.level }} | {{ r.category | cell }} | {{ r.title | cell }} | {{ r.status }} |
 {% endfor %}
+{% set shown = roadmap.shared | selectattr("has_evidence") | list %}
+{% if shown %}
+
+Evidence:
+
+{% for r in shown %}
+- **{{ r.id }}:** {{ r.evidence | text | indent(2) }}
+{% endfor %}
+{% endif %}
 
 {% endif %}
 {% endif %}
@@ -67,10 +85,16 @@ No USS module covers these stack entries, so the audit applied the core rules to
 {% for section in sections %}
 ### {{ section.heading }}
 
-| Rule | Level | Category | Title | Evidence |
-| --- | --- | --- | --- | --- |
+| Rule | Level | Category | Title |
+| --- | --- | --- | --- |
 {% for r in section.rows %}
-| {{ r.id }} | {{ r.level }} | {{ r.category | cell }} | {{ r.title | cell }} | {{ r.evidence | cell }} |
+| {{ r.id }} | {{ r.level }} | {{ r.category | cell }} | {{ r.title | cell }} |
+{% endfor %}
+
+Evidence:
+
+{% for r in section.rows %}
+- **{{ r.id }}:** {{ r.evidence | text | indent(2) }}
 {% endfor %}
 
 {% endfor %}
