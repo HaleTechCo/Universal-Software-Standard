@@ -6,9 +6,10 @@
 
 This area covers how the project numbers, tags, supports and describes its
 releases, how it handles breaking changes, and how each release is audited. It
-also covers how a published release is kept from change. Its rules count toward
-Maintainability by default; the rules on breaking changes count toward
-Compatibility, and the rule on immutable releases counts toward Safety. Signing
+also covers how a published release is kept from change, and the process that
+builds and publishes it. Its rules count toward Maintainability by default;
+the rules on breaking changes count toward Compatibility, and the rule on
+immutable releases counts toward Safety. Signing
 release artifacts is USS-SUP-014, in the Supply chain (SUP) area. The
 Distribution and install (DST) area holds how releases are installed and
 upgraded, and the Security (SEC) area holds the security policy and its
@@ -317,3 +318,24 @@ people already use. USS-SUP-007 protects the tag in the repository from
 force-pushes and deletion; this rule adds the files of the release and its
 version on each channel. This is a SHOULD rule because a project cannot always
 choose a channel that refuses such changes.
+
+## Release process
+
+### USS-REL-014: Keep a release process
+
+- **Level:** MUST
+- **Applies when:** always
+- **Category:** Maintainability
+- **Verify:** The repository holds the process that builds and publishes a
+  release, as a CI workflow or as written steps. The process makes each
+  artifact that the documentation says a release offers. A repository with
+  no such process, or a process that leaves out one of those artifacts,
+  fails.
+- **References:** none
+
+A project that publishes releases MUST keep the process that builds and
+publishes them in its repository.
+
+**Rationale:** With the process in the repository, a missing process fails
+once, here, and not again in every rule that judges a release output. Each
+release can also be rebuilt by the same steps.
