@@ -159,7 +159,7 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 ### is-library
 
 - **Question:** Do others use it as a library or SDK?
-- **Definition:** Yes when other projects use it as a library or an SDK. The fact is true whether or not anyone uses it yet.
+- **Definition:** Yes when its code offers a public library or SDK API for other projects to use. The fact is true whether or not anyone uses it yet.
 
 ### is-developer-tool
 
@@ -238,7 +238,7 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 ### sold-in-eu
 
 - **Question:** Is it placed on the EU market?
-- **Definition:** Yes when it is placed on the market of the European Union: made available as a product, such as installable software, firmware or a device, in the course of a commercial activity. A service that the project only runs for its users does not count. It is true once the repository holds the terms of sale that cover the EU, even before the first release. Without these, the fact is planned.
+- **Definition:** Yes when it is placed on the market of the European Union: made available as a product, such as installable software, firmware or a device, in the course of a commercial activity. A service that the project only runs for its users does not count. It is true once the repository holds terms of sale that offer it in the EU, by naming the EU or by setting no territory limit, even before the first release. Without these, the fact is planned.
 - **Implies:** publishes-releases
 
 ### processes-eu-personal-data
