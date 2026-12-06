@@ -49,7 +49,7 @@ env:
   # Use the line that ends in `^{}` when there is one. Before the first USS
   # release, use the commit of the USS checkout that uss is built from. A
   # pinned commit cannot change, unlike a tag, and the job holds a write token.
-  USS_REV: "ca589a324ce683e214351205383cb09858cfeb4b"
+  USS_REV: "<the commit of tag v0.1.0>"
   # The Rust toolchain that installs uss. Use the rust-version of uss at
   # USS_VERSION, or a later one. When you change USS_VERSION, compare this
   # value with the one in `uss show templates/ci/uss-release.yml`.
