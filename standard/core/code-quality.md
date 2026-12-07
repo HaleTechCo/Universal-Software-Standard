@@ -162,7 +162,8 @@ it stays off after its reason is gone.
   group (such as the Bandit rules of Ruff, `gosec` rules of golangci-lint,
   or the security rules of an ESLint plugin) is turned off for the whole
   project. A rule that the configuration turns off only for named paths (such
-  as test fixtures) does not fail.
+  as known-bad fixtures) does not fail here. USS-QLT-010 judges that
+  setting.
 - **References:** none
 
 A rule in a security group of a check SHOULD NOT be turned off for the whole
@@ -217,13 +218,28 @@ right.
 - **Applies when:** always
 - **Category:** Maintainability
 - **Verify:** Search the code for suppressions of all rules (such as a bare
-  `# noqa`, a bare `# type: ignore`, an `eslint-disable` with no rule) and for
+  `# noqa`, a bare `# type: ignore`, an `eslint-disable` with no rule), for
   file-level directives (such as `eslint-disable` at the top of a file,
-  `# ruff: noqa`, `// @ts-nocheck`). None is present. A suppression that
-  names one rule and covers one line, statement or block passes.
+  `# ruff: noqa`, `// @ts-nocheck`) and, in each configuration file of a
+  check, for settings that turn rules off for named paths (such as Ruff's
+  `per-file-ignores` or golangci-lint's `linters.exclusions.rules`). A
+  suppression that names one rule and covers one line, statement or block
+  passes. A file-level directive or a path setting passes when it names its
+  rules (or one linter of a tool that runs several) and its paths, and gives a
+  reason (USS-QLT-007). A suppression of every rule of a check fails, whether
+  it covers a line, a file or a path. The one exception is generated code,
+  vendored code and known-bad fixtures (conventions section 8). They may be
+  excluded from every rule, with a reason. For generated code, CI shows that
+  it is current. For a known-bad fixture, a test shows that each check still
+  rejects it. For vendored code, the reason alone is enough. The exception
+  does not cover a secret scanner: a secret rule still judges a fixture, and a
+  fake secret in one passes through the scanner's own allowlist entry
+  (USS-QLT-009).
 - **References:** none
 
-A suppression MUST NOT cover all rules, or a whole file.
+A suppression MUST NOT cover every rule of a check, except for generated code,
+vendored code and known-bad fixtures. A file or path suppression MUST NOT
+leave out its rules or its reason.
 
 **Rationale:** A blanket suppression also hides every problem that is added
 later to the lines it covers.

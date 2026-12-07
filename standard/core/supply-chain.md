@@ -104,7 +104,8 @@ the workflow cannot reach.
   project does not build (such as in Dockerfiles, Compose files, Kubernetes
   manifests, Helm charts and CI jobs) includes a content digest (for example
   `@sha256:...`). References to images that the project builds itself are
-  outside this check.
+  outside this check. A known-bad fixture (conventions section 8) is not
+  judged.
 - **References:** OpenSSF Scorecard v5.7.0 (Pinned-Dependencies)
 
 Every reference in the repository to a container image that the project does not

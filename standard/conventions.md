@@ -486,6 +486,32 @@ An audit gives each applicable rule exactly one outcome:
   other than `not-applicable` for a rule that neither applies now nor is on
   the roadmap.
 
+### Kinds of code
+
+Some code is not the project's own working code. These four terms say which
+code, so that every rule judges it in the same way.
+
+- **Test code** is code that only tests run. It is the files that the
+  language's test tool collects as tests, and the helpers and test data that
+  only those files use. Examples are Go `_test.go` files, a Rust
+  `#[cfg(test)]` module or `tests/` directory, a Python test file that pytest
+  collects, and a `*.test.ts` file. No artifact that the project ships holds
+  it.
+- **Generated code** is code that a tool makes from a source in the
+  repository, and that the repository also holds. Examples of the source are a
+  schema, a protobuf definition and SQL queries. The code is current when CI
+  runs the generator and fails on any difference from the committed code.
+- **Vendored code** is as the Dependencies area defines it, in the intro of
+  `standard/core/dependencies.md`.
+- A **known-bad fixture** is a file that exists only as input to a test that
+  proves a check rejects it. No build, deployment, document or command of the
+  project uses it, and the test names it.
+
+A rule that judges the project's own configuration, such as image pinning,
+hardening or deployment manifests, does not judge a known-bad fixture. A rule
+on secrets, such as USS-SEC-004 and USS-COMPOSE-006, and a secret scanner
+still judge it.
+
 ### Compliance
 
 Compliance answers "are all gaps justified?". It is pass or fail. It covers

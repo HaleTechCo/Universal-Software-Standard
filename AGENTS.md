@@ -344,8 +344,11 @@ in `USS-SEC-013`.
 18. Add each suppression in the checks of the project to `suppressions`, with
     `file`, `rule` and `reason`. A suppression turns off or relaxes a check
     for part of the code. It is a comment, an attribute or a setting.
-19. A setting for the whole project is not a suppression. USS-QLT-006 and
-    USS-QLT-007 examine it.
+19. A file-level directive is a suppression. So is a setting that turns rules
+    off for named paths. So is a path exclusion of generated code, vendored
+    code or a known-bad fixture (conventions section 8).
+    - A setting for the whole project is not a suppression. USS-QLT-006 and
+      USS-QLT-007 examine it.
 20. Add `line` when you know it. It is the line of the comment, the attribute
     or the setting.
 21. Write the rule of the check as `rule`, such as `clippy::unwrap_used`. Do
