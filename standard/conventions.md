@@ -257,6 +257,13 @@ report lists each stack entry that no module covers, which is each one that no
 module file's `Applies when` header names: the audit applied the core rules to
 it directly.
 
+A language belongs in `stack.languages` when the repository holds code in it
+that the project ships, builds, tests or runs in CI, its own scripts included.
+There is no exemption for tooling. A language module's dependency rules judge
+the project's dependencies in that language: the third-party packages that its
+code in that language imports, or that a manifest for that language declares.
+A project with none passes each such rule (section 8).
+
 ### Expressions
 
 An `Applies when` value follows this grammar:
@@ -891,6 +898,18 @@ Each row is one active rule:
 The rules of a profile (`## Rules`) have the normal rule format (section 3),
 with the profile's `Prefix`, and exist only because of the tool. They can use
 `Refines`. A profile rule is in the catalog like any other rule.
+
+A configuration includes the baseline of a profile when both of these hold:
+
+- It enables every rule of the baseline at the baseline's severity or higher,
+  or at a lower severity when the CI command fails on any finding at that
+  severity.
+- Every other setting of the baseline has the baseline's value or a stricter
+  one.
+
+A baseline rule that the configuration turns off for the whole project is
+judged by USS-QLT-007 and USS-QLT-008. It does not also fail a rule that says
+"includes the baseline", and USS-QLT-006 does not judge it again.
 
 A project that runs a tool with the baseline of its profile can mark the
 rules that the profile maps with `full` as `pass`, and give the profile and the

@@ -119,11 +119,13 @@ cause.
   defines; with no profile, the rule set that the USS module of the project's
   language names; with neither, the tool's own recommended set. The
   configuration enables every rule of the baseline, at the baseline's severity
-  or higher. A rule of the baseline that the configuration turns off for the
-  whole project is not judged here: USS-QLT-007 judges its reason, and
-  USS-QLT-008 applies when it is in a security group. A baseline rule that the
-  configuration leaves out without turning it off, or sets to a lower severity,
-  fails.
+  or higher. A rule at a lower severity passes when the CI command fails on any
+  finding at that severity, such as ESLint's `--max-warnings 0`, Rust's
+  `-D warnings` and pyright's `--warnings`. A rule of the baseline that the
+  configuration turns off for the whole project is not judged here: USS-QLT-007
+  judges its reason, and USS-QLT-008 applies when it is in a security group. A
+  baseline rule that the configuration leaves out without turning it off, or
+  sets to a lower severity that CI does not fail on, fails.
 - **References:** none
 
 Each check's configuration MUST enable at least the baseline that its USS vendor

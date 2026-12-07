@@ -13,6 +13,8 @@ checks its dependencies. It uses four vendor profiles:
 profile: uv, which sets the package manager's settings, and pytest.
 USS-PY-003 is the Python safety check that USS-SAF-001 makes binding. The core
 rules that this module does not refine apply as written.
+Its dependency rules judge only the packages that its own language's code
+imports or that a manifest for that language declares (conventions section 5).
 
 ## Checks
 

@@ -30,13 +30,13 @@ not refine apply as written.
   and hooks (all of its `.jsx` and `.tsx` files, and each `.js` or `.ts` file
   that defines a component or a hook), and the job fails on a violation. The
   effective configuration of each such file enables a check of the Rules of
-  Hooks and a check of the dependencies of hooks at error level. For ESLint,
-  these are `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` set
-  to `"error"` (the preset of eslint-plugin-react-hooks sets the second to
-  `"warn"`), and the job fails when ESLint exits with status 1, which it does
-  when a rule at error level fires. A file that the linter does not read, a
-  check at warn level that the job does not count as a failure, and a check
-  that is off fail.
+  Hooks and a check of the dependencies of hooks, and the job fails on any
+  violation. For ESLint, these are `react-hooks/rules-of-hooks` and
+  `react-hooks/exhaustive-deps` (the preset of eslint-plugin-react-hooks sets
+  the second to `"warn"`). ESLint exits with status 1 when a rule at error
+  level fires or when the warnings exceed `--max-warnings`, so a check at warn
+  level passes only with `--max-warnings 0`. A file that the linter does not
+  read fails, and so does a check that is off.
 - **References:** React documentation, Rules of Hooks (read 2026-11-24);
   eslint-plugin-react-hooks 7.1.1, README and source of the `recommended`
   configuration (read 2026-11-24)

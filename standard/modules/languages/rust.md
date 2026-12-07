@@ -15,6 +15,8 @@ is an example of the Clippy baseline. The module uses two vendor profiles:
 profile. USS-RUST-003 and USS-RUST-004 are the Rust safety checks that
 USS-SAF-001 makes binding. The core rules that this module does not refine
 apply as written.
+Its dependency rules judge only the packages that its own language's code
+imports or that a manifest for that language declares (conventions section 5).
 
 ## Checks
 

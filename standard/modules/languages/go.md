@@ -12,6 +12,8 @@ profile. Go links only the packages that the code imports, so USS-DEP-005 is
 met by the toolchain; tool dependencies use the `tool` directive of `go.mod`.
 USS-GO-004 is the Go safety check that USS-SAF-001 makes binding. The core
 rules that this module does not refine apply as written.
+Its dependency rules judge only the packages that its own language's code
+imports or that a manifest for that language declares (conventions section 5).
 
 ## Checks
 
