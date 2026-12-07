@@ -247,8 +247,10 @@ right.
 
 A suppression MUST NOT cover every rule of a check, except that generated
 code, vendored code and known-bad fixtures may be excluded from every rule of
-a check other than a secret scanner, with a reason. Any other file or path
-suppression MUST NOT leave out its rules or its reason.
+a check other than a secret scanner, with a reason. Generated code needs CI
+that shows it is current, and a known-bad fixture needs a test that shows each
+check still rejects it. Any other file or path suppression MUST NOT leave out
+its rules or its reason.
 
 **Rationale:** A blanket suppression also hides every problem that is added
 later to the lines it covers.

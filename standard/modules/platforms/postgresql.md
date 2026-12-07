@@ -56,12 +56,17 @@ the rules of the core area still judge what a migration does to stored data.
   upwards) or the file that `--config` names, and the configuration includes
   the baseline of the profile `standard/vendors/sbdchd/squawk.md`: `pg_version`
   is set (or `--pg-version` gives it) to a version no higher than the oldest
-  PostgreSQL major version that the project supports, `excluded_rules` lists
-  no rule and `excluded_paths` lists no path. The job passes no `--exclude` or
-  `--exclude-path` option (each replaces the list of the configuration file).
-  A project that uses another tool fails this rule (it records a Standard
-  Deviation) and meets the outcome rule through that tool, configured to at
-  least the baseline that USS-QLT-006 sets.
+  PostgreSQL major version that the project supports, and `excluded_rules`
+  lists no rule. The job passes no `--exclude` option (it replaces the list of
+  the configuration file). A path that `excluded_paths` lists, or that a
+  `--exclude-path` option of the job lists (it replaces that list), passes
+  only when it covers only files that the repository does not hold, or when it
+  covers generated code, vendored code or known-bad fixtures (conventions
+  section 8) and has a reason next to it. For generated code, CI shows that it
+  is current; for a known-bad fixture, a test shows that Squawk still rejects
+  it (USS-QLT-010). A project that uses another tool fails this rule (it
+  records a Standard Deviation) and meets the outcome rule through that tool,
+  configured to at least the baseline that USS-QLT-006 sets.
 - **References:** Squawk 2.74.0, documentation, Squawk CLI and Rules (read
   2026-11-24); Squawk 2.74.0, source of `config.rs` and `reporter.rs` (read
   2026-11-24)

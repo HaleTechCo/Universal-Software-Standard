@@ -64,13 +64,18 @@ hardening rules is still judged as those rules say.
   chart's `values.yaml`), with a configuration that includes the baseline of the
   profile `standard/vendors/stackrox/kube-linter.md`: `checks.addAllBuiltIn` is
   `true` (in `.kube-linter.yaml` or `.kube-linter.yml`, or in the file that
-  `--config` names, or as `--add-all-built-in`), and the configuration sets no
-  `checks.ignorePaths` (or `--ignore-paths`) and excludes no check other than
-  `required-label-owner` and `required-annotation-email` in `checks.exclude` (or
-  `--exclude`). The job fails when `kube-linter lint` exits with status 1, which
-  it does when it reports a lint error. A project that uses another tool fails
-  this rule (it records a Standard Deviation) and meets the outcome rule through
-  that tool, configured to at least the baseline that USS-QLT-006 sets.
+  `--config` names, or as `--add-all-built-in`), and the configuration
+  excludes no check other than `required-label-owner` and
+  `required-annotation-email` in `checks.exclude` (or `--exclude`). A path that
+  `checks.ignorePaths` (or `--ignore-paths`) lists passes only when it covers
+  only files that the repository does not hold, or when it covers generated
+  code, vendored code or known-bad fixtures (conventions section 8) and has a
+  reason next to it. For generated code, CI shows that it is current; for a
+  known-bad fixture, a test shows that kube-linter still rejects it
+  (USS-QLT-010). The job fails when `kube-linter lint` exits with status 1,
+  which it does when it reports a lint error. A project that uses another tool
+  fails this rule (it records a Standard Deviation) and meets the outcome rule
+  through that tool, configured to at least the baseline that USS-QLT-006 sets.
 - **References:** kube-linter 0.8.3, documentation, Configuring KubeLinter and
   KubeLinter checks (read 2026-11-24); kube-linter 0.8.3, source of the `lint`
   command and `main` (read 2026-11-24)

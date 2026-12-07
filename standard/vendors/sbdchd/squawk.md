@@ -83,11 +83,17 @@ over.
 # Run with: squawk <the migration files>
 # Set to the oldest PostgreSQL major version that the project supports.
 pg_version = "15.0"
-# Squawk's default rule set, with no rule excluded and no path skipped.
-# A command-line --exclude or --exclude-path replaces these two lists, so
-# the CI job does not pass them. A single exception is a squawk-ignore comment
-# that names the rule, with a reason.
+# Squawk's default rule set, with no rule excluded. A command-line --exclude
+# replaces this list, so the CI job does not pass it. An exception for one
+# statement or file is a squawk-ignore comment that names its rules, with a
+# reason.
 excluded_rules = []
+# Skip no path, except paths that cover only files that the repository does
+# not hold, and generated code, vendored code and known-bad fixtures
+# (conventions section 8), each with a reason, under the conditions of
+# USS-QLT-010. A command-line --exclude-path replaces this list, and the same
+# limits apply to it. Only those three kinds of code may hold a squawk-ignore
+# or squawk-ignore-file comment with no rule name.
 excluded_paths = []
 ```
 
@@ -105,6 +111,6 @@ excluded_paths = []
 | Guard | Setting | Rule |
 |---|---|---|
 | No rule is excluded | `excluded_rules` is empty (or absent) and the CI command passes no `--exclude`/`-e`, which would replace the list of the file | USS-QLT-006, USS-QLT-007 |
-| No path is skipped | `excluded_paths` is empty (or absent), or lists only known-bad fixtures (conventions section 8), each with a reason and a test that shows Squawk still rejects it (USS-QLT-010), and paths that cover only files that the repository does not hold; the CI command passes no `--exclude-path` | USS-QLT-006, USS-QLT-010 |
+| No path is skipped | `excluded_paths` is empty (or absent), or lists only paths that cover only files that the repository does not hold, and paths of generated code, vendored code and known-bad fixtures (conventions section 8), each with a reason, under the conditions of USS-QLT-010: CI shows that the generated code is current, and a test shows that Squawk still rejects each known-bad fixture; a `--exclude-path` of the CI command replaces the list of the file, and the same limits apply to it | USS-QLT-006, USS-QLT-010 |
 | A suppression names its rules and can give the reason | the comment `-- squawk-ignore <rule>[, <rule>]`, with the reason after a second `--`: Squawk ignores that text and requires none, so the auditor reads each reason; an unknown rule name in a comment is reported as `unused-ignore` | USS-QLT-009 |
-| No blanket suppression | the comments `-- squawk-ignore` and `-- squawk-ignore-file` with no rule name suppress every rule and are not used outside generated code, vendored code and known-bad fixtures (conventions section 8), each with a reason | USS-QLT-010 |
+| No blanket suppression | the comments `-- squawk-ignore` and `-- squawk-ignore-file` with no rule name suppress every rule and are not used outside generated code, vendored code and known-bad fixtures (conventions section 8), each with a reason, under the conditions of USS-QLT-010: CI shows that the generated code is current, and a test shows that Squawk still rejects each known-bad fixture | USS-QLT-010 |
