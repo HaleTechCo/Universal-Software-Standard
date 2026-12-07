@@ -188,13 +188,15 @@ written. Where one finding is a false positive, a suppression with a reason
   `allow_attributes_without_reason`. Some tools cannot name a rule inline,
   such as gitleaks (`gitleaks:allow`) and detect-secrets
   (`pragma: allowlist secret`). For those, an entry in the tool's ignore file
-  passes when it names the finding by its fingerprint (a `.gitleaksignore`
-  line, or an entry in the detect-secrets baseline) and has a reason in a
-  comment on or directly above it.
-- **References:** gitleaks README (read 2026-12-06), Gitleaks ignore: the
-  `gitleaks:allow` comment, and `.gitleaksignore` with the Fingerprint of a
-  finding; detect-secrets README (read 2026-12-06), Inline allowlisting
-  (`pragma: allowlist secret`) and the baseline file
+  passes when it names the finding by its fingerprint and has a reason. In
+  `.gitleaksignore`, the reason is a `#` comment on the line directly above
+  the entry. The detect-secrets baseline is JSON and cannot hold a comment, so
+  its entry passes when a document in the repository names the entry (its
+  file and line, or its fingerprint) and gives the reason.
+- **References:** gitleaks README (read 2026-12-06), the `gitleaks:allow`
+  comment and the `.gitleaksignore` file; gitleaks source (read 2026-12-06),
+  `detect/detect.go`, function `AddGitleaksIgnore`; detect-secrets README
+  (read 2026-12-06), inline allowlisting and the baseline file
 
 Each inline suppression MUST name the specific rule that it suppresses and
 give a reason on the same line or directly above it.
