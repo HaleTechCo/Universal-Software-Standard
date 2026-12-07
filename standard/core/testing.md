@@ -67,7 +67,12 @@ lets a later change to the module show at once what it breaks.
   changelog): the changes since the last audit, or the last 12 months when
   there is none. Leave out each change that changes only text that people
   read, such as documentation, comments and prose, and no code, configuration
-  or data that a program acts on. Each remaining fix adds or changes a test in
+  or data that a program acts on. Leave out each change that fixes only the
+  development or CI toolchain, such as the CI configuration, the build
+  scripts or the settings of a linter (the commit types `build` and `ci`).
+  A fix to code or configuration that the shipped software runs with stays
+  in. A change with another label that fixes a defect of the software counts
+  too, when the auditor sees it. Each remaining fix adds or changes a test in
   the same change. Run the test against the code before the fix: it fails, and
   with the fix it passes. A fix with no test, or whose test also passes
   without the fix, fails. A fix that was made before the first commit that
@@ -77,7 +82,8 @@ lets a later change to the module show at once what it breaks.
 - **References:** none
 
 Each bug fix in code, configuration or data that a program acts on MUST come
-with a test that fails without the fix.
+with a test that fails without the fix. A fix to only the development or CI
+toolchain needs no such test.
 
 **Rationale:** A bug that was fixed once and has no test returns with the next
 change near it. The test keeps the fix.
@@ -160,11 +166,15 @@ the two finds the drift the day it happens, not when a client breaks.
   fixture or a database dump of the previous version), runs the migration and
   checks the result: the structure is as expected, and the data is kept. A
   migration with no such test fails. A test that migrates an empty database
-  does not count.
+  does not count. A migration that only creates new objects needs no such
+  test, as it has no older format to build. It touches no existing table or
+  row: a new table with its own indexes, a new type or a new function. An
+  index or a constraint on an existing table is not such a migration, as it
+  can fail on existing data.
 - **References:** none
 
 Each migration (USS-DAT-001) MUST be tested against data in the format that it
-migrates from.
+migrates from, unless it only creates new objects.
 
 **Rationale:** A migration that works on an empty database can still fail on
 real data, and it fails on the day of the upgrade, when going back is hard.
