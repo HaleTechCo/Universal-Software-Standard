@@ -74,11 +74,13 @@ floor.
   that only runs the command and ignores its output does not fail the job: the
   step has to fail on non-empty output, or use the formatter's own check
   mode (`golangci-lint run` with the `gofmt` formatter enabled reports a file
-  that `gofmt` would change, and fails the job).
+  that `gofmt` would change, and fails the job). A CI job may instead run the
+  formatter in write mode (such as a pre-commit hook run in CI) and fail the
+  job when the run changed any file.
 - **References:** Go Command Documentation, gofmt (Go 1.27.4)
 
 CI MUST fail when `gofmt -l` (or a stricter gofmt-compatible formatter, such
-as gofumpt) lists a file.
+as gofumpt) lists a file, or when a run of the formatter changed a file.
 
 **Rationale:** The Go toolchain fixes one format, so a format check ends style
 arguments in review and keeps each diff to the change itself.

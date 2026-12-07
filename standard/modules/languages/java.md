@@ -161,14 +161,16 @@ across tools, and NullAway checks each use against them at compile time.
   `--dry-run` and `--set-exit-if-changed` (which exits with status 1 when
   there are formatting changes; `--dry-run` alone prints the paths and does
   not fail), or a build plugin that runs google-java-format and fails on a
-  difference. A project that uses another tool fails this rule (it records a
+  difference. A CI job may instead run google-java-format in write mode (such
+  as a pre-commit hook run in CI) and fail the job when the run changed any
+  file. A project that uses another tool fails this rule (it records a
   Standard Deviation) and meets the outcome rule through that tool, configured
   to at least the baseline that USS-QLT-006 sets.
 - **References:** google-java-format 2.0.0, README and usage text (read
   2026-11-24)
 
 The project SHOULD format with google-java-format, and CI SHOULD fail on a file
-that it would change.
+that it would change or has changed.
 
 **Rationale:** google-java-format fixes one format for the code, so a format
 check ends style arguments in review and keeps each diff to the change itself.
