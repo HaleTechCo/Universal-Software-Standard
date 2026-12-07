@@ -427,8 +427,9 @@ differences:
 
 1. If the project has a record and the scan agrees with every fact in it, ask
    nothing.
-2. Make sure that the fact `publishes-releases` is true. `uss release-check`
-   refuses a record that lists it in `planned`.
+2. Make sure that `publishes-releases` is true in the record that releases.
+   `uss release-check` refuses a release when a record plans it and no record
+   has it true.
 3. To release from your computer, audit the commit to release. Commit the
    record, the results file and the report.
 4. Run `uss release-check`. It examines the latest audit of each record. It

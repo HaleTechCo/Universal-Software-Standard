@@ -116,8 +116,9 @@ write the reports. The commit that an audit names must be in the clone and an
 ancestor of `HEAD`. Only files under `.uss` may have changed since. The command
 runs `git`, so it needs a clone with full history.
 
-The command refuses a record that plans `publishes-releases`. A release
-publishes, so answer the fact true and remove it from `planned`.
+The command refuses a release when a record plans `publishes-releases` and no
+record answers it true now. A release publishes, so answer the fact true in the
+record that releases.
 
 | Option                | Default            | Effect                                      |
 | --------------------- | ------------------ | ------------------------------------------- |
