@@ -81,13 +81,16 @@ serves both rights, is USS's reading, for a qualified person to confirm.
   about one person. Run it on a test person for one item in each store that
   holds personal data: the item changes, and a later export or read shows the
   new value in every store. The operator can run it. A store whose item cannot
-  be corrected or completed fails.
+  be corrected or completed fails. Audit records (USS-AUD-002) are exempt: an
+  audit record states what happened, so it does not become inaccurate later,
+  and USS-AUD-004 and USS-AUD-006 forbid changing it.
 - **References:** Regulation (EU) 2016/679, Official Journal L 119, 4.5.2016,
   Article 16 (read 2026-11-24)
 
 The software MUST let its operator correct the personal data about one person,
 in every store that holds it, and complete incomplete data, when the person
-asks.
+asks. Audit records (USS-AUD-002) are not corrected: an audit record states
+what happened, and USS-AUD-004 and USS-AUD-006 forbid changing it.
 
 **Rationale:** Wrong data leads to wrong decisions about the person, and only
 the software can change what it stores.

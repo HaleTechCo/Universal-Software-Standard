@@ -142,10 +142,10 @@ threshold that USS adds, to make "common" checkable.
   `AGENTS.md` file. Check a sample of at least ten steps from them, or all of
   them when there are fewer, against the writing rules of ASD-STE100: one
   instruction per sentence, the imperative mood, the active voice, and the
-  sentence-length limits. Without the specification, the auditor judges
-  these writing rules and records full conformance to the dictionary as
-  `unverified`. With the specification or an STE checker, the auditor also
-  checks the approved words.
+  sentence-length limits. The auditor always judges these writing rules. With
+  the specification or an STE checker, the auditor also checks the approved
+  words. Without them, the evidence says that the dictionary was not checked,
+  and the missing check alone does not make the result `unverified`.
 - **References:** ASD-STE100 Simplified Technical English, Issue 9 (2025-01-15)
 
 Every set of steps for a person or an agent to follow (such as install,
@@ -167,14 +167,17 @@ asd-ste100.org.
   software does. For example, an auditor reads the description of a GitHub
   repository or a GitLab project on the host's page or through its API. An
   empty description, or one that gives only the name of the project, fails.
-  Without access to the repository's page, the auditor records `unverified`.
+  The auditor reads from the host whether the repository is public. A
+  repository that is not public passes, with its visibility as the evidence,
+  because the public cannot find it. Without access to the repository's
+  page, the auditor records `unverified`.
 - **References:** GitHub Docs, Searching for repositories (read 2026-11-28),
   Search by repository name, description, or contents of the README file;
   GitHub Docs, REST API endpoints for repositories (read 2026-11-28), Update a
   repository; GitLab Docs, Manage projects (read 2026-11-28), Edit a project
 
 The repository SHOULD have a description on its host that says what the
-software does.
+software does. A repository that is not public is exempt.
 
 **Rationale:** The host shows the description with the repository, and its
 search matches the words of the description (for example GitHub's repository
@@ -190,15 +193,18 @@ no fact for a public repository.
 - **Verify:** The repository has one or more topics on its host that classify
   the software by its purpose, subject area, community or language. For
   example, an auditor reads GitHub topics or GitLab project topics on the
-  host's page or through its API. Without access to the
-  repository's page, the auditor records `unverified`.
+  host's page or through its API. The auditor reads from the host whether the
+  repository is public. A repository that is not public passes, with its
+  visibility as the evidence, because the public cannot find it. Without
+  access to the repository's page, the auditor records `unverified`.
 - **References:** GitHub Docs, Classifying your repository with topics (read
   2026-11-28); GitHub Docs, Searching for repositories (read 2026-11-28),
   Search by repository name, description, or contents of the README file;
   GitLab Docs, Project topics (read 2026-11-28)
 
 The repository MAY have one or more topics on its host that classify the
-software by its purpose, subject area, community or language.
+software by its purpose, subject area, community or language. A repository
+that is not public is exempt.
 
 **Rationale:** A person can open a topic on the host and find each project
 that has it. The host's search also matches topics (for example GitHub's

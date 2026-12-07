@@ -65,7 +65,10 @@ lets a later change to the module show at once what it breaks.
   or data that a program acts on. Each remaining fix adds or changes a test in
   the same change. Run the test against the code before the fix: it fails, and
   with the fix it passes. A fix with no test, or whose test also passes
-  without the fix, fails.
+  without the fix, fails. A fix that was made before the first commit that
+  holds the USS record passes with a regression test that was added later:
+  with the fix reverted at the audited commit, the test fails, and at the
+  audited commit it passes.
 - **References:** none
 
 Each bug fix in code, configuration or data that a program acts on MUST come

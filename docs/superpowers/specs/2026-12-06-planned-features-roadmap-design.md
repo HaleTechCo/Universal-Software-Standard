@@ -204,8 +204,8 @@ The results file is unchanged.
 | Recorded | Status |
 |---|---|
 | `pass` | done |
-| `fail`, `unverified`, or no result | to do |
-| `deviation` | deviation: the record lists a Standard Deviation for the roadmap rule (see below) |
+| `fail` or `unverified`; or no result, with no Standard Deviation listed for the rule | to do |
+| `deviation`, or no result with a Standard Deviation listed for the rule | deviation: the record lists a Standard Deviation for the roadmap rule (see below) |
 | `declined` (MAY rule with `adopt: false`) | declined |
 | MAY rule with no decision and not in `planned.adopt` | to decide |
 
@@ -271,9 +271,10 @@ Evidence is the recorded evidence, or empty. Rules that apply now stay in
     joined by `, `;
   - `--json` adds `"planned-by"`, an array;
   - `--full` gives the full rule texts.
-- `uss release-check` reports a problem for each record where
-  `publishes-releases` is true for Planned but not for Now. A release
-  publishes, so the record answers it true. It prints no roadmap line.
+- `uss release-check` reports one problem when some record plans
+  `publishes-releases` and no record has it true now. It names the records
+  that plan it. A release publishes, so the record that releases answers it
+  true. It prints no roadmap line.
 
 ### 4.6 `uss check`
 
@@ -388,8 +389,8 @@ that step 16 reaches.
     An unjudged roadmap rule is to do. Step 16 as in section 4.8.
   - "Finish the audit": show the statement, the scores and the roadmap line.
   - "Release audit": `publishes-releases` must be true, and
-    `uss release-check` refuses it planned. With no person present, also do
-    not change `planned`.
+    `uss release-check` refuses it planned when no record has it true now.
+    With no person present, also do not change `planned`.
   - "Upgrade the pinned version": a new fact can be answered as planned.
 - **USS's own `.uss/record.yaml`: no change (my call).**
   - The repository already offers USS as a Claude Code plugin, through
@@ -438,7 +439,8 @@ that step 16 reaches.
   roadmap.
 - The report renders the roadmap section. `uss applicable --roadmap` works in
   all three formats.
-- `release-check` refuses a planned `publishes-releases`.
+- `release-check` refuses a planned `publishes-releases` only when no record
+  has it true now.
 - The floor test (`all_false_record_floor`) changes its core count by one, for
   USS-REL-014. The floor stays at 64, because the template answers
   `publishes-releases` false.
@@ -475,8 +477,9 @@ that step 16 reaches.
    repository holds what offers it (a release process, a manifest, a licence
    file and so on), before the first release. Their Definitions say so.
 6. `uss applicable` keeps its output and gains `--roadmap`.
-7. `release-check` refuses a record where `publishes-releases` is planned. It
-   does not print the roadmap.
+7. `release-check` refuses a release when some record plans
+   `publishes-releases` and no record has it true now. It does not print the
+   roadmap.
 8. USS's own record does not change. Its Claude Code plugin is offered now, so
    `distributed-as-package` and `publishes-releases` stay true, and
    USS-REL-014 will fail in USS's next self-audit until the release workflow

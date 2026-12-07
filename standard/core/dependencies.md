@@ -8,7 +8,8 @@ This area covers the third-party code that a project declares, resolves,
 checks and updates: packages from registries, libraries from other
 repositories and vendored code. The project's own packages (workspace
 members, and path dependencies inside the repository) are not dependencies for
-this area. Its rules count toward Safety by default.
+this area. Its rules count toward Safety by default. The environments of
+pre-commit hooks belong to USS-SUP-003, not to this area.
 
 The rules of this area use these terms:
 
@@ -337,7 +338,9 @@ USS-DEP-008, and into the updates of USS-DEP-014.
 - **Verify:** Each direct dependency has its purpose written down, in a comment
   in the manifest or in a dependency list in the repository. For a dependency
   that was added since the last audit, or the last 12 months when there is none,
-  the change that added it carries that record.
+  the change that added it carries that record. A dependency that was added
+  before the first commit that holds the USS record passes with its purpose
+  recorded in a comment in the manifest or in a dependency list.
 - **References:** none
 
 The purpose of each direct dependency SHOULD be recorded, in the manifest or a
@@ -356,7 +359,9 @@ needed, or can be replaced, if its purpose is written down.
   check that covers whether it is maintained, whether it is deprecated or
   archived, whether it has more than one maintainer, and whether the standard
   library is enough instead. Each point that the dependency fails has a reason
-  in the record. A dependency with no such record is a failure.
+  in the record. A dependency with no such record is a failure. A dependency
+  that was added before the first commit that holds the USS record passes
+  with a catch-up record of the same check in a dependency list.
 - **References:** OpenSSF, Concise Guide for Evaluating Open Source Software
   (2025-03-28)
 

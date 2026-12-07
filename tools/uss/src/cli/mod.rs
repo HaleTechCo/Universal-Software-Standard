@@ -563,19 +563,18 @@ fn run_release_check(
         .collect();
     let repo = project_root(record_path);
     let mut audited = Vec::new();
+    let mut planned_releases: Vec<String> = Vec::new();
+    let mut releases_now = false;
     for found in walk(src, &root, &project).records {
         let path = if found.dir.is_empty() {
             record_path.to_path_buf()
         } else {
             repo.join(&found.dir).join(".uss").join("record.yaml")
         };
-        if resolve_planned_facts(&catalog, &found.record).contains("publishes-releases")
-            && !resolve_facts(&catalog, &found.record).contains("publishes-releases")
-        {
-            problems.push(format!(
-                "{}: publishes-releases is planned; a release publishes, so answer it true and remove it from planned",
-                shown(&path)
-            ));
+        let now = resolve_facts(&catalog, &found.record).contains("publishes-releases");
+        releases_now |= now;
+        if !now && resolve_planned_facts(&catalog, &found.record).contains("publishes-releases") {
+            planned_releases.push(shown(&path));
         }
         match audit_record(src, &catalog, &repo, &path, &found.record, &mut problems) {
             Ok(Some(a)) => audited.push(a),
@@ -585,6 +584,12 @@ fn run_release_check(
                 return 1;
             }
         }
+    }
+    if !releases_now && !planned_releases.is_empty() {
+        problems.push(format!(
+            "publishes-releases is planned in {}, and no record publishes releases now; a release publishes, so answer it true in the record that releases",
+            planned_releases.join(", ")
+        ));
     }
     if !problems.is_empty() {
         let written = problems.iter().try_for_each(|p| writeln!(out, "{p}"));
@@ -1561,12 +1566,89 @@ mod tests {
         ]);
         assert_eq!(code, 1, "stdout: {out} stderr: {err}");
         assert!(
-            out.contains(
-                "record.yaml: publishes-releases is planned; a release publishes, so answer it true and remove it from planned\n"
-            ),
+            out.contains("publishes-releases is planned in ")
+                && out.contains(
+                    ".uss/record.yaml, and no record publishes releases now; a release publishes, so answer it true in the record that releases\n"
+                ),
             "stdout: {out}"
         );
         assert!(!out_file.exists());
+    }
+
+    /// Pins existing behaviour: one problem line names every planning record.
+    #[test]
+    fn release_check_joins_the_paths_of_several_planning_records() {
+        let Some(repo) = new_repo() else { return };
+        let template =
+            String::from_utf8(Embedded.read("templates/record.yaml").unwrap().into_owned())
+                .unwrap();
+        let planned = template.replace("  facts: []\n", "  facts: [publishes-releases]\n");
+        assert_ne!(planned, template);
+        write_file(repo.path(), "svc/.uss/record.yaml", &planned);
+        write_file(
+            repo.path(),
+            ".uss/record.yaml",
+            &planned.replace("components: []", "components: [svc]"),
+        );
+        commit_all(repo.path(), "first");
+        let record = repo.path().join(".uss/record.yaml");
+        let out_file = repo.path().join("uss-report.md");
+        let (code, out, err) = run_capture(&[
+            "release-check",
+            "--record",
+            record.to_str().unwrap(),
+            "--out",
+            out_file.to_str().unwrap(),
+        ]);
+        assert_eq!(code, 1, "stdout: {out} stderr: {err}");
+        let lines: Vec<&str> = out
+            .lines()
+            .filter(|l| l.starts_with("publishes-releases is planned in "))
+            .collect();
+        assert_eq!(lines.len(), 1, "stdout: {out}");
+        let (_, paths) = lines[0].split_once("planned in ").unwrap();
+        let (paths, _) = paths.split_once(", and no record").unwrap();
+        let named: Vec<&str> = paths.split(", ").collect();
+        assert_eq!(named.len(), 2, "stdout: {out}");
+        assert!(named[0].ends_with(".uss/record.yaml"), "stdout: {out}");
+        assert!(named[1].ends_with("svc/.uss/record.yaml"), "stdout: {out}");
+        assert!(!out_file.exists());
+    }
+
+    #[test]
+    fn release_check_allows_a_unit_that_only_plans() {
+        let Some(repo) = new_repo() else { return };
+        let template =
+            String::from_utf8(Embedded.read("templates/record.yaml").unwrap().into_owned())
+                .unwrap();
+        let planned = template.replace("  facts: []\n", "  facts: [publishes-releases]\n");
+        assert_ne!(planned, template);
+        let releasing = template.replace("publishes-releases: false", "publishes-releases: true");
+        assert_ne!(releasing, template);
+        write_file(repo.path(), "svc/.uss/record.yaml", &planned);
+        write_file(
+            repo.path(),
+            ".uss/record.yaml",
+            &releasing.replace("components: []", "components: [svc]"),
+        );
+        commit_all(repo.path(), "first");
+        let record = repo.path().join(".uss/record.yaml");
+        let out_file = repo.path().join("uss-report.md");
+        let (_code, out, err) = run_capture(&[
+            "release-check",
+            "--record",
+            record.to_str().unwrap(),
+            "--out",
+            out_file.to_str().unwrap(),
+        ]);
+        assert!(
+            out.contains("svc/.uss/record.yaml: no audit recorded in "),
+            "stdout: {out} stderr: {err}"
+        );
+        assert!(
+            !out.contains("publishes-releases is planned"),
+            "stdout: {out}"
+        );
     }
 
     #[test]
