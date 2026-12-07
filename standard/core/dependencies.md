@@ -339,7 +339,7 @@ USS-DEP-008, and into the updates of USS-DEP-014.
   in the manifest or in a dependency list in the repository. For a dependency
   that was added since the last audit, or the last 12 months when there is none,
   the change that added it carries that record. A dependency that was added
-  before the first commit that holds the record passes with its purpose
+  before the first commit that holds the USS record passes with its purpose
   recorded in a comment in the manifest or in a dependency list.
 - **References:** none
 
@@ -360,8 +360,8 @@ needed, or can be replaced, if its purpose is written down.
   archived, whether it has more than one maintainer, and whether the standard
   library is enough instead. Each point that the dependency fails has a reason
   in the record. A dependency with no such record is a failure. A dependency
-  that was added before the first commit that holds the record passes with a
-  catch-up record of the same check in a dependency list.
+  that was added before the first commit that holds the USS record passes
+  with a catch-up record of the same check in a dependency list.
 - **References:** OpenSSF, Concise Guide for Evaluating Open Source Software
   (2025-03-28)
 

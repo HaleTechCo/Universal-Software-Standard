@@ -389,9 +389,8 @@ that step 16 reaches.
     An unjudged roadmap rule is to do. Step 16 as in section 4.8.
   - "Finish the audit": show the statement, the scores and the roadmap line.
   - "Release audit": `publishes-releases` must be true, and
-    `uss release-check` refuses it planned
-    when no record has it true now. With no person present, also do
-    not change `planned`.
+    `uss release-check` refuses it planned when no record has it true now.
+    With no person present, also do not change `planned`.
   - "Upgrade the pinned version": a new fact can be answered as planned.
 - **USS's own `.uss/record.yaml`: no change (my call).**
   - The repository already offers USS as a Claude Code plugin, through

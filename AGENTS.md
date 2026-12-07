@@ -140,7 +140,7 @@ in `USS-SEC-013`.
    the project root. If the project has a `CLAUDE.md` and no `AGENTS.md`, add
    it to `CLAUDE.md`.
    - If you create `AGENTS.md`, write in it the commands of the project to
-     set up, build, test and check. Also write its conventions.
+     set up, build, test and check. Also write the conventions of the project.
    - Exclude `.uss/audits/` from each formatter, spell checker and linter
      that rewrites files.
 4. If the project publishes releases on GitHub, copy the output of

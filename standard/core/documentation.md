@@ -169,8 +169,8 @@ asd-ste100.org.
   empty description, or one that gives only the name of the project, fails.
   The auditor reads from the host whether the repository is public. A
   repository that is not public passes, with its visibility as the evidence,
-  because the public cannot find it. Without access to the repository's page, the
-  auditor records `unverified`.
+  because the public cannot find it. Without access to the repository's
+  page, the auditor records `unverified`.
 - **References:** GitHub Docs, Searching for repositories (read 2026-11-28),
   Search by repository name, description, or contents of the README file;
   GitHub Docs, REST API endpoints for repositories (read 2026-11-28), Update a
@@ -195,8 +195,8 @@ no fact for a public repository.
   example, an auditor reads GitHub topics or GitLab project topics on the
   host's page or through its API. The auditor reads from the host whether the
   repository is public. A repository that is not public passes, with its
-  visibility as the evidence, because the public cannot find it. Without access to
-  the repository's page, the auditor records `unverified`.
+  visibility as the evidence, because the public cannot find it. Without
+  access to the repository's page, the auditor records `unverified`.
 - **References:** GitHub Docs, Classifying your repository with topics (read
   2026-11-28); GitHub Docs, Searching for repositories (read 2026-11-28),
   Search by repository name, description, or contents of the README file;

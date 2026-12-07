@@ -1582,12 +1582,7 @@ mod tests {
         let template =
             String::from_utf8(Embedded.read("templates/record.yaml").unwrap().into_owned())
                 .unwrap();
-        let planned = template.replace(
-            "  facts: []
-",
-            "  facts: [publishes-releases]
-",
-        );
+        let planned = template.replace("  facts: []\n", "  facts: [publishes-releases]\n");
         assert_ne!(planned, template);
         write_file(repo.path(), "svc/.uss/record.yaml", &planned);
         write_file(
