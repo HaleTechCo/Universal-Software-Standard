@@ -46,15 +46,20 @@ every installation the same path, and the repository records it.
 - **Verify:** Read each migration that runs on upgrade (USS-DAT-001), for those
   added since the last audit, or the last 12 months when there is none. None
   drops a table or a column, removes a field from stored documents, truncates a
-  table or deletes rows. Where the structure must shrink, the repository has a
+  table or deletes rows. A rebuild passes when the migration copies every row
+  and column into the replacement, drops the original in the same transaction,
+  and has a test (USS-TST-007) that asserts the rows and values are unchanged;
+  all three are required. Where the structure must shrink, the repository has a
   separate script or documented command, outside the automatic migrations, that
   an operator runs on purpose.
 - **References:** Martin Fowler, ParallelChange (read 2026-11-24), as an
   example
 
 A migration that runs automatically MUST NOT delete stored data: it never
-drops a table, a column or a field, or truncates. Deleting data needs a
-separate step that an operator runs on purpose.
+drops a table, a column or a field, or truncates, except a rebuild that copies
+all rows and columns into the replacement, drops the original in the same
+transaction, and has a test that the data is unchanged (USS-TST-007). Deleting
+data needs a separate step that an operator runs on purpose.
 
 **Rationale:** An upgrade that runs on its own cannot ask whether the data is
 still wanted, and a failed upgrade cannot get back what it has deleted. An
@@ -92,15 +97,19 @@ is in it. Generated documentation cannot fall behind the schema.
   encryption of the stored data: by the storage layer (such as disk, volume or
   database encryption) or by the software (such as encrypted fields). Without
   access to the hosting settings, the auditor records `unverified` for storage
-  that the project does not configure itself. Traffic over the network is a
-  separate rule (USS-SEC-022), and so are backups (USS-BAK-008 and
-  USS-BAK-014).
+  that the project does not configure itself, except storage that the operator
+  provides: there, the documentation passes when it names each store that holds
+  sensitive data and requires encryption at rest, with how to set it up.
+  Traffic over the network is a separate rule (USS-SEC-022), and so are backups
+  (USS-BAK-008 and USS-BAK-014).
 - **References:** CWE-311; CWE-312; OWASP ASVS 5.0, V14 (Data Protection);
   NIST SP 800-111 (2007-11)
 
 Sensitive data MUST be encrypted where the software stores it, by the storage
-layer or by the software. Backups are the Backup (BAK) area's (USS-BAK-008 and
-USS-BAK-014).
+layer or by the software. For storage that the operator provides, the
+documentation MUST name each store that holds sensitive data and require
+encryption at rest, with how to set it up. Backups are the Backup (BAK) area's
+(USS-BAK-008 and USS-BAK-014).
 
 **Rationale:** Stored data outlives the process that wrote it, and it reaches
 readers who never pass through the software, such as a lost disk, a copied
