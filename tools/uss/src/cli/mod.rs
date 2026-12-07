@@ -1575,6 +1575,51 @@ mod tests {
         assert!(!out_file.exists());
     }
 
+    /// Pins existing behaviour: one problem line names every planning record.
+    #[test]
+    fn release_check_joins_the_paths_of_several_planning_records() {
+        let Some(repo) = new_repo() else { return };
+        let template =
+            String::from_utf8(Embedded.read("templates/record.yaml").unwrap().into_owned())
+                .unwrap();
+        let planned = template.replace(
+            "  facts: []
+",
+            "  facts: [publishes-releases]
+",
+        );
+        assert_ne!(planned, template);
+        write_file(repo.path(), "svc/.uss/record.yaml", &planned);
+        write_file(
+            repo.path(),
+            ".uss/record.yaml",
+            &planned.replace("components: []", "components: [svc]"),
+        );
+        commit_all(repo.path(), "first");
+        let record = repo.path().join(".uss/record.yaml");
+        let out_file = repo.path().join("uss-report.md");
+        let (code, out, err) = run_capture(&[
+            "release-check",
+            "--record",
+            record.to_str().unwrap(),
+            "--out",
+            out_file.to_str().unwrap(),
+        ]);
+        assert_eq!(code, 1, "stdout: {out} stderr: {err}");
+        let lines: Vec<&str> = out
+            .lines()
+            .filter(|l| l.starts_with("publishes-releases is planned in "))
+            .collect();
+        assert_eq!(lines.len(), 1, "stdout: {out}");
+        let (_, paths) = lines[0].split_once("planned in ").unwrap();
+        let (paths, _) = paths.split_once(", and no record").unwrap();
+        let named: Vec<&str> = paths.split(", ").collect();
+        assert_eq!(named.len(), 2, "stdout: {out}");
+        assert!(named[0].ends_with(".uss/record.yaml"), "stdout: {out}");
+        assert!(named[1].ends_with("svc/.uss/record.yaml"), "stdout: {out}");
+        assert!(!out_file.exists());
+    }
+
     #[test]
     fn release_check_allows_a_unit_that_only_plans() {
         let Some(repo) = new_repo() else { return };

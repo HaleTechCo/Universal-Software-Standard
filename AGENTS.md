@@ -139,8 +139,8 @@ in `USS-SEC-013`.
 3. Add the output of `uss show templates/AGENTS.snippet.md` to `AGENTS.md` in
    the project root. If the project has a `CLAUDE.md` and no `AGENTS.md`, add
    it to `CLAUDE.md`.
-   - If you create `AGENTS.md`, also write in it the commands of the project
-     to set up, build, test and check.
+   - If you create `AGENTS.md`, write in it the commands of the project to
+     set up, build, test and check. Also write its conventions.
    - Exclude `.uss/audits/` from each formatter, spell checker and linter
      that rewrites files.
 4. If the project publishes releases on GitHub, copy the output of
