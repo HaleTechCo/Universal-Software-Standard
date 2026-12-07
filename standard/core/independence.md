@@ -204,7 +204,9 @@ builder, or repository interfaces with an adapter for each database.
 
 **Rationale:** The layer is where the differences between databases are
 handled, so that the rest of the code does not need to know them. A layer does
-not have to be an ORM; a set of repository interfaces does the same work.
+not have to be an ORM; a set of repository interfaces does the same work. The
+rule also stands without USS-IND-006: keeping database access in one layer
+separates concerns, and keeps SQL and drivers out of the business logic.
 
 ### USS-IND-009: Write migrations for each supported database
 

@@ -56,7 +56,9 @@ each diff to the change itself.
 - **Verify:** For each compiler, type checker and build tool in the CI
   configuration, the build turns warnings into errors (such as `-Werror`,
   `-D warnings` or a strict mode) or fails on any warning in its output. A
-  clean build on the default branch prints no warning.
+  clean build on the default branch prints no warning. A warning that a package
+  manager prints about dependencies, such as a deprecated or unmaintained
+  package, is judged by USS-DEP-006, not here.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.6.2
 
 CI MUST treat the warnings of every compiler, type checker and build tool as
@@ -179,14 +181,23 @@ written. Where one finding is a false positive, a suppression with a reason
 - **Verify:** Search the code for each inline suppression (such as `# noqa`,
   `# type: ignore`, `// nolint`, `// eslint-disable-next-line`,
   `#[allow(...)]`, `@SuppressWarnings`). Each one names the specific rule it
-  suppresses and has a reason on the same line, in the syntax that the tool
-  offers (such as Rust's `reason = "..."` parameter, or a plain comment). A
-  tool's own check can list the gaps, such as Ruff's `PGH004`, golangci-lint's
-  `nolintlint` and Clippy's `allow_attributes_without_reason`.
-- **References:** none
+  suppresses and has a reason on the same line or directly above it, in the
+  syntax that the tool offers (such as Rust's `reason = "..."` parameter, or a
+  plain comment). A tool's own check can list the gaps, such as Ruff's
+  `PGH004`, golangci-lint's `nolintlint` and Clippy's
+  `allow_attributes_without_reason`. Some tools cannot name a rule inline,
+  such as gitleaks (`gitleaks:allow`) and detect-secrets
+  (`pragma: allowlist secret`). For those, an entry in the tool's ignore file
+  passes when it names the finding by its fingerprint (a `.gitleaksignore`
+  line, or an entry in the detect-secrets baseline) and has a reason in a
+  comment on or directly above it.
+- **References:** gitleaks README (read 2026-12-06), Gitleaks ignore: the
+  `gitleaks:allow` comment, and `.gitleaksignore` with the Fingerprint of a
+  finding; detect-secrets README (read 2026-12-06), Inline allowlisting
+  (`pragma: allowlist secret`) and the baseline file
 
 Each inline suppression MUST name the specific rule that it suppresses and
-give a reason on the same line.
+give a reason on the same line or directly above it.
 
 **Rationale:** A suppression that names its rule hides nothing else. The
 reason lets a reviewer, now or later, judge whether the suppression is still

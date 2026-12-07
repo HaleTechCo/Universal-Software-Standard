@@ -142,7 +142,7 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 ### ships-container-image
 
 - **Question:** Does it publish a container image?
-- **Definition:** Yes when it publishes an OCI container image. It is true once the repository holds a build of the image with a step that publishes it, even before the first release. A Containerfile, a Dockerfile and a ko, Jib or buildpacks configuration are such builds. If it publishes no image yet and the repository holds no such build, the fact is planned.
+- **Definition:** Yes when it publishes an OCI container image. It is true once the repository holds a build of the image with a step that publishes it, even before the first release. Such a build can use a Containerfile, a Dockerfile, or a ko, Jib or buildpacks configuration. If it publishes no image yet and the repository holds no such build, the fact is planned.
 - **Implies:** uses-container-images, publishes-releases
 
 ### deploys-to-kubernetes

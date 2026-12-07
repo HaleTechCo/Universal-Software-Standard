@@ -168,7 +168,9 @@ cache among the data is backed up for nothing.
   commands, and, for each guideline that is about a feature that the command
   line has (help, output, errors, arguments and flags, interactivity,
   subcommands, robustness, configuration, environment variables, naming), check
-  the command line against it by running it. A command line that contradicts a
+  the command line against it by running it. The guideline on reading secrets
+  from environment variables is not judged here: USS-SEC-006 judges where
+  secrets come from. A command line that contradicts a
   guideline about a feature that it has fails. Guidelines about features that
   it does not have (such as subcommands in a single-command tool) are not
   checked. The guidelines that a rule of this area already holds (USS-UX-007
