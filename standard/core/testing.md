@@ -114,12 +114,12 @@ behaviour, transactions and errors that cause faults in production.
   browser or the application for a UI, the built command for a CLI) through
   the steps in the documentation and checks the result. A test that calls the
   program's entry point, with its arguments, environment and standard streams,
-  drives the real interface when `main` does nothing else. A documented
-  procedure that is done in another tool is in scope: a test that does its
-  steps against a real instance, and checks how the software responds, passes.
-  A workflow that the documentation describes and no end-to-end test covers
-  fails. A test that calls internal functions in place of the interface does
-  not count.
+  drives the real interface when `main` does nothing but pass them to it and
+  exit with its result. A documented procedure that is done in another tool is
+  in scope: a test that does its steps against a real instance, and checks how
+  the software responds, passes. A workflow that the documentation describes
+  and no end-to-end test covers fails. A test that calls internal functions in
+  place of the interface does not count.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2
 
 Each workflow that the user documentation describes MUST have an end-to-end

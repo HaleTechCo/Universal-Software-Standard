@@ -25,15 +25,16 @@ what lets a deployment swap one service for another.
   that the operator runs or controls (the software's own components, a database,
   a proxy). Install the software by the guide on infrastructure that you
   control. Then run it with no connection to a service that the project or a
-  vendor runs: it starts and does its main job as the guide describes. Search
-  the code and the configuration for such connections (a licence server, a
-  phone-home call, a required sign-in to a hosted service): each is optional and
-  off by default, or the guide names it as an optional integration. Only a
-  connection that the software needs to start or to do its main job is judged
-  here. An asset that a feature loads from a CDN or another public host (a
-  font, a script, an image) is judged by USS-IND-003, not here. A required
-  connection to a service outside the operator's control while running, or a
-  missing guide, fails.
+  vendor runs, except that it can load the assets that a feature loads from a
+  CDN or another public host: it starts and does its main job as the guide
+  describes. Search the code and the configuration for such connections (a
+  licence server, a phone-home call, a required sign-in to a hosted service):
+  each is optional and off by default, or the guide names it as an optional
+  integration. Only a connection that the software needs to start or to do its
+  main job is judged here. An asset that a feature loads from a CDN or another
+  public host (a font, a script, an image) is judged by USS-IND-003, not here.
+  A required connection to a service outside the operator's control while
+  running, or a missing guide, fails.
 - **References:** none
 
 The software SHOULD run entirely on the user's own infrastructure, with a

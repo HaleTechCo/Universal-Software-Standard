@@ -295,8 +295,12 @@ one CI step.
   or unset, unless the request carries a context with a deadline (such as one
   from `context.WithTimeout`, set with `http.NewRequestWithContext`). A call
   that reads a stream for longer than a `Timeout` allows passes when it uses a
-  cancellable context (such as one from `context.WithCancel`) and sets a read
-  or idle deadline on the connection or the body.
+  cancellable context (such as one from `context.WithCancel`) and has a read
+  or idle deadline that ends a read that stalls, such as a deadline on the
+  connection (set, for example, through a custom dialer) or a timer that
+  cancels the context when no data arrives for a set time.
+  `Transport.IdleConnTimeout` does not count, because it closes idle pooled
+  connections and does not end a read that stalls.
 - **References:** Go `net/http` package documentation (Go 1.27.4); CWE-400
 
 Outbound HTTP calls in code that is not test code MUST NOT use

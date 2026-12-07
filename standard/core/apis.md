@@ -46,25 +46,31 @@ promise. A contract that has drifted from the code misleads each of them.
 - **Category:** Compatibility
 - **Verify:** The contract (USS-API-001) or the documentation states the API's
   version, and the version is part of the contract, the address or a request
-  header. Compare the contract of each release since the last audit, or in the
-  last 12 months when there is none, with the contract of the release before
-  it, with a contract-diff tool (such as oasdiff for OpenAPI, buf breaking for
-  protobuf or GraphQL Inspector for GraphQL) or by hand. Before the first
-  release, there is nothing to compare: judge the version that the project
-  states for the API. These changes are breaking changes: in a response, a
-  field that is removed or becomes optional; in a request, a field or a
-  parameter that becomes required; an operation, or a way to authenticate,
-  that is removed or renamed; a value that is removed or renamed; a changed
-  type; a changed meaning of a field or a value. A breaking change ships under
-  a new major API version. A breaking change within the same major version
-  fails, unless it closes a vulnerability and its advisory names the break
-  (USS-REL-006).
+  header. Make each comparison below with a contract-diff tool (such as oasdiff
+  for OpenAPI, buf breaking for protobuf or GraphQL Inspector for GraphQL) or
+  by hand. Where the project publishes releases, compare the contract of each
+  release since the last audit, or in the last 12 months when there is none,
+  with the contract of the release before it. Before its first release, there
+  is nothing to compare, and only the first check (the stated version)
+  applies. Where the project publishes no releases, such as a service that
+  only the project deploys, compare the old and the new contract of each
+  change to the contract since the last audit, or in the last 12 months when
+  there is none. These changes are breaking changes: in a response, a field
+  that is removed or becomes optional; in a request, a field or a parameter
+  that becomes required, or a field that is renamed; an operation, or a way to
+  authenticate, that is removed or renamed; a value that is removed or
+  renamed; a changed type; a changed meaning of a field or a value. A breaking
+  change ships under a new major API version. A breaking change within the
+  same major version fails, unless it closes a vulnerability and its advisory
+  names the break (see USS-SEC-031 for the advisory, and USS-REL-006 for the
+  changelog entry that names it).
 - **References:** OpenAPI Specification 3.2.1, the info object (its version
   field)
 
-The API MUST have a version, and each breaking change to it MUST be released
-under a new major API version, except a change that closes a vulnerability and
-whose advisory names the break (USS-REL-006).
+The API MUST have a version, and each breaking change to it MUST ship under a
+new major API version, except a change that closes a vulnerability and whose
+advisory names the break (see USS-SEC-031 for the advisory, and USS-REL-006
+for the changelog entry that names it).
 
 **Rationale:** A client cannot read the server's mind. The major version tells
 it when an upgrade may break it, so a change inside one major version never

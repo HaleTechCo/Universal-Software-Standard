@@ -284,7 +284,7 @@ variable lets a person turn colour off for all their tools together.
 
 Commands MUST write their output to standard output, and their messages and
 errors to standard error. A command that starts a long-lived service and prints
-no result can write its log stream to standard output.
+no result can write its structured log stream to standard output.
 
 **Rationale:** A pipe or a redirect carries only standard output. If messages
 are mixed into it, the next program reads them as data, and if errors go to

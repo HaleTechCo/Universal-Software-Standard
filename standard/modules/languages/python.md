@@ -288,19 +288,25 @@ the tools stay out of what users install.
   dependencies, and the job fails on an import of a third-party package that
   is not declared (for deptry, the job runs `deptry .` and fails on its
   non-zero exit status, which deptry returns when it finds any violation). A
-  type check or a test run also passes when it runs in CI in an environment
-  that holds only the declared packages, and the job fails on an import that
-  does not resolve (for pyright, `reportMissingImports` is `error`, which is
-  its default, and the job runs `pyright --warnings`, which exits with 1 on a
-  warning too).
+  type check or a test run also passes when it runs in an environment that CI
+  builds fresh for the job, with only the project's declared packages and
+  their dependencies, and the job fails on an import that does not resolve
+  (for pyright, `reportMissingImports` is `error`, which is its default, and
+  the job runs `pyright --warnings`, which exits with 1 on a warning too). In
+  such an environment, an import of a package that only another package
+  declares resolves: USS-DEP-004 judges that import, not this rule.
 - **References:** deptry Docs, Rules and Violations (read 2026-11-24);
   deptry 0.25.1 source, `python/deptry/core.py` (exit status); pyright Docs,
   Configuration, `reportMissingImports` (read 2026-12-06); pyright Docs,
   Command-line, `--warnings` (read 2026-12-06)
 
-CI MUST fail when the code imports a third-party package that is not a
-declared direct dependency, by an import check or by a type check or test run
-in an environment that holds only the declared packages.
+CI MUST check the imports, and the job MUST fail on what the check finds. The
+check is an import check that finds each import of a third-party package that
+is not a declared direct dependency, or a type check or test run that finds
+each import that does not resolve in a fresh environment that holds only the
+declared packages and their dependencies. The second check does not see an
+import of a package that only another package declares, because that import
+resolves there; USS-DEP-004 judges it.
 
 **Rationale:** A package that the code imports and that nothing declares is
 there only because another package pulled it in, so it can vanish with no

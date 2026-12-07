@@ -106,10 +106,10 @@ is in it. Generated documentation cannot fall behind the schema.
   NIST SP 800-111 (2007-11)
 
 Sensitive data MUST be encrypted where the software stores it, by the storage
-layer or by the software. For storage that the operator provides, the
-documentation MUST name each store that holds sensitive data and require
-encryption at rest, with how to set it up. Backups are the Backup (BAK) area's
-(USS-BAK-008 and USS-BAK-014).
+layer or by the software. For storage that the operator provides, encryption
+by the software meets this rule, and so does documentation that names each
+store that holds sensitive data and requires encryption at rest, with how to
+set it up. Backups are the Backup (BAK) area's (USS-BAK-008 and USS-BAK-014).
 
 **Rationale:** Stored data outlives the process that wrote it, and it reaches
 readers who never pass through the software, such as a lost disk, a copied
