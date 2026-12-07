@@ -89,8 +89,13 @@ exists in that version.
   `Evidence:` list, only for the rules whose evidence is not empty. With none,
   there is no list.
 - **Evidence with more than one line:** the later lines are continuation
-  lines of the list item, indented by two spaces. A run of empty lines
-  becomes one empty line.
+  lines of the list item, indented by two spaces. A text line that another
+  text line follows ends with a hard break, `\`, so that GitHub keeps the
+  line. A run of empty lines becomes one empty line.
+- **Fences:** an empty line comes before and after each fence. When the
+  evidence starts with a fence, the label `- **<rule-id>:**` is alone on its
+  line, and the evidence follows after an empty line. An empty line follows
+  an item that ends with a fence, unless the list ends there.
 - **Unchanged:** the "Scores", "Standard Deviations" and "Suppressions"
   tables, and the roadmap category table.
 - **Why plain text:** the label `Evidence:` is plain text, not a heading,
@@ -100,17 +105,23 @@ exists in that version.
 
 Two template filters share one escaper.
 
-**Inline code spans pass through unchanged.** A span opens at a run of
-backticks and closes at the next run of the same length. A backtick with no
-match is escaped as `` \` ``.
+**Inline code spans pass through unchanged,** except that each tab becomes a
+space. A span opens at a run of backticks and closes at the next run of the
+same length. A backtick with no match is escaped as `` \` ``.
 
 **Outside code spans, both filters do these things:**
 
 - turn `&`, `<` and `>` into `&amp;`, `&lt;` and `&gt;`;
-- escape `\`, `*`, `_`, `[` and `]` with a backslash;
-- turn a bare `http://` or `https://` URL into an autolink `<…>`. The URL ends
-  at whitespace. A trailing `.`, `,`, `;`, `:` or `)` stays outside it. The
-  URL itself is not escaped.
+- escape `\`, `*`, `_`, `[`, `]` and `~` with a backslash;
+- turn each tab into one space;
+- turn a bare `http://` or `https://` URL into an autolink `<…>`, by GFM's
+  extended-autolink end rules. The URL stops at whitespace, `<`, `>`, `"`,
+  `'` or a backtick. A trailing `?`, `!`, `.`, `,`, `:`, `;`, `*`, `_`, `~`,
+  `'`, `"` or `]` stays outside it. So does a trailing `)` when the URL has
+  more `)` than `(`. The URL itself is not escaped;
+- wrap a bare email address as `<user@host>`;
+- escape the dot of a bare `www.` at a word start (`www\.`), so that GitHub
+  does not autolink it with a visible backslash.
 
 **`cell`, for table cells:**
 
@@ -120,9 +131,16 @@ match is escaped as `` \` ``.
 **`text`, for the evidence list:**
 
 - does not escape `|`;
-- keeps line breaks for the continuation lines;
+- keeps line breaks for the continuation lines, and ends a text line with a
+  hard break when another text line follows it;
+- strips spaces and tabs from both ends of each line outside a fence, so that
+  no line starts an indented code block;
 - at the start of each line, escapes a character that would start a block:
-  `#`, `>`, `-`, `+`, or a number followed by `.` or `)`.
+  `#`, `>`, `-`, `+`, `=`, or a number followed by `.` or `)`;
+- turns each line break inside an inline code span into one space;
+- keeps the lines of a fence: three or more backticks at a line start, closed
+  by a later line of as many backticks or more. Tabs in a fence expand to
+  stops every 4 columns. A fence with no info string gets `text`.
 
 The report then holds no `<br>` and no other HTML.
 
@@ -171,13 +189,20 @@ The report then holds no `<br>` and no other HTML.
   - a name with underscores (`__init__`);
   - a code span that holds `*` and `|`, unchanged;
   - an unmatched backtick;
-  - a bare URL with a trailing `.`;
-  - `&`, `<` and `>`.
-- `text` alone: each line-start marker. `cell` alone: `|`, and a line break
-  that becomes a space.
+  - a bare URL with a trailing `.`, and the URL end rules: quotes, balanced
+    parentheses, `(see …)`, `[…]` and a trailing `?`;
+  - `&`, `<` and `>`;
+  - `~`, a bare email address, and `www.`.
+- `text` alone: each line-start marker, hard breaks, tabs inside and outside
+  fences, leading whitespace, and the empty lines around fences. A bare fence
+  gets `text`. `cell` alone: `|`, and a line break that becomes a space.
 - The rendered golden report has no `<br>` and no Evidence column. Its
   evidence list matches the table order.
 - A roadmap item whose rules have no evidence has no `Evidence:` list.
+- In a rendered report: evidence that starts with a fence goes under its
+  label; an item that ends with a fence has an empty line after it, and no
+  run of two empty lines appears; three lines of evidence keep their breaks;
+  no line ends with a space or holds a tab.
 - The template test, as in section 4.3.
 
 ## 7. Left to the builder
