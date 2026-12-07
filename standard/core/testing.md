@@ -38,15 +38,18 @@ does not stop the change is soon ignored.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Reliability
-- **Verify:** List the modules (files, packages or classes) that hold logic: a
-  branch, a loop, a calculation or a parse. Each one has automated tests that
-  call it, and the tests cover its error cases (invalid input, a failed
-  dependency), not only the normal case. A module with logic and no test
-  fails. The project's coverage report, where it has one, is a guide to which
-  modules have none.
+- **Verify:** List the modules (files, packages or classes) of the software,
+  and the scripts that CI runs to build, check, test or release it, that hold
+  logic: a branch, a loop, a calculation or a parse. A helper that a developer
+  runs only by hand, outside CI, and that does not ship is outside this list.
+  Each one has automated tests that call it, and the tests cover its error
+  cases (invalid input, a failed dependency), not only the normal case. A
+  module or CI script with logic and no test fails. The project's coverage
+  report, where it has one, is a guide to which modules have none.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2
 
-Each module that contains logic MUST have automated tests of its behaviour,
+Each module of the software, and each script that CI runs to build, check, test
+or release it, that contains logic MUST have automated tests of its behaviour,
 its error cases included.
 
 **Rationale:** A unit test finds a fault where it is cheapest to fix, and it
@@ -109,9 +112,14 @@ behaviour, transactions and errors that cause faults in production.
   task that a guide, a tutorial or a getting-started page walks through). For
   each one, an automated end-to-end test drives the real interface (the
   browser or the application for a UI, the built command for a CLI) through
-  the steps in the documentation and checks the result. A workflow that the
-  documentation describes and no end-to-end test covers fails. A test that
-  calls internal functions in place of the interface does not count.
+  the steps in the documentation and checks the result. A test that calls the
+  program's entry point, with its arguments, environment and standard streams,
+  drives the real interface when `main` does nothing but pass them to it and
+  exit with its result. A documented procedure that is done in another tool is
+  in scope: a test that does its steps against a real instance, and checks how
+  the software responds, passes. A workflow that the documentation describes
+  and no end-to-end test covers fails. A test that calls internal functions in
+  place of the interface does not count.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2
 
 Each workflow that the user documentation describes MUST have an end-to-end

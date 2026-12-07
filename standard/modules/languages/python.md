@@ -265,11 +265,14 @@ needs no glue between them.
 - **Verify:** Each package that only tests, linting, type-checking,
   documentation or the build uses is in a `[dependency-groups]` list or in
   `[build-system] requires`. A package of that kind in `[project]
-  dependencies` fails.
+  dependencies` or in `[project.optional-dependencies]` fails. A project with
+  no `[project]` table passes, because USS-PY-008 judges where it declares its
+  packages.
 - **References:** PEP 735; uv Docs, Managing dependencies (read 2026-11-24)
 
 Test, lint and build-only dependencies MUST be in dependency groups or the
-build-system table, never in the project's runtime dependencies.
+build-system table, never in the project's dependencies or optional
+dependencies.
 
 **Rationale:** A dependency group is not part of the built distribution, so
 the tools stay out of what users install.
@@ -284,12 +287,26 @@ the tools stay out of what users install.
   all Python code (source, tests and scripts) with the declared direct
   dependencies, and the job fails on an import of a third-party package that
   is not declared (for deptry, the job runs `deptry .` and fails on its
-  non-zero exit status, which deptry returns when it finds any violation).
+  non-zero exit status, which deptry returns when it finds any violation). A
+  type check or a test run also passes when it runs in an environment that CI
+  builds fresh for the job, with only the project's declared packages and
+  their dependencies, and the job fails on an import that does not resolve
+  (for pyright, `reportMissingImports` is `error`, which is its default, and
+  the job runs `pyright --warnings`, which exits with 1 on a warning too). In
+  such an environment, an import of a package that only another package
+  declares resolves: USS-DEP-004 judges that import, not this rule.
 - **References:** deptry Docs, Rules and Violations (read 2026-11-24);
-  deptry 0.25.1 source, `python/deptry/core.py` (exit status)
+  deptry 0.25.1 source, `python/deptry/core.py` (exit status); pyright Docs,
+  Configuration, `reportMissingImports` (read 2026-12-06); pyright Docs,
+  Command-line, `--warnings` (read 2026-12-06)
 
-CI MUST fail when the code imports a third-party package that is not a
-declared direct dependency.
+CI MUST check the imports, and the job MUST fail on what the check finds. The
+check is an import check that finds each import of a third-party package that
+is not a declared direct dependency, or a type check or test run that finds
+each import that does not resolve in a fresh environment that holds only the
+declared packages and their dependencies. The second check does not see an
+import of a package that only another package declares, because that import
+resolves there; USS-DEP-004 judges it.
 
 **Rationale:** A package that the code imports and that nothing declares is
 there only because another package pulled it in, so it can vanish with no

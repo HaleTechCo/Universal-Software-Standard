@@ -131,7 +131,9 @@ versions, so the lockfile no longer describes what was built and tested.
   the lockfile or in the manifest of another package is a failure. Tools such
   as deptry, knip, Maven `dependency:analyze` (the "used undeclared" group) or
   `go mod tidy` report this, but each one sees only part of the code, so a
-  clean report is partial evidence.
+  clean report is partial evidence. A tool that the build or CI installs
+  outside a manifest is not in scope: USS-SUP-001 and USS-SUP-005 judge it,
+  its version included.
 - **References:** deptry README (read 2026-11-23); Knip, Unused dependencies
   (read 2026-11-23); Apache Maven Dependency Plugin 3.11.0, dependency:analyze
   (read 2026-11-23); Go Modules Reference (read 2026-11-23), go mod tidy
@@ -139,7 +141,8 @@ versions, so the lockfile no longer describes what was built and tested.
 Every package that the code uses directly MUST be declared as a direct
 dependency, and never reached through another package's dependencies. A
 package is used directly when the project's code, tests or build files import
-or call it.
+or call it. A tool that the build or CI installs outside a manifest, at any
+version, is the case of USS-SUP-001 and USS-SUP-005, not of this rule.
 
 **Rationale:** A package that is reached through another package's
 dependencies can disappear or change version when that other package changes,
@@ -153,7 +156,7 @@ and the project does not see it happen.
 - **Verify:** Where the ecosystem offers dependency groups, each manifest
   declares the runtime dependencies in a group apart from the build and
   development dependencies (for example npm `dependencies` and
-  `devDependencies`, Maven scopes, or Python optional dependency groups), and
+  `devDependencies`, Maven scopes, or Python dependency groups (PEP 735)), and
   no dependency that only building, testing, linting or other tooling uses is
   in the runtime group. Where the ecosystem has a single dependency list (such
   as Go modules), the shipped artifacts contain only runtime code.
@@ -161,8 +164,8 @@ and the project does not see it happen.
 
 Runtime dependencies MUST be declared apart from build and development
 dependencies, in the groups that the ecosystem offers (for example npm
-`dependencies` and `devDependencies`, Maven scopes, or Python optional
-dependency groups), so that shipped artifacts carry only runtime dependencies.
+`dependencies` and `devDependencies`, Maven scopes, or Python dependency
+groups (PEP 735)), so that shipped artifacts carry only runtime dependencies.
 An ecosystem with a single dependency list, such as Go modules, meets this
 rule when its shipped artifacts contain only runtime code. A runtime
 dependency is one that the program needs while it runs; a build or

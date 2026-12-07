@@ -285,16 +285,18 @@ route to the internet. A method that needs one is closed to them.
 - **Level:** SHOULD
 - **Applies when:** has-cli or has-ui or is-network-service
 - **Category:** Compatibility
-- **Verify:** List the operating systems that the documentation says the
-  software supports. For each, take the release artifacts that are specific to
-  a processor architecture (binaries, packages, archives, image variants). Each
-  has a build for x86-64 and a build for ARM64, in the latest release. An
-  operating system with an artifact for one of the two only fails. A
-  multi-architecture image counts as one artifact with both.
+- **Verify:** List the artifacts that the latest release makes, or before the
+  first release the release process makes, that are specific to a processor
+  architecture (binaries, packages, archives, image variants). Group them by
+  operating system; a container image counts under its operating system. Each
+  operating system has a build for x86-64 and a build for ARM64. An operating
+  system with an artifact for one of the two only fails. A multi-architecture
+  image counts as one artifact with both.
 - **References:** none
 
 Each release artifact that is specific to a processor architecture SHOULD be
-built for both x86-64 and ARM64 on each supported operating system.
+built for both x86-64 and ARM64 on each operating system that the release
+covers.
 
 **Rationale:** ARM64 is common in laptops, servers and cloud instances. A
 release without it leaves those users to build the software themselves.
@@ -330,13 +332,14 @@ Signing itself is USS-SUP-014; this rule makes the signature usable.
 - **Verify:** List each chart, manifest and Compose file that the project
   publishes (in the repository for users to use, or in a release or a chart
   repository), the default values of a chart included. Each reference in them
-  to an image that the project builds includes its content digest (such as
-  `@sha256:...`). A reference by tag only fails. References to images that the
-  project does not build are USS-SUP-004's.
+  to an image that the project builds and publishes to a registry includes its
+  content digest (such as `@sha256:...`). A reference by tag only fails. An
+  image that the user builds locally is not covered. References to images that
+  the project does not build are USS-SUP-004's.
 - **References:** none
 
 Each chart, manifest or Compose file that the project publishes SHOULD name the
-project's own images by digest.
+project's own images, those that it publishes to a registry, by digest.
 
 **Rationale:** A tag names whatever was last pushed to it. A digest names the
 image that the release was tested with, so a user gets the same bytes the

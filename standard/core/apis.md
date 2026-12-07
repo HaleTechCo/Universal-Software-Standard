@@ -19,11 +19,15 @@ contract, and the Data (DAT) area holds the changes to stored data.
 - **Verify:** For each network API that the software exposes, the repository
   holds a contract file in a machine-readable format (such as an OpenAPI or
   AsyncAPI document, a protobuf definition or a GraphQL schema), and the file
-  parses with the tool of its format. Compare it with the implementation: each
-  route, operation or message in the code appears in the contract, and each
-  one in the contract exists in the code. A contract that the build generates
-  from the code passes. An API with no contract file, or one that differs from
-  the code in an operation, fails.
+  parses with the tool of its format. The API is the routes that other programs
+  call for data or actions. These routes are outside the comparison: the pages
+  and static files of a web UI, the routes that serve the contract, the health
+  and readiness endpoints that USS-OBS-003 judges, and a metrics endpoint in a
+  published format that the documentation names. Compare the contract with the
+  implementation: each route, operation or message in the code appears in the
+  contract, and each one in the contract exists in the code. A contract that
+  the build generates from the code passes. An API with no contract file, or
+  one that differs from the code in an operation, fails.
 - **References:** OpenAPI Specification 3.2.1; AsyncAPI Specification 3.0.0;
   GraphQL Specification (October 2021)
 
@@ -42,17 +46,31 @@ promise. A contract that has drifted from the code misleads each of them.
 - **Category:** Compatibility
 - **Verify:** The contract (USS-API-001) or the documentation states the API's
   version, and the version is part of the contract, the address or a request
-  header. For each change to the contract since the last audit, or the last 12
-  months when there is none, compare the old and the new contract: each change
-  that removes or renames an operation, a field or a value, makes an optional
-  field mandatory or changes a type or the meaning of a field is a breaking
-  change, and it ships under a new major API version. A breaking change within
-  the same major version fails.
+  header. Make each comparison below with a contract-diff tool (such as oasdiff
+  for OpenAPI, buf breaking for protobuf or GraphQL Inspector for GraphQL) or
+  by hand. Where the project publishes releases, compare the contract of each
+  release since the last audit, or in the last 12 months when there is none,
+  with the contract of the release before it. Before its first release, there
+  is nothing to compare, and only the first check (the stated version)
+  applies. Where the project publishes no releases, such as a service that
+  only the project deploys, compare the old and the new contract of each
+  change to the contract since the last audit, or in the last 12 months when
+  there is none. These changes are breaking changes: in a response, a field
+  that is removed or becomes optional; in a request, a field or a parameter
+  that becomes required, or a field that is renamed; an operation, or a way to
+  authenticate, that is removed or renamed; a value that is removed or
+  renamed; a changed type; a changed meaning of a field or a value. A breaking
+  change ships under a new major API version. A breaking change within the
+  same major version fails, unless it closes a vulnerability and its advisory
+  names the break (see USS-SEC-031 for the advisory, and USS-REL-006 for the
+  changelog entry that names it).
 - **References:** OpenAPI Specification 3.2.1, the info object (its version
   field)
 
-The API MUST have a version, and each breaking change to it MUST be released
-under a new major API version.
+The API MUST have a version, and each breaking change to it MUST ship under a
+new major API version, except a change that closes a vulnerability and whose
+advisory names the break (see USS-SEC-031 for the advisory, and USS-REL-006
+for the changelog entry that names it).
 
 **Rationale:** A client cannot read the server's mind. The major version tells
 it when an upgrade may break it, so a change inside one major version never

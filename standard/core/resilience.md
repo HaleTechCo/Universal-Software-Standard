@@ -36,18 +36,41 @@ dependency then takes the caller down with it.
 - **Applies when:** uses-network
 - **Category:** Reliability
 - **Verify:** Search the code and the configuration for each retry (a loop
-  around a call, a retry library, a client option that retries). For each one:
-  the call is safe to repeat, which is a read, a call that is idempotent by its
-  definition, or a write that carries an idempotency key (USS-API-006 is the
-  server side); the delay grows exponentially between attempts; the delay has
-  random jitter; and the number of attempts has a limit. A retry that fails any
-  of these four fails. The code that never retries has nothing to check.
+  around a call, a retry library, a client option that retries). Sort each one
+  by what ends it. The first kind repeats a failed call for one request, job
+  or message, and ends when that request, job or message is done. The second
+  kind ends only when the process shuts down, such as a reconnect loop or a
+  consumer that waits for its broker. A loop that waits for a lock or a state
+  for as long as the process runs, such as a standby that waits for a leader
+  lock, is the second kind. The third kind is a poll that waits for a lock or
+  a state within one operation, and ends when it gets the lock or sees the
+  state (such as a deployment step that waits for an instance to start). In a
+  loop of the second kind, the interval that it waits after the dependency
+  answers (such as an empty queue, or a lock that another process holds) is
+  not a retry, and only its wait after a failed call is checked. For a retry
+  of the first kind: the call is safe to repeat, which is a read, a call that
+  is idempotent by its definition, or a write that carries an idempotency key
+  (USS-API-006 is the server side); the delay grows exponentially between
+  attempts; the delay has random jitter; and the number of attempts has a
+  limit. A retry that fails any of these four fails. For a loop of the second
+  kind: the call is safe to repeat, as for the first kind; the delay grows
+  exponentially up to a cap; and the delay has random jitter. It has no limit
+  on attempts, so that it keeps trying until the dependency returns (for a
+  network service, see USS-RES-005); a limit on attempts fails it. For a poll
+  of the third kind: the total wait has a limit, and the interval between
+  checks can be fixed or can grow, with or without jitter. The code that never
+  retries has nothing to check.
 - **References:** Amazon Builders' Library, Timeouts, retries, and backoff with
   jitter (2019-12-05); Google SRE Book (2016), chapter 22, Addressing Cascading
   Failures
 
-A failed call MUST be retried only when it is safe to repeat, and then with
-exponential backoff, jitter and a limit on attempts.
+For one request, job or message, a failed call MUST be retried only when it is
+safe to repeat, and then with exponential backoff, jitter and a limit on
+attempts. A loop that runs until shutdown MUST retry a failed call only when
+it is safe to repeat, and then with capped exponential backoff and jitter and
+no limit on attempts (see USS-RES-005). A poll that waits for a lock or a
+state within one operation MUST have a limit on the total wait, and its
+interval can be fixed or can grow, with or without jitter.
 
 **Rationale:** Retries add load to a service that is already struggling, and
 clients that retry together arrive together. Backoff, jitter and a limit keep
