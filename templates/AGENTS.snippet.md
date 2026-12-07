@@ -6,7 +6,9 @@ is the version that `.uss/record.yaml` pins.
 - Before you change the project, run `uss applicable --full .uss/record.yaml`.
   Save its output to a file outside the project. Read the rules one area at a
   time.
-- Before you build a planned item, read its roadmap rules with
+- Run `uss applicable --roadmap .uss/record.yaml` to see the rules that each
+  planned item brings in.
+- Before you build a planned item, read the text of those rules with
   `uss applicable --roadmap --full .uss/record.yaml`.
 - When a planned item is built, tell the developer, so that it moves out of
   `planned`.

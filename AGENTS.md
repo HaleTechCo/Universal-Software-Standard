@@ -139,6 +139,10 @@ in `USS-SEC-013`.
 3. Add the output of `uss show templates/AGENTS.snippet.md` to `AGENTS.md` in
    the project root. If the project has a `CLAUDE.md` and no `AGENTS.md`, add
    it to `CLAUDE.md`.
+   - If you create `AGENTS.md`, also write in it the commands of the project
+     to set up, build, test and check.
+   - Exclude `.uss/audits/` from each formatter, spell checker and linter
+     that rewrites files.
 4. If the project publishes releases on GitHub, copy the output of
    `uss show templates/ci/uss-release.yml` to
    `.github/workflows/uss-release.yml`. Follow the comments in the file.
@@ -261,6 +265,8 @@ in `USS-SEC-013`.
    that has no result.
 2. For each rule, apply its Verify exactly as written. Add nothing to it.
    Leave nothing out.
+   - You may stop at the first part of a Verify that fails. In the evidence,
+     name each part that you did not judge.
    - A tool version outside the `Versions` of a profile is not a failure by
      itself. Check that each tool rule or setting that the profile names
      exists in that version (conventions section 12). A mapping whose tool
@@ -282,13 +288,17 @@ in `USS-SEC-013`.
    For `deviation`, name the Standard Deviation.
 6. For a search, give the full command, with its revision and its paths. Give
    its matches. If you leave out matches, say which and why.
+   - The revision of a search is the audited commit.
+   - If the audited commit moves before the audit ends, run again each
+     search whose paths the new commits touch.
+   - If the new commits touch none of them, say so in the evidence.
 7. Write results only for the rules that apply now, or for roadmap rules as
    below. Do not write `not-applicable` for a rule that applies.
    - Judge the rules that apply now. They decide compliance and scores.
    - Judge a roadmap rule only where something exists to judge. A roadmap
      rule is one that `uss applicable --roadmap` lists.
-   - A roadmap rule with no result is "to do". It does not count as
-     `unverified`.
+   - A roadmap rule with no result does not count as `unverified`.
+     `uss report` gives its status.
    - Never write `not-applicable` for a roadmap rule. `uss report` refuses
      it.
 8. If a Verify needs a tool that is not installed, ask the developer for
