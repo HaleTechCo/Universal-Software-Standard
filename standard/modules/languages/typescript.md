@@ -36,7 +36,12 @@ language's code imports or that a manifest for that language declares
   configuration enables rules in each of three groups: correctness (such as
   unused variables, floating promises and unsafe uses of `any`), style, and
   imports (such as duplicate imports, import order or consistent type
-  imports). A run on the default branch reports no violation.
+  imports). Tool configuration files are linted too. A configuration file at
+  the project root (such as `eslint.config.mjs`) may be linted without type
+  information, through `allowDefaultProject` or `disableTypeChecked`, as the
+  ESLint profile allows (`standard/vendors/eslint/eslint.md`). A script that
+  runs in the build or at install time is code, not a configuration file. A
+  run on the default branch reports no violation.
 - **References:** ESLint 10.15.0 documentation, Command Line Interface
   (exit codes); typescript-eslint 8.74.0 documentation, Shared configs and
   Linting with type information
@@ -163,7 +168,10 @@ undeclared variable, into errors. ES modules are strict without a directive.
   reports. The effective TypeScript configuration (the `tsconfig.json` or
   `jsconfig.json` and each file that it `extends`) sets `checkJs` to `true`
   and has `strict` on (`true`, or unset under TypeScript 6.0 or later). The
-  types come from JSDoc comments or from declaration files.
+  types come from JSDoc comments or from declaration files. A configuration
+  file at the project root (such as `eslint.config.mjs`) may be left out of
+  the type check. A script that runs in the build or at install time is code,
+  not a configuration file.
 - **References:** TypeScript 6.0 or later, TSConfig Reference, `checkJs`
   (read 2026-11-24); TypeScript 6.0 release notes (strict by default)
 
@@ -193,9 +201,11 @@ project gets, with no change of language.
   example with `actions/setup-node` reading the version file through
   `node-version-file`, and Corepack (or the package manager's own setup)
   reading `packageManager`. A CI job that takes whichever version the runner
-  has fails.
+  has fails. The npm that ships with the pinned Node.js release is pinned by
+  it, when CI uses that npm and installs no other.
 - **References:** npm Docs, package.json: `devEngines` (npm 11.20.0, read
-  2026-11-24); pnpm Docs, package.json: `packageManager` and
+  2026-11-24); Node.js, release index `dist/index.json` (the `npm` of each
+  release, read 2026-12-07); pnpm Docs, package.json: `packageManager` and
   `devEngines` (read 2026-11-24); Corepack README (read 2026-11-24, read again
   2026-11-25); actions/setup-node, Advanced usage, Node version file (read
   2026-11-25)

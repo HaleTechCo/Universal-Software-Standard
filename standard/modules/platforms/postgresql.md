@@ -121,9 +121,12 @@ USS-DAT-001 can be run again when the table is quiet.
   variable, a service file. Each one sets `sslmode=verify-full`. A driver that
   does not read libpq parameters has its own setting that makes it check the
   certificate chain and the host name, and that setting is on. A connection
-  through a Unix-domain socket is not over a network and is not judged. An
-  unset `sslmode` fails, because libpq's default is `prefer`, and so does any
-  other mode.
+  through a Unix-domain socket is not over a network and is not judged. A
+  connection over loopback TCP (`localhost`, `127.0.0.1` or `::1`) does not
+  leave the host, so it is the same and is not judged. A connection that only
+  test code makes (conventions section 8) is not judged. A connection over a
+  container network is judged, even on one host. An unset `sslmode` fails,
+  because libpq's default is `prefer`, and so does any other mode.
 - **References:** PostgreSQL 19 documentation, libpq: Database Connection
   Control Functions, `sslmode`, `sslrootcert` and `ssl_min_protocol_version`
   (read 2026-11-24); PostgreSQL 19 documentation, libpq: SSL Support (read
@@ -132,14 +135,18 @@ USS-DAT-001 can be run again when the table is quiet.
 Each connection to a PostgreSQL server over a network MUST use
 `sslmode=verify-full`. A driver that does not read libpq parameters uses its
 own setting that checks the certificate chain and the host name. A connection
-through a Unix-domain socket is not over a network.
+through a Unix-domain socket or over loopback TCP is not over a network.
 
 **Rationale:** `verify-full` is the one mode that both encrypts the connection
 and proves that the server is the host that was asked for: `require` accepts
 any certificate, and `verify-ca` accepts any certificate from a trusted
 authority, whatever its host name. A client that connects with a weaker mode
 can be redirected to a server of an attacker. libpq's own minimum protocol
-version is TLS 1.2, which meets USS-SEC-022.
+version is TLS 1.2, which meets USS-SEC-022. This rule is stricter than
+USS-SEC-022 on one point, and it says so openly: USS-SEC-022 accepts traffic
+on a container network of one host, but this rule still judges it. A Compose
+network can span hosts, and this connection carries the credentials and every
+row of the database.
 
 ### USS-PG-005: Connect with a least-privilege role
 
@@ -157,10 +164,17 @@ version is TLS 1.2, which meets USS-SEC-022.
   statements give it (to the role, to a group role that it belongs to, or to
   `PUBLIC`) and its role attributes (`SUPERUSER`, `CREATEDB`, `CREATEROLE` and
   `BYPASSRLS`, which the code does not use). A privilege that no query or
-  statement of the code needs fails. Where the repository sets up no roles, and
+  statement of the code needs fails. An application that must run DDL at run
+  time (such as creating partitions) meets the rule in one of two ways. The
+  first is a `SECURITY DEFINER` function that the migration role owns, which
+  sets `search_path`, with `EXECUTE` revoked from `PUBLIC` and granted to the
+  application role, as the PostgreSQL documentation advises. The second is a
+  job that runs as the owning role. Where the repository sets up no roles, and
   the roles live on a host that the auditor cannot see, record `unverified`.
 - **References:** PostgreSQL 19 documentation, Privileges (read 2026-11-24);
-  PostgreSQL 19 documentation, `CREATE ROLE` (read 2026-11-24)
+  PostgreSQL 19 documentation, `CREATE ROLE` (read 2026-11-24); PostgreSQL 19
+  documentation, `CREATE FUNCTION`, Writing SECURITY DEFINER Functions Safely
+  (read 2026-12-07)
 
 The application MUST connect with a role that owns no objects and has only the
 privileges that it uses, role attributes such as `SUPERUSER` included, and the

@@ -123,9 +123,12 @@ that the profile names, so the type check has a fixed floor.
   message) and has a comment that gives the reason. A later bare `ignore`,
   or an ignore with no reason, fails, and so does a later entry that sets
   another action that stops a warning from being an error (such as
-  `default`). A later entry that adds another `error` passes.
+  `default`). A later entry that adds another `error` passes. A test harness
+  other than pytest meets the rule when it runs Python with `-W error` or with
+  `PYTHONWARNINGS=error`.
 - **References:** pytest documentation, How to capture warnings (read
-  2026-11-24)
+  2026-11-24); Python documentation, Command line and environment, `-W` and
+  `PYTHONWARNINGS` (read 2026-12-07)
 
 The test run MUST turn Python warnings into errors (such as pytest
 `filterwarnings = ["error"]`), and each warning that it ignores is named and

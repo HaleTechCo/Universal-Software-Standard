@@ -28,12 +28,15 @@ language's code imports or that a manifest for that language declares
   code (source and tests), and the job fails on any violation. The linter's
   configuration enables rules in each of four groups: correctness (such as
   unchecked errors and the `go vet` analyzers), style, imports (grouping and
-  order), and security (such as the gosec checks). A run on the default branch
-  reports no violation.
+  order), and security (such as the gosec checks). The security group may leave
+  out test files (`_test.go`) when the linter configuration gives the reason;
+  the correctness, style and imports groups still cover the tests. A run on
+  the default branch reports no violation.
 - **References:** golangci-lint Docs, Linters (read 2026-11-24)
 
 CI MUST lint all Go code with zero violations against a rule set that covers
-correctness, style, imports and security.
+correctness, style, imports and security. The security group may leave out
+test files, if the configuration gives the reason.
 
 **Rationale:** The four groups find different defects. A rule set that leaves
 one out lets that kind of defect through, however clean the report is.
