@@ -1935,6 +1935,7 @@ mod tests {
         assert!(doc["on"].get("release").is_none());
         assert_eq!(doc["permissions"], serde_json::json!({"contents": "read"}));
         // `install_toolchain_is_rust_version` checks USS_RUST_TOOLCHAIN.
+        assert!(doc["env"]["USS_REV"].is_string());
 
         let pinned = regex::Regex::new("^[^@]+@[0-9a-f]{40}$").unwrap();
         let mut uses = 0;
@@ -1965,6 +1966,10 @@ mod tests {
                             line.starts_with("cargo \"+${USS_RUST_TOOLCHAIN}\" install "),
                             "toolchain not named: {line}"
                         );
+                        assert!(
+                            line.contains("--rev \"${USS_REV}\""),
+                            "install not pinned by commit: {line}"
+                        );
                         installs += 1;
                     }
                 }
@@ -1985,6 +1990,7 @@ mod tests {
         ] {
             assert!(all_runs.contains(needle), "missing in run steps: {needle}");
         }
+        assert!(!all_runs.contains("--tag"), "install by tag");
         for banned in ["gh release edit", "--notes-file", "-F ", "--notes"] {
             assert!(!all_runs.contains(banned), "notes written: {banned}");
         }

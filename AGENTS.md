@@ -261,6 +261,10 @@ in `USS-SEC-013`.
    that has no result.
 2. For each rule, apply its Verify exactly as written. Add nothing to it.
    Leave nothing out.
+   - A tool version outside the `Versions` of a profile is not a failure by
+     itself. Check that each tool rule or setting that the profile names
+     exists in that version (conventions section 12). A mapping whose tool
+     rule does not exist in that version gives no evidence for its rule.
 3. Give each rule one result:
    - `pass`: the project meets the rule.
    - `fail`: the project does not meet the rule, and the record lists no
@@ -466,7 +470,8 @@ audit.
 5. If the project has `.github/workflows/uss-release.yml`, change its
    `USS_VERSION` to the new version. Then compare its `USS_RUST_TOOLCHAIN`
    with the value in `uss show templates/ci/uss-release.yml`. Keep the newer
-   of the two values.
+   of the two values. Set its `USS_REV` to the commit of the tag of the new
+   version, as the comment of the template says.
 6. Run `uss check .uss/record.yaml`. It names each new fact that the record
    does not answer. It also names each fact that the new version does not
    have.

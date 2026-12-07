@@ -3,7 +3,8 @@
 # To use this file:
 #   1. Copy it to .github/workflows/uss-release.yml in your project.
 #   2. Set USS_VERSION below to the version that .uss/record.yaml pins.
-#   3. Change the tag pattern below to match your release tags.
+#   3. Set USS_REV below to the commit that the tag v<USS_VERSION> names.
+#   4. Change the tag pattern below to match your release tags.
 #
 # To release, do these steps in this order. See "Release audit" in
 # `uss show AGENTS.md`.
@@ -42,6 +43,13 @@ permissions:
 env:
   # The USS version. Change it when you upgrade the pinned version.
   USS_VERSION: "0.1.0"
+  # The full 40-character commit SHA that the tag v<USS_VERSION> names. Find
+  # it with this command:
+  #   git ls-remote https://github.com/HaleTechCo/Universal-Software-Standard "v<USS_VERSION>" "v<USS_VERSION>^{}"
+  # Use the line that ends in `^{}` when there is one. Before the first USS
+  # release, use the commit of the USS checkout that uss is built from. A
+  # pinned commit cannot change, unlike a tag, and the job holds a write token.
+  USS_REV: "<the commit of tag v0.1.0>"
   # The Rust toolchain that installs uss. Use the rust-version of uss at
   # USS_VERSION, or a later one. When you change USS_VERSION, compare this
   # value with the one in `uss show templates/ci/uss-release.yml`.
@@ -66,7 +74,7 @@ jobs:
       # The +toolchain argument overrides a rust-toolchain.toml file in the
       # project, which can select an older toolchain.
       - name: Install uss
-        run: cargo "+${USS_RUST_TOOLCHAIN}" install --locked --git https://github.com/HaleTechCo/Universal-Software-Standard --tag "v${USS_VERSION}" uss
+        run: cargo "+${USS_RUST_TOOLCHAIN}" install --locked --git https://github.com/HaleTechCo/Universal-Software-Standard --rev "${USS_REV}" uss
 
       # Add --require-compliant to fail the job when a record is not compliant.
       - name: Check the release
