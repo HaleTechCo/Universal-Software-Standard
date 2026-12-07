@@ -115,12 +115,17 @@ service that says what it cannot do lets users and operators act on it.
   not unbounded. Test a request body above the limit on a test instance, and
   read how the code behaves when a queue or pool is full: the work is refused
   (an error status, a rejected task), and does not wait without end or grow
-  memory.
+  memory. A durable work queue that coalesces its entries is bounded by the
+  data and need not refuse work. Coalescing means at most one entry for each
+  piece of work: a new request for the same work merges into the waiting
+  entry. Other queues, buffers and pools keep the check above.
 - **References:** Google SRE Book (2016), chapter 22, Addressing Cascading
   Failures; CWE-400; CWE-770
 
 Each queue, buffer, cache, connection pool and accepted request body MUST have
-a maximum size, and work over the limit MUST be refused.
+a maximum size, and work over the limit MUST be refused. A durable work queue
+with at most one entry for each piece of work is bounded by the data and need
+not refuse work.
 
 **Rationale:** An unbounded structure grows with the load until the process
 runs out of memory, and the work that it holds is late by then. A refusal at a

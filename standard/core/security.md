@@ -458,7 +458,13 @@ deviation.
   and server settings, shows no older protocol version enabled. Connections
   that carry none of these are outside this check, for example DNS lookups,
   NTP time requests, OCSP and CRL requests (whose responses are signed) and a
-  plain HTTP listener that only redirects to HTTPS.
+  plain HTTP listener that only redirects to HTTPS. A connection that stays
+  on one host is not a connection to another host, when the documentation
+  keeps both ends on that host: plain HTTP to a TLS-terminating proxy on the
+  same host (such as a service that listens on `127.0.0.1` behind the proxy),
+  and traffic on a container network of one host (such as the default network
+  of a Compose project on one machine). A hop that the documentation does not
+  keep on one host stays judged.
 - **References:** NIST SP 800-52 Rev. 2; RFC 9325 (BCP 195); RFC 8446
 
 Every connection to another host that carries the software's data,

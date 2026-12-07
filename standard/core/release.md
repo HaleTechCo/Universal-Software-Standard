@@ -25,14 +25,17 @@ advisories (USS-SEC-031).
 - **Verify:** The documentation defines the public API: it lists what a user can
   depend on, in each of these that the software has (a library's exported
   interface, the commands and options of a command-line interface, the
-  configuration keys, the format of stored data). Take the releases since the
-  last audit, or the last 12 months when there is none, and compare each with
-  the one before it. Each version has the form MAJOR.MINOR.PATCH. While MAJOR is
-  0, SemVer item 4 applies and this rule adds nothing to it. From 1.0.0 on, a
-  release with an incompatible change to the public API, as SemVer defines it,
-  raises MAJOR, a release with only added backward-compatible features raises
-  MINOR, and a release with only backward-compatible fixes raises PATCH. A
-  release that does not follow this fails.
+  configuration keys, the format of stored data). Reference documentation that
+  lists every command, option and setting, and an API contract (such as an
+  OpenAPI document), together define the public API. The documentation also has
+  one sentence that states what Semantic Versioning covers. Take the releases
+  since the last audit, or the last 12 months when there is none, and compare
+  each with the one before it. Each version has the form MAJOR.MINOR.PATCH.
+  While MAJOR is 0, SemVer item 4 applies and this rule adds nothing to it. From
+  1.0.0 on, a release with an incompatible change to the public API, as SemVer
+  defines it, raises MAJOR, a release with only added backward-compatible
+  features raises MINOR, and a release with only backward-compatible fixes
+  raises PATCH. A release that does not follow this fails.
 - **References:** Semantic Versioning 2.0.0, items 1, 4, 6, 7 and 8
 
 Releases MUST follow Semantic Versioning 2.0.0, and the documentation MUST
