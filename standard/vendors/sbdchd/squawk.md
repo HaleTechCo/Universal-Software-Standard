@@ -94,7 +94,6 @@ excluded_rules = []
 # USS-QLT-010. A command-line --exclude-path replaces this list, and the same
 # limits apply to it. Only those three kinds of code may hold a squawk-ignore
 # or squawk-ignore-file comment with no rule name.
-excluded_paths = []
 ```
 
 ## Mappings

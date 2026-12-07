@@ -15,6 +15,8 @@ a format that allows comments, so that each ignore entry carries its reason.
 knip also reads `knip.json` and `knip.ts`, which suit a project that has no
 ignore entry. The issue types, settings and exit status that the profile names
 are from the knip 6.48.0 documentation and its JSON schema (read 2026-11-24).
+The settings `ignore` and `ignoreWorkspaces` skip files or workspaces for
+every issue type, so USS-QLT-010 judges them (read 2026-12-07).
 knip exits with status 1 when it reports at least one issue, with status 0
 when it reports none, and with status 2 when it cannot run. A rule set to
 `warn` is printed and not counted, so the baseline sets every rule to `error`.
@@ -55,8 +57,12 @@ over.
     "catalogReferences": "error",
     "cycles": "error"
   }
-  // Each ignore entry below carries a comment that says why. An entry looks
-  // like this one, which is a comment and ignores nothing:
+  // Each ignore entry below carries a comment that says why. An entry
+  // in ignore or ignoreWorkspaces skips every issue type, so it is only for
+  // files that the repository does not hold, and for generated code,
+  // vendored code and known-bad fixtures (conventions section 8), under the
+  // conditions of USS-QLT-010. An entry looks like this one, which is a
+  // comment and ignores nothing:
   //
   // "ignoreDependencies": [
   //   // <why knip cannot see that the package is used>
@@ -80,4 +86,21 @@ over.
 
 knip has no check-integrity settings of its own. The baseline sets every rule
 to `error`, and it asks for a comment on each ignore entry in its
-configuration.
+configuration. The auditor judges each entry of the file-pattern settings
+as USS-QLT-010 says:
+
+- `ignore` hides every issue type for the files that it matches.
+  `ignoreWorkspaces` leaves out whole workspaces. Each entry passes only when
+  it covers files that the repository does not hold, or generated code,
+  vendored code and known-bad fixtures (conventions section 8), each with a
+  reason, under the conditions of USS-QLT-010. A negated entry, such as
+  `!src/dir/**`, only limits what knip reports to the files that it matches,
+  so the auditor reads the files that it leaves out in the same way.
+- `ignoreFiles` skips the unused-files issue only, and `ignoreIssues` names
+  the issue types to skip for its files. Each entry names its rule and its
+  paths, and passes with a reason.
+- `ignoreDependencies`, `ignoreBinaries`, `ignoreMembers`, `ignoreUnresolved`
+  and `ignoreExportsUsedInFile` name items and skip no path. Each needs a
+  reason (USS-QLT-009).
+
+(knip 6.48.0, documentation, Configuration, read 2026-12-07.)
