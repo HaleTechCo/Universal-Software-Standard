@@ -30,7 +30,8 @@ it, as USS-JAVA-002 asks for test code to be checked. A suppression is
 `justification`; the tool does
 not require `justification`, and an annotation with no `value` suppresses every
 warning in its scope without a report, so the auditor reads each annotation.
-The baseline has no exclude filter, so no detector is switched off.
+The baseline has no exclude filter. A project may add one
+(`excludeFilterFile`), and the guards say what each of its entries needs.
 
 Community-maintained: written by USS contributors until the vendor takes it
 over.
@@ -49,8 +50,12 @@ over.
     <includeTests>true</includeTests>
     <failOnError>true</failOnError>
     <maxAllowedViolations>0</maxAllowedViolations>
-    <!-- No excludeFilterFile, omitVisitors or failThreshold: nothing is
-         switched off and no finding is tolerated. -->
+    <!-- No omitVisitors or failThreshold: no detector is switched off and
+         no finding is tolerated. An excludeFilterFile, if the project adds
+         one, names the bug patterns and the code of each entry, with a
+         reason. An entry with no bug pattern is only for generated code,
+         vendored code and known-bad fixtures, under the conditions of
+         USS-QLT-010. -->
     <plugins>
       <plugin>
         <groupId>com.h3xstream.findsecbugs</groupId>
@@ -99,4 +104,5 @@ over.
 |---|---|---|
 | A suppression that suppresses nothing is a finding | `US_USELESS_SUPPRESSION_ON_*`, reported at `threshold` `Low` | USS-QLT-012 |
 | No finding is tolerated | `maxAllowedViolations` at 0 and no `failThreshold` | USS-QLT-001 |
-| No detector is switched off | no `excludeFilterFile` and no `omitVisitors` | USS-QLT-006 |
+| No detector is switched off | no `omitVisitors` | USS-QLT-006 |
+| Each exclude filter entry names its bug patterns and its code, with a reason | each `Match` of the file that `excludeFilterFile` (or `excludeFilterFiles`) names that has a `<Bug>` with its bug patterns also names the code that it covers (its classes, packages, source files, methods or fields), and has an XML comment that gives its reason; a `Match` with no `<Bug>` excludes every bug pattern for its code, and so do `onlyAnalyze` (which restricts the analysis to the classes and packages that it lists) for the classes that it leaves out and an `includeFilterFile` (only the bugs that match it are reported) for what it does not match, so each passes only when that code is generated code, vendored code and known-bad fixtures (conventions section 8), each with a reason, under the conditions of USS-QLT-010 (CI shows that the generated code is current, and a test shows that SpotBugs still rejects each known-bad fixture), or only classes that the repository does not hold; a `Match` that names bug patterns and nothing that narrows them to some code turns them off for the whole project, which USS-QLT-007 and USS-QLT-008 judge (SpotBugs 4.10.5, `docs/filter.rst`; spotbugs-maven-plugin 4.10.5.0, `SpotBugsMojo.groovy`; read 2026-12-06) | USS-QLT-007, USS-QLT-008, USS-QLT-010 |

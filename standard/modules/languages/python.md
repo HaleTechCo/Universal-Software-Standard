@@ -72,11 +72,18 @@ tested floor.
 - **Verify:** CI runs a type checker on all of the project's Python code
   (source, tests and scripts) with its strict mode on (for mypy,
   `strict = true`), and the job fails on any error. A file left out of the
-  run, or checked in a lower mode, is a failure.
+  run, or checked in a lower mode, is a failure, except for generated code,
+  vendored code and known-bad fixtures (conventions section 8) that the
+  configuration leaves out or relaxes with a reason, under the conditions of
+  USS-QLT-010 (CI shows that the generated code is current, and a test shows
+  that the type checker still rejects each known-bad fixture). An exclusion
+  that covers only files that the repository does not hold leaves nothing
+  out.
 - **References:** mypy 2.4.1 documentation, The mypy command line, `--strict`
 
 CI MUST type-check all Python code in the type checker's strict mode, so
-every function is annotated.
+every function is annotated. Generated code, vendored code and known-bad
+fixtures may be left out or relaxed, as USS-QLT-010 allows.
 
 **Rationale:** Strict mode refuses unannotated functions, so the checker sees
 the type of every value that crosses a function boundary, and a mismatch is a

@@ -36,7 +36,12 @@ not refine apply as written.
   the second to `"warn"`). ESLint exits with status 1 when a rule at error
   level fires or when the warnings exceed `--max-warnings`, so a check at warn
   level passes only with `--max-warnings 0`. A file that the linter does not
-  read fails, and so does a check that is off.
+  read fails, and so does a check that is off. The exception is generated
+  code, vendored code and known-bad fixtures (conventions section 8) that the
+  configuration leaves out with a reason, under the conditions of USS-QLT-010
+  (CI shows that the generated code is current, and a test shows that the
+  linter still rejects each known-bad fixture). An exclusion that covers only
+  files that the repository does not hold leaves nothing out.
 - **References:** React documentation, Rules of Hooks (read 2026-11-24);
   eslint-plugin-react-hooks 7.1.1, README and source of the `recommended`
   configuration (read 2026-11-24)
@@ -96,7 +101,13 @@ at warn for the dependency check.
   these rules. The job fails when the linter reports a violation, as the
   linter's documentation states for its exit status (Oxlint exits with status
   1). A file that the linter does not read, a rule at warn level that the job
-  does not count as a failure and a job that tolerates failures fail.
+  does not count as a failure and a job that tolerates failures fail. The
+  exception is generated code, vendored code and known-bad fixtures
+  (conventions section 8) that the configuration leaves out with a reason,
+  under the conditions of USS-QLT-010 (CI shows that the generated code is
+  current, and a test shows that the linter still rejects each known-bad
+  fixture). An exclusion that covers only files that the repository does not
+  hold leaves nothing out.
 - **References:** Oxlint 1.95.0, documentation, Configuration and jsx-a11y
   rules (read 2026-11-24); eslint-plugin-jsx-a11y 6.10.2, source of the
   `recommended` configuration (read 2026-11-24)
