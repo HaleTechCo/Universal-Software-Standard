@@ -288,16 +288,22 @@ one CI step.
 - **Applies when:** uses-network
 - **Category:** Reliability
 - **Refines:** USS-RES-001
-- **Verify:** Search the code for outbound HTTP calls. A call fails when it
+- **Verify:** Search the code that is not test code for outbound HTTP calls.
+  Test code is a file whose name ends in `_test.go`. A call fails when it
   uses `http.DefaultClient`, a package-level helper (`http.Get`, `http.Head`,
   `http.Post` or `http.PostForm`), or an `http.Client` whose `Timeout` is zero
   or unset, unless the request carries a context with a deadline (such as one
-  from `context.WithTimeout`, set with `http.NewRequestWithContext`).
+  from `context.WithTimeout`, set with `http.NewRequestWithContext`). A call
+  that reads a stream for longer than a `Timeout` allows passes when it uses a
+  cancellable context (such as one from `context.WithCancel`) and sets a read
+  or idle deadline on the connection or the body.
 - **References:** Go `net/http` package documentation (Go 1.27.4); CWE-400
 
-Outbound HTTP calls MUST NOT use `http.DefaultClient`, the package-level
-helpers such as `http.Get`, or an `http.Client` with no `Timeout`, unless each
-request carries a context with a deadline.
+Outbound HTTP calls in code that is not test code MUST NOT use
+`http.DefaultClient`, the package-level helpers such as `http.Get`, or an
+`http.Client` with no `Timeout`, unless each request carries a context with a
+deadline, or reads a stream under a cancellable context and a read or idle
+deadline.
 
 **Rationale:** `DefaultClient` and the helpers that use it have no timeout,
 and so has a `Client` whose `Timeout` is zero, so a server that stops
