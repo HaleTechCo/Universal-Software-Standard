@@ -101,7 +101,9 @@ sets no schedule for testing.
   the operating system or emulated in the browser's developer tools, open the
   screens that hold the marked animations: each one is off, or replaced by a
   change with no movement. An animation that is not essential and that still
-  moves, or a UI that never reads the setting, fails.
+  moves fails. A UI that has such an animation and never reads the setting
+  fails. A UI with no animation, its third-party components included, passes;
+  the evidence gives the search that found none.
 - **References:** CSS Media Queries Level 5 (W3C Working Draft, 19 February
   2026), 12.1 prefers-reduced-motion; WCAG 2.2 (W3C Recommendation, 12
   December 2024), 2.3.3 Animation from Interactions
