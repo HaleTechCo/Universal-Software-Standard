@@ -67,8 +67,11 @@ which is the fix that Squawk's documentation gives, or, when its connection
 sets a statement timeout, handles the rule in one of the two ways above.
 
 Squawk has no setting that reports a suppression that suppresses nothing: its
-`unused-ignore` check reports only a rule name that does not exist. The auditor
-lists each `squawk-ignore` comment as a suppression, with the rule's name.
+`unused-ignore` check, which is on by default, reports only a rule name that
+does not exist (`find_ignores` in `crates/squawk_linter/src/ignore.rs`, and the
+function `errors` in `lib.rs`, which only drops the violations that an ignore
+covers, at the tag v2.74.0, read 2026-12-06). The auditor lists each
+`squawk-ignore` comment as a suppression, with the rule's name.
 
 Community-maintained: written by USS contributors until the vendor takes it
 over.
@@ -92,15 +95,16 @@ excluded_paths = []
 
 | Rule | Category | Tool rules or settings | Coverage | How to verify |
 |---|---|---|---|---|
-| USS-DAT-002 | Reliability | `ban-drop-column` (reports `DROP COLUMN` of a table or a foreign table, and the drop of an attribute of a type), `ban-drop-table` (reports `DROP TABLE` and `DROP FOREIGN TABLE`), `ban-drop-schema`, `ban-drop-database`, `ban-truncate-cascade` (reports `TRUNCATE ... CASCADE`) | partial: no check reports `DELETE`, a plain `TRUNCATE` (only the `CASCADE` form), or the removal of a field from stored documents, and the rule also needs the separate step that an operator runs on purpose, which Squawk does not read | Run `squawk` over the migration files and expect no finding of these checks; read each migration for `DELETE` and `TRUNCATE`; find the separate script or command for each structure that is removed. |
+| USS-DAT-002 | Reliability | `ban-drop-column` (reports `DROP COLUMN` of a table or a foreign table, and the drop of an attribute of a type), `ban-drop-table` (reports `DROP TABLE` and `DROP FOREIGN TABLE`), `ban-drop-schema`, `ban-drop-database`, `ban-truncate-cascade` (reports `TRUNCATE ... CASCADE`) | partial: no check reports `DELETE`, a plain `TRUNCATE` (only the `CASCADE` form), or the removal of a field from stored documents, and the rule also needs the separate step that an operator runs on purpose, which Squawk does not read; a rebuild that the rule accepts (it copies every row and column, drops the original in the same transaction, and has a test) trips `ban-drop-table`, so its migration carries a `-- squawk-ignore ban-drop-table` with a reason that names the test, and the auditor judges the rebuild against the rule | Run `squawk` over the migration files and expect no finding of these checks except on a statement that has that comment; for each such comment, read the rebuild (every row and column copied, the original dropped in the same transaction) and find the test (USS-TST-007); read each migration for `DELETE` and `TRUNCATE`; find the separate script or command for each structure that is removed. |
 | USS-PG-001 | Reliability | data loss: `ban-drop-column`, `ban-drop-table`, `ban-drop-schema`, `ban-drop-database`, `ban-truncate-cascade`; long locks: `require-concurrent-index-creation`, `require-concurrent-index-deletion`, `require-concurrent-reindex`, `require-concurrent-partition-detach`, `constraint-missing-not-valid`, `adding-foreign-key-constraint`, `adding-not-nullable-field`, `adding-field-with-default`, `adding-serial-primary-key-field`, `changing-column-type`, `disallowed-unique-constraint` | partial: CI must run `squawk` over each new migration file and fail on exit status 1, and the checks report only the statements that they name, so a statement that loses data or holds a lock for long and that no check names (such as `DELETE`, or a plain `TRUNCATE`) is found only by reading the migration | Read the CI job for the `squawk` step and its files; run `squawk` over the migration files and expect exit status 0; read each migration for statements that no check names. |
 | USS-PG-003 | Reliability | `require-lock-timeout` (reports the first statement of a file that can hold a lock for a long time when no `SET lock_timeout` comes before it; a value of 0 counts as no timeout) | partial: the check does not report a file with no such statement, and it does not see a timeout that the connection sets (the rule accepts one), so a migration file with only quick statements, or a connection with a default, is judged by reading the file and the migration role | Run `squawk` over the migration files and expect no `require-lock-timeout` finding; read the migration tool's connection options and the role defaults for a timeout set outside the files. |
+| USS-QLT-012 | Maintainability | `unused-ignore` (on by default; it reports a name in a `squawk-ignore` or `squawk-ignore-file` comment that is not a Squawk rule) | partial: Squawk does not report a comment that names a real rule and suppresses nothing, so CI needs a script that finds each such comment and fails (for example, it runs `squawk` with the comments removed and compares the findings) | Run `squawk` over the migration files and expect no `unused-ignore` finding; read the CI job for the script that finds a `squawk-ignore` comment that suppresses nothing, and run it. |
 
 ## Check-integrity guards
 
 | Guard | Setting | Rule |
 |---|---|---|
 | No rule is excluded | `excluded_rules` is empty (or absent) and the CI command passes no `--exclude`/`-e`, which would replace the list of the file | USS-QLT-006, USS-QLT-007 |
-| No path is skipped | `excluded_paths` is empty (or absent) and the CI command passes no `--exclude-path` | USS-QLT-006 |
+| No path is skipped | `excluded_paths` is empty (or absent), or lists only known-bad fixtures (conventions section 8), each with a reason and a test that shows Squawk still rejects it (USS-QLT-010), and the CI command passes no `--exclude-path` | USS-QLT-006, USS-QLT-010 |
 | A suppression names its rules and can give the reason | the comment `-- squawk-ignore <rule>[, <rule>]`, with the reason after a second `--`: Squawk ignores that text and requires none, so the auditor reads each reason; an unknown rule name in a comment is reported as `unused-ignore` | USS-QLT-009 |
 | No blanket suppression | the comments `-- squawk-ignore` and `-- squawk-ignore-file` with no rule name suppress every rule and are not used | USS-QLT-010 |
