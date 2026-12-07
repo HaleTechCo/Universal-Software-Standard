@@ -502,8 +502,8 @@ code, so that every rule judges it in the same way.
   language's test tool collects as tests, and the helpers and test data that
   only those files use. Examples are Go `_test.go` files, a Rust
   `#[cfg(test)]` module or `tests/` directory, a Python test file that pytest
-  collects, and a `*.test.ts` file. No artifact that the project ships holds
-  it.
+  collects, and a `*.test.ts` file. No program or image that the project
+  ships runs it.
 - **Generated code** is code that a tool makes from a source in the
   repository, and that the repository also holds. Examples of the source are a
   schema, a protobuf definition and SQL queries. The code is current when CI
@@ -512,7 +512,7 @@ code, so that every rule judges it in the same way.
   `standard/core/dependencies.md`.
 - A **known-bad fixture** is a file that exists only as input to a test that
   proves a check rejects it. No build, deployment, document or command of the
-  project uses it, and the test names it.
+  project, other than that test, uses it, and the test names it.
 
 A rule that judges the project's own configuration, such as image pinning,
 hardening or deployment manifests, does not judge a known-bad fixture. A rule

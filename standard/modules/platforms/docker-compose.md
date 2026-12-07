@@ -42,8 +42,9 @@ refine apply as written.
   is not judged.
 - **References:** Compose Specification, services, `image` (read 2026-11-24)
 
-Each third-party `image:` in a Compose file MUST name a digest (`@sha256:...`).
-A third-party image is one that the project does not build.
+Each third-party `image:` in a Compose file that is not a known-bad fixture MUST
+name a digest (`@sha256:...`). A third-party image is one that the project does
+not build.
 
 **Rationale:** A tag names whatever image its owner last pushed to it, so the
 same Compose file can start different software on two days. A digest names one

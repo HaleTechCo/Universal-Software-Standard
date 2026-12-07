@@ -230,20 +230,25 @@ right.
   suppression that names one rule and covers one line, statement or block
   passes. A file-level directive or a path setting passes when it names its
   rules (or one linter of a tool that runs several) and its paths, and gives a
-  reason (USS-QLT-007). A suppression of every rule of a check fails, whether
-  it covers a line, a file or a path. The one exception is generated code,
-  vendored code and known-bad fixtures (conventions section 8). They may be
-  excluded from every rule, with a reason. For generated code, CI shows that
-  it is current. For a known-bad fixture, a test shows that each check still
-  rejects it. For vendored code, the reason alone is enough. The exception
-  does not cover a secret scanner: a secret rule still judges a fixture, and a
-  fake secret in one passes through the scanner's own allowlist entry
-  (USS-QLT-009).
+  reason, as USS-QLT-007 describes it. A path setting that covers only files
+  that the repository does not hold (such as build output, installed
+  dependencies or a virtual environment that Git ignores) is not a
+  suppression. A default of the tool that the baseline of its USS profile
+  keeps is not a suppression; a setting that widens it is. A suppression of
+  every rule of a check fails, whether it covers a line, a file or a path. The
+  one exception is generated code, vendored code and known-bad fixtures
+  (conventions section 8). They may be excluded from every rule, with a
+  reason. For generated code, CI shows that it is current. For a known-bad
+  fixture, a test shows that each check still rejects it. For vendored code,
+  the reason alone is enough. The exception does not cover a secret scanner:
+  a secret rule still judges a fixture, and a fake secret in one passes
+  through the scanner's ignore-file entry for that finding (USS-QLT-009).
 - **References:** none
 
-A suppression MUST NOT cover every rule of a check, except for generated code,
-vendored code and known-bad fixtures. A file or path suppression MUST NOT
-leave out its rules or its reason.
+A suppression MUST NOT cover every rule of a check, except that generated
+code, vendored code and known-bad fixtures may be excluded from every rule of
+a check other than a secret scanner, with a reason. Any other file or path
+suppression MUST NOT leave out its rules or its reason.
 
 **Rationale:** A blanket suppression also hides every problem that is added
 later to the lines it covers.

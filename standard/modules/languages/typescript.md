@@ -15,8 +15,9 @@ manager's settings. The rules that name a package manager accept npm, Yarn and
 Bun as well, except the rule that recommends pnpm. USS-TS-004 (for TypeScript)
 and USS-TS-005 (for JavaScript) are the safety checks that USS-SAF-001 makes
 binding. The core rules that this module does not refine apply as written.
-Its dependency rules judge only the packages that its own language's code
-imports or that a manifest for that language declares (conventions section 5).
+Its dependency rules judge only the third-party packages that its own
+language's code imports or that a manifest for that language declares
+(conventions section 5).
 
 ## Checks
 

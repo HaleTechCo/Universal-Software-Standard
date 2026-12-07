@@ -109,9 +109,9 @@ the workflow cannot reach.
 - **References:** OpenSSF Scorecard v5.7.0 (Pinned-Dependencies)
 
 Every reference in the repository to a container image that the project does not
-build MUST include its content digest. How the project's published charts and
-manifests name its own images is a Distribution and install (DST) rule
-(USS-DST-016).
+build, outside a known-bad fixture, MUST include its content digest. How the
+project's published charts and manifests name its own images is a Distribution
+and install (DST) rule (USS-DST-016).
 
 **Rationale:** A tag names whatever image its owner last pushed to it. A digest
 names one image, so the build gets the image that was reviewed.
