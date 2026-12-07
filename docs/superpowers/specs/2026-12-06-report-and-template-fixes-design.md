@@ -151,7 +151,7 @@ The report then holds no `<br>` and no other HTML.
   - set it to the full 40-character commit SHA that the tag
     `v<USS_VERSION>` names;
   - find it with
-    `git ls-remote --tags https://github.com/HaleTechCo/Universal-Software-Standard "v<version>*"`,
+    `git ls-remote https://github.com/HaleTechCo/Universal-Software-Standard "v<USS_VERSION>" "v<USS_VERSION>^{}"`,
     and use the line that ends in `^{}` when there is one;
   - before USS's first release, use the commit of the USS checkout that
     `uss` is built from.

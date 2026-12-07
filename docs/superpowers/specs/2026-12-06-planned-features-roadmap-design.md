@@ -204,8 +204,8 @@ The results file is unchanged.
 | Recorded | Status |
 |---|---|
 | `pass` | done |
-| `fail`, `unverified`, or no result | to do |
-| `deviation` | deviation: the record lists a Standard Deviation for the roadmap rule (see below) |
+| `fail`, `unverified`, or no result, with no Standard Deviation listed for the rule | to do |
+| `deviation`, or no result with a Standard Deviation listed for the rule | deviation: the record lists a Standard Deviation for the roadmap rule (see below) |
 | `declined` (MAY rule with `adopt: false`) | declined |
 | MAY rule with no decision and not in `planned.adopt` | to decide |
 
