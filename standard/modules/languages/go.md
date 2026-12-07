@@ -289,7 +289,8 @@ one CI step.
 - **Category:** Reliability
 - **Refines:** USS-RES-001
 - **Verify:** Search the code that is not test code for outbound HTTP calls.
-  Test code is a file whose name ends in `_test.go`. A call fails when it
+  Test code is as conventions section 8 defines it, such as a `_test.go`
+  file or a package that only test code imports. A call fails when it
   uses `http.DefaultClient`, a package-level helper (`http.Get`, `http.Head`,
   `http.Post` or `http.PostForm`), or an `http.Client` whose `Timeout` is zero
   or unset, unless the request carries a context with a deadline (such as one

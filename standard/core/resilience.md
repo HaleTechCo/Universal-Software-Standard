@@ -15,16 +15,20 @@ and not about security.
 - **Level:** MUST
 - **Applies when:** uses-network
 - **Category:** Reliability
-- **Verify:** Search the code for each outgoing network call (HTTP, RPC,
-  database, cache and queue clients, DNS and socket connects). Each has a
-  finite timeout, set on the call or on the client that makes it, for the
-  connection and for the whole call. Check the default of the library: where
-  it is no timeout, or an infinite one, and the code does not set one, the call
-  fails.
+- **Verify:** Search the code that is not test code (conventions section 8)
+  for each outgoing network call (HTTP, RPC, database, cache and queue
+  clients, DNS and socket connects). Each has a finite timeout, set on the
+  call or on the client that makes it, for the connection and for the whole
+  call. Check the default of the library: where it is no timeout, or an
+  infinite one, and the code does not set one, the call fails. A call that
+  reads a stream for longer than a timeout allows passes when it can be
+  cancelled and a read or idle deadline ends a read that stalls.
 - **References:** Amazon Builders' Library, Timeouts, retries, and backoff with
   jitter (2019-12-05); CWE-400
 
-Every outgoing network call MUST have a finite timeout.
+Every outgoing network call in code that is not test code MUST have a finite
+timeout, or, for a stream, MUST be cancellable and have a read or idle
+deadline.
 
 **Rationale:** A call without a timeout waits as long as the other side stays
 silent, and each waiting call holds a thread, a connection and memory. A slow
