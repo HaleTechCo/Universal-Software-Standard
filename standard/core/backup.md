@@ -25,13 +25,18 @@ install (DST) area points to the backup before an upgrade (USS-BAK-003).
   data directories, uploaded files, keys): the procedure covers each one.
   Where the procedure is a plain copy, the data is plain files, and the
   documentation says when a copy is consistent (such as with the software
-  stopped). A persistent location that the procedure leaves out fails.
+  stopped). The documentation may leave out a location that holds only data
+  that the software rebuilds, or can lose without harm (such as a cache), when
+  it names the location and says what its loss costs (such as the signed-in
+  sessions). A persistent location that the procedure leaves out, and that the
+  documentation does not name this way, fails.
 - **References:** NIST SP 800-34 Rev. 1 (May 2010, updated 2010-11-11),
   section 3.4.1
 
 The software MUST offer a documented way to back up and restore all its
-persistent data: built-in commands, or documented copy steps where the data is
-plain files that a copy captures consistently.
+persistent data, except data that it rebuilds or can lose without harm and
+that the documentation names: built-in commands, or documented copy steps
+where the data is plain files that a copy captures consistently.
 
 **Rationale:** People who run the software are the ones who lose data, and
 only the software's authors know every place where it keeps data. A documented
@@ -258,7 +263,8 @@ safety. The failure is found on the day the restore is needed.
   date, the backup that was restored, the result). Take the period since the
   last audit, or the last 12 months when there is none, and split it into spans
   of three months, counted back from the audit date; because the schedule is
-  quarterly, a period shorter than three months is widened to three. Each full
+  quarterly, a period shorter than three months is widened to three. Leave out
+  each span that starts before the first commit of the repository. Each full
   span holds at least one record. Each record shows a restore into a separate
   environment and a check of the restored data.
 - **References:** CIS Critical Security Controls v8.1, safeguard 11.5

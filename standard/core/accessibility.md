@@ -12,6 +12,11 @@ in this standard: the Testing area has no rule for it. Speed of web pages
 confirmation of destructive actions and the other rules of the interface
 itself belong to the Usability (UX) area.
 
+The pages that the software serves count, including a page that a third-party
+component builds, such as an API reference viewer that the project ships. WCAG
+2.2 section 5.4 ("Statement of Partial Conformance - Third Party Content", read
+2026-12-07) excuses only content that is not under the author's control.
+
 ### USS-ACC-001: Meet WCAG 2.2 Level AA
 
 - **Level:** MUST
@@ -19,12 +24,14 @@ itself belong to the Usability (UX) area.
 - **Category:** Accessibility & Usability
 - **Verify:** Take the screens, pages and dialogs that the user documentation
   describes (the main workflows) and the screens that those workflows pass
-  through. For web content, check each one against every success criterion of
-  WCAG 2.2 Level A and Level AA. For a UI that is not web content (such
-  as a desktop, mobile or terminal UI), check it against the same criteria as
-  WCAG2ICT applies them to non-web software. A criterion that a screen does not
-  meet, and that is not marked as not applicable to it (for example, a
-  criterion for video on a screen with no video), fails the rule.
+  through. A page that a third-party component builds and that the software
+  serves counts; WCAG 2.2 section 5.4 excuses only content that the author
+  does not control. For web content, check each one against every success
+  criterion of WCAG 2.2 Level A and Level AA. For a UI that is not web content
+  (such as a desktop, mobile or terminal UI), check it against the same
+  criteria as WCAG2ICT applies them to non-web software. A criterion that a
+  screen does not meet, and that is not marked as not applicable to it (for
+  example, a criterion for video on a screen with no video), fails the rule.
 - **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024); WCAG2ICT
   (W3C Group Note, 11 December 2025)
 
@@ -46,7 +53,13 @@ is not a web page, so the rule does not leave native and terminal UIs outside.
   checker (such as axe-core, in a browser test or through a command-line
   wrapper) on the pages of the web UI. List the pages the UI serves (from the
   routes, the sitemap or the list of screens in the user documentation): each
-  is in the checker's input, or is a state of one that the tests open. A
+  is in the checker's input, or is a state of one that the tests open. A page
+  that a third-party component builds and that the software serves counts
+  (WCAG 2.2 section 5.4 excuses only content that the author does not
+  control). Each route pattern (such as `/projects/{id}`) is one page, and the
+  checker runs on at least one instance of it. Two patterns that render the
+  same view and differ only in a parameter that selects the data (such as an
+  ID) are states of one page, and one of them is enough. A
   violation that the checker reports makes the job fail and so fails the build
   (the job sets no mode that reports without failing). In a test branch, add an
   image with no text alternative to a page: the job fails. A page that the
@@ -70,10 +83,15 @@ of a few seconds. The manual tests of the next rule cover the rest.
   describes. Find the records of manual tests: each is dated, names the
   workflow, the method (keyboard only, or a named screen reader) and the result.
   Take the period since the last audit, or the last 12 months when there is
-  none. The project passes when, for every release in the period, or for every
-  calendar quarter in it, a record exists for every main workflow with both
-  methods. A workflow with no record for a release or quarter, a record with no
-  date, or a record of only one of the two methods fails.
+  none. Split it into spans of three months, counted back from the audit date;
+  a period shorter than three months is widened to three. Leave out each span
+  that starts before the first commit of the repository. A repository younger
+  than three months has no full span, so the spans have nothing to judge, and
+  the evidence says so; the releases in the period are still judged. The
+  project passes when, for every release in the period, or for every full
+  span, a record exists for every main workflow with both methods. A workflow
+  with no record for a release or span, a record with no date, or a record of
+  only one of the two methods fails.
 - **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024)
 
 The main workflows MUST be tested by hand, with a keyboard only and with a
