@@ -48,7 +48,7 @@ fits or reverses it and repeats the mistake that it avoided.
   a default that suits a local run. A search of the code for host names, ports
   and URLs of a deployment finds none. The same build artifact runs in each
   deployment without a rebuild. Secrets are judged by USS-SEC-006, not here.
-- **References:** The Twelve-Factor App, III Config (read 2026-11-24)
+- **References:** The Twelve-Factor App, III. Config (read 2026-12-06)
 
 Every setting that differs between deployments (such as addresses, limits and
 feature switches) MUST be read from the environment or a configuration file, not
@@ -70,7 +70,7 @@ which is why the Security area holds secrets (USS-SEC-006).
   service (such as a database, a cache server or an object store). A cache
   that can be rebuilt from a backing service, or a file that exists only
   during one request, passes.
-- **References:** The Twelve-Factor App, VI Processes (read 2026-11-24)
+- **References:** The Twelve-Factor App, VI. Processes (read 2026-12-06)
 
 A service instance SHOULD keep no state that another instance needs in its
 own memory or disk. Shared state lives in a backing service, so any instance

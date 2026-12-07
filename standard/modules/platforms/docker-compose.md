@@ -38,11 +38,13 @@ refine apply as written.
   image) is outside this rule. A value with a tag only, or with neither a tag
   nor a digest, fails. An `image` value written with a variable passes only when
   the default in the variable names a digest (`${IMAGE:-redis@sha256:...}`); a
-  variable with no default fails.
+  variable with no default fails. A known-bad fixture (conventions section 8)
+  is not judged.
 - **References:** Compose Specification, services, `image` (read 2026-11-24)
 
-Each third-party `image:` in a Compose file MUST name a digest (`@sha256:...`).
-A third-party image is one that the project does not build.
+Each third-party `image:` in a Compose file that is not a known-bad fixture MUST
+name a digest (`@sha256:...`). A third-party image is one that the project does
+not build.
 
 **Rationale:** A tag names whatever image its owner last pushed to it, so the
 same Compose file can start different software on two days. A digest names one
@@ -216,7 +218,8 @@ from a source outside the file.
   `"3000"` and `"8000:8000"` fail. In the long syntax, `host_ip` is set. A value
   written with a variable passes only when the default in the variable is an
   address (`${BIND_ADDR:-127.0.0.1}:8080:80`); a variable with no default
-  fails. An entry under `expose` is not a published port and is not judged.
+  fails. An entry under `expose` is not a published port and is not judged. A
+  known-bad fixture (conventions section 8) is not judged.
 - **References:** Compose Specification, services, `ports` (read 2026-11-24);
   Docker documentation, Port publishing and mapping (read 2026-11-24); Docker
   documentation, Packet filtering and firewalls (read 2026-11-24)

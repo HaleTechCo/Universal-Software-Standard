@@ -72,9 +72,13 @@ checks:
     # organisation defines, so they cannot be a floor for every project.
     - required-label-owner
     - required-annotation-email
-  # No other exclusion and no ignorePaths: no other check is turned off and no
-  # path is skipped. A single exception is an annotation on the object, with a
-  # reason.
+  # No other check is turned off. An exception for one object is an
+  # annotation on it that names the check, with a reason.
+  # No ignorePaths entry, except for paths that cover only files that the
+  # repository does not hold, and for generated code, vendored code and
+  # known-bad fixtures (conventions section 8), each with a reason, under the
+  # conditions of USS-QLT-010. Only those three kinds of code may use the
+  # annotation kube-linter.io/ignore-all.
 ```
 
 ## Mappings
@@ -96,6 +100,6 @@ checks:
 | Guard | Setting | Rule |
 |---|---|---|
 | Every built-in check is on, except the two that depend on an organisation's labels | `checks.addAllBuiltIn: true`, and a `checks.exclude` that lists only `required-label-owner` and `required-annotation-email` (an exclusion always wins over the checks that are on) | USS-QLT-006, USS-QLT-007 |
-| No path is skipped | no `checks.ignorePaths` | USS-QLT-006 |
+| No path is skipped | no `checks.ignorePaths` entry, except entries for generated code, vendored code and known-bad fixtures (conventions section 8), each with a reason, under the conditions of USS-QLT-010 (CI shows that the generated code is current, and a test shows that kube-linter still rejects each known-bad fixture), and entries that cover only files that the repository does not hold | USS-QLT-006 |
 | A suppression names one check and gives the reason | the annotation `ignore-check.kube-linter.io/<check>` with the reason as its value (the documentation encourages the reason and describes no setting that requires it) | USS-QLT-009 |
-| No blanket suppression | the annotation `kube-linter.io/ignore-all` is not used | USS-QLT-010 |
+| No blanket suppression | the annotation `kube-linter.io/ignore-all` is not used outside generated code, vendored code and known-bad fixtures (conventions section 8), each with a reason, under the conditions of USS-QLT-010 (CI shows that the generated code is current, and a test shows that kube-linter still rejects each known-bad fixture) | USS-QLT-010 |

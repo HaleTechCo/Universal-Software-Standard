@@ -13,6 +13,9 @@ checks its dependencies. It uses four vendor profiles:
 profile: uv, which sets the package manager's settings, and pytest.
 USS-PY-003 is the Python safety check that USS-SAF-001 makes binding. The core
 rules that this module does not refine apply as written.
+Its dependency rules judge only the third-party packages that its own
+language's code imports or that a manifest for that language declares
+(conventions section 5).
 
 ## Checks
 
@@ -42,8 +45,10 @@ one out lets that kind of defect through, however clean the report is.
 - **Applies when:** always
 - **Category:** Maintainability
 - **Refines:** USS-QLT-001, USS-QLT-002, USS-SEC-028
-- **Verify:** CI runs `ruff check` and `ruff format --check` on all Python
-  code, and each fails the job on a finding. The Ruff configuration includes
+- **Verify:** CI runs `ruff check` on all Python code, and runs the formatter
+  on it as `ruff format --check` or in write mode (such as a pre-commit hook
+  run in CI). Each fails the job on a finding, and the write mode fails it
+  when the run changed any file. The Ruff configuration includes
   the baseline of the Ruff profile (`standard/vendors/astral-sh/ruff.md`).
   A project that uses another tool fails this rule (it records a Standard
   Deviation) and meets the outcome rule through that tool, configured to at
@@ -67,11 +72,18 @@ tested floor.
 - **Verify:** CI runs a type checker on all of the project's Python code
   (source, tests and scripts) with its strict mode on (for mypy,
   `strict = true`), and the job fails on any error. A file left out of the
-  run, or checked in a lower mode, is a failure.
+  run, or checked in a lower mode, is a failure, except for generated code,
+  vendored code and known-bad fixtures (conventions section 8) that the
+  configuration leaves out or relaxes with a reason, under the conditions of
+  USS-QLT-010 (CI shows that the generated code is current, and a test shows
+  that the type checker still rejects each known-bad fixture). An exclusion
+  that covers only files that the repository does not hold leaves nothing
+  out.
 - **References:** mypy 2.4.1 documentation, The mypy command line, `--strict`
 
 CI MUST type-check all Python code in the type checker's strict mode, so
-every function is annotated.
+every function is annotated. Generated code, vendored code and known-bad
+fixtures may be left out or relaxed, as USS-QLT-010 allows.
 
 **Rationale:** Strict mode refuses unannotated functions, so the checker sees
 the type of every value that crosses a function boundary, and a mismatch is a

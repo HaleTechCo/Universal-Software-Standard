@@ -55,13 +55,13 @@ export default defineConfig([
 | Rule | Category | Tool rules or settings | Coverage | How to verify |
 |---|---|---|---|---|
 | USS-QLT-001 | Maintainability | the baseline `extends` (the `recommended` preset) and `rules` | partial: the plugin checks React hooks and the React Compiler's rules only, so CI must run `eslint .` on each pull request and each push to the default branch and fail on any violation (a rule at warn level needs `--max-warnings 0`), and the rest of the lint is the ESLint profile's | Read the CI job; run `eslint .` and expect exit status 0. |
-| USS-REACT-001 | Maintainability | `react-hooks/rules-of-hooks` (the Rules of Hooks: hooks called in conditions, loops, nested functions and non-React functions), `react-hooks/exhaustive-deps` (missing and extra dependencies of `useEffect`, `useCallback`, `useMemo` and the other hooks that take a dependency array), both set to `"error"` | partial: CI must run ESLint over all components and hooks and fail on exit status 1 | Read the CI job; read the effective configuration for both rules at `"error"`; run `eslint .` and expect exit status 0. |
+| USS-REACT-001 | Maintainability | `react-hooks/rules-of-hooks` (the Rules of Hooks: hooks called in conditions, loops, nested functions and non-React functions), `react-hooks/exhaustive-deps` (missing and extra dependencies of `useEffect`, `useCallback`, `useMemo` and the other hooks that take a dependency array), both set to `"error"` (the floor; a rule at `"warn"` passes only when CI runs ESLint with `--max-warnings 0`) | partial: CI must run ESLint over all components and hooks and fail on exit status 1 | Read the CI job; read the effective configuration for both rules at `"error"`, or at `"warn"` with `--max-warnings 0`; run `eslint .` and expect exit status 0. |
 
 ## Check-integrity guards
 
 | Guard | Setting | Rule |
 |---|---|---|
-| Both hook rules stay errors | `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` set to `"error"` after the preset | USS-QLT-006 |
+| Both hook rules fail the job | `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` set to `"error"` after the preset, or to `"warn"` when CI runs ESLint with `--max-warnings 0` | USS-QLT-006 |
 | Disable comments that suppress nothing are reported as errors | the ESLint profile's `linterOptions.reportUnusedDisableDirectives: "error"` and `linterOptions.reportUnusedInlineConfigs: "error"` | USS-QLT-012 |
 | A directive comment needs a description | the ESLint profile's `@eslint-community/eslint-comments/require-description` | USS-QLT-009 |
 | A directive comment cannot disable every rule | the ESLint profile's `@eslint-community/eslint-comments/no-unlimited-disable` | USS-QLT-010 |

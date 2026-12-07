@@ -30,7 +30,8 @@ it, as USS-JAVA-002 asks for test code to be checked. A suppression is
 `justification`; the tool does
 not require `justification`, and an annotation with no `value` suppresses every
 warning in its scope without a report, so the auditor reads each annotation.
-The baseline has no exclude filter, so no detector is switched off.
+The baseline has no exclude filter. A project may add one
+(`excludeFilterFile`), and the guards say what each of its entries needs.
 
 Community-maintained: written by USS contributors until the vendor takes it
 over.
@@ -49,8 +50,13 @@ over.
     <includeTests>true</includeTests>
     <failOnError>true</failOnError>
     <maxAllowedViolations>0</maxAllowedViolations>
-    <!-- No excludeFilterFile, omitVisitors or failThreshold: nothing is
-         switched off and no finding is tolerated. -->
+    <!-- No omitVisitors or failThreshold: no detector is switched off and
+         no finding is tolerated. An excludeFilterFile, if the project adds
+         one, gives each entry that limits bug patterns to some code a
+         reason. An entry that names bug patterns and no code turns them
+         off for the whole project (USS-QLT-007, USS-QLT-008). An entry
+         with no bug pattern is only for generated code, vendored code and
+         known-bad fixtures, under the conditions of USS-QLT-010. -->
     <plugins>
       <plugin>
         <groupId>com.h3xstream.findsecbugs</groupId>
@@ -81,7 +87,7 @@ over.
 | USS-SEC-011 | Safety | `OBJECT_DESERIALIZATION`, `JACKSON_UNSAFE_DESERIALIZATION` (an unsafe Jackson configuration), `XML_DECODER` (use of `XMLDecoder`) | partial: only the deserializers that the detectors know, and a data-only format or a type allow-list is read from the code | Run `mvn verify`; search for other deserializers that read untrusted data. |
 | USS-SEC-013 | Safety | `SQL_INJECTION`, `SQL_INJECTION_JDBC`, `SQL_INJECTION_JPA`, `SQL_INJECTION_HIBERNATE`, `SQL_INJECTION_SPRING_JDBC` (a query built from input that is not a bound parameter) | partial: only the database APIs that the detectors know | Run `mvn verify`; search for other query-building code. |
 | USS-SEC-014 | Safety | `XSS_SERVLET`, `XSS_JSP_PRINT` (output in a servlet or a JSP that is not escaped), `CRLF_INJECTION_LOGS` (input written to a log without neutralising line breaks), `HTTP_RESPONSE_SPLITTING` (input in an HTTP header) | partial: output into HTML from servlets and JSPs, log entries and HTTP headers only, so output into URLs, terminals and other formats is read from the code | Run `mvn verify`; search for output into other contexts. |
-| USS-SEC-016 | Safety | `HARD_CODE_PASSWORD` (a password in the code) | partial: the detector reports a hard-coded password that the code uses, and not a default or shared token, key or password in configuration, images or installers | Run `mvn verify`; search configuration, images and installers. |
+| USS-SEC-016 | Safety | `HARD_CODE_PASSWORD`, `HARD_CODE_KEY` (a password or a cryptographic key in the code) | partial: `HARD_CODE_PASSWORD` reports a constant password, or a constant key held in a string, that the code passes to a password or key method that the detectors know, sets through a method such as `setPassword`, puts in a map under a password-like key or compares with a variable whose name holds a password word, and a constant `char[]` in a field whose name looks like a password or a key; `HARD_CODE_KEY` reports a constant key in another form (such as a `byte[]`) that the code passes to a key method or holds in such a field; they do not see a key or token that the code uses in another way, or default credentials outside the code (such as in a configuration file that the software reads by default, and in images, packages, installers, and the Compose files and manifests that the documentation says to deploy) (Find Security Bugs 1.14.0, `findbugs.xml`, `messages.xml` and the detectors of the package `com.h3xstream.findsecbugs.password`, read 2026-12-06) | Run `mvn verify`; search the images, packages, installers, deployed Compose files and manifests, and documented source for default credentials. |
 | USS-SEC-022 | Safety | `UNENCRYPTED_SOCKET`, `UNENCRYPTED_SERVER_SOCKET` (a plain socket), `INSECURE_SMTP_SSL` (an SMTP connection without server identity check), `SSL_CONTEXT` (a weak `SSLContext` protocol), `DEFAULT_HTTP_CLIENT` (a client that is not compatible with TLS 1.2) | partial: the detectors cover these socket, SMTP and HTTP client APIs only, so TLS versions, other protocols and settings are read from the code and the configuration | Run `mvn verify`; search the code and the configuration for other network connections. |
 | USS-SEC-023 | Safety | `WEAK_TRUST_MANAGER` (a `TrustManager` that accepts any certificate), `WEAK_HOSTNAME_VERIFIER` (a `HostnameVerifier` that accepts any host) | partial: other ways to switch off validation, such as a setting or a flag, are not reported, and the user opt-out that the rule allows needs a read of the code | Run `mvn verify`; search for settings that disable validation. |
 | USS-SEC-024 | Safety | `CUSTOM_MESSAGE_DIGEST` (a custom hash function implementation) | partial: only a custom `MessageDigest`, so other self-made ciphers, protocols and random number generators are read from the code | Run `mvn verify`; search for other cryptographic code. |
@@ -99,4 +105,5 @@ over.
 |---|---|---|
 | A suppression that suppresses nothing is a finding | `US_USELESS_SUPPRESSION_ON_*`, reported at `threshold` `Low` | USS-QLT-012 |
 | No finding is tolerated | `maxAllowedViolations` at 0 and no `failThreshold` | USS-QLT-001 |
-| No detector is switched off | no `excludeFilterFile` and no `omitVisitors` | USS-QLT-006 |
+| No detector is switched off | no `omitVisitors` | USS-QLT-006 |
+| Each exclude filter entry that limits bug patterns to code has a reason | each `Match` of the file that `excludeFilterFile` (or `excludeFilterFiles`) names that has a `<Bug>` with its bug patterns and also names the code that it covers (its classes, packages, source files, methods or fields) has an XML comment that gives its reason; a `Match` that names bug patterns and no code turns those patterns off for the whole project, which USS-QLT-007 and USS-QLT-008 judge, and USS-QLT-010 does not judge it; a `Match` with no `<Bug>` excludes every bug pattern for its code, and so do `onlyAnalyze` (which restricts the analysis to the classes and packages that it lists) for the classes that it leaves out and an `includeFilterFile` or `includeFilterFiles` entry (only the bugs that match it are reported) for what it does not match, so each passes only when that code is generated code, vendored code and known-bad fixtures (conventions section 8), each with a reason, under the conditions of USS-QLT-010 (CI shows that the generated code is current, and a test shows that SpotBugs still rejects each known-bad fixture), or only classes that the repository does not hold (SpotBugs 4.10.5, `docs/filter.rst`; spotbugs-maven-plugin 4.10.5.0, `SpotBugsMojo.groovy`; read 2026-12-06 and 2026-12-07) | USS-QLT-007, USS-QLT-008, USS-QLT-010 |

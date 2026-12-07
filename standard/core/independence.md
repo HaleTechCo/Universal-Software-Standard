@@ -137,7 +137,7 @@ stays independent when it can also point at a model that the user runs.
   documentation describes, fails. An optional integration that is off by
   default passes.
 - **References:** The Twelve-Factor App, IV. Backing services (read
-  2026-11-24)
+  2026-12-06)
 
 The software SHOULD NOT require one cloud provider's proprietary services; it
 uses open or widely implemented protocols, such as S3-compatible storage, OIDC

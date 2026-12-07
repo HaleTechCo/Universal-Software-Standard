@@ -42,15 +42,17 @@ does not stop the change is soon ignored.
   and the scripts that CI runs to build, check, test or release it, that hold
   logic: a branch, a loop, a calculation or a parse. A helper that a developer
   runs only by hand, outside CI, and that does not ship is outside this list.
+  Commands written inline in the CI configuration (such as a `run:` step) are
+  outside the list. A script file that CI runs is in it when it holds logic.
   Each one has automated tests that call it, and the tests cover its error
   cases (invalid input, a failed dependency), not only the normal case. A
   module or CI script with logic and no test fails. The project's coverage
   report, where it has one, is a guide to which modules have none.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2
 
-Each module of the software, and each script that CI runs to build, check, test
-or release it, that contains logic MUST have automated tests of its behaviour,
-its error cases included.
+Each module of the software, and each script file that CI runs to build, check,
+test or release it, that contains logic MUST have automated tests of its
+behaviour, its error cases included.
 
 **Rationale:** A unit test finds a fault where it is cheapest to fix, and it
 lets a later change to the module show at once what it breaks.

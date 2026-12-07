@@ -15,6 +15,9 @@ is an example of the Clippy baseline. The module uses two vendor profiles:
 profile. USS-RUST-003 and USS-RUST-004 are the Rust safety checks that
 USS-SAF-001 makes binding. The core rules that this module does not refine
 apply as written.
+Its dependency rules judge only the third-party packages that its own
+language's code imports or that a manifest for that language declares
+(conventions section 5).
 
 ## Checks
 
@@ -58,10 +61,13 @@ suppressions out of the code, so the levels matter as much as the run.
 - **Refines:** USS-QLT-002
 - **Verify:** CI runs `cargo fmt --check` (a workspace project can add `--all`),
   and the job fails when it exits with a non-zero status (`rustfmt` exits with
-  status 1 in `--check` mode when it would change a file).
+  status 1 in `--check` mode when it would change a file). A CI job may
+  instead run the formatter in write mode (such as a pre-commit hook run in CI)
+  and fail the job when the run changed any file.
 - **References:** rustfmt README (rust-lang/rustfmt, read 2026-11-24)
 
-CI MUST run `cargo fmt --check`.
+CI MUST run `cargo fmt --check`, or fail when a run of the formatter changed a
+file.
 
 **Rationale:** rustfmt ships with the toolchain and fixes one format, so a
 format check ends style arguments in review and keeps each diff to the change

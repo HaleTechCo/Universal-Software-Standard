@@ -279,8 +279,8 @@ variable lets a person turn colour off for all their tools together.
   stream (USS-OBS-001) to standard output. Its usage and configuration errors,
   before the stream starts, are in standard error.
 - **References:** Command Line Interface Guidelines (clig.dev, read
-  2026-11-24), The Basics; The Twelve-Factor App (12factor.net, read
-  2026-12-06), XI. Logs
+  2026-11-24), The Basics; The Twelve-Factor App, XI. Logs (read
+  2026-12-06)
 
 Commands MUST write their output to standard output, and their messages and
 errors to standard error. A command that starts a long-lived service and prints

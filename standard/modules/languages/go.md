@@ -12,6 +12,9 @@ profile. Go links only the packages that the code imports, so USS-DEP-005 is
 met by the toolchain; tool dependencies use the `tool` directive of `go.mod`.
 USS-GO-004 is the Go safety check that USS-SAF-001 makes binding. The core
 rules that this module does not refine apply as written.
+Its dependency rules judge only the third-party packages that its own
+language's code imports or that a manifest for that language declares
+(conventions section 5).
 
 ## Checks
 
@@ -72,11 +75,13 @@ floor.
   that only runs the command and ignores its output does not fail the job: the
   step has to fail on non-empty output, or use the formatter's own check
   mode (`golangci-lint run` with the `gofmt` formatter enabled reports a file
-  that `gofmt` would change, and fails the job).
+  that `gofmt` would change, and fails the job). A CI job may instead run the
+  formatter in write mode (such as a pre-commit hook run in CI) and fail the
+  job when the run changed any file.
 - **References:** Go Command Documentation, gofmt (Go 1.27.4)
 
 CI MUST fail when `gofmt -l` (or a stricter gofmt-compatible formatter, such
-as gofumpt) lists a file.
+as gofumpt) lists a file, or when a run of the formatter changed a file.
 
 **Rationale:** The Go toolchain fixes one format, so a format check ends style
 arguments in review and keeps each diff to the change itself.
@@ -289,7 +294,8 @@ one CI step.
 - **Category:** Reliability
 - **Refines:** USS-RES-001
 - **Verify:** Search the code that is not test code for outbound HTTP calls.
-  Test code is a file whose name ends in `_test.go`. A call fails when it
+  Test code is as conventions section 8 defines it, such as a `_test.go`
+  file or a package that only test code imports. A call fails when it
   uses `http.DefaultClient`, a package-level helper (`http.Get`, `http.Head`,
   `http.Post` or `http.PostForm`), or an `http.Client` whose `Timeout` is zero
   or unset, unless the request carries a context with a deadline (such as one

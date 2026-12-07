@@ -30,25 +30,30 @@ not refine apply as written.
   and hooks (all of its `.jsx` and `.tsx` files, and each `.js` or `.ts` file
   that defines a component or a hook), and the job fails on a violation. The
   effective configuration of each such file enables a check of the Rules of
-  Hooks and a check of the dependencies of hooks at error level. For ESLint,
-  these are `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` set
-  to `"error"` (the preset of eslint-plugin-react-hooks sets the second to
-  `"warn"`), and the job fails when ESLint exits with status 1, which it does
-  when a rule at error level fires. A file that the linter does not read, a
-  check at warn level that the job does not count as a failure, and a check
-  that is off fail.
+  Hooks and a check of the dependencies of hooks, and the job fails on any
+  violation. For ESLint, these are `react-hooks/rules-of-hooks` and
+  `react-hooks/exhaustive-deps` (the preset of eslint-plugin-react-hooks sets
+  the second to `"warn"`). ESLint exits with status 1 when a rule at error
+  level fires or when the warnings exceed `--max-warnings`, so a check at warn
+  level passes only with `--max-warnings 0`. A file that the linter does not
+  read fails, and so does a check that is off. The exception is generated
+  code, vendored code and known-bad fixtures (conventions section 8) that the
+  configuration leaves out or relaxes with a reason, under the conditions of
+  USS-QLT-010 (CI shows that the generated code is current, and a test shows
+  that the linter still rejects each known-bad fixture). An exclusion that
+  covers only files that the repository does not hold leaves nothing out.
 - **References:** React documentation, Rules of Hooks (read 2026-11-24);
   eslint-plugin-react-hooks 7.1.1, README and source of the `recommended`
   configuration (read 2026-11-24)
 
 CI MUST lint components and hooks against the Rules of Hooks and the
-dependencies of hooks, with both checks as errors.
+dependencies of hooks, with both checks failing the job.
 
 **Rationale:** A hook that runs in a condition or a loop, or that misses a
 dependency, breaks without a syntax error: state attaches to the wrong hook or
 an effect runs on stale values. The two checks find the mistake as the code is
-written, but only an error fails the build, so a check at warn level is soon
-unread.
+written, but only a check that fails the build is read, so a check at warn
+level that the job ignores is soon unread.
 
 ### USS-REACT-002: Lint with eslint-plugin-react-hooks
 
@@ -58,13 +63,15 @@ unread.
 - **Refines:** USS-QLT-001
 - **Verify:** CI runs `eslint` on the project's components and hooks, and the
   job fails when ESLint exits with status 1 (which it does when a rule at error
-  level fires). The ESLint configuration includes the baseline of the profile
+  level fires or when the warnings exceed `--max-warnings`). The ESLint
+  configuration includes the baseline of the profile
   `standard/vendors/facebook/eslint-plugin-react-hooks.md`: the flat
   `recommended` configuration of eslint-plugin-react-hooks, and then
   `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` set to
-  `"error"`. A project that uses another tool fails this rule (it records a
-  Standard Deviation) and meets the outcome rule through that tool, configured
-  to at least the baseline that USS-QLT-006 sets.
+  `"error"`, or to `"warn"` with `--max-warnings 0`. A project that uses another
+  tool fails this rule (it records a Standard Deviation) and meets the outcome
+  rule through that tool, configured to at least the baseline that USS-QLT-006
+  sets.
 - **References:** eslint-plugin-react-hooks 7.1.1, README (read 2026-11-24);
   ESLint 10.15.0 documentation, Command Line Interface (exit codes)
 
@@ -73,8 +80,8 @@ vendor profile says.
 
 **Rationale:** The plugin is the one that the React documentation names for
 the Rules of Hooks, and it is written by the team that writes React. The
-profile sets both hook checks to errors, which the preset leaves at warn for
-the dependency check.
+profile sets both hook checks to errors as its floor, which the preset leaves
+at warn for the dependency check.
 
 ### USS-REACT-003: Lint JSX for accessibility
 
@@ -94,7 +101,13 @@ the dependency check.
   these rules. The job fails when the linter reports a violation, as the
   linter's documentation states for its exit status (Oxlint exits with status
   1). A file that the linter does not read, a rule at warn level that the job
-  does not count as a failure and a job that tolerates failures fail.
+  does not count as a failure and a job that tolerates failures fail. The
+  exception is generated code, vendored code and known-bad fixtures
+  (conventions section 8) that the configuration leaves out or relaxes with a
+  reason, under the conditions of USS-QLT-010 (CI shows that the generated
+  code is current, and a test shows that the linter still rejects each
+  known-bad fixture). An exclusion that covers only files that the repository
+  does not hold leaves nothing out.
 - **References:** Oxlint 1.95.0, documentation, Configuration and jsx-a11y
   rules (read 2026-11-24); eslint-plugin-jsx-a11y 6.10.2, source of the
   `recommended` configuration (read 2026-11-24)

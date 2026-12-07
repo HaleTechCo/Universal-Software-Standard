@@ -227,15 +227,19 @@ in `USS-SEC-013`.
     releases on GitHub.
 13. If the developer accepts the CI template, add it as "Adopt a new project"
     says. With no person present, do not offer it.
-14. Commit the record, the draft Standard Deviations, the snippet and the CI
-    template, if you changed or added them.
-15. If you started or changed the record, read the rules that apply with
+14. If the project already had the USS snippet, check each formatter, spell
+    checker and linter that rewrites files. Make sure that each one excludes
+    `.uss/audits/`. Add each exclusion that is missing.
+15. Commit the files that you changed or added in this workflow. These can be
+    the record, the draft Standard Deviations, the snippet, the CI template
+    and the exclusions.
+16. If you started or changed the record, read the rules that apply with
     `uss applicable --full .uss/record.yaml`.
-16. Start the results file `.uss/audits/<date>.yaml`, with the date of today.
+17. Start the results file `.uss/audits/<date>.yaml`, with the date of today.
     Set `standard.version` to the version that the record pins.
-17. If that file exists and is committed, write the new audit in it. Remove
+18. If that file exists and is committed, write the new audit in it. Remove
     its results and its suppressions. Keep its entry in `audits`.
-18. Set `commit` to the full 40-character SHA that `git rev-parse HEAD`
+19. Set `commit` to the full 40-character SHA that `git rev-parse HEAD`
     prints. Set `auditor` to who or what does the audit, such as `claude`.
     For example:
 
@@ -250,7 +254,7 @@ in `USS-SEC-013`.
         result: pass
         evidence: src/db/query.go:42
     ```
-19. If the repository is on a host that has a profile under
+20. If the repository is on a host that has a profile under
     `standard/vendors/`, read that profile. GitHub and GitLab have one. Run
     `uss show standard/vendors/github/github.md` or
     `uss show standard/vendors/gitlab/gitlab.md`. Use the mapping table and
@@ -344,12 +348,20 @@ in `USS-SEC-013`.
 18. Add each suppression in the checks of the project to `suppressions`, with
     `file`, `rule` and `reason`. A suppression turns off or relaxes a check
     for part of the code. It is a comment, an attribute or a setting.
-19. A setting for the whole project is not a suppression. USS-QLT-006 and
-    USS-QLT-007 examine it.
+19. A file-level directive is a suppression. So is a setting that turns rules
+    off for named paths. So is a path exclusion of generated code, vendored
+    code or a known-bad fixture (conventions section 8).
+    - A setting for the whole project is not a suppression. USS-QLT-006 and
+      USS-QLT-007 examine it.
+    - A path setting is not a suppression when it covers only files that the
+      repository does not hold. Examples are build output, installed
+      dependencies and a virtual environment that Git ignores.
+    - A default of a tool is not a suppression when the baseline of its
+      profile (conventions section 12) keeps it.
 20. Add `line` when you know it. It is the line of the comment, the attribute
     or the setting.
 21. Write the rule of the check as `rule`, such as `clippy::unwrap_used`. Do
-    not write a USS rule ID.
+    not write a USS rule ID. For a suppression of every rule, write `all`.
 22. If the project gives no reason for a suppression, write
     "no reason given".
 23. Add each finding of a secret scan or a static analysis that the

@@ -257,6 +257,13 @@ report lists each stack entry that no module covers, which is each one that no
 module file's `Applies when` header names: the audit applied the core rules to
 it directly.
 
+A language belongs in `stack.languages` when the repository holds code in it
+that the project ships, builds, tests or runs in CI, its own scripts included.
+There is no exemption for tooling. A language module's dependency rules judge
+the project's dependencies in that language: the third-party packages that its
+code in that language imports, or that a manifest for that language declares.
+A project with none passes each such rule (section 8).
+
 ### Expressions
 
 An `Applies when` value follows this grammar:
@@ -486,6 +493,32 @@ An audit gives each applicable rule exactly one outcome:
   other than `not-applicable` for a rule that neither applies now nor is on
   the roadmap.
 
+### Kinds of code
+
+Some code is not the project's own working code. These four terms say which
+code, so that every rule judges it in the same way.
+
+- **Test code** is code that only tests run. It is the files that the
+  language's test tool collects as tests, and the helpers and test data that
+  only those files use. Examples are Go `_test.go` files, a Rust
+  `#[cfg(test)]` module or `tests/` directory, a Python test file that pytest
+  collects, and a `*.test.ts` file. No program or image that the project
+  ships runs it.
+- **Generated code** is code that a tool makes from a source in the
+  repository, and that the repository also holds. Examples of the source are a
+  schema, a protobuf definition and SQL queries. The code is current when CI
+  runs the generator and fails on any difference from the committed code.
+- **Vendored code** is as the Dependencies area defines it, in the intro of
+  `standard/core/dependencies.md`.
+- A **known-bad fixture** is a file that exists only as input to a test that
+  proves a check rejects it. No build, deployment, document or command of the
+  project, other than that test, uses it, and the test names it.
+
+A rule that judges the project's own configuration, such as image pinning,
+hardening or deployment manifests, does not judge a known-bad fixture. A rule
+on secrets, such as USS-SEC-004 and USS-COMPOSE-006, and a secret scanner
+still judge it.
+
 ### Compliance
 
 Compliance answers "are all gaps justified?". It is pass or fail. It covers
@@ -714,7 +747,7 @@ the audit date. `schema/audit-results.schema.json` defines the format.
 | `date` | always | The audit date, `YYYY-MM-DD`. |
 | `auditor` | when known | Who or what ran the audit. |
 | `results` | always | `<rule-id>: { result: <outcome>, evidence: <text> }` for each rule (section 8). |
-| `suppressions` | when found | Every suppression in the project's checks: `file`, `line` (when known), `rule` (the suppressed check's own rule, such as `E501` or `clippy::unwrap_used`, not a USS rule ID) and `reason`. |
+| `suppressions` | when found | Every suppression in the project's checks: `file`, `line` (when known), `rule` (the suppressed check's own rule, such as `E501` or `clippy::unwrap_used`, not a USS rule ID, or `all` for a suppression of every rule) and `reason`. |
 
 ```yaml
 standard:
@@ -865,6 +898,18 @@ Each row is one active rule:
 The rules of a profile (`## Rules`) have the normal rule format (section 3),
 with the profile's `Prefix`, and exist only because of the tool. They can use
 `Refines`. A profile rule is in the catalog like any other rule.
+
+A configuration includes the baseline of a profile when both of these hold:
+
+- It enables every rule of the baseline at the baseline's severity or higher,
+  or at a lower severity when the CI command fails on any finding at that
+  severity.
+- Every other setting of the baseline has the baseline's value or a stricter
+  one.
+
+A baseline rule that the configuration turns off for the whole project is
+judged by USS-QLT-007 and USS-QLT-008. It does not also fail a rule that says
+"includes the baseline", and USS-QLT-006 does not judge it again.
 
 A project that runs a tool with the baseline of its profile can mark the
 rules that the profile maps with `full` as `pass`, and give the profile and the

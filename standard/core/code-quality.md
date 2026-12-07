@@ -38,12 +38,14 @@ the count grows until nobody reads the report.
 - **Category:** Maintainability
 - **Verify:** A formatter's configuration file (or its documented defaults,
   named in the contributor documentation) sets the code's format, and a CI
-  job runs the formatter in check mode (such as a `--check` or `--diff`
-  option) and fails when it would change any file.
+  job either runs the formatter in check mode (such as a `--check` or `--diff`
+  option) and fails when it would change any file, or runs the formatter in
+  write mode (such as a pre-commit hook run in CI) and fails the job when the
+  run changed any file.
 - **References:** none
 
 A formatter's configuration MUST set the code's format, and CI MUST fail on
-code that the formatter would change.
+code that the formatter would change or has changed.
 
 **Rationale:** An automatic format ends style arguments in review and keeps
 each diff to the change itself.
@@ -119,11 +121,13 @@ cause.
   defines; with no profile, the rule set that the USS module of the project's
   language names; with neither, the tool's own recommended set. The
   configuration enables every rule of the baseline, at the baseline's severity
-  or higher. A rule of the baseline that the configuration turns off for the
-  whole project is not judged here: USS-QLT-007 judges its reason, and
-  USS-QLT-008 applies when it is in a security group. A baseline rule that the
-  configuration leaves out without turning it off, or sets to a lower severity,
-  fails.
+  or higher. A rule at a lower severity passes when the CI command fails on any
+  finding at that severity, such as ESLint's `--max-warnings 0`, Rust's
+  `-D warnings` and pyright's `--warnings`. A rule of the baseline that the
+  configuration turns off for the whole project is not judged here: USS-QLT-007
+  judges its reason, and USS-QLT-008 applies when it is in a security group. A
+  baseline rule that the configuration leaves out without turning it off, or
+  sets to a lower severity that CI does not fail on, fails.
 - **References:** none
 
 Each check's configuration MUST enable at least the baseline that its USS vendor
@@ -162,7 +166,8 @@ it stays off after its reason is gone.
   group (such as the Bandit rules of Ruff, `gosec` rules of golangci-lint,
   or the security rules of an ESLint plugin) is turned off for the whole
   project. A rule that the configuration turns off only for named paths (such
-  as test fixtures) does not fail.
+  as known-bad fixtures) does not fail here. USS-QLT-010 judges that
+  setting.
 - **References:** none
 
 A rule in a security group of a check SHOULD NOT be turned off for the whole
@@ -217,13 +222,35 @@ right.
 - **Applies when:** always
 - **Category:** Maintainability
 - **Verify:** Search the code for suppressions of all rules (such as a bare
-  `# noqa`, a bare `# type: ignore`, an `eslint-disable` with no rule) and for
+  `# noqa`, a bare `# type: ignore`, an `eslint-disable` with no rule), for
   file-level directives (such as `eslint-disable` at the top of a file,
-  `# ruff: noqa`, `// @ts-nocheck`). None is present. A suppression that
-  names one rule and covers one line, statement or block passes.
+  `# ruff: noqa`, `// @ts-nocheck`) and, in each configuration file of a
+  check, for settings that turn rules off for named paths (such as Ruff's
+  `per-file-ignores` or golangci-lint's `linters.exclusions.rules`). A
+  suppression that names one rule and covers one line, statement or block
+  passes. A file-level directive or a path setting passes when it names its
+  rules (or one linter of a tool that runs several) and its paths, and gives a
+  reason, as USS-QLT-007 describes it. A path setting that covers only files
+  that the repository does not hold (such as build output, installed
+  dependencies or a virtual environment that Git ignores) is not a
+  suppression. A default of the tool that the baseline of its USS profile
+  keeps is not a suppression; a setting that widens it is. A suppression of
+  every rule of a check fails, whether it covers a line, a file or a path. The
+  one exception is generated code, vendored code and known-bad fixtures
+  (conventions section 8). They may be excluded from every rule, with a
+  reason. For generated code, CI shows that it is current. For a known-bad
+  fixture, a test shows that each check still rejects it. For vendored code,
+  the reason alone is enough. The exception does not cover a secret scanner:
+  a secret rule still judges a fixture, and a fake secret in one passes
+  through the scanner's ignore-file entry for that finding (USS-QLT-009).
 - **References:** none
 
-A suppression MUST NOT cover all rules, or a whole file.
+A suppression MUST NOT cover every rule of a check, except that generated
+code, vendored code and known-bad fixtures may be excluded from every rule of
+a check other than a secret scanner, with a reason. Generated code needs CI
+that shows it is current, and a known-bad fixture needs a test that shows each
+check still rejects it. Any other file or path suppression MUST NOT leave out
+its rules or its reason.
 
 **Rationale:** A blanket suppression also hides every problem that is added
 later to the lines it covers.

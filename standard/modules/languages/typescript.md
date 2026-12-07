@@ -15,6 +15,9 @@ manager's settings. The rules that name a package manager accept npm, Yarn and
 Bun as well, except the rule that recommends pnpm. USS-TS-004 (for TypeScript)
 and USS-TS-005 (for JavaScript) are the safety checks that USS-SAF-001 makes
 binding. The core rules that this module does not refine apply as written.
+Its dependency rules judge only the third-party packages that its own
+language's code imports or that a manifest for that language declares
+(conventions section 5).
 
 ## Checks
 
@@ -82,12 +85,15 @@ floor.
 - **Verify:** CI runs `prettier --check` (or `-c`) over all of the project's
   TypeScript and JavaScript files, and the job fails when Prettier exits with
   a non-zero status (status 1 when a file is not formatted, status 2 when
-  Prettier itself fails). A project that uses another tool fails this rule (it
+  Prettier itself fails). A CI job may instead run Prettier in write mode (such
+  as a pre-commit hook run in CI) and fail the job when the run changed any
+  file. A project that uses another tool fails this rule (it
   records a Standard Deviation) and meets the outcome rule through that tool,
   configured to at least the baseline that USS-QLT-006 sets.
 - **References:** Prettier documentation, CLI (read 2026-11-24)
 
-The project SHOULD format with Prettier, and CI SHOULD run `prettier --check`.
+The project SHOULD format with Prettier, and CI SHOULD run `prettier --check`,
+or fail when a run of Prettier changed a file.
 
 **Rationale:** Prettier fixes one format for the code, so a format check ends
 style arguments in review and keeps each diff to the change itself.
