@@ -301,18 +301,26 @@ safe in one context can change the meaning of the text around it in another.
 - **Category:** Safety
 - **Verify:** Authentication code uses an established method (such as OIDC,
   SAML 2.0, WebAuthn, mutual TLS, or password verification as NIST SP
-  800-63B-4 describes it) through a maintained library, framework or identity
-  provider. No method of the project's own for verifying identity, such as a
-  home-made token format or password hashing scheme, is present. A library or
-  identity provider passes by implementing an established method.
-- **References:** CWE-287; NIST SP 800-63B-4; OWASP ASVS 5.0 (V6.2 Password
-  Security)
+  800-63B-4 section 3.1.1.2, Password Verifiers, requires it) through a
+  maintained library, framework or identity provider. No method of the
+  project's own for verifying identity, such as a home-made token format or
+  password hashing scheme, is present. A library or identity provider passes
+  by implementing an established method. Where the project verifies
+  passwords, it meets these requirements of that section: a minimum length (15
+  characters for a password that is the only factor, and 8 where it is used
+  only with another factor); a comparison of each new password against a
+  blocklist of known, common or compromised passwords; and storage as a
+  salted hash from a suitable password hashing scheme.
+- **References:** CWE-287; NIST SP 800-63B-4, section 3.1.1.2 Password
+  Verifiers; OWASP ASVS 5.0 (V6.2 Password Security)
 
 Authentication MUST use an established method, such as OIDC, SAML 2.0,
-WebAuthn, mutual TLS or password verification as NIST SP 800-63B-4 describes
-it, through a maintained library, framework or identity provider, and never a
-method of the project's own. A library or identity provider that implements
-an established method meets this rule by implementing it.
+WebAuthn, mutual TLS or password verification as NIST SP 800-63B-4 section
+3.1.1.2 requires it, through a maintained library, framework or identity
+provider, and never a method of the project's own. A library or identity
+provider that implements an established method meets this rule by
+implementing it. Password verification MUST apply a minimum length and a
+blocklist of known passwords, and MUST store each password as a salted hash.
 
 **Rationale:** Established methods and their libraries have been reviewed and
 attacked for years; a new method has not.
@@ -322,9 +330,13 @@ attacked for years; a new method has not.
 - **Level:** MUST NOT
 - **Applies when:** handles-authentication
 - **Category:** Safety
-- **Verify:** Source, configuration, images and installers contain no default
-  or shared password, key or token. Unique credentials pass whether the
-  operator sets them on first run or each installation generates its own.
+- **Verify:** Images, packages, installers, and the Compose files and
+  manifests that the documentation says to deploy, contain no default or
+  shared password, key or token, and nothing that they read by default
+  supplies one. Unique credentials pass whether the operator sets them on
+  first run or each installation generates its own. A development sample that
+  is labelled public and starts instances only on loopback is outside this
+  rule.
 - **References:** CISA, Shifting the Balance of Cybersecurity Risk (revised
   2023-10-25), Secure by Default Tactics (eliminate default passwords); CISA
   Secure by Design Pledge (read 2026-11-23), default passwords goal; CWE-1392;
@@ -332,7 +344,8 @@ attacked for years; a new method has not.
 
 The software MUST NOT ship with a default or shared password, key or token.
 Instead, for example, the operator sets unique credentials on first run, or
-each installation generates its own.
+each installation generates its own. A development sample that is labelled
+public and starts instances only on loopback is outside this rule.
 
 **Rationale:** Default credentials are public once one copy is examined, so
 every installation that keeps them is open to attack.

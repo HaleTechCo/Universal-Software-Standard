@@ -36,18 +36,30 @@ dependency then takes the caller down with it.
 - **Applies when:** uses-network
 - **Category:** Reliability
 - **Verify:** Search the code and the configuration for each retry (a loop
-  around a call, a retry library, a client option that retries). For each one:
+  around a call, a retry library, a client option that retries). Sort each one
+  by kind. A retry of a failed call for one request is the first kind, and it
+  ends when the request ends. A loop that runs until the process shuts down (a
+  consumer, a reconnect or a worker) is the second kind. A poll that waits for
+  a lock or a state to change is the third kind. For a retry of the first kind:
   the call is safe to repeat, which is a read, a call that is idempotent by its
   definition, or a write that carries an idempotency key (USS-API-006 is the
   server side); the delay grows exponentially between attempts; the delay has
   random jitter; and the number of attempts has a limit. A retry that fails any
-  of these four fails. The code that never retries has nothing to check.
+  of these four fails. For a loop of the second kind: the delay grows
+  exponentially up to a cap, and has random jitter. It has no limit on
+  attempts, because it must keep trying until the dependency returns
+  (USS-RES-005); a limit on attempts fails it. For a poll: the interval
+  between checks is fixed, and the total wait has a limit. The code that never
+  retries has nothing to check.
 - **References:** Amazon Builders' Library, Timeouts, retries, and backoff with
   jitter (2019-12-05); Google SRE Book (2016), chapter 22, Addressing Cascading
   Failures
 
 A failed call MUST be retried only when it is safe to repeat, and then with
-exponential backoff, jitter and a limit on attempts.
+exponential backoff, jitter and a limit on attempts. A loop that runs until
+shutdown MUST use capped exponential backoff and jitter with no limit on
+attempts, as USS-RES-005 requires. A poll MUST use a fixed interval and a limit
+on the total wait.
 
 **Rationale:** Retries add load to a service that is already struggling, and
 clients that retry together arrive together. Backoff, jitter and a limit keep
