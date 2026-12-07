@@ -11,15 +11,18 @@ names Compose attributes directly. It uses no vendor profile and names no tool
 without one. The attributes were checked against the Compose Specification,
 which carries no version number (read 2026-11-24), and against the Docker
 Engine documentation and source of the same date. The hardening rules
-(USS-COMPOSE-002 to USS-COMPOSE-005) judge the Compose files that the
-documentation tells people to run. A Compose file only for local development is
-judged by USS-COMPOSE-001, USS-COMPOSE-006 and USS-COMPOSE-007. Each rule is
-judged on the service definitions that remain after Compose merges the files
-that the command names (`-f` files, `include`, `extends` and the default
-override file). Dockerfiles and `docker run` instructions are outside this
-module: the CIS Docker Benchmark rules of the Deployment hardening area cover
-them (USS-HRD-001 and USS-HRD-002). The core rules that this module does not
-refine apply as written.
+(USS-COMPOSE-002 to USS-COMPOSE-005) judge each service that a command in a
+document for users starts (the README, an install guide or a deployment
+guide). They judge it in each Compose profile that such a command turns on,
+whoever built its image, and also when the document offers it for evaluation or
+a trial. A Compose file that only the contributor guide names, for local
+development, is judged by USS-COMPOSE-001, USS-COMPOSE-006 and
+USS-COMPOSE-007. Each rule is judged on the service definitions that remain
+after Compose merges the files that the command names (`-f` files, `include`,
+`extends` and the default override file). Dockerfiles and `docker run`
+instructions are outside this module: the CIS Docker Benchmark rules of the
+Deployment hardening area cover them (USS-HRD-001 and USS-HRD-002). The core
+rules that this module does not refine apply as written.
 
 ## Images
 
@@ -58,9 +61,12 @@ image, so the file starts the image that was reviewed.
 - **Applies when:** ships-container-image
 - **Category:** Safety
 - **Refines:** USS-HRD-002
-- **Verify:** Take each service of each Compose file that the documentation
-  tells people to run. Each of these holds, and a service for which one does
-  not hold fails.
+- **Verify:** Take each service that a command in a document for users (the
+  README, an install guide or a deployment guide) starts, in each Compose
+  profile that such a command turns on, whoever built its image, also when the
+  document offers it for evaluation or a trial. A file that only the
+  contributor guide names, for local development, is not judged here. Each of
+  these holds, and a service for which one does not hold fails.
   (1) Non-root: `user` is set and is neither `root` nor a UID of 0 (a name, a
   UID, or either followed by `:` and a group passes); or `user` is not set and
   the user that the image sets (`USER` in its Dockerfile, shown by `docker
@@ -82,8 +88,8 @@ image, so the file starts the image that was reviewed.
   `deploy.resources` (read 2026-11-24); Docker Engine, `parseSecurityOpt` in
   `daemon/daemon_unix.go` (read 2026-11-24); CWE-250
 
-Each service in the Compose files that the documentation tells people to run
-MUST be hardened in all of these ways: it runs as a non-root user; it drops all
+Each service that a command in a document for users starts MUST be hardened in
+all of these ways: it runs as a non-root user; it drops all
 capabilities and adds back only the capabilities it needs, each with a comment
 that gives the reason; it sets `no-new-privileges`; it is not `privileged`; it
 uses no host network, PID or IPC namespace; and it has finite memory and PID
@@ -103,21 +109,23 @@ whether it is still needed.
 - **Applies when:** ships-container-image
 - **Category:** Safety
 - **Refines:** USS-HRD-003
-- **Verify:** Take each service of each Compose file that the documentation
-  tells people to run. Each sets `read_only: true`. Then start the service as
-  the documentation says and use it for its documented tasks: it works, and each
-  path that it writes to (found from the errors when a write fails) is a `tmpfs`
-  entry or a volume of that service (a named volume or a bind mount). A service
-  with a writable root filesystem, or one that writes to a path that is not
-  declared, fails.
+- **Verify:** Take each service that a command in a document for users (the
+  README, an install guide or a deployment guide) starts, in each Compose
+  profile that such a command turns on, whoever built its image, also when the
+  document offers it for evaluation or a trial. A file that only the
+  contributor guide names, for local development, is not judged here. Each sets
+  `read_only: true`. Then start the service as the documentation says and use
+  it for its documented tasks: it works, and each path that it writes to (found
+  from the errors when a write fails) is a `tmpfs` entry or a volume of that
+  service (a named volume or a bind mount). A service with a writable root
+  filesystem, or one that writes to a path that is not declared, fails.
 - **References:** Compose Specification, services, `read_only`, `tmpfs` and
   `volumes` (read 2026-11-24); Docker documentation, `docker container run`,
   `--read-only` (read 2026-11-24); CIS Docker Benchmark v1.9.0, section 5,
   Level 1
 
-Each service in the Compose files that the documentation tells people to run
-SHOULD set `read_only: true`, with a `tmpfs` or a volume for each path that it
-writes.
+Each service that a command in a document for users starts SHOULD set
+`read_only: true`, with a `tmpfs` or a volume for each path that it writes.
 
 **Rationale:** An attacker who runs code in the container cannot change the
 software or plant tools on a filesystem that is read-only. Listing each place
@@ -129,26 +137,31 @@ that the service writes also tells operators what to back up.
 - **Applies when:** ships-container-image and is-network-service
 - **Category:** Reliability
 - **Refines:** USS-OBS-003
-- **Verify:** Take each service of each Compose file that the documentation
-  tells people to run. A long-running service is one that keeps running to
-  serve requests or do continuous work; a service that runs a task and exits (a
-  migration or a set-up step, which the documentation or the file shows by
-  `restart: "no"` or by a `depends_on` entry with `condition:
-  service_completed_successfully` on it) is not. Each long-running service has
-  a `healthcheck` attribute with a `test` that is not `NONE`, and no `disable:
-  true`. A long-running service without one fails.
+- **Verify:** Take each service that a command in a document for users (the
+  README, an install guide or a deployment guide) starts, in each Compose
+  profile that such a command turns on, whoever built its image, also when the
+  document offers it for evaluation or a trial. A file that only the
+  contributor guide names, for local development, is not judged here. A
+  long-running service is one that keeps running to serve requests or do
+  continuous work; a service that runs a task and exits (a migration or a
+  set-up step, which the documentation or the file shows by `restart: "no"` or
+  by a `depends_on` entry with `condition: service_completed_successfully` on
+  it) is not. Each long-running service has a `healthcheck` attribute with a
+  `test` that is not `NONE`, and no `disable: true`. A long-running service
+  without one fails.
 - **References:** Compose Specification, services, `healthcheck` and
   `depends_on` (read 2026-11-24)
 
-Each long-running service in the Compose files that the documentation tells
-people to run MUST have a `healthcheck`. A long-running service keeps running
-to serve requests or do continuous work; a service that runs a task and exits
-is not one.
+Each long-running service that a command in a document for users starts MUST
+have a `healthcheck`. A long-running service keeps running to serve requests or
+do continuous work; a service that runs a task and exits is not one.
 
 **Rationale:** Compose reports the health of a service from its check, and
 another service can wait for it with `depends_on` and `condition:
 service_healthy`. A service with no check is reported as running even when it
-hangs. The endpoints or commands that the check calls are USS-OBS-003.
+hangs. The endpoints or commands that the check calls are USS-OBS-003. A check
+in exec form (`["CMD", ...]`) that runs the software's own command needs no
+shell in the image.
 
 ### USS-COMPOSE-005: Do not mount the Docker socket
 
@@ -156,20 +169,24 @@ hangs. The endpoints or commands that the check calls are USS-OBS-003.
 - **Applies when:** ships-container-image
 - **Category:** Safety
 - **Refines:** USS-HRD-002
-- **Verify:** Take each service of each Compose file that the documentation
-  tells people to run. In its `volumes`, in the short syntax (`source:target`)
-  and in the long syntax (`type: bind` with a `source`), no source is a path
-  whose last part is `docker.sock` (the daemon's default socket is
-  `/var/run/docker.sock`), and none is a directory that holds the socket
-  (`/var/run`, or `/run` when the socket is there). The service does not set
-  `use_api_socket: true`. A service that does either fails.
+- **Verify:** Take each service that a command in a document for users (the
+  README, an install guide or a deployment guide) starts, in each Compose
+  profile that such a command turns on, whoever built its image, also when the
+  document offers it for evaluation or a trial. A file that only the
+  contributor guide names, for local development, is not judged here. In its
+  `volumes`, in the short syntax (`source:target`) and in the long syntax
+  (`type: bind` with a `source`), no source is a path whose last part is
+  `docker.sock` (the daemon's default socket is `/var/run/docker.sock`), and
+  none is a directory that holds the socket (`/var/run`, or `/run` when the
+  socket is there). The service does not set `use_api_socket: true`. A service
+  that does either fails.
 - **References:** CIS Docker Benchmark v1.9.0, section 5, Level 1; Compose
   Specification, services, `volumes` and `use_api_socket` (read 2026-11-24);
   Docker documentation, `dockerd`, daemon socket (read 2026-11-24); CWE-250
 
-A service in the Compose files that the documentation tells people to run MUST
-NOT mount the Docker daemon's socket, with a volume (of the socket or of a
-directory that holds it) or with `use_api_socket`.
+A service that a command in a document for users starts MUST NOT mount the
+Docker daemon's socket, with a volume (of the socket or of a directory that
+holds it) or with `use_api_socket`.
 
 **Rationale:** Whoever can write to the daemon's socket can start a container
 that mounts the host's filesystem, so a service with the socket has the rights
