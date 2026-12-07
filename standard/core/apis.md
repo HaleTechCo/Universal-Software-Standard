@@ -54,15 +54,16 @@ promise. A contract that has drifted from the code misleads each of them.
   states for the API. These changes are breaking changes: in a response, a
   field that is removed or becomes optional; in a request, a field or a
   parameter that becomes required; an operation, or a way to authenticate,
-  that is removed or renamed; a changed type; a changed meaning of a field or
-  a value. A breaking change ships under a new major API version. A breaking
+  that is removed or renamed; a value that is removed or renamed; a changed
+  type; a changed meaning of a field or a value. A breaking change ships under a new major API version. A breaking
   change within the same major version fails, unless it closes a vulnerability
   and its advisory names the break (USS-REL-006).
 - **References:** OpenAPI Specification 3.2.1, the info object (its version
   field)
 
 The API MUST have a version, and each breaking change to it MUST be released
-under a new major API version.
+under a new major API version, except a change that closes a vulnerability and
+whose advisory names the break (USS-REL-006).
 
 **Rationale:** A client cannot read the server's mind. The major version tells
 it when an upgrade may break it, so a change inside one major version never
