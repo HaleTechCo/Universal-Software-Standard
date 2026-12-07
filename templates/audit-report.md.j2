@@ -1,3 +1,30 @@
+{#
+  The evidence list under a table. Evidence that starts with a fence goes on
+  the lines under its label, after an empty line. An empty line comes after
+  an item that ends with a fence, so that the next item does not touch the
+  fence. The filter trim drops the line break at the end of the list.
+#}
+{% macro evidence(rows) %}
+{% filter trim %}
+Evidence:
+
+{% for r in rows %}
+{% set ev = r.evidence | text %}
+{% if ev is starts_with_fence %}
+- **{{ r.id }}:**
+
+{{ ev | indent(2, true) }}
+{% elif r.has_evidence %}
+- **{{ r.id }}:** {{ ev | indent(2) }}
+{% else %}
+- **{{ r.id }}:**
+{% endif %}
+{% if ev is ends_with_fence and not loop.last %}
+
+{% endif %}
+{% endfor %}
+{% endfilter %}
+{% endmacro %}
 # USS audit report: {{ project | cell }}
 
 {{ statement }}
@@ -42,11 +69,7 @@ The rules below apply to the planned items in the record. They affect neither co
 {% set shown = item.rows | selectattr("has_evidence") | list %}
 {% if shown %}
 
-Evidence:
-
-{% for r in shown %}
-- **{{ r.id }}:** {{ r.evidence | text | indent(2) }}
-{% endfor %}
+{{ evidence(shown) }}
 {% endif %}
 {% else %}
 This item brings in no rule.
@@ -64,11 +87,7 @@ This item brings in no rule.
 {% set shown = roadmap.shared | selectattr("has_evidence") | list %}
 {% if shown %}
 
-Evidence:
-
-{% for r in shown %}
-- **{{ r.id }}:** {{ r.evidence | text | indent(2) }}
-{% endfor %}
+{{ evidence(shown) }}
 {% endif %}
 
 {% endif %}
@@ -91,11 +110,7 @@ No USS module covers these stack entries, so the audit applied the core rules to
 | {{ r.id }} | {{ r.level }} | {{ r.category | cell }} | {{ r.title | cell }} |
 {% endfor %}
 
-Evidence:
-
-{% for r in section.rows %}
-- **{{ r.id }}:**{{ (" " ~ (r.evidence | text | indent(2))) if r.evidence | trim }}
-{% endfor %}
+{{ evidence(section.rows) }}
 
 {% endfor %}
 {% endif %}

@@ -60,6 +60,8 @@ struct RuleRow {
     category: String,
     title: String,
     evidence: String,
+    /// True when `evidence` is not empty after trimming.
+    has_evidence: bool,
 }
 
 /// The roadmap section; only built when the record has planned items.
@@ -220,6 +222,7 @@ fn view(project: &str, ev: &Evaluation) -> View {
                             category: active.category.clone(),
                             title: o.rule.title.clone(),
                             evidence: o.evidence.clone(),
+                            has_evidence: !o.evidence.trim().is_empty(),
                         },
                     ))
                 })
@@ -305,6 +308,8 @@ pub fn render(src: &dyn Source, project: &str, ev: &Evaluation) -> Result<String
     env.add_filter("percent", percent);
     env.add_filter("cell", crate::escape::cell);
     env.add_filter("text", crate::escape::text);
+    env.add_test("starts_with_fence", crate::escape::starts_with_fence);
+    env.add_test("ends_with_fence", crate::escape::ends_with_fence);
     env.add_template_owned(TEMPLATE, text)
         .map_err(|e| format!("{TEMPLATE}: {e:#}"))?;
 
@@ -406,7 +411,7 @@ mod tests {
         );
         assert!(
             text.contains(
-                "Evidence:\n\n- **USS-SEC-001:** a|b\n  c returns Option&lt;u32&gt; &amp; more"
+                "Evidence:\n\n- **USS-SEC-001:** a|b\\\n  c returns Option&lt;u32&gt; &amp; more"
             ),
             "{text}"
         );
@@ -423,18 +428,100 @@ mod tests {
             ("USS-SEC-001", Outcome::Pass),
             ("USS-SEC-003", Outcome::Pass),
         ]);
-        res.results.get_mut("USS-SEC-001").unwrap().evidence = "one\n\ntwo\n".to_string();
-        res.results.get_mut("USS-SEC-003").unwrap().evidence = "x \n \ny\n".to_string();
+        res.results.get_mut("USS-SEC-001").unwrap().evidence = "one\n\ntwo\tthree\n".to_string();
+        res.results.get_mut("USS-SEC-003").unwrap().evidence =
+            "x \n \ny\n```\n\tcode\t\n```\n".to_string();
         let ev = evaluate(&c, &r, &res).unwrap();
         let text = render(&Embedded, "p", &ev).unwrap();
         assert!(text.contains("## Roadmap"), "{text}");
         assert!(!text.contains("<br>"), "{text}");
         for line in text.lines() {
             assert!(
-                !line.ends_with(' ') && !line.ends_with('\t'),
+                !line.ends_with(' ') && !line.contains('\t'),
                 "{line:?}\n{text}"
             );
         }
+    }
+
+    #[test]
+    fn render_puts_a_leading_fence_under_its_label() {
+        let c = catalog();
+        let r = record("facts: {}\ndecisions: { USS-EXT-001: { adopt: false } }\n");
+        let mut res = results(&[("USS-SEC-001", Outcome::Fail)]);
+        res.results.get_mut("USS-SEC-001").unwrap().evidence = "```\nx\n```".to_string();
+        let ev = evaluate(&c, &r, &res).unwrap();
+        let text = render(&Embedded, "p", &ev).unwrap();
+        assert!(
+            text.contains("Evidence:\n\n- **USS-SEC-001:**\n\n  ```text\n  x\n  ```\n\n##"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn render_surrounds_fences_with_empty_lines() {
+        let c = catalog();
+        let r = record(
+            "facts: { uses-database: true }\ndecisions: { USS-EXT-001: { adopt: false } }\n",
+        );
+        let mut res = results(&[
+            ("USS-SEC-001", Outcome::Fail),
+            ("USS-SEC-002", Outcome::Fail),
+        ]);
+        res.results.get_mut("USS-SEC-001").unwrap().evidence =
+            "see\n```\nx\n```\nmore\n```sh\ny\n```".to_string();
+        res.results.get_mut("USS-SEC-002").unwrap().evidence = "z\n```\nw\n```".to_string();
+        let ev = evaluate(&c, &r, &res).unwrap();
+        let text = render(&Embedded, "p", &ev).unwrap();
+        let want = "- **USS-SEC-001:** see
+
+  ```text
+  x
+  ```
+
+  more
+
+  ```sh
+  y
+  ```
+
+- **USS-SEC-002:** z
+
+  ```text
+  w
+  ```
+
+##";
+        assert!(text.contains(want), "{text}");
+        assert!(!text.contains("\n\n\n"), "{text}");
+
+        let c = roadmap_catalog();
+        let r = record(
+            "facts: {}\nplanned: { facts: [has-ui, uses-database] }\ndecisions: { USS-EXT-001: { adopt: false } }\n",
+        );
+        let mut res = results(&[("USS-SEC-003", Outcome::Pass)]);
+        res.results.get_mut("USS-SEC-003").unwrap().evidence = "```\nui\n```".to_string();
+        let ev = evaluate(&c, &r, &res).unwrap();
+        let text = render(&Embedded, "p", &ev).unwrap();
+        assert!(
+            text.contains("- **USS-SEC-003:**\n\n  ```text\n  ui\n  ```\n\n### "),
+            "{text}"
+        );
+        assert!(!text.contains("\n\n\n"), "{text}");
+    }
+
+    #[test]
+    fn render_breaks_evidence_lines() {
+        let c = catalog();
+        let r = record("facts: {}\ndecisions: { USS-EXT-001: { adopt: false } }\n");
+        let mut res = results(&[("USS-SEC-001", Outcome::Fail)]);
+        res.results.get_mut("USS-SEC-001").unwrap().evidence =
+            "src/a.rs:1\nsrc/b.rs:2\nsrc/c.rs:3".to_string();
+        let ev = evaluate(&c, &r, &res).unwrap();
+        let text = render(&Embedded, "p", &ev).unwrap();
+        assert!(
+            text.contains("- **USS-SEC-001:** src/a.rs:1\\\n  src/b.rs:2\\\n  src/c.rs:3\n"),
+            "{text}"
+        );
     }
 
     #[test]
