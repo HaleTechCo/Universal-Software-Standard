@@ -169,7 +169,7 @@ asd-ste100.org.
   empty description, or one that gives only the name of the project, fails.
   The auditor reads from the host whether the repository is public. A
   repository that is not public passes, with its visibility as the evidence,
-  because nobody can find it. Without access to the repository's page, the
+  because the public cannot find it. Without access to the repository's page, the
   auditor records `unverified`.
 - **References:** GitHub Docs, Searching for repositories (read 2026-11-28),
   Search by repository name, description, or contents of the README file;
@@ -177,7 +177,7 @@ asd-ste100.org.
   repository; GitLab Docs, Manage projects (read 2026-11-28), Edit a project
 
 The repository SHOULD have a description on its host that says what the
-software does.
+software does. A repository that is not public is exempt.
 
 **Rationale:** The host shows the description with the repository, and its
 search matches the words of the description (for example GitHub's repository
@@ -195,7 +195,7 @@ no fact for a public repository.
   example, an auditor reads GitHub topics or GitLab project topics on the
   host's page or through its API. The auditor reads from the host whether the
   repository is public. A repository that is not public passes, with its
-  visibility as the evidence, because nobody can find it. Without access to
+  visibility as the evidence, because the public cannot find it. Without access to
   the repository's page, the auditor records `unverified`.
 - **References:** GitHub Docs, Classifying your repository with topics (read
   2026-11-28); GitHub Docs, Searching for repositories (read 2026-11-28),
@@ -203,7 +203,8 @@ no fact for a public repository.
   GitLab Docs, Project topics (read 2026-11-28)
 
 The repository MAY have one or more topics on its host that classify the
-software by its purpose, subject area, community or language.
+software by its purpose, subject area, community or language. A repository
+that is not public is exempt.
 
 **Rationale:** A person can open a topic on the host and find each project
 that has it. The host's search also matches topics (for example GitHub's

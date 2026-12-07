@@ -89,7 +89,8 @@ serves both rights, is USS's reading, for a qualified person to confirm.
 
 The software MUST let its operator correct the personal data about one person,
 in every store that holds it, and complete incomplete data, when the person
-asks.
+asks. Audit records (USS-AUD-002) are not corrected: an audit record states
+what happened, and USS-AUD-004 and USS-AUD-006 forbid changing it.
 
 **Rationale:** Wrong data leads to wrong decisions about the person, and only
 the software can change what it stores.

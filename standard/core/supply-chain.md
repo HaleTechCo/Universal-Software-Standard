@@ -73,9 +73,11 @@ the system itself, and it makes the result depend on the state of the machine.
   cover (on GitHub, a reusable workflow) has the SHA in its reference. A tag
   or branch reference with neither is a failure, also when the tag belongs to
   an immutable release. Each pre-commit hook repository is also a CI
-  component: its `rev` is a full commit SHA, as `pre-commit autoupdate
-  --freeze` writes it, and each `additional_dependencies` entry names an exact
-  version.
+  component: its `rev` is a full commit SHA, as
+  `pre-commit autoupdate --freeze` writes it, and each `additional_dependencies` entry names an exact
+  version, not a SHA, because pre-commit installs them with the language's
+  package manager, which takes a version. A hook with `repo: local` or
+  `repo: meta` has no `rev`, and this sentence does not judge it.
 - **References:** GitHub Docs, Secure use reference (read 2026-11-23), Pin
   actions to a full-length commit SHA; GitHub Docs, Workflow dependency
   lockfiles (read 2026-11-24); OpenSSF Scorecard v5.7.0 (Pinned-Dependencies);

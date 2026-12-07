@@ -56,9 +56,9 @@ each diff to the change itself.
 - **Verify:** For each compiler, type checker and build tool in the CI
   configuration, the build turns warnings into errors (such as `-Werror`,
   `-D warnings` or a strict mode) or fails on any warning in its output. A
-  clean build on the default branch prints no warning. A warning that a package
-  manager prints about dependencies, such as a deprecated or unmaintained
-  package, is judged by USS-DEP-006, not here.
+  clean build on the default branch prints no warning. A warning from a package
+  manager that a dependency is deprecated, unmaintained or end-of-life is
+  judged by USS-DEP-006, not here.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.6.2
 
 CI MUST treat the warnings of every compiler, type checker and build tool as
@@ -187,16 +187,22 @@ written. Where one finding is a false positive, a suppression with a reason
   `PGH004`, golangci-lint's `nolintlint` and Clippy's
   `allow_attributes_without_reason`. Some tools cannot name a rule inline,
   such as gitleaks (`gitleaks:allow`) and detect-secrets
-  (`pragma: allowlist secret`). For those, an entry in the tool's ignore file
-  passes when it names the finding by its fingerprint and has a reason. In
-  `.gitleaksignore`, the reason is a `#` comment on the line directly above
-  the entry. The detect-secrets baseline is JSON and cannot hold a comment, so
-  its entry passes when a document in the repository names the entry (its
-  file and line, or its fingerprint) and gives the reason.
+  (`pragma: allowlist secret`). An inline `gitleaks:allow` or
+  `pragma: allowlist secret` names no rule, so it passes only through the
+  ignore-file route. There, an entry in the tool's ignore file passes when it
+  names the finding by its fingerprint and has a reason. In `.gitleaksignore`,
+  the reason is a `#` comment on the line directly above the entry. The
+  detect-secrets baseline is JSON and cannot hold a comment, so its entry
+  passes when a document in the repository names the entry (its stable key,
+  `hashed_secret`, with its file; a `--slim` baseline has no line number) and
+  gives the reason.
 - **References:** gitleaks README (read 2026-12-06), the `gitleaks:allow`
   comment and the `.gitleaksignore` file; gitleaks source (read 2026-12-06),
   `detect/detect.go`, function `AddGitleaksIgnore`; detect-secrets README
-  (read 2026-12-06), inline allowlisting and the baseline file
+  (read 2026-12-06), inline allowlisting and the baseline file; detect-secrets
+  source (read 2026-12-06), `detect_secrets/core/baseline.py`, which writes the
+  baseline with `json.dumps` and drops `line_number` in slim mode, and
+  `detect_secrets/core/potential_secret.py`, which writes `hashed_secret`
 
 Each inline suppression MUST name the specific rule that it suppresses and
 give a reason on the same line or directly above it.
