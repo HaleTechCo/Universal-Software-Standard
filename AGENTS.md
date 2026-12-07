@@ -263,7 +263,8 @@ in `USS-SEC-013`.
    Leave nothing out.
    - A tool version outside the `Versions` of a profile is not a failure by
      itself. Check that each tool rule or setting that the profile names
-     exists in that version (conventions section 12).
+     exists in that version (conventions section 12). A mapping whose tool
+     rule does not exist in that version gives no evidence for its rule.
 3. Give each rule one result:
    - `pass`: the project meets the rule.
    - `fail`: the project does not meet the rule, and the record lists no
