@@ -1,7 +1,7 @@
 # Wording notes: design
 
-**Status:** Draft for the maintainer's review, 2026-12-07. A builder check
-read it, and its answers are in the items. This is the second half of the
+**Status:** Approved by the maintainer on 2026-12-07. A builder check read
+it, and its answers are in the items. This is the second half of the
 third part of "piece 3", the text corrections from a trial audit of another
 project. The maintainer accepted each note's recommendation on 2026-12-06.
 The first half is pull request #12 (kinds of code, baselines and profiles).
