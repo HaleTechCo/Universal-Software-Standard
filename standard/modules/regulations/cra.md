@@ -43,7 +43,7 @@ qualified person confirms each row, and what is left, for the product.
 | Availability and resilience | Annex I Part I(2)(h)–(i) | USS-RES-004 | partial: availability after an incident and the effect on other devices or networks |
 | Limited attack surface | Annex I Part I(2)(j) | USS-SEC-003 | partial: external interfaces |
 | Exploit mitigation | Annex I Part I(2)(k) | USS-SAF-001, USS-SAF-002 | partial: mitigation outside native code |
-| Security monitoring | Annex I Part I(2)(l) | USS-AUD-001 | partial: the opt-out for the user |
+| Security monitoring | Annex I Part I(2)(l) | USS-AUD-001 | partial: the opt-out for the user, and access to data other than what USS-AUD-001 records (reads of credentials or of financial or health data, views of another user's account record, and exports or bulk reads of personal data) |
 | Remove data and settings | Annex I Part I(2)(m) | USS-CRA-009 | full |
 | SBOM | Annex I Part II(1) | USS-CRA-001, USS-SUP-013 | partial: identifying and documenting vulnerabilities and components beyond the SBOM |
 | Remediate without delay; separate security updates | Annex I Part II(2) | USS-DEP-008, USS-CRA-006 | partial: vulnerabilities outside dependencies, and the delay |

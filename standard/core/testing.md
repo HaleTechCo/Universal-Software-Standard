@@ -68,16 +68,17 @@ lets a later change to the module show at once what it breaks.
   there is none. Leave out each change that changes only text that people
   read, such as documentation, comments and prose, and no code, configuration
   or data that a program acts on. Leave out each change that fixes only the
-  development or CI toolchain, such as the CI configuration, the build
-  scripts or the settings of a linter (the commit types `build` and `ci`).
-  A fix to code or configuration that the shipped software runs with stays
-  in. A change with another label that fixes a defect of the software counts
-  too, when the auditor sees it. Each remaining fix adds or changes a test in
-  the same change. Run the test against the code before the fix: it fails, and
-  with the fix it passes. A fix with no test, or whose test also passes
-  without the fix, fails. A fix that was made before the first commit that
-  holds the USS record passes with a regression test that was added later:
-  with the fix reverted at the audited commit, the test fails, and at the
+  development or CI toolchain (the commit types `build` and `ci`), such as the
+  CI configuration, the build scripts or the settings of a linter. A fix to code
+  or configuration that the shipped software runs with stays in. So does a fix
+  to a build file that changes the shipped artifact, such as a Containerfile or
+  a release build setting. A change with another label that fixes a defect of
+  the software counts too, when the auditor sees it. Each remaining fix adds or
+  changes a test in the same change. Run the test against the code before the
+  fix: it fails, and with the fix it passes. A fix with no test, or whose test
+  also passes without the fix, fails. A fix that was made before the first
+  commit that holds the USS record passes with a regression test that was added
+  later: with the fix reverted at the audited commit, the test fails, and at the
   audited commit it passes.
 - **References:** none
 
@@ -174,7 +175,8 @@ the two finds the drift the day it happens, not when a client breaks.
 - **References:** none
 
 Each migration (USS-DAT-001) MUST be tested against data in the format that it
-migrates from, unless it only creates new objects.
+migrates from, unless it only creates new objects and touches no existing table
+or row.
 
 **Rationale:** A migration that works on an empty database can still fail on
 real data, and it fails on the day of the upgrade, when going back is hard.

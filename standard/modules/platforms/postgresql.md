@@ -133,9 +133,10 @@ USS-DAT-001 can be run again when the table is quiet.
   2026-11-24)
 
 Each connection to a PostgreSQL server over a network MUST use
-`sslmode=verify-full`. A driver that does not read libpq parameters uses its
-own setting that checks the certificate chain and the host name. A connection
-through a Unix-domain socket or over loopback TCP is not over a network.
+`sslmode=verify-full`. A driver that does not read libpq parameters uses its own
+setting that checks the certificate chain and the host name. The rule does not
+cover a connection through a Unix-domain socket or over loopback TCP, which is
+not over a network, or one that only test code makes.
 
 **Rationale:** `verify-full` is the one mode that both encrypts the connection
 and proves that the server is the host that was asked for: `require` accepts
@@ -166,11 +167,13 @@ row of the database.
   `BYPASSRLS`, which the code does not use). A privilege that no query or
   statement of the code needs fails. An application that must run DDL at run
   time (such as creating partitions) meets the rule in one of two ways. The
-  first is a `SECURITY DEFINER` function that the migration role owns, which
-  sets `search_path`, with `EXECUTE` revoked from `PUBLIC` and granted to the
-  application role, as the PostgreSQL documentation advises. The second is a
-  job that runs as the owning role. Where the repository sets up no roles, and
-  the roles live on a host that the auditor cannot see, record `unverified`.
+  first is a `SECURITY DEFINER` function that the migration role owns. The
+  function sets `search_path` to exclude the schemas that untrusted users can
+  write to, with `pg_temp` last, and `EXECUTE` on it is revoked from `PUBLIC`
+  and granted to the application role, as the PostgreSQL documentation advises
+  ("Writing SECURITY DEFINER Functions Safely"). The second is a job that runs
+  as the owning role. Where the repository sets up no roles, and the roles live
+  on a host that the auditor cannot see, record `unverified`.
 - **References:** PostgreSQL 19 documentation, Privileges (read 2026-11-24);
   PostgreSQL 19 documentation, `CREATE ROLE` (read 2026-11-24); PostgreSQL 19
   documentation, `CREATE FUNCTION`, Writing SECURITY DEFINER Functions Safely

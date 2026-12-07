@@ -22,11 +22,11 @@ Supply chain (SUP) area holds the protection of CI.
   one command (such as a make target or a script), or the repository has a
   dev container definition, that sets up a complete development environment.
   Run it in a fresh clone, on a clean machine or in a container: afterwards
-  the build and the tests run with no other step. A clean machine has the
-  operating system, Git, a container runtime and one bootstrap tool that the
-  guide names (such as rustup, mise or a dev container CLI). The one command
-  then installs every compiler and runtime at its pinned version. A guide that
-  lists several manual steps in place of one command fails.
+  the build and the tests run with no other step. A clean machine, for this
+  rule, has the operating system, Git, a container runtime and one bootstrap
+  tool that the guide names (such as rustup, mise or a dev container CLI). The
+  one command then installs every compiler and runtime at its pinned version. A
+  guide that lists several manual steps in place of one command fails.
 - **References:** Development Containers Specification (containers.dev, read
   2026-11-24)
 

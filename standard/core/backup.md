@@ -34,9 +34,10 @@ install (DST) area points to the backup before an upgrade (USS-BAK-003).
   section 3.4.1
 
 The software MUST offer a documented way to back up and restore all its
-persistent data, except data that it rebuilds or can lose without harm and
-that the documentation names: built-in commands, or documented copy steps
-where the data is plain files that a copy captures consistently.
+persistent data: built-in commands, or documented copy steps where the data is
+plain files that a copy captures consistently. The procedure can leave out data
+that the software rebuilds, or can lose without harm, when the documentation
+names that data.
 
 **Rationale:** People who run the software are the ones who lose data, and
 only the software's authors know every place where it keeps data. A documented

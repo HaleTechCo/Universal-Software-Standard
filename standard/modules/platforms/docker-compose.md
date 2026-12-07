@@ -89,11 +89,11 @@ image, so the file starts the image that was reviewed.
   `daemon/daemon_unix.go` (read 2026-11-24); CWE-250
 
 Each service that a command in a document for users starts MUST be hardened in
-all of these ways: it runs as a non-root user; it drops all
-capabilities and adds back only the capabilities it needs, each with a comment
-that gives the reason; it sets `no-new-privileges`; it is not `privileged`; it
-uses no host network, PID or IPC namespace; and it has finite memory and PID
-limits (a value of `-1` means no limit).
+all of these ways: it runs as a non-root user; it drops all capabilities and
+adds back only the capabilities it needs, each with a comment that gives the
+reason; it sets `no-new-privileges`; it is not `privileged`; it uses no host
+network, PID or IPC namespace; and it has finite memory and PID limits (a value
+of `-1` means no limit).
 
 **Rationale:** A process that runs as root with every capability, or that
 shares the host's namespaces, can do far more to the host after a flaw than a

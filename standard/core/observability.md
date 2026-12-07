@@ -106,9 +106,10 @@ use the monitoring tools that they already run.
   another service, the code or the instrumentation library sends a
   `traceparent` header. On a test instance, call the service with a
   `traceparent` header and capture an outgoing request: it carries the same
-  trace ID. A service that makes no outgoing call over HTTP (gRPC included)
-  has nothing to test in these two `traceparent` steps, and they pass. The
-  span set-up and the export are still judged.
+  trace ID. A service that makes no outgoing call over HTTP (gRPC included),
+  such as one that calls only a database or a cache over their own protocols,
+  has nothing to test in these two `traceparent` steps, and they pass. The span
+  set-up and the export are still judged.
 - **References:** OpenTelemetry Specification 1.63.0, Trace API; W3C Trace
   Context, Level 1 Recommendation (2021-11-23), section 3.2
 

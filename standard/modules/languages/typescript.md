@@ -36,12 +36,13 @@ language's code imports or that a manifest for that language declares
   configuration enables rules in each of three groups: correctness (such as
   unused variables, floating promises and unsafe uses of `any`), style, and
   imports (such as duplicate imports, import order or consistent type
-  imports). Tool configuration files are linted too. A configuration file at
-  the project root (such as `eslint.config.mjs`) may be linted without type
-  information, through `allowDefaultProject` or `disableTypeChecked`, as the
-  ESLint profile allows (`standard/vendors/eslint/eslint.md`). A script that
-  runs in the build or at install time is code, not a configuration file. A
-  run on the default branch reports no violation.
+  imports). Tool configuration files are linted too. A configuration file at the
+  project root (such as `eslint.config.mjs`) may be linted through
+  `allowDefaultProject`, with type information from a default project, or
+  without type information through `disableTypeChecked`, as the ESLint profile
+  allows (`standard/vendors/eslint/eslint.md`). A script that runs in the build
+  or at install time is code, not a configuration file. A run on the default
+  branch reports no violation.
 - **References:** ESLint 10.15.0 documentation, Command Line Interface
   (exit codes); typescript-eslint 8.74.0 documentation, Shared configs and
   Linting with type information
