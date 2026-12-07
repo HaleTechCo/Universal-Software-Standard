@@ -193,8 +193,9 @@ they can go into 0.1.0.
 
 ## 5. Gaps left by the profile and baseline fixes
 
-Pull request #12 (2026-12-07) left these gaps. Each one is a change to the
-text of the standard. Read each tool fact at the version of its profile.
+Pull request #12 (2026-12-07) and the wording notes left these gaps. Each
+one is a change to the text of the standard. Read each tool fact at the
+version of its profile.
 
 - [ ] **Path settings of Error Prone and NullAway.** Error Prone can skip
       named paths (`-XepExcludedPaths`) and generated code
@@ -220,6 +221,12 @@ text of the standard. Read each tool fact at the version of its profile.
       `.uss/audits/` exclusion to each formatter, and step 15 commits it. The
       rules for an audit with no person present do not say whether an agent
       in CI makes this change. Decide, and write the answer in that list.
+- [ ] **The checks of USS-HRD-001.** The rule judges images by the Level 1
+      recommendations of section 4 of the CIS Docker Benchmark v1.9.0, which
+      needs registration to download. List those checks in the rule, as
+      USS-COMPOSE-002 does for section 5, once someone has the benchmark.
+      Write them in USS's own words, and check the benchmark's licence
+      before quoting any of it.
 
 ## 6. Later work
 
@@ -228,4 +235,7 @@ text of the standard. Read each tool fact at the version of its profile.
       USS-SEC-031.
 - [ ] Translations of USS itself, after 0.1.0 (report 8C).
 - [ ] The items of spec section 11, in the order of report section 6.
+- [ ] A future rule that prefers Argon2id for passwords must still allow
+      PBKDF2 where `requires-fips` is true.
+- [ ] Name npm's `allowScripts` setting in USS-TS-015 once npm enforces it.
 - [ ] 1.0.0 when the maintainer declares it, after the record format settles.
