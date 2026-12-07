@@ -23,26 +23,33 @@ retention names the personal-data retention rule (USS-PRV-003).
 - **Category:** Safety
 - **Verify:** Take these event types: sign-in success, sign-in failure,
   authorization failure, change of privileges or roles, configuration change,
-  administrative action, access to sensitive data, and access to the audit
+  administrative action, read of sensitive data, and access to the audit
   trail. For each, find in the code where the software handles it, and check
   that an audit record is written there. An administrative action is an
   operation that only a role with administrative rights can do (list the admin
-  commands, the admin endpoints and the admin screens). Sensitive data is the
-  data that the project's answer to the handles-sensitive-data fact covers
-  (personal, financial, health and credential data). Then trigger each event in
-  a test instance: a record appears for each. An event type that the software
-  can produce and that leaves no record fails.
+  commands, the admin endpoints and the admin screens). A read of sensitive
+  data is one of three kinds: a read of credentials, or of financial or health
+  data; a view of another user's account record (such as by an administrator
+  or a support role); an export, or a bulk read, of personal data. A read that
+  only shows a name, such as the author of an item, is not one. Then trigger
+  each event in a test instance: a record appears for each. An event type that
+  the software can produce and that leaves no record fails.
 - **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-2; OWASP ASVS
-  5.0.0, V16.3.1 and V16.3.2; CWE-778
+  5.0.0, V16.3.1 and V16.3.2 (read 2026-12-07); CWE-778
 
 The software MUST record an audit event for each sign-in success and failure,
 authorization failure, change of privileges or roles, configuration change,
-administrative action, access to sensitive data, and access to the audit trail.
+administrative action, read of credentials or of financial or health data,
+view of another user's account record, export or bulk read of personal data,
+and access to the audit trail.
 
-**Rationale:** An investigation can only use what was recorded before the
-event. The listed events are the ones that show who got in, who tried to get
-further, who changed the rules and who read what matters. The record of an
-access to the audit trail is what lets the trail itself be watched.
+**Rationale:** An investigation can only use what was recorded before the event.
+The listed events are the ones that show who got in, who tried to get further,
+who changed the rules and who read what matters. The record of an access to the
+audit trail is what lets the trail itself be watched. ASVS 5.0.0 V16.3.2 asks
+for a record of access to sensitive data only at L3, and does not define the
+data. USS keeps the reads that an investigation needs, and leaves out a read
+that only shows a name.
 
 ### USS-AUD-002: Record who, what, when, where and the outcome
 
@@ -54,7 +61,12 @@ access to the audit trail is what lets the trail itself be watched.
   trail). Each holds, as a field that a parser reads, the actor (a user or
   client identity), the action, the target (the object that the action was
   done to), the time, the source (such as the client address or the host) and
-  the outcome (success or failure). A record that lacks one of the six fails.
+  the outcome (success or failure). The outcome may be part of the action's
+  name when the names come from a documented list that gives the outcome of
+  each (such as `sign-in.failure`). An event that the software starts by
+  itself (such as a scheduled job) records a named system actor (such as the
+  name of the job), not an empty value, and the host as its source. A record
+  that lacks one of the six fails.
 - **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-3; OWASP ASVS
   5.0.0, V16.2.1
 
@@ -147,15 +159,17 @@ records the same way.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** The documentation or the code names the role or permission that
-  grants access to the audit trail, and lists who holds it. Try to read the
-  trail (through the UI, the API, the command line and the store) as a user
-  without that permission: each is refused. Then read the routes, commands
-  and screens of the software, for every role including the most privileged:
-  none changes or deletes an audit record, except that records whose
-  retention period (USS-AUD-007) has ended may be removed by a step outside
-  the software's own role (such as a storage lifecycle rule or a separate
-  retention process). A way to read the trail that needs no audit permission,
-  or one to change or delete any other record through the software, fails.
+  grants access to the audit trail, and says how the operator grants it. When
+  the project operates the service (the fact operates-service), it also lists
+  who holds it. Try to read the trail (through the UI, the API, the command line
+  and the store) as a user without that permission: each is refused. Then read
+  the routes, commands and screens of the software, for every role including the
+  most privileged: none changes or deletes an audit record, except that records
+  whose retention period (USS-AUD-007) has ended may be removed by a step
+  outside the software's own role (such as a storage lifecycle rule or a
+  separate retention process). A way to read the trail that needs no audit
+  permission, or one to change or delete any other record through the software,
+  fails.
 - **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-9; OWASP ASVS
   5.0.0, V16.4.2
 
