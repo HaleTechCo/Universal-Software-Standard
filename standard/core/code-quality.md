@@ -38,12 +38,14 @@ the count grows until nobody reads the report.
 - **Category:** Maintainability
 - **Verify:** A formatter's configuration file (or its documented defaults,
   named in the contributor documentation) sets the code's format, and a CI
-  job runs the formatter in check mode (such as a `--check` or `--diff`
-  option) and fails when it would change any file.
+  job either runs the formatter in check mode (such as a `--check` or `--diff`
+  option) and fails when it would change any file, or runs the formatter in
+  write mode (such as a pre-commit hook run in CI) and fails the job when the
+  run changed any file.
 - **References:** none
 
 A formatter's configuration MUST set the code's format, and CI MUST fail on
-code that the formatter would change.
+code that the formatter would change or has changed.
 
 **Rationale:** An automatic format ends style arguments in review and keeps
 each diff to the change itself.

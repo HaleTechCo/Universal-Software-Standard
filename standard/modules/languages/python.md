@@ -44,8 +44,10 @@ one out lets that kind of defect through, however clean the report is.
 - **Applies when:** always
 - **Category:** Maintainability
 - **Refines:** USS-QLT-001, USS-QLT-002, USS-SEC-028
-- **Verify:** CI runs `ruff check` and `ruff format --check` on all Python
-  code, and each fails the job on a finding. The Ruff configuration includes
+- **Verify:** CI runs `ruff check` on all Python code, and runs the formatter
+  on it as `ruff format --check` or in write mode (such as a pre-commit hook
+  run in CI). Each fails the job on a finding, and the write mode fails it
+  when the run changed any file. The Ruff configuration includes
   the baseline of the Ruff profile (`standard/vendors/astral-sh/ruff.md`).
   A project that uses another tool fails this rule (it records a Standard
   Deviation) and meets the outcome rule through that tool, configured to at
