@@ -274,12 +274,17 @@ variable lets a person turn colour off for all their tools together.
   command (the data that it exists to print) is in standard output, and
   the messages (progress, warnings, errors and logs) are in standard error. A
   command whose error text appears in standard output, or whose standard output
-  holds progress or log text mixed with its result, fails.
+  holds progress or log text mixed with its result, fails. A command that
+  starts a long-lived service and prints no result may write its structured log
+  stream (USS-OBS-001) to standard output. Its usage and configuration errors,
+  before the stream starts, are in standard error.
 - **References:** Command Line Interface Guidelines (clig.dev, read
-  2026-11-24), The Basics
+  2026-11-24), The Basics; The Twelve-Factor App (12factor.net, read
+  2026-12-06), XI. Logs
 
 Commands MUST write their output to standard output, and their messages and
-errors to standard error.
+errors to standard error. A command that starts a long-lived service and prints
+no result can write its log stream to standard output.
 
 **Rationale:** A pipe or a redirect carries only standard output. If messages
 are mixed into it, the next program reads them as data, and if errors go to

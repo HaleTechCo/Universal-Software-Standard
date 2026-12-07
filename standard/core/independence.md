@@ -28,13 +28,18 @@ what lets a deployment swap one service for another.
   vendor runs: it starts and does its main job as the guide describes. Search
   the code and the configuration for such connections (a licence server, a
   phone-home call, a required sign-in to a hosted service): each is optional and
-  off by default, or the guide names it as an optional integration. A required
+  off by default, or the guide names it as an optional integration. Only a
+  connection that the software needs to start or to do its main job is judged
+  here. An asset that a feature loads from a CDN or another public host (a
+  font, a script, an image) is judged by USS-IND-003, not here. A required
   connection to a service outside the operator's control while running, or a
   missing guide, fails.
 - **References:** none
 
 The software SHOULD run entirely on the user's own infrastructure, with a
-documented self-hosting guide, and need no connection to a service outside it.
+documented self-hosting guide, and need no connection to a service outside it to
+start or to do its main job. Assets that a feature loads from a CDN or another
+public host are USS-IND-003's.
 
 **Rationale:** A user who cannot run the software themselves depends on its
 maker for the service, the data and the price. A guide matters as much as the
@@ -67,15 +72,17 @@ into a lesser product, and pushes users toward the hosted one.
 - **Verify:** List each feature that does not inherently need the internet (a
   feature that needs it by its nature, such as fetching a remote web page or
   sending email to an outside address, is not on the list). A required
-  connection to a service that the project or a vendor runs (such as a licence
-  server or a phone-home call) is judged by USS-IND-001, not here, so the test
-  lets the software reach that service. Run the software in a test environment
-  with all other outbound traffic blocked, after its install from local media
-  (USS-DST-013 covers that install): it starts, and each feature on the list
-  works. Read the logs and the traffic: no feature on the list waits for an
-  outside host, or fails because of one (such as an update check, or a font or
-  script from a CDN). A listed feature that fails or hangs without internet
-  access fails.
+  connection to a service that the project or a vendor runs, which the software
+  needs to start or to do its main job (such as a licence server or a
+  phone-home call), is judged by USS-IND-001, not here, so the test lets the
+  software reach that service. An asset that a feature loads from a CDN or
+  another public host is judged here only. Run the software in a test
+  environment with all other outbound traffic blocked, after its install from
+  local media (USS-DST-013 covers that install): it starts, and each feature on
+  the list works. Read the logs and the traffic: no feature on the list waits
+  for an outside host, or fails because of one (such as an update check, or a
+  font or script from a CDN). A listed feature that fails or hangs without
+  internet access fails.
 - **References:** none
 
 Every feature of the software that does not inherently need the internet SHOULD
