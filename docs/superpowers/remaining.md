@@ -191,7 +191,37 @@ they can go into 0.1.0.
     USS-REL-013, USS-DOC-008 and USS-DOC-009), and USS-SEC-005, USS-SEC-028,
     USS-DEP-007 and USS-SEC-029 have new texts.
 
-## 5. Later work
+## 5. Gaps left by the profile and baseline fixes
+
+Pull request #12 (2026-12-07) left these gaps. Each one is a change to the
+text of the standard. Read each tool fact at the version of its profile.
+
+- [ ] **Path settings of Error Prone and NullAway.** Error Prone can skip
+      named paths (`-XepExcludedPaths`) and generated code
+      (`-XepDisableWarningsInGeneratedCode`). NullAway has options that leave
+      out packages or classes. Neither profile names these settings, so the
+      auditor gets no hint. Add a row or a guard that judges them as
+      USS-QLT-010 does.
+- [ ] **The default exclusions of errcheck.** errcheck skips a built-in list
+      of functions, such as the writes to a `bytes.Buffer`, even with no
+      exclusion preset. The golangci-lint row for USS-QLT-005 names only the
+      `std-error-handling` preset. Add the built-in list and the setting that
+      turns it off (`disable-default-exclusions`).
+- [ ] **`excludeBugsFile` and `chooseVisitors` in the SpotBugs profile.** No
+      guard covers them. `excludeBugsFile` hides the findings of an earlier
+      report, so it tolerates known findings (USS-QLT-001).
+      `chooseVisitors` runs only the detectors that it names, so it turns the
+      others off, as `omitVisitors` does (USS-QLT-006). Add a guard for each.
+- [ ] **The stream case of USS-RES-001 and USS-GO-013.** A call that reads a
+      stream passes when it can be cancelled and has a read or idle deadline.
+      Neither rule says that the connect still needs a finite timeout. Say
+      that the stream case replaces only the timeout for the whole call.
+- [ ] **AGENTS.md, "With no person present".** Audit step 14 adds the
+      `.uss/audits/` exclusion to each formatter, and step 15 commits it. The
+      rules for an audit with no person present do not say whether an agent
+      in CI makes this change. Decide, and write the answer in that list.
+
+## 6. Later work
 
 - [ ] Cite the OSPS Baseline in the other rules that match, such as
       USS-SUP-014, USS-DOC-002, the licence rules, USS-TST-001 and
