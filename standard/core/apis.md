@@ -20,9 +20,12 @@ contract, and the Data (DAT) area holds the changes to stored data.
   holds a contract file in a machine-readable format (such as an OpenAPI or
   AsyncAPI document, a protobuf definition or a GraphQL schema), and the file
   parses with the tool of its format. The API is the routes that other programs
-  call for data or actions. These routes are outside the comparison: the pages
-  and static files of a web UI, the routes that serve the contract, the health
-  and readiness endpoints that USS-OBS-003 judges, and a metrics endpoint in a
+  call for data or actions, and the messages that the software publishes or
+  consumes on a channel that other programs share, which an AsyncAPI document
+  describes. These are outside the comparison: the pages and static files of a
+  web UI, the routes that only the UI's own pages call (such as the form posts
+  of server-rendered pages), the routes that serve the contract, the health and
+  readiness endpoints that USS-OBS-003 judges, and a metrics endpoint in a
   published format that the documentation names. Compare the contract with the
   implementation: each route, operation or message in the code appears in the
   contract, and each one in the contract exists in the code. A contract that

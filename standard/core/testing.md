@@ -42,6 +42,8 @@ does not stop the change is soon ignored.
   and the scripts that CI runs to build, check, test or release it, that hold
   logic: a branch, a loop, a calculation or a parse. A helper that a developer
   runs only by hand, outside CI, and that does not ship is outside this list.
+  Commands written inline in the CI configuration (such as a `run:` step) are
+  outside the list. A script file that CI runs is in it.
   Each one has automated tests that call it, and the tests cover its error
   cases (invalid input, a failed dependency), not only the normal case. A
   module or CI script with logic and no test fails. The project's coverage
