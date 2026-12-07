@@ -61,7 +61,7 @@ export default defineConfig([
 
 | Guard | Setting | Rule |
 |---|---|---|
-| Both hook rules stay at error level | `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` set to `"error"` after the preset, or to `"warn"` when CI runs ESLint with `--max-warnings 0` | USS-QLT-006 |
+| Both hook rules fail the job | `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` set to `"error"` after the preset, or to `"warn"` when CI runs ESLint with `--max-warnings 0` | USS-QLT-006 |
 | Disable comments that suppress nothing are reported as errors | the ESLint profile's `linterOptions.reportUnusedDisableDirectives: "error"` and `linterOptions.reportUnusedInlineConfigs: "error"` | USS-QLT-012 |
 | A directive comment needs a description | the ESLint profile's `@eslint-community/eslint-comments/require-description` | USS-QLT-009 |
 | A directive comment cannot disable every rule | the ESLint profile's `@eslint-community/eslint-comments/no-unlimited-disable` | USS-QLT-010 |

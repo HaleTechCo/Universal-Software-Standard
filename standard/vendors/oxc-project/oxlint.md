@@ -101,7 +101,7 @@ over.
 |---|---|---|
 | Every rule of the baseline is on, at error level | the `rules` and `categories` of the baseline, with none set to `"off"`, `"allow"` or `"warn"` (an `overrides` entry or a nested configuration file can turn one off for some files, so the auditor reads them too) | USS-QLT-006, USS-QLT-007 |
 | Warnings fail the job | `options.denyWarnings: true` (or `--deny-warnings`), and no `maxWarnings` above 0 | USS-QLT-001 |
-| No path is skipped | no `ignorePatterns` for files that hold JSX | USS-QLT-006 |
+| No path is skipped | no `ignorePatterns` entry for files that hold JSX, except entries for generated code, vendored code and known-bad fixtures (conventions section 8), each with a reason, and entries that cover only files that the repository does not hold | USS-QLT-006 |
 | Disable comments that suppress nothing are reported as errors | `options.reportUnusedDisableDirectives: "error"` (or `--report-unused-disable-directives-severity=error`); it covers `oxlint-disable*` and `eslint-disable*` comments | USS-QLT-012 |
 | A suppression names its rules and can give the reason | the comment `// oxlint-disable-next-line <rule> -- <reason>` (Oxlint accepts a reason after `--` and requires none, so the auditor reads each one; `eslint-disable*` comments count too, because `options.respectEslintDisableDirectives` is on by default) | USS-QLT-009 |
-| No blanket suppression | `oxlint-disable` and `eslint-disable` comments with no rule name, and the file `oxlint-suppressions.json` that `--suppress-all` writes, are not used | USS-QLT-010 |
+| No blanket suppression | `oxlint-disable` and `eslint-disable` comments with no rule name are not used outside generated code, vendored code and known-bad fixtures (conventions section 8), each with a reason, and the file `oxlint-suppressions.json` that `--suppress-all` writes is not used | USS-QLT-010 |

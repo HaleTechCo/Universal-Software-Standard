@@ -105,6 +105,6 @@ excluded_paths = []
 | Guard | Setting | Rule |
 |---|---|---|
 | No rule is excluded | `excluded_rules` is empty (or absent) and the CI command passes no `--exclude`/`-e`, which would replace the list of the file | USS-QLT-006, USS-QLT-007 |
-| No path is skipped | `excluded_paths` is empty (or absent), or lists only known-bad fixtures (conventions section 8), each with a reason and a test that shows Squawk still rejects it (USS-QLT-010), and the CI command passes no `--exclude-path` | USS-QLT-006, USS-QLT-010 |
+| No path is skipped | `excluded_paths` is empty (or absent), or lists only known-bad fixtures (conventions section 8), each with a reason and a test that shows Squawk still rejects it (USS-QLT-010), and paths that cover only files that the repository does not hold; the CI command passes no `--exclude-path` | USS-QLT-006, USS-QLT-010 |
 | A suppression names its rules and can give the reason | the comment `-- squawk-ignore <rule>[, <rule>]`, with the reason after a second `--`: Squawk ignores that text and requires none, so the auditor reads each reason; an unknown rule name in a comment is reported as `unused-ignore` | USS-QLT-009 |
-| No blanket suppression | the comments `-- squawk-ignore` and `-- squawk-ignore-file` with no rule name suppress every rule and are not used | USS-QLT-010 |
+| No blanket suppression | the comments `-- squawk-ignore` and `-- squawk-ignore-file` with no rule name suppress every rule and are not used outside generated code, vendored code and known-bad fixtures (conventions section 8), each with a reason | USS-QLT-010 |
