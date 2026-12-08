@@ -22,9 +22,13 @@ graph" (Go documentation, Managing dependencies, read 2026-12-07). A tool in
 the main `go.mod` therefore joins the product's vulnerability scan, licence
 check and SBOM. A separate `tools/go.mod` with its own `tool` directives keeps
 the tools out of them. A modfile with another name, such as `tools.mod`, gives
-the same split. Dependabot and Trivy read only files named `go.mod`, so they
-skip it (dependabot-core and Trivy source, read 2026-12-07). USS-GO-009 and
-USS-GO-010 judge the tools module as they judge any other Go module.
+the same split. Dependabot reads only files named `go.mod` (dependabot-core,
+`go_modules/lib/dependabot/go_modules/file_fetcher.rb`, read 2026-12-07).
+Trivy reads only files named `go.mod` by default, and a modfile with another
+name only when a file pattern matches it (Trivy source,
+`pkg/fanal/analyzer/language/golang/mod/mod.go`, read 2026-12-07).
+USS-GO-009 and USS-GO-010 judge the tools module as they judge any other Go
+module.
 
 ## Checks
 
