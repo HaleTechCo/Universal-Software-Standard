@@ -138,9 +138,9 @@ secret earlier, before the host stores it in the repository.
   protected file that is not part of the build. No secret is passed in the
   command-line arguments of a process. Judge three things: each process that
   the software starts; each command in the documentation, the scripts and the
-  CI configuration; and each option of the software that sets a secret, which
-  takes a file or an environment variable that holds the secret, and not the
-  secret itself.
+  CI configuration; and each option of the software that sets a secret. Each
+  such option takes the secret from a file, standard input, the environment
+  or a secret store, and never as the option's value.
 - **References:** CWE-798; CWE-214; OWASP Secrets Management Cheat Sheet (read
   2026-11-23); Linux man-pages 6.19, proc(5), the `hidepid` mount option, and
   proc_pid_environ(5) (read 2026-12-07)
@@ -149,9 +149,9 @@ Secrets MUST come from the environment, a secret store or a protected file
 outside the build, and never from built artifacts, container images or the
 command-line arguments of a process. This covers each process that the
 software starts, and each command in its documentation, scripts and CI
-configuration. Each option of the software that sets a secret takes a file or
-an environment variable that holds it, and not the secret itself. USS-SEC-004
-covers secrets in the repository.
+configuration. Each option of the software that sets a secret MUST take it
+from a file, standard input, the environment or a secret store, and never as
+the option's value. USS-SEC-004 covers secrets in the repository.
 
 **Rationale:** A secret built into an artifact travels with every copy of the
 artifact and cannot be rotated without a new build. Other users of the machine
@@ -362,9 +362,11 @@ safe in one context can change the meaning of the text around it in another.
   comparison of each new password against a blocklist of known, common or
   compromised passwords; and storage as a salted hash from a suitable password
   hashing scheme. The fourth: where a stored hash carries its own cost (such
-  as an iteration count or a memory size), the verifier caps the cost that it
-  accepts, so that a planted or corrupt hash cannot make sign-in hang
-  (CWE-400).
+  as an iteration count or a memory size), the verifier refuses a stored hash
+  whose cost is above a limit that the project sets near the cost that it
+  writes, so that a planted or corrupt hash cannot make sign-in hang
+  (CWE-400). A limit at the largest cost that the scheme or its library
+  allows is not enough.
 - **References:** CWE-287; CWE-400; NIST SP 800-63B-4, section 3.1.1.2
   Password Verifiers; OWASP ASVS 5.0 (V6.2 Password Security)
 
@@ -376,12 +378,14 @@ rule by implementing it. Password verification MUST meet these three
 requirements of NIST SP 800-63B-4 section 3.1.1.2: a minimum length, a
 blocklist of known passwords, and storage of each password as a salted hash
 from a suitable password hashing scheme. Where a stored hash carries its own
-cost, the verifier MUST also cap the cost that it accepts.
+cost, the verifier MUST also refuse a stored hash whose cost is above a limit
+that the project sets near the cost that it writes, and not only above the
+largest cost that the scheme allows.
 
 **Rationale:** Established methods and their libraries have been reviewed and
 attacked for years; a new method has not. A stored hash that carries its own
-cost sets the work of each sign-in, so without a cap, whoever can write the
-hash can make sign-in use up the server.
+cost sets the work of each sign-in. A limit near the cost that the project
+writes keeps a planted or corrupt hash from making sign-in use up the server.
 
 ### USS-SEC-016: No default credentials
 
@@ -642,16 +646,16 @@ chosen for.
   fails when the mode is off. Examples are Go's `GODEBUG=fips140=only`, which
   the Go documentation calls a best effort mode for testing and not for
   production, with possible false positives; and OpenSSL 3 or later with only
-  the FIPS and base providers loaded, `default_properties = fips=yes`, and the
-  FIPS indicator checks (OpenSSL 3.4 and later) left on. OpenSSL has no single
-  switch that makes every non-approved algorithm fail. A test that the mode
-  refuses for a service that the module's security policy approves (a false
-  positive of the mode) can run outside the mode, when the test names the
-  service and the entry of the policy. A service that the module itself
-  records as non-approved is not approved cryptography, even where the NIST
-  lists of USS-SEC-026 allow its algorithm. Where the module offers no such
-  mode, search the code and the dependencies for cryptography outside the
-  module. A setting alone is not proof.
+  the FIPS and base providers loaded, `default_properties = fips=yes`, and
+  each run-time check of the FIPS configuration (fips_config(5)) left on.
+  OpenSSL has no single switch that makes every non-approved algorithm fail.
+  A test that the mode refuses for a service that the module's security
+  policy approves (a false positive of the mode) can run outside the mode,
+  when the test names the service and the entry of the policy. A service that
+  the module itself records as non-approved is not approved cryptography,
+  even where the NIST lists of USS-SEC-026 allow its algorithm. Where the
+  module offers no such mode, search the code and the dependencies for
+  cryptography outside the module. A setting alone is not proof.
   (b) The certified version. The build selects a module version that has a
   current certificate. For Go, `GOFIPS140` is `certified` (the latest version
   that obtained a certificate, which changes only in major Go releases) or a
