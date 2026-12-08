@@ -424,7 +424,7 @@ every installation that keeps them is open to attack.
 - **References:** CISA, Shifting the Balance of Cybersecurity Risk (revised
   2023-10-25), Secure by Default Tactics (multifactor authentication); CISA
   Secure by Design Pledge (read 2026-11-23), multi-factor authentication goal;
-  NIST SP 800-63B-4
+  NIST SP 800-63B-4; RFC 6238, section 1.2 (read 2026-12-07)
 
 Every account that signs in interactively MUST be able to use multi-factor
 authentication, directly or through the identity provider.
@@ -432,8 +432,10 @@ authentication, directly or through the identity provider.
 **Rationale:** A second factor limits the harm of a stolen or guessed password.
 Where `requires-fips` is true, the second factor uses only services that the
 cryptographic module approves (USS-SEC-027). Standard TOTP uses HMAC-SHA-1,
-which some modules do not approve (Go's module is one), so such a project uses
-WebAuthn or an identity provider.
+which some modules do not approve (Go's module is one). So such a project uses
+WebAuthn, an identity provider, or TOTP with a hash that the module approves,
+where the authenticators that its users have support that hash. RFC 6238
+allows HMAC-SHA-256 and HMAC-SHA-512.
 
 ### USS-SEC-018: Check authorization on every access
 
