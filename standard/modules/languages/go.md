@@ -42,7 +42,8 @@ module.
   code (source and tests), and the job fails on any violation. The linter runs
   once for the default build, with no build tags, and once for each set of
   build tags (`-tags`) that the project's build, test or release commands pass.
-  Files that only one `GOOS` or `GOARCH` builds are not judged by this check.
+  A file that no run builds, because it needs another `GOOS` or `GOARCH` than
+  the run's, is not judged by this check.
   A linter that reads one list of tags in each run (golangci-lint v2 reads
   `run.build-tags`) needs a run for each set. The linter's
   configuration enables rules in each of four groups: correctness (such as
@@ -121,7 +122,8 @@ arguments in review and keeps each diff to the change itself.
   non-zero status when it reports a problem). It runs once for the default
   build, with no build tags, and once for each set of build tags that the
   project's build, test or release commands pass (`go vet` takes `-tags`).
-  Files that only one `GOOS` or `GOARCH` builds are not judged by this check.
+  A file that no run builds, because it needs another `GOOS` or `GOARCH` than
+  the run's, is not judged by this check.
   Each Go module of the repository, a tools module included, needs its own
   run, because `./...` stops at a directory that holds its own `go.mod`.
 - **References:** Go Command Documentation, vet (Go 1.27.4), build flags; Go
