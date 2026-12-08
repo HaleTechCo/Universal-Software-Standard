@@ -312,11 +312,10 @@ the tools stay out of what users install.
   For pyright, `reportMissingImports` is `error` (its default) and
   `reportMissingModuleSource` is `warning` or higher. For an undeclared import
   of a package for which pyright bundles a stub, pyright resolves the import
-  to the stub and reports only that warning. The job runs
-  `pyright --warnings` with no `--level error`, which exits with a non-zero
-  status on a warning too. In such an environment, an import of a package that
-  only another package declares resolves: USS-DEP-004 judges that import, not
-  this rule.
+  to the stub and reports only that warning. The job runs `pyright --warnings`
+  with no `--level error`, which exits with a non-zero status on a warning
+  too. In such an environment, an import of a package that only another
+  package declares resolves: USS-DEP-004 judges that import, not this rule.
 - **References:** deptry Docs, Rules and Violations (read 2026-11-24);
   deptry 0.25.1 source, `python/deptry/core.py` (exit status); pyright Docs,
   Configuration, `reportMissingImports` (read 2026-12-06); pyright Docs,
