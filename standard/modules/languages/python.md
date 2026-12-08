@@ -308,14 +308,15 @@ the tools stay out of what users install.
   non-zero exit status, which deptry returns when it finds any violation). A
   type check or a test run also passes when it runs in an environment that CI
   builds fresh for the job, with only the project's declared packages and
-  their dependencies, and the job fails on an import that does not resolve
-  (for pyright, `reportMissingImports` is `error`, which is its default,
-  `reportMissingModuleSource` is `warning` or higher, because pyright
-  resolves an undeclared import to a bundled third-party stub and reports only
-  that warning, and the job runs `pyright --warnings`, which exits with 1 on a
-  warning too). In
-  such an environment, an import of a package that only another package
-  declares resolves: USS-DEP-004 judges that import, not this rule.
+  their dependencies, and the job fails on an import that does not resolve.
+  For pyright, `reportMissingImports` is `error` (its default) and
+  `reportMissingModuleSource` is `warning` or higher. For an undeclared import
+  of a package for which pyright bundles a stub, pyright resolves the import
+  to the stub and reports only that warning. The job runs
+  `pyright --warnings` with no `--level error`, which exits with a non-zero
+  status on a warning too. In such an environment, an import of a package that
+  only another package declares resolves: USS-DEP-004 judges that import, not
+  this rule.
 - **References:** deptry Docs, Rules and Violations (read 2026-11-24);
   deptry 0.25.1 source, `python/deptry/core.py` (exit status); pyright Docs,
   Configuration, `reportMissingImports` (read 2026-12-06); pyright Docs,
