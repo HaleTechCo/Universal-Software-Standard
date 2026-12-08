@@ -207,8 +207,8 @@ that is left, and no role steers it.
   data with a retention period, and the default, with that width added where
   expiry removes whole partitions, is no longer than that period
   (USS-PRV-003). Where they hold none, nothing more is checked. A retention
-  that operators cannot set, or a default longer than the inventory's period,
-  fails.
+  that operators cannot set, or a default (with that width, where it applies)
+  longer than the inventory's period, fails.
 - **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-11
 
 Operators MUST be able to set how long audit records are kept, and the
