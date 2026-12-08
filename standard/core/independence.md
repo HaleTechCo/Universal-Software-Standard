@@ -83,7 +83,11 @@ into a lesser product, and pushes users toward the hosted one.
   the list works. Read the logs and the traffic: no feature on the list waits
   for an outside host, or fails because of one (such as an update check, or a
   font or script from a CDN). A listed feature that fails or hangs without
-  internet access fails.
+  internet access fails. When the install documentation names a build for
+  sites with no internet access (such as an offline or air-gapped edition),
+  test that build too. An end-to-end test that refuses and records each
+  request to another origin, and that finds none, is evidence for the assets
+  that the browser loads.
 - **References:** none
 
 Every feature of the software that does not inherently need the internet SHOULD

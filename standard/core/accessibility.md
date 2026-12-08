@@ -67,16 +67,34 @@ is not a web page, so the rule does not leave native and terminal UIs outside.
   the job fail and so fails the build (the job sets no mode that reports without
   failing). In a test branch, add an image with no text alternative to a page:
   the job fails. A page that the checker does not run on, or a job that does not
-  fail on a violation, fails.
+  fail on a violation, fails. The checker runs on each page in each colour
+  theme that the UI offers (such as light and dark), set the way a user sets it
+  (a setting of the UI, or the browser's colour-scheme preference). A UI with
+  one theme needs one run. A result that the checker could not decide (axe-core
+  lists it as "incomplete", also called "needs review") is resolved by a
+  person, or it fails the job. A person resolves it in a recorded decision,
+  such as an exclusion that names the node and gives a reason, or a reviewed
+  list of accepted results. A job that ignores such results, or counts them as
+  a pass, fails.
 - **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024); axe-core
-  (as an example of a checker, read 2026-11-24)
+  (as an example of a checker, read 2026-11-24); axe-core API documentation,
+  "incomplete" results (read 2026-12-07)
 
 CI MUST run an automated accessibility checker (such as axe-core) on the UI's
-pages, and a violation MUST fail the build.
+pages in each colour theme that the UI offers, a violation MUST fail the
+build, and a result that the checker could not decide MUST be resolved by a
+person or fail the job.
 
 **Rationale:** An automated checker finds only a part of the problems that
 WCAG describes, but it finds that part at once, on every change, at the cost
-of a few seconds. The manual tests of the next rule cover the rest.
+of a few seconds. A colour theme changes the contrast of every element, so a
+page that passes in one theme can fail in another. A result that the checker
+could not decide is neither a pass nor a fail, and the job needs a person to
+settle it. The manual tests of the next rule cover the rest. Two more checks
+find more, though the rule does not require them: a run in a second browser
+engine, and a check of reflow at a width of 320 CSS pixels (WCAG 2.2 success
+criterion 1.4.10, read 2026-12-07). A test that asserts that the checker ran
+its rules is the idea of USS-QLT-015.
 
 ### USS-ACC-003: Test by hand with a keyboard and a screen reader
 
