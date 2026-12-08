@@ -211,8 +211,11 @@ that is left, and no role steers it.
   longer than the inventory's period, fails.
 - **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-11
 
-Operators MUST be able to set how long audit records are kept, and the
-documented default MUST fit the personal-data retention rule (USS-PRV-003).
+Operators MUST be able to set how long audit records are kept. The
+documentation MUST name the setting and give its default, and where expiry
+removes whole partitions, it MUST say that a record can stay up to one
+partition's width longer. The default MUST fit the personal-data retention rule
+(USS-PRV-003).
 
 **Rationale:** Investigations need records for months or years, and privacy
 rules want personal data gone when its purpose ends. Only the operator knows

@@ -135,24 +135,37 @@ identifier.
   with its normal result, or its work is handed off (such as by returning it to
   a queue), and the process exits within the time limit, with a status of 0 when
   it finished cleanly. A process that is killed at once, or never exits, fails.
-  Then take each deployment file and each documented run command of the
-  project that runs the software (such as a Compose file, a Kubernetes
-  manifest or a `docker run` command). The stop grace period that each one
-  gives the software is longer than the time limit. Where one sets none, use
-  the platform's default: 10 seconds for `stop_grace_period` in Docker
-  Compose, 30 seconds for `terminationGracePeriodSeconds` in Kubernetes, and
-  10 seconds for `docker run` with a Linux container (`--stop-timeout`). A
-  grace period that is not longer than the time limit fails. A project with
-  no deployment file and no documented run command has nothing to judge in
-  this part.
+  Then take each place that starts the software as a long-running service
+  under something that stops it: a container engine, an orchestrator or a
+  service manager. Such a place is each deployment file and each command that
+  a document for users (the README, an install guide or a deployment guide)
+  gives or names, such as a Compose file, a Kubernetes manifest, a systemd
+  unit or a `docker run` command, and each manifest or chart that the project
+  publishes. A file or a command that only the contributor guide names, for
+  local development, is not judged here. Neither is a task that runs and exits
+  (such as a migration or a Kubernetes Job), nor a command that starts the
+  process directly and so sets no grace period (such as `./server`). The stop
+  grace period that each place gives the software is longer than the time
+  limit. Where one sets none, use the platform's default: 10 seconds for
+  `stop_grace_period` in Docker Compose, 30 seconds for
+  `terminationGracePeriodSeconds` in Kubernetes, 10 seconds for `docker run`
+  with a Linux container (`--stop-timeout`), and 90 seconds for
+  `TimeoutStopSec` in a systemd unit (the default of systemd's own build,
+  which a distribution can change). A grace period that is not longer than the
+  time limit fails. A project with no such place has nothing to judge in this
+  part.
 - **References:** Compose Specification, `stop_grace_period`; Kubernetes
   documentation, Pod Lifecycle; Docker documentation, `docker container stop`
-  and `docker container run` (`--stop-timeout`) (each read 2026-12-07)
+  and `docker container run` (`--stop-timeout`) (each read 2026-12-07);
+  systemd v262.2, systemd.service (`TimeoutStopSec=`), systemd-system.conf
+  (`DefaultTimeoutStopSec=`) and the build option `default-timeout-sec` (each
+  read 2026-12-08)
 
 On a termination signal, the service MUST stop taking new work, finish or hand
-off its work in progress within a time limit, and then exit. The stop grace
-period that each deployment file and each documented run command of the
-project gives the software MUST be longer than that time limit.
+off its work in progress within a time limit, and then exit. Where a deployment
+file or a command for users starts the software as a long-running service under
+a container engine, an orchestrator or a service manager, the stop grace period
+that it gives MUST be longer than that time limit.
 
 **Rationale:** A service is stopped at each deployment and each scaling step. An
 abrupt stop drops the requests in flight, and a stop that waits forever

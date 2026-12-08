@@ -206,13 +206,14 @@ the migrations keeps that power away from the running application.
   (GHSA-95fj-3fxw-g62g), so those versions pass only with the verify-full TLS
   of USS-PG-004. USS-PG-004 does not judge a connection through a
   Unix-domain socket or over loopback TCP. On such a connection,
-  `!md5,!password` passes only with `sslmode=verify-full`, which libpq
-  ignores on a Unix-domain socket, and `scram-sha-256` passes. A driver that
-  has no such setting in its released code (such as node-postgres) fails the
-  rule, and the project records a Standard Deviation. A connection that sends
-  no password passes: it uses a client certificate, GSSAPI, or peer
-  authentication on a Unix-domain socket. A client that answers an `md5` or
-  `password` request from the server fails.
+  `scram-sha-256` passes (in pgx v5.10.0 and v5.11.0, only with
+  `sslmode=verify-full`), and `!md5,!password` passes only with
+  `sslmode=verify-full`, which libpq ignores on a Unix-domain socket. A
+  driver that has no such setting in its released code (such as
+  node-postgres) fails the rule, and the project records a Standard
+  Deviation. A connection that sends no password passes: it uses a client
+  certificate, GSSAPI, or peer authentication on a Unix-domain socket. A
+  client that answers an `md5` or `password` request from the server fails.
 - **References:** PostgreSQL 19 documentation, libpq connection parameters
   (`require_auth` and `sslmode`) and Password Authentication (read
   2026-12-07); PostgreSQL 16 release notes, libpq `require_auth` (read

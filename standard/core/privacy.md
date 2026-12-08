@@ -68,13 +68,14 @@ not judge it: an export meant for sharing can leave out the IDs of persons.
   retention period is given, and a job, a database expiry setting or a time
   to live (TTL) deletes the data when the period ends, with no manual step.
   Read the job's code or the setting. In a test instance, create data older
-  than the period and run the job, or wait for the setting to act: the data
-  is gone, from indexes and caches too. Expiry can remove whole time
-  partitions (such as one for each month, in UTC). It then drops a partition
-  only after its newest record is past the period, so a record can stay up to
-  one partition's width longer, and the period in the inventory includes that
-  width. A retention period of "indefinitely", or one that only an operator's
-  action ends, fails.
+  than the period in the inventory and run the job, or wait for the setting to
+  act: the data is gone, from indexes and caches too. Expiry can remove whole
+  time partitions (such as one for each month, in UTC). It then drops a
+  partition only after its newest record is past the period that the expiry
+  step uses, so a record can stay up to one partition's width longer. That
+  period plus one partition's width is no longer than the period in the
+  inventory. A retention period of "indefinitely", or one that only an
+  operator's action ends, fails.
 - **References:** NIST Privacy Framework 1.0 (2020-01-16), CT.DM-P5
 
 Stored personal data MUST be deleted automatically when its retention period

@@ -115,9 +115,10 @@ is in it. Generated documentation cannot fall behind the schema.
   `atlas.sum` file, which `atlas migrate hash` rewrites after an edit, so it
   covers no part. `atlas migrate lint` against the default branch (such as
   with `--git-base`), with its non-linear check set to fail
-  (`non_linear { error = true }`), reports each non-linear change: a new file
-  that is not added in order, or a change that is not an addition, such as an
-  edit. Each tool is an example, and any tool that does the same job passes.
+  (`non_linear { error = true }`), reports a new file that is not added at the
+  end of the directory and an edit to an existing file. Its documentation does
+  not name a renamed or a deleted file, so the project's own script covers
+  those. Each tool is an example, and any tool that does the same job passes.
   In a test branch, make three changes, one at a time: edit a migration that
   is on the default branch; rename or delete one; and add a migration before
   the newest one. The check fails on each. A project with no such check
