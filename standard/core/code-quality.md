@@ -5,7 +5,7 @@
 
 This area covers the checks that keep code clean and the rules that keep
 those checks honest. Its rules count toward Maintainability by default. The
-check-integrity rules (USS-QLT-006 to USS-QLT-014) apply to every kind of
+check-integrity rules (USS-QLT-006 to USS-QLT-015) apply to every kind of
 check: linters, compilers, type checkers, security scanners, tests and
 coverage. A "zero violations" target is meaningless if a project can reach it
 by turning the check off. The Conduct (CON) area holds the Definition of
@@ -291,7 +291,9 @@ problem is fixed, and then hides the next problem on that line.
   a CI script that finds stale suppressions and fails passes; with neither,
   the rule fails. A finding that the repository host dismissed is not judged
   here (USS-SEC-005, USS-SEC-028). The host ties the dismissal to that one
-  finding, so a new finding raises a new alert.
+  finding, so a new finding raises a new alert. A project's own check meets
+  the rule when it reports each entry of an allow-list that matches nothing
+  (such as a licence exception or an ignored advisory).
 - **References:** Ruff, unused-noqa (RUF100) (read 2026-11-24); golangci-lint,
   nolintlint settings (read 2026-11-24); ESLint, command line interface,
   `--report-unused-disable-directives` (read 2026-11-24); mypy configuration
@@ -338,3 +340,37 @@ reason written next to it.
 
 **Rationale:** A coverage figure only means something if its exclusions are
 known. An exclusion with no reason lets untested code count as covered.
+
+### USS-QLT-015: Prove that each check rejects bad input
+
+- **Level:** SHOULD
+- **Applies when:** always
+- **Category:** Maintainability
+- **Verify:** List each check that CI runs and that judges the code without
+  building or testing it. These are linters, formatters in check mode, type
+  checkers, scanners (of dependencies, licences, secrets, containers and
+  code) and the project's own check scripts and hooks. Tests are not checks
+  here: USS-TST-001 judges a test run that runs no test. A scan that the
+  repository host runs outside CI is not judged here. For each check, a
+  known-bad fixture (conventions section 8) holds input that the check must
+  reject. A CI job, or a test that CI runs, runs the check on the fixture
+  with the project's own configuration and command. The job fails unless the
+  check exits with an error and reports the expected finding. A run in which
+  the check examines no file, such as a hook that reports that it found no
+  files to check, fails the job. The test can make the fixture at run time,
+  in place of a file in the repository. A secret scanner needs this, because
+  a committed fake secret would trip the scanner, push protection
+  (USS-SEC-034) and the host's dependency alerts. One fixture for each check
+  is enough. Its expected finding is one rule of the check's configuration.
+  A check with no fixture fails the rule.
+- **References:** none
+
+Each check that CI runs SHOULD be shown, in CI, to reject a known-bad input
+with the expected finding. USS-QLT-010 lets the normal run of the check leave
+the fixture out.
+
+**Rationale:** A check that nobody has seen fail can check nothing: a path
+that matches no file, a configuration file that the tool does not read, an
+exit status that the job ignores, or a rule that a tool upgrade renamed. Each
+of these passes without a sound. A known-bad input shows, on each run, that
+the check still works.

@@ -22,11 +22,16 @@ Accessibility (ACC) area holds accessibility testing.
   each push to the default branch, and a failing test fails the job. That the
   job must pass before a change merges is judged by USS-SUP-008, not here. A
   recent run on the default branch passes, and a test suite that the CI does
-  not run, or whose failures the job ignores, fails.
-- **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2
+  not run, or whose failures the job ignores, fails. The latest run on the
+  default branch ran tests of each suite that the repository holds: its log
+  shows a count above zero. The job sets no option that lets a run with no
+  test pass (such as Jest's `--passWithNoTests`), and a test filter that
+  matches nothing fails the job.
+- **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2; Jest, command line
+  options, `--passWithNoTests` (read 2026-12-07)
 
 CI MUST run the whole automated test suite on every change, and a failing test
-MUST fail the build.
+MUST fail the build. A run that runs no test MUST fail the job.
 
 **Rationale:** A test that nobody runs protects nothing, and a failure that
 does not stop the change is soon ignored.
@@ -171,7 +176,8 @@ the two finds the drift the day it happens, not when a client breaks.
   test, as it has no older format to build. It touches no existing table or
   row: a new table with its own indexes, a new type or a new function. An
   index or a constraint on an existing table is not such a migration, as it
-  can fail on existing data.
+  can fail on existing data. A table rebuild (USS-DAT-002) is such an
+  example: its test asserts that the rows and values are unchanged.
 - **References:** none
 
 Each migration (USS-DAT-001) MUST be tested against data in the format that it

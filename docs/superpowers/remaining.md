@@ -160,6 +160,10 @@ they can go into 0.1.0.
       in the dist configuration. dist then uploads to the existing draft and
       publishes it, and creates no release of its own (dist config reference,
       `create-release`, read 2026-11-28).
+- [ ] **Known-bad fixtures (USS-QLT-015):** USS fails this rule until each
+      check of `cargo xtask check` has a known-bad fixture with a CI
+      self-test. The other new rules of the trial practices do not apply to
+      USS, and USS-SEC-035 passes with nothing to judge.
 - [ ] **Commit practices for the next audit:** a health column in
       `docs/dependencies.md` with a test, and the commit types (4.7).
 - [ ] **Tool improvements:** filters for `uss applicable --full`, and
