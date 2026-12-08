@@ -249,3 +249,35 @@ names none, and a published port is reachable from outside the host, past the
 rules of a host firewall such as ufw. The file then opens a service to the
 network without anyone having chosen it. Naming the address makes each exposed
 port a decision that a reviewer can see.
+
+## Shutdown
+
+### USS-COMPOSE-008: Stop each service within its grace period
+
+- **Level:** MUST
+- **Applies when:** is-network-service
+- **Category:** Reliability
+- **Refines:** USS-OBS-006
+- **Verify:** Take each service that runs the project's own software and that
+  a command in a document for users (the README, an install guide or a
+  deployment guide) starts, in each Compose profile that such a command turns
+  on, whoever built its image, also when the document offers it for evaluation
+  or a trial. A file that only the contributor guide names, for local
+  development, is not judged here. A long-running service is one that keeps
+  running to serve requests or do continuous work; a service that runs a task
+  and exits (a migration or a set-up step, which the documentation or the file
+  shows by `restart: "no"` or by a `depends_on` entry with `condition:
+  service_completed_successfully` on it) is not. Each long-running service has
+  a `stop_grace_period` (10 seconds when it is not set) that is longer than the
+  shutdown time limit that the documentation gives (USS-OBS-006). A grace
+  period that is not longer than the time limit fails.
+- **References:** Compose Specification, services, `stop_grace_period` (read
+  2026-12-07)
+
+Each long-running service that runs the project's own software and that a
+command in a document for users starts MUST have a stop grace period longer
+than the software's shutdown time limit.
+
+**Rationale:** When the grace period ends, the container engine kills the
+process. A drain that takes longer than the grace period is cut off, and the
+requests in flight are lost, which USS-OBS-006 is there to prevent.

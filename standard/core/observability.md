@@ -21,7 +21,10 @@ service's own endpoints.
   (such as JSON, or key-value pairs with fixed keys), and has a timestamp, a
   level and a message. A line of free text without those three fields fails.
   For the project's own deployment, the sample comes from its production log
-  output, when the auditor has access.
+  output, when the auditor has access. The lines that libraries write are log
+  records too, so they reach the structured log (an example is an HTTP
+  server's error log, or a database or cache client's log, routed through the
+  structured logger).
 - **References:** OpenTelemetry Specification 1.63.0, Logs Data Model
   (Timestamp, SeverityText, Body)
 
@@ -132,6 +135,11 @@ identifier.
   with its normal result, or its work is handed off (such as by returning it to
   a queue), and the process exits within the time limit, with a status of 0 when
   it finished cleanly. A process that is killed at once, or never exits, fails.
+  The stop grace period of the platform that runs the software is longer than
+  the time limit (such as `stop_grace_period` in Docker Compose, which defaults
+  to 10 seconds, or `terminationGracePeriodSeconds` in Kubernetes, which
+  defaults to 30 seconds). A platform that kills the process before the time
+  limit ends fails.
 - **References:** none
 
 On a termination signal, the service MUST stop taking new work, finish or hand
