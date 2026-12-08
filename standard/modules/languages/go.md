@@ -9,12 +9,26 @@ race detector, the Go toolchain, how the project keeps `go.mod` and `go.sum`,
 and the timeouts of HTTP clients and servers. It uses one vendor profile:
 `standard/vendors/golangci/golangci-lint.md`. It names `govulncheck` without a
 profile. Go links only the packages that the code imports, so USS-DEP-005 is
-met by the toolchain; tool dependencies use the `tool` directive of `go.mod`.
+met by the toolchain.
 USS-GO-004 is the Go safety check that USS-SAF-001 makes binding. The core
 rules that this module does not refine apply as written.
 Its dependency rules judge only the third-party packages that its own
 language's code imports or that a manifest for that language declares
 (conventions section 5).
+
+The `tool` directive of `go.mod` tracks the tools that a project runs. The
+requirements of a tool "behave like any other requirements in your module
+graph" (Go documentation, Managing dependencies, read 2026-12-07). A tool in
+the main `go.mod` therefore joins the product's vulnerability scan, licence
+check and SBOM. A separate `tools/go.mod` with its own `tool` directives keeps
+the tools out of them. A modfile with another name, such as `tools.mod`, gives
+the same split. Dependabot reads only files named `go.mod` (dependabot-core,
+`go_modules/lib/dependabot/go_modules/file_fetcher.rb`, read 2026-12-07).
+Trivy reads only files named `go.mod` by default, and a modfile with another
+name only when a file pattern matches it (Trivy source,
+`pkg/fanal/analyzer/language/golang/mod/mod.go`, read 2026-12-07).
+USS-GO-009 and USS-GO-010 judge the tools module as they judge any other Go
+module.
 
 ## Checks
 
@@ -25,17 +39,24 @@ language's code imports or that a manifest for that language declares
 - **Category:** Maintainability
 - **Refines:** USS-QLT-001, USS-SEC-028
 - **Verify:** The CI configuration runs a linter on all of the project's Go
-  code (source and tests), and the job fails on any violation. The linter's
-  configuration enables rules in each of four groups: correctness (such as
-  unchecked errors and the `go vet` analyzers), style, imports (grouping and
-  order), and security (such as the gosec checks). The security group may leave
-  out test files (`_test.go`) when the linter configuration gives the reason;
-  the correctness, style and imports groups still cover the tests. A run on
-  the default branch reports no violation.
-- **References:** golangci-lint Docs, Linters (read 2026-11-24)
+  code (source and tests), and the job fails on any violation. The linter runs
+  once for the default build, with no build tags, and once for each set of
+  build tags (`-tags`) that the project's build, test or release commands pass.
+  A file that no run builds, because it needs another `GOOS` or `GOARCH` than
+  the run's, is not judged by this check. A linter that reads one list of
+  tags in each run (golangci-lint v2 reads `run.build-tags`) needs a run for
+  each set. The linter's configuration enables rules in each of four groups:
+  correctness (such as unchecked errors and the `go vet` analyzers), style,
+  imports (grouping and order), and security (such as the gosec checks). The
+  security group may leave out test files (`_test.go`) when the linter
+  configuration gives the reason; the correctness, style and imports groups
+  still cover the tests. A run on the default branch reports no violation.
+- **References:** golangci-lint Docs, Linters (read 2026-11-24); golangci-lint
+  reference configuration, `run.build-tags` (read 2026-12-07)
 
 CI MUST lint all Go code with zero violations against a rule set that covers
-correctness, style, imports and security. The security group may leave out
+correctness, style, imports and security, for the default build and for each
+set of build tags that the project passes. The security group may leave out
 test files, if the configuration gives the reason.
 
 **Rationale:** The four groups find different defects. A rule set that leaves
@@ -97,10 +118,18 @@ arguments in review and keeps each diff to the change itself.
 - **Refines:** USS-SAF-001
 - **Verify:** CI runs `go vet ./...` over all of the project's packages, with
   its default analyzers, and a finding fails the job (`go vet` exits with a
-  non-zero status when it reports a problem).
-- **References:** Go Command Documentation, vet (Go 1.27.4)
+  non-zero status when it reports a problem). It runs once for the default
+  build, with no build tags, and once for each set of build tags that the
+  project's build, test or release commands pass (`go vet` takes `-tags`).
+  A file that no run builds, because it needs another `GOOS` or `GOARCH` than
+  the run's, is not judged by this check. Each Go module of the repository
+  that holds packages needs its own run, because `./...` stops at a
+  directory that holds its own `go.mod`.
+- **References:** Go Command Documentation, vet (Go 1.27.4), build flags; Go
+  Command Documentation, `go help packages` (Go 1.27.4)
 
-CI MUST run `go vet ./...` with its default analyzers, and a finding MUST fail
+CI MUST run `go vet ./...` with its default analyzers, for the default build
+and for each set of build tags that the project passes, and a finding MUST fail
 the build.
 
 **Rationale:** `go vet` finds constructs that compile and are almost always
@@ -206,10 +235,15 @@ source, and the paths leak details of the build environment.
 - **Verify:** A CI job runs `go mod tidy -diff` (which prints the changes that
   `go mod tidy` would make and exits with a non-zero status when there are
   any), or runs `go mod tidy` and then fails when `go.mod` or `go.sum` differ
-  from the committed files. The job fails on a difference.
-- **References:** Go Modules Reference, go mod tidy (read 2026-11-24)
+  from the committed files. The job fails on a difference. The check covers
+  each Go module of the repository, a tools module included, and runs in each
+  module, because the pattern `./...` stops at a directory that holds its own
+  `go.mod`.
+- **References:** Go Modules Reference, go mod tidy (read 2026-11-24); Go
+  Command Documentation, `go help packages` (Go 1.27.4)
 
-CI MUST fail when `go mod tidy` would change `go.mod` or `go.sum`.
+CI MUST fail when `go mod tidy` would change `go.mod` or `go.sum`, in each Go
+module of the repository.
 
 **Rationale:** `go mod tidy` adds the modules that the code imports and
 removes the ones that it does not, so a tidy `go.mod` lists what the code uses
@@ -221,20 +255,21 @@ and nothing else.
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-002, USS-DEP-003
-- **Verify:** `go.sum` is in version control. No file of the repository (CI
-  configuration, build scripts, Dockerfiles, a `go env -w` setting that the
-  repository documents) sets `GOSUMDB=off` (which turns the checksum database
-  off for every module), a `GONOSUMDB` or `GOPRIVATE` pattern that matches a
-  public module (`GONOSUMDB` defaults to `GOPRIVATE`), or
-  `GOFLAGS=-mod=mod`. Without access to the build environment's settings,
+- **Verify:** `go.sum` is in version control, for each Go module of the
+  repository that has requirements, a tools module included. No file of the
+  repository (CI configuration, build scripts, Dockerfiles, a `go env -w`
+  setting that the repository documents) sets `GOSUMDB=off` (which turns the
+  checksum database off for every module), a `GONOSUMDB` or `GOPRIVATE`
+  pattern that matches a public module (`GONOSUMDB` defaults to `GOPRIVATE`),
+  or `GOFLAGS=-mod=mod`. Without access to the build environment's settings,
   record `unverified` for them.
 - **References:** Go Modules Reference, environment variables and
   authenticating modules (read 2026-11-24)
 
-`go.sum` MUST be committed, and the project's settings MUST leave out
-`GOSUMDB=off` (which turns the checksum database off for every module), a
-`GONOSUMDB` or `GOPRIVATE` pattern that matches a public module, and
-`GOFLAGS=-mod=mod`.
+`go.sum` MUST be committed for each Go module that has requirements, and the
+project's settings MUST leave out `GOSUMDB=off` (which turns the checksum
+database off for every module), a `GONOSUMDB` or `GOPRIVATE` pattern that
+matches a public module, and `GOFLAGS=-mod=mod`.
 
 **Rationale:** The `go` command checks each module it downloads against
 `go.sum` and the checksum database. A setting that turns the database off for

@@ -62,12 +62,16 @@ behind the structure are in the ADRs of the Architecture (ARC) area.
   environment variables and configuration keys. A search for the code that
   reads them (for example, calls that read the environment, or the option
   parser's definitions) finds them. A configuration reference lists each one
-  with its default and its effect. A setting that the code reads and the
-  reference omits fails.
+  with its default and its effect, and marks each setting that holds a secret.
+  A setting that the code reads and the reference omits fails. A setting that
+  holds a secret and has no mark fails. A CI check that fails when the code
+  reads a setting that the reference does not list, or the reference lists a
+  setting that the code does not read, is evidence for the list.
 - **References:** none
 
 A configuration reference MUST document every setting (option, environment
-variable or configuration key) with its default and its effect.
+variable or configuration key) with its default and its effect, and MUST mark
+each setting that holds a secret.
 
 **Rationale:** An undocumented setting can be found only by reading the code,
 and a user cannot judge a setting that they do not know exists.

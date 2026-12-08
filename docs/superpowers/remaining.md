@@ -160,6 +160,10 @@ they can go into 0.1.0.
       in the dist configuration. dist then uploads to the existing draft and
       publishes it, and creates no release of its own (dist config reference,
       `create-release`, read 2026-11-28).
+- [ ] **Known-bad fixtures (USS-QLT-015):** USS fails this rule until each
+      check of `cargo xtask check` has a known-bad fixture with a CI
+      self-test. The other new rules of the trial practices do not apply to
+      USS, and USS-SEC-035 passes with nothing to judge.
 - [ ] **Commit practices for the next audit:** a health column in
       `docs/dependencies.md` with a test, and the commit types (4.7).
 - [ ] **Tool improvements:** filters for `uss applicable --full`, and
@@ -193,9 +197,9 @@ they can go into 0.1.0.
 
 ## 5. Gaps left by the profile and baseline fixes
 
-Pull request #12 (2026-12-07) and the wording notes left these gaps. Each
-one is a change to the text of the standard. Read each tool fact at the
-version of its profile.
+Pull request #12 (2026-12-07), the wording notes and pull request #15 left
+these gaps. Each one is a change to the text of the standard. Read each tool
+fact at the version of its profile.
 
 - [ ] **Path settings of Error Prone and NullAway.** Error Prone can skip
       named paths (`-XepExcludedPaths`) and generated code
@@ -227,6 +231,19 @@ version of its profile.
       USS-COMPOSE-002 does for section 5, once someone has the benchmark.
       Write them in USS's own words, and check the benchmark's licence
       before quoting any of it.
+- [ ] **Repeatable migrations in USS-DAT-008.** Flyway applies a repeatable
+      migration (prefix `R__`) again each time its checksum changes, so an
+      edit is how such a migration is meant to change. Liquibase's
+      `runOnChange` changesets work in the same way. USS-DAT-008 fails each
+      edit of a merged migration, and it does not say whether these count.
+      Decide, and say so in the rule.
+- [ ] **The reach of the USS-SEC-015 cost limit.** The verifier must refuse
+      a stored hash whose cost needs more than four times the work of the
+      highest cost that the project writes. Common libraries accept any cost
+      that the scheme allows, such as Django's password hashers and Go's
+      `golang.org/x/crypto/bcrypt`. So many projects fail this MUST part
+      until they add a check. Decide whether to keep it in the MUST, move it
+      to a SHOULD rule of its own, or name library settings that meet it.
 
 ## 6. Later work
 
