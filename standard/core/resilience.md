@@ -52,18 +52,18 @@ dependency then takes the caller down with it.
   loop of the second kind, the interval that it waits after the dependency
   answers (such as an empty queue, or a lock that another process holds) is
   not a retry, and only its wait after a failed call is checked. For a retry
-  of the first kind: the call is safe to repeat, which is a read, a call that
-  is idempotent by its definition, or a write that carries an idempotency key
-  (USS-API-006 is the server side); the delay grows exponentially between
-  attempts; the delay has random jitter; and the number of attempts has a
-  limit. A retry that fails any of these four fails. For a loop of the second
-  kind: the call is safe to repeat, as for the first kind; the delay grows
-  exponentially up to a cap; and the delay has random jitter. It has no limit
-  on attempts, so that it keeps trying until the dependency returns (for a
-  network service, see USS-RES-005); a limit on attempts fails it. For a poll
-  of the third kind: the total wait has a limit, and the interval between
-  checks can be fixed or can grow, with or without jitter. The code that never
-  retries has nothing to check.
+  of the first kind: the call is safe to repeat, which is a read, a call that is
+  idempotent by its definition, a write that carries an idempotency key, or a
+  conditional write that the server refuses when it is repeated (USS-API-006 is
+  the server side); the delay grows exponentially between attempts; the delay
+  has random jitter; and the number of attempts has a limit. A retry that fails
+  any of these four fails. For a loop of the second kind: the call is safe to
+  repeat, as for the first kind; the delay grows exponentially up to a cap; and
+  the delay has random jitter. It has no limit on attempts, so that it keeps
+  trying until the dependency returns (for a network service, see USS-RES-005);
+  a limit on attempts fails it. For a poll of the third kind: the total wait has
+  a limit, and the interval between checks can be fixed or can grow, with or
+  without jitter. The code that never retries has nothing to check.
 - **References:** Amazon Builders' Library, Timeouts, retries, and backoff with
   jitter (2019-12-05); Google SRE Book (2016), chapter 22, Addressing Cascading
   Failures
@@ -115,12 +115,21 @@ service that says what it cannot do lets users and operators act on it.
   not unbounded. Test a request body above the limit on a test instance, and
   read how the code behaves when a queue or pool is full: the work is refused
   (an error status, a rejected task), and does not wait without end or grow
-  memory.
+  memory. A durable work queue that coalesces its entries is bounded by the data
+  and need not refuse work. Coalescing means at most one entry for each piece of
+  work (such as one for each record to rebuild): a new request for the same work
+  merges into the waiting entry. The queue counts only when each entry stands
+  for an item that the store already holds, so a queue keyed by user input (such
+  as a submitted URL) is not bounded by the data. Other queues, buffers and
+  pools keep the check above.
 - **References:** Google SRE Book (2016), chapter 22, Addressing Cascading
   Failures; CWE-400; CWE-770
 
 Each queue, buffer, cache, connection pool and accepted request body MUST have
-a maximum size, and work over the limit MUST be refused.
+a maximum size, and work over the limit MUST be refused. A durable work queue is
+bounded by the data when it holds at most one entry for each item that the store
+already holds (such as one for each record to rebuild). Such a queue need not
+refuse work.
 
 **Rationale:** An unbounded structure grows with the load until the process
 runs out of memory, and the work that it holds is late by then. A refusal at a

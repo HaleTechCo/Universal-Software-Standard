@@ -128,13 +128,18 @@ they cannot read, as long as the keys are kept apart from the data.
   record remains outside the backups and the audit records (USS-AUD-002).
   Backups are covered by their expiry, which the documentation states, and
   audit records by their retention period (USS-AUD-007), until which they are
-  kept. An operator, acting for the user, can start it.
+  kept. Data that other users rely on (such as an item that the user made in a
+  shared project) may stay when the link to the user is removed: no identifier,
+  name or other data that identifies the user remains in it. An operator, acting
+  for the user, can start the deletion.
 - **References:** none
 
 The software MUST be able to delete all the data of one user, including copies
-in indexes and caches, when the user, or an operator acting for them, asks.
-Audit records (USS-AUD-002) are kept until their retention period ends
-(USS-AUD-007), as backups are kept until they expire.
+in indexes and caches, when the user, or an operator acting for them, asks. Data
+that other users rely on (such as an item that the user made in a shared
+project) may stay when no data that identifies the user remains in it. Audit
+records (USS-AUD-002) are kept until their retention period ends (USS-AUD-007),
+as backups are kept until they expire.
 
 **Rationale:** Data that was given to the software belongs to the user. A
 delete that leaves copies in an index or a cache gives only the look of

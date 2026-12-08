@@ -22,8 +22,11 @@ Supply chain (SUP) area holds the protection of CI.
   one command (such as a make target or a script), or the repository has a
   dev container definition, that sets up a complete development environment.
   Run it in a fresh clone, on a clean machine or in a container: afterwards
-  the build and the tests run with no other step. A guide that lists several
-  manual steps in place of one command fails.
+  the build and the tests run with no other step. A clean machine, for this
+  rule, has the operating system, Git, a container runtime and one bootstrap
+  tool that the guide names (such as rustup, mise or a dev container CLI). The
+  one command then installs every compiler and runtime at its pinned version. A
+  guide that lists several manual steps in place of one command fails.
 - **References:** Development Containers Specification (containers.dev, read
   2026-11-24)
 
@@ -42,9 +45,17 @@ can fail, and most who fail do not ask for help.
   compiler, runtime and build tool for the project only: through a version
   manager, a wrapper script, a project-local directory or a dev container. They
   do not tell the contributor to install a tool for the whole system with a
-  system package manager or with administrator rights. A setup script that
-  installs system-wide is judged by USS-SUP-002, not here.
-- **References:** none
+  system package manager or with administrator rights. A pin that a toolchain
+  reads by itself passes: the `go` and `toolchain` lines of `go.mod`, with the
+  default `GOTOOLCHAIN` setting of Go (`auto`); a `rust-toolchain.toml` file;
+  and the `.python-version` file of uv. A setup script that installs
+  system-wide is judged by USS-SUP-002, not here.
+- **References:** Go documentation, Go Toolchains: the `go` and `toolchain`
+  lines of `go.mod` and the default `GOTOOLCHAIN=auto`, which downloads a newer
+  toolchain that the module needs (go.dev/doc/toolchain, read 2026-12-07); uv
+  documentation, Python versions: the `.python-version` file, and the automatic
+  download of a Python version that is not on the system
+  (docs.astral.sh/uv/concepts/python-versions, read 2026-12-07)
 
 Toolchains and build tools SHOULD be installed for the project only (such as
 through a version manager, a wrapper script or a dev container), not

@@ -20,8 +20,11 @@ the budgets and the load test read (USS-OBS-004).
   and says how it is measured: for a UI, the time to load or to respond to an
   input, or the bundle size; for a command-line tool, the start-up time; for a
   network service, the latency at a stated percentile; for a library, the
-  size, the time of its main operations, or the memory use. A kind with no
-  budgeted measure, or a budget with no number, fails.
+  size, the time of its main operations, or the memory use. A command-line
+  tool is a tool that people run by hand to do their work. The administrative
+  subcommands of a server program (such as a migration command) do not make
+  it a command-line tool for this rule. A kind with no budgeted measure, or a
+  budget with no number, fails.
 - **References:** web.dev, Performance budgets 101 (read 2026-11-24)
 
 Written budgets SHOULD set limits for the measures that matter to the

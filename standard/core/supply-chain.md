@@ -125,9 +125,13 @@ names one image, so the build gets the image that was reviewed.
   not go through a package manager's lockfile (an installer, a script or a
   binary) names a fixed version, and the file is checked against a checksum or
   signature before it is used. CI components and container images are left to
-  USS-SUP-003 and USS-SUP-004.
+  USS-SUP-003 and USS-SUP-004. A tool that downloads files of its own during
+  the build or the tests (such as Playwright's browsers) passes when it runs
+  in the tool's container image, pinned by digest (USS-SUP-004), that already
+  holds those files.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.4.4 (notional example on
-  confirming integrity through digital signatures or other mechanisms)
+  confirming integrity through digital signatures or other mechanisms);
+  Playwright, Docker (read 2026-12-07)
 
 Every file that the build or CI downloads outside a package manager's lockfile
 (installers, scripts, binaries) MUST be pinned to a version and checked against

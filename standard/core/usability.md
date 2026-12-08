@@ -79,13 +79,16 @@ moment's delay.
   no project-specific environment variable and no flags, install the software as
   the documentation says and run that task. It starts and completes the task. A
   first-run step that asks for the software's own first credentials, as
-  USS-SEC-016 accepts, passes. A step that stops for any other missing setting
+  USS-SEC-016 accepts, passes. A first-run step that sets the credentials of a
+  service that the documented install itself creates (such as the database of a
+  Compose file) passes too, as USS-SEC-016 requires such credentials to be set
+  or generated, and not shipped. A step that stops for any other missing setting
   (a path, an address, a credential for another service) fails.
 - **References:** none
 
 The software SHOULD start and do its main job with default settings and no
 configuration file, apart from setting its own first credentials on first run
-(USS-SEC-016).
+and those of a service that its install creates (USS-SEC-016).
 
 **Rationale:** Each setting that is required before the first run is a place
 where a new user stops. Sensible defaults let people start at once and adjust

@@ -158,16 +158,25 @@ ask for it on purpose.
 - **Verify:** List each operation that creates or changes state. Each one is
   idempotent by its definition (such as an HTTP PUT or DELETE that sets a
   resource to a given state), or it accepts an idempotency key (such as an
-  `Idempotency-Key` request header) that the contract documents. Send the same
-  request twice with the same key to a test instance: the state changes once,
-  and the second response matches the first. An operation that creates a
-  second record on a repeated request, with no key to prevent it, fails.
-- **References:** RFC 9110, section 9.2.2 (Idempotent Methods); IETF
+  `Idempotency-Key` request header) that the contract documents. A conditional
+  write also passes: the request carries a precondition that the server checks
+  (`If-Match` with an entity tag, or a revision number), so a repeat is refused
+  and not applied twice. An operation that creates a record still needs a key or
+  an idempotent definition. Send the same request twice with the same key to a
+  test instance: the state changes once, and the second response matches the
+  first. For a conditional write, send the same request twice with the same
+  precondition: the state changes once, and the second is refused (such as with
+  status 412, Precondition Failed). An operation that creates a second record on
+  a repeated request, with no key to prevent it, fails.
+- **References:** RFC 9110, section 9.2.2 (Idempotent Methods); RFC 9110,
+  section 13 (Conditional Requests, read 2026-12-07); IETF
   Internet-Draft draft-ietf-httpapi-idempotency-key-header-09 (The
   Idempotency-Key HTTP Header Field, 2026-11-21; a draft, not an RFC)
 
-Each operation that creates or changes state SHOULD be idempotent, or accept
-an idempotency key, so that a client can retry it safely.
+Each operation that creates or changes state SHOULD be idempotent, or accept an
+idempotency key, so that a client can retry it safely. An operation that changes
+an existing record can instead be a conditional write that the server refuses
+when it is repeated.
 
 **Rationale:** A network call can fail after the server has acted on it, and
 the client cannot tell. If a retry cannot repeat the change, a client can
