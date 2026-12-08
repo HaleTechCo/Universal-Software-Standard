@@ -100,25 +100,27 @@ is in it. Generated documentation cannot fall behind the schema.
   directory with the default branch), or the check of the migration tool that
   CI runs against a database migrated with the default branch, or both. Where
   the tool's check leaves a part out, the project's own script covers it.
-  Examples of tool checks follow (read 2026-12-07). With Flyway's defaults
-  (`validateOnMigrate` is `true` and `outOfOrder` is `false`), `migrate`
-  fails on a changed checksum or description, on an applied migration that
-  is no longer found, and on a new migration below the newest applied
-  version, and so covers each part. Flyway's `validate` command also fails on
-  each pending migration, so a check that runs it alone adds `*:pending` to
-  `ignoreMigrationPatterns`. Liquibase halts when a changeset that already
-  ran has changed, which covers an edit only. It identifies a changeset by
-  its id, its author and the path of its changelog file, and it runs each new
-  changeset where it sits in the changelog. So this check does not find a
-  renamed file, a deleted changeset or a new changeset before the newest one.
-  `atlas migrate validate` only compares the migration directory with its
-  `atlas.sum` file, which `atlas migrate hash` rewrites after an edit, so it
-  covers no part. `atlas migrate lint` against the default branch (such as
-  with `--git-base`), with its non-linear check set to fail
-  (`non_linear { error = true }`), reports a new file that is not added at the
-  end of the directory and an edit to an existing file. Its documentation does
-  not name a renamed or a deleted file, so the project's own script covers
-  those. Each tool is an example, and any tool that does the same job passes.
+  Examples of tool checks follow (read 2026-12-07, and the Atlas lint
+  analyzers page 2026-12-08). With Flyway's defaults (`validateOnMigrate` is
+  `true` and `outOfOrder` is `false`), `migrate` fails on a changed checksum
+  or description, on an applied migration that is no longer found, and on a
+  new migration below the newest applied version, and so covers each part.
+  Flyway's `validate` command also fails on each pending migration, so a
+  check that runs it alone adds `*:pending` to `ignoreMigrationPatterns`.
+  Liquibase halts when a changeset that already ran has changed, which covers
+  an edit only. It identifies a changeset by its id, its author and the path
+  of its changelog file, and it runs each new changeset where it sits in the
+  changelog. So this check does not find a renamed file, a deleted changeset
+  or a new changeset before the newest one. `atlas migrate validate` only
+  compares the migration directory with its `atlas.sum` file, which
+  `atlas migrate hash` rewrites after an edit, so it covers no part.
+  `atlas migrate lint` can run against the default branch (such as with
+  `--git-base`), with its non-linear check set to fail
+  (`non_linear { error = true }`). It then reports a new file that is not
+  added at the end of the directory and an edit to an existing file. Its lint
+  analyzers page names no renamed or deleted file, so the test below shows
+  whether it finds them. Where it does not, the project's own script covers
+  them. Each tool is an example, and any tool that does the same job passes.
   In a test branch, make three changes, one at a time: edit a migration that
   is on the default branch; rename or delete one; and add a migration before
   the newest one. The check fails on each. A project with no such check
@@ -128,8 +130,9 @@ is in it. Generated documentation cannot fall behind the schema.
   source, `Flyway.java` and `MigrationInfoImpl.java`; Liquibase 5.1
   documentation, changeset checksums and changelogs; Atlas documentation, CLI
   reference (`atlas migrate validate` and `atlas migrate hash`) and lint
-  analyzers (Non-Linear Changes); Alembic 1.20.1 documentation, tutorial
-  (each as an example, read 2026-12-07)
+  analyzers (Non-Linear Changes, read 2026-12-08); Alembic 1.20.1
+  documentation, tutorial (each as an example, and except where stated, read
+  2026-12-07)
 
 A migration on the default branch SHOULD stay unchanged, and a new migration
 SHOULD come after every migration that is already there, in the order in which

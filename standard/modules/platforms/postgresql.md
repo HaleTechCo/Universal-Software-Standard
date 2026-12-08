@@ -206,8 +206,9 @@ the migrations keeps that power away from the running application.
   (GHSA-95fj-3fxw-g62g), so those versions pass only with the verify-full TLS
   of USS-PG-004. USS-PG-004 does not judge a connection through a
   Unix-domain socket or over loopback TCP. On such a connection,
-  `scram-sha-256` passes (in pgx v5.10.0 and v5.11.0, only with
-  `sslmode=verify-full`), and `!md5,!password` passes only with
+  `scram-sha-256` passes. In pgx v5.10.0 and v5.11.0, it passes only over
+  loopback TCP with `sslmode=verify-full`, because pgx, like libpq, ignores
+  TLS settings on a Unix-domain socket. `!md5,!password` passes only with
   `sslmode=verify-full`, which libpq ignores on a Unix-domain socket. A
   driver that has no such setting in its released code (such as
   node-postgres) fails the rule, and the project records a Standard
@@ -220,7 +221,7 @@ the migrations keeps that power away from the running application.
   2026-12-07); PostgreSQL 18 release notes, "Deprecate MD5 password
   authentication" (read 2026-12-07); pgx changelog, 5.10.0 and 5.12.0, and
   GitHub security advisory GHSA-95fj-3fxw-g62g; pgjdbc 42.7.11 changelog
-  (each read 2026-12-07)
+  (each read 2026-12-07); pgx v5.11.0 source, `pgconn/config.go`
 
 The PostgreSQL client of the application SHOULD refuse the `md5` and
 `password` authentication methods.

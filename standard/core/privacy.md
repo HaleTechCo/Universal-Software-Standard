@@ -68,11 +68,11 @@ not judge it: an export meant for sharing can leave out the IDs of persons.
   retention period is given, and a job, a database expiry setting or a time
   to live (TTL) deletes the data when the period ends, with no manual step.
   Read the job's code or the setting. In a test instance, create data older
-  than the period in the inventory and run the job, or wait for the setting to
-  act: the data is gone, from indexes and caches too. Expiry can remove whole
+  than the period in the inventory. Run the job, or wait for the setting to
+  act. The data is gone, from indexes and caches too. Expiry can remove whole
   time partitions (such as one for each month, in UTC). It then drops a
   partition only after its newest record is past the period that the expiry
-  step uses, so a record can stay up to one partition's width longer. That
+  step uses. A record can then stay up to one partition's width longer. That
   period plus one partition's width is no longer than the period in the
   inventory. A retention period of "indefinitely", or one that only an
   operator's action ends, fails.
