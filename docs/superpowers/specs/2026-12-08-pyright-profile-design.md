@@ -95,10 +95,10 @@ works this way.
   - The file-level comments `# pyright: basic`, `# pyright: standard` and
     `# pyright: <rule>=false` lower the checks for one file.
   - The settings `ignore` (suppresses the diagnostics of the paths that it
-    names, also for an imported file), `exclude` (only stops pyright from
-    finding a file, as mypy's `exclude` does), `strict` (a path list),
-    `executionEnvironments` (if it can change the checks for a root) and
-    `enableTypeIgnoreComments`.
+    names, also for an imported file), `exclude` (leaves out every file
+    that it matches, also a file that a checked file imports), `strict` (a
+    path list), `executionEnvironments` (if it can change the checks for a
+    root) and `enableTypeIgnoreComments`.
 
   Each is judged as the mypy profile's USS-QLT-010 row judges its
   equivalent: it passes for generated code, vendored code and known-bad
