@@ -114,13 +114,13 @@ its own retention and its own protection.
   the audit tables; triggers that refuse UPDATE, DELETE and TRUNCATE on the
   table and on each partition (a statement aimed at a partition does not fire
   the statement triggers of its parent); time partitions, so that expiry
-  removes a whole partition; and a hash chain anchored for each partition.
-  Where records are removed at
-  the end of their retention period, the step that removes them runs outside
-  the software's own role (such as a storage lifecycle rule or a separate
-  retention process), removes only records past that period, and the check
-  reports the removal as expiry and not as tampering. A trail that the
-  software can rewrite, or a change that no check finds, fails.
+  removes a whole partition once its newest record is past the retention
+  period; and a hash chain anchored for each partition. Where records are
+  removed at the end of their retention period, the step that removes them
+  runs outside the software's own role (such as a storage lifecycle rule or a
+  separate retention process), removes only records past that period, and
+  the check reports the removal as expiry and not as tampering. A trail that
+  the software can rewrite, or a change that no check finds, fails.
 - **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-9; OWASP ASVS
   5.0.0, V16.4.2
 
@@ -198,14 +198,17 @@ that is left, and no role steers it.
   environment variable or an option) that sets how long audit records are
   kept, and gives its default as a duration. Read the code: the setting is the
   one that the expiry or archive step reads, and no fixed value overrides it.
-  Where the audit records hold personal data (such as a user identity or a
-  client address), they are listed in the project's personal-data inventory
-  (USS-PRV-001) as a kind of data with a retention period, and the default is
-  no longer than that period (USS-PRV-003). Expiry that removes whole time
-  partitions (such as one for each month, in UTC) is a way to meet the
-  retention period. Where they hold none, nothing more is checked. A
-  retention that operators cannot set, or a default longer than the
-  inventory's period, fails.
+  Expiry can remove whole time partitions (such as one for each month, in
+  UTC). It then drops a partition only after its newest record is past the
+  retention period, so a record can stay up to one partition's width longer,
+  and the documentation of the setting says so. Where the audit records hold
+  personal data (such as a user identity or a client address), they are
+  listed in the project's personal-data inventory (USS-PRV-001) as a kind of
+  data with a retention period, and the default, with that width added where
+  expiry removes whole partitions, is no longer than that period
+  (USS-PRV-003). Where they hold none, nothing more is checked. A retention
+  that operators cannot set, or a default longer than the inventory's period,
+  fails.
 - **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-11
 
 Operators MUST be able to set how long audit records are kept, and the

@@ -201,17 +201,25 @@ the migrations keeps that power away from the running application.
   but lets the server skip authentication, so it passes only with the
   verify-full TLS of USS-PG-004; a driver that passes the setting to libpq,
   such as psycopg 3, needs libpq 16 or later; `require_auth` of pgx, from
-  v5.10.0; `requireAuth` of pgjdbc, from 42.7.11. A driver that has no such
-  setting in its released code (such as node-postgres) fails the rule, and
-  the project records a Standard Deviation. A connection that sends no
-  password passes: it uses a client certificate, GSSAPI, or peer
+  v5.12.0; `requireAuth` of pgjdbc, from 42.7.11. In pgx v5.10.0 and
+  v5.11.0, a server that skips authentication bypasses `require_auth`
+  (GHSA-95fj-3fxw-g62g), so those versions pass only with the verify-full TLS
+  of USS-PG-004. USS-PG-004 does not judge a connection through a
+  Unix-domain socket or over loopback TCP. On such a connection,
+  `!md5,!password` passes only with `sslmode=verify-full`, which libpq
+  ignores on a Unix-domain socket, and `scram-sha-256` passes. A driver that
+  has no such setting in its released code (such as node-postgres) fails the
+  rule, and the project records a Standard Deviation. A connection that sends
+  no password passes: it uses a client certificate, GSSAPI, or peer
   authentication on a Unix-domain socket. A client that answers an `md5` or
   `password` request from the server fails.
 - **References:** PostgreSQL 19 documentation, libpq connection parameters
-  (`require_auth`) and Password Authentication (read 2026-12-07); PostgreSQL
-  16 release notes, libpq `require_auth` (read 2026-12-07); PostgreSQL 18
-  release notes, "Deprecate MD5 password authentication" (read 2026-12-07);
-  pgx 5.10.0 changelog, and pgjdbc 42.7.11 changelog (each read 2026-12-07)
+  (`require_auth` and `sslmode`) and Password Authentication (read
+  2026-12-07); PostgreSQL 16 release notes, libpq `require_auth` (read
+  2026-12-07); PostgreSQL 18 release notes, "Deprecate MD5 password
+  authentication" (read 2026-12-07); pgx changelog, 5.10.0 and 5.12.0, and
+  GitHub security advisory GHSA-95fj-3fxw-g62g; pgjdbc 42.7.11 changelog
+  (each read 2026-12-07)
 
 The PostgreSQL client of the application SHOULD refuse the `md5` and
 `password` authentication methods.
@@ -219,10 +227,11 @@ The PostgreSQL client of the application SHOULD refuse the `md5` and
 **Rationale:** The server chooses the method, so a client that accepts every
 method uses the weakest method that the server asks for. PostgreSQL 18
 deprecates MD5 password authentication, and a future release removes it. With
-`password`, the client sends the password itself, and only SSL encryption
-makes that safe; the PostgreSQL documentation says to avoid the method if
-possible. With SCRAM-SHA-256, the client sends a proof and not the password.
-Under `requires-fips`, the proof of USS-SEC-027, part (a), finds MD5 too.
+`password`, the client sends the password itself, and TLS protects it; the
+PostgreSQL documentation says to avoid the method if possible. With
+SCRAM-SHA-256, the client sends a proof and not the password. Under
+`requires-fips`, the proof of USS-SEC-027, part (a), finds MD5 too, when its
+test server asks for MD5.
 
 ### USS-PG-006: Set a statement timeout
 

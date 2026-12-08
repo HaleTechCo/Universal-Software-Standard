@@ -46,9 +46,7 @@ what the project holds about them.
   that entry uses the field: read the code that uses the field and find the
   step of the purpose (such as sending the mail, or billing) that needs its
   value. A field that is collected and has no entry, or whose stated purpose
-  does not use it, or that the code collects and never reads, fails. The same
-  reasoning applies to what the software gives out: an export meant for
-  sharing can leave out the IDs of persons.
+  does not use it, or that the code collects and never reads, fails.
 - **References:** Regulation (EU) 2016/679 (GDPR), Article 5(1)(c), data
   minimisation: personal data is "adequate, relevant and limited to what is
   necessary in relation to the purposes for which they are processed"
@@ -57,7 +55,9 @@ The software MUST collect no personal data beyond what the purposes in the
 inventory need.
 
 **Rationale:** Data that is not collected cannot leak, be misused or need to
-be deleted. Each extra field is a risk that has no purpose to balance it.
+be deleted. Each extra field is a risk that has no purpose to balance it. The
+same reasoning applies to what the software gives out, though this rule does
+not judge it: an export meant for sharing can leave out the IDs of persons.
 
 ### USS-PRV-003: Delete personal data when its retention ends
 
@@ -69,10 +69,12 @@ be deleted. Each extra field is a risk that has no purpose to balance it.
   to live (TTL) deletes the data when the period ends, with no manual step.
   Read the job's code or the setting. In a test instance, create data older
   than the period and run the job, or wait for the setting to act: the data
-  is gone, from indexes and caches too. Expiry that removes whole time
-  partitions (such as one for each month, in UTC) is a way to delete records
-  when their period ends. A retention period of "indefinitely",
-  or one that only an operator's action ends, fails.
+  is gone, from indexes and caches too. Expiry can remove whole time
+  partitions (such as one for each month, in UTC). It then drops a partition
+  only after its newest record is past the period, so a record can stay up to
+  one partition's width longer, and the period in the inventory includes that
+  width. A retention period of "indefinitely", or one that only an operator's
+  action ends, fails.
 - **References:** NIST Privacy Framework 1.0 (2020-01-16), CT.DM-P5
 
 Stored personal data MUST be deleted automatically when its retention period
