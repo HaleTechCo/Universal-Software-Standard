@@ -239,3 +239,7 @@ version of its profile.
       PBKDF2 where `requires-fips` is true.
 - [ ] Name npm's `allowScripts` setting in USS-TS-015 once npm enforces it.
 - [ ] 1.0.0 when the maintainer declares it, after the record format settles.
+- [ ] Set the `Versions` floor of each tool profile to the oldest release
+      that has every setting of its baseline. Then check the facts of the
+      profile against that release. This needs research for each tool, and no
+      profile has had it yet.
