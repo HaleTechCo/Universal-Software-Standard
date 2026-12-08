@@ -109,7 +109,13 @@ its own retention and its own protection.
   them. Then, in a test copy of the trail, change one record and remove
   another whose retention period (USS-AUD-007) has not ended, and run the
   project's check for it (such as a hash chain, a signature, or a write-once
-  store with its report): the check reports both. Where records are removed at
+  store with its report): the check reports both. A relational store can meet
+  this, for example, with a runtime role that holds only INSERT and SELECT on
+  the audit tables; triggers that refuse UPDATE, DELETE and TRUNCATE on the
+  table and on each partition (a statement aimed at a partition does not fire
+  the statement triggers of its parent); time partitions, so that expiry
+  removes a whole partition; and a hash chain anchored for each partition.
+  Where records are removed at
   the end of their retention period, the step that removes them runs outside
   the software's own role (such as a storage lifecycle rule or a separate
   retention process), removes only records past that period, and the check
@@ -195,9 +201,11 @@ that is left, and no role steers it.
   Where the audit records hold personal data (such as a user identity or a
   client address), they are listed in the project's personal-data inventory
   (USS-PRV-001) as a kind of data with a retention period, and the default is
-  no longer than that period (USS-PRV-003). Where they hold none, nothing more
-  is checked. A retention that operators cannot set, or a default longer than
-  the inventory's period, fails.
+  no longer than that period (USS-PRV-003). Expiry that removes whole time
+  partitions (such as one for each month, in UTC) is a way to meet the
+  retention period. Where they hold none, nothing more is checked. A
+  retention that operators cannot set, or a default longer than the
+  inventory's period, fails.
 - **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-11
 
 Operators MUST be able to set how long audit records are kept, and the
@@ -215,13 +223,20 @@ theirs to set, from a default that is already lawful.
 - **Category:** Safety
 - **Verify:** Read the code that writes audit records: a failed write (a full
   disk, a refused connection, a denied permission) is caught and raises an
-  alert, and is not swallowed or sent only to the application log. In a test
+  alert, and is not swallowed or sent only to the application log. A write
+  failure that makes the audited change fail, so that the change is not made
+  without its record, is handled and not swallowed. It is the additional
+  action of NIST SP 800-53 AU-5(b), and it does not replace the alert of
+  AU-5(a). A failure that can be seen coming, such as a missing time
+  partition, may also fail readiness before any write fails. In a test
   instance, make the audit store unwritable and trigger an audit event: an
   alert reaches a person or the monitoring system that the operator has
   configured (such as a pager, an email, a chat message, or a metric with an
   alert rule). A log line alone does not count. A failure that raises no alert
   fails.
-- **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-5; CWE-778
+- **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-5, where the
+  guidance says that organisations "may decide to take no additional actions
+  after alerting designated roles or personnel" (read 2026-12-07); CWE-778
 
 A failure to write audit records MUST raise an alert to an operator. This alert
 is required for that named condition and is outside the symptom rule for paging
