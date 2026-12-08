@@ -171,7 +171,8 @@ off its work in progress within a time limit, and then exit. A deployment file
 or a command for users can start the software as a long-running service under
 a platform that stops it. So can a file of the project's own production
 deployment. The stop grace period that each such file or command gives MUST be
-longer than that time limit.
+longer than that time limit. A systemd unit MUST set that period itself,
+because its default depends on the host.
 
 **Rationale:** A service is stopped at each deployment and each scaling step. An
 abrupt stop drops the requests in flight, and a stop that waits forever

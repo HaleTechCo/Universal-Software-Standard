@@ -72,10 +72,10 @@ not judge it: an export meant for sharing can leave out the IDs of persons.
   act. The data is gone, from indexes and caches too. Expiry can remove whole
   time partitions (such as one for each month, in UTC). It then drops a
   partition only after its newest record is past the period that the expiry
-  step uses. A record can then stay up to one partition's width longer. That
-  period plus one partition's width is no longer than the period in the
-  inventory. A retention period of "indefinitely", or one that only an
-  operator's action ends, fails.
+  step uses. A record can then stay up to one partition's width longer. The
+  expiry step's period plus one partition's width is no longer than the
+  period in the inventory. A retention period of "indefinitely", or one that
+  only an operator's action ends, fails.
 - **References:** NIST Privacy Framework 1.0 (2020-01-16), CT.DM-P5
 
 Stored personal data MUST be deleted automatically when its retention period
