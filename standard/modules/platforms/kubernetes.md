@@ -270,8 +270,10 @@ network plugin enforces it.
 - **Category:** Reliability
 - **Refines:** USS-OBS-006
 - **Verify:** Render each chart with its default values and take the manifests
-  that the project publishes. Take each workload in them that runs the
-  project's own software. Its `terminationGracePeriodSeconds` (30 seconds when
+  that the project publishes. Take each long-running workload in them that
+  runs the project's own software, such as a Deployment, a StatefulSet or a
+  DaemonSet. A Job or a CronJob runs a task and exits, so it is not judged
+  here. The `terminationGracePeriodSeconds` of each workload (30 seconds when
   it is not set) is longer than the shutdown time limit that the documentation
   gives (USS-OBS-006), plus the time of any `preStop` hook. The grace period
   runs from the moment that the Pod is marked as terminating, and the kubelet
@@ -281,9 +283,9 @@ network plugin enforces it.
 - **References:** Kubernetes 1.37 documentation, Pod Lifecycle and Termination
   of Pods (read 2026-12-07)
 
-Each workload that runs the project's own software MUST have a termination
-grace period longer than the software's shutdown time limit and its `preStop`
-hook together.
+Each long-running workload that runs the project's own software MUST have a
+termination grace period longer than the software's shutdown time limit and
+its `preStop` hook together.
 
 **Rationale:** When the grace period ends, the kubelet kills the process. A
 drain that takes longer than the grace period is cut off, and the requests in

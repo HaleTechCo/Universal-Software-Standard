@@ -43,15 +43,14 @@ module.
   once for the default build, with no build tags, and once for each set of
   build tags (`-tags`) that the project's build, test or release commands pass.
   A file that no run builds, because it needs another `GOOS` or `GOARCH` than
-  the run's, is not judged by this check.
-  A linter that reads one list of tags in each run (golangci-lint v2 reads
-  `run.build-tags`) needs a run for each set. The linter's
-  configuration enables rules in each of four groups: correctness (such as
-  unchecked errors and the `go vet` analyzers), style, imports (grouping and
-  order), and security (such as the gosec checks). The security group may leave
-  out test files (`_test.go`) when the linter configuration gives the reason;
-  the correctness, style and imports groups still cover the tests. A run on
-  the default branch reports no violation.
+  the run's, is not judged by this check. A linter that reads one list of
+  tags in each run (golangci-lint v2 reads `run.build-tags`) needs a run for
+  each set. The linter's configuration enables rules in each of four groups:
+  correctness (such as unchecked errors and the `go vet` analyzers), style,
+  imports (grouping and order), and security (such as the gosec checks). The
+  security group may leave out test files (`_test.go`) when the linter
+  configuration gives the reason; the correctness, style and imports groups
+  still cover the tests. A run on the default branch reports no violation.
 - **References:** golangci-lint Docs, Linters (read 2026-11-24); golangci-lint
   reference configuration, `run.build-tags` (read 2026-12-07)
 
@@ -123,9 +122,9 @@ arguments in review and keeps each diff to the change itself.
   build, with no build tags, and once for each set of build tags that the
   project's build, test or release commands pass (`go vet` takes `-tags`).
   A file that no run builds, because it needs another `GOOS` or `GOARCH` than
-  the run's, is not judged by this check.
-  Each Go module of the repository, a tools module included, needs its own
-  run, because `./...` stops at a directory that holds its own `go.mod`.
+  the run's, is not judged by this check. Each Go module of the repository
+  that holds packages needs its own run, because `./...` stops at a
+  directory that holds its own `go.mod`.
 - **References:** Go Command Documentation, vet (Go 1.27.4), build flags; Go
   Command Documentation, `go help packages` (Go 1.27.4)
 
@@ -257,20 +256,20 @@ and nothing else.
 - **Category:** Safety
 - **Refines:** USS-DEP-002, USS-DEP-003
 - **Verify:** `go.sum` is in version control, for each Go module of the
-  repository, a tools module included. No file of the repository (CI
-  configuration, build scripts, Dockerfiles, a `go env -w` setting that the
-  repository documents) sets `GOSUMDB=off` (which turns the checksum database
-  off for every module), a `GONOSUMDB` or `GOPRIVATE` pattern that matches a
-  public module (`GONOSUMDB` defaults to `GOPRIVATE`), or
-  `GOFLAGS=-mod=mod`. Without access to the build environment's settings,
+  repository that has requirements, a tools module included. No file of the
+  repository (CI configuration, build scripts, Dockerfiles, a `go env -w`
+  setting that the repository documents) sets `GOSUMDB=off` (which turns the
+  checksum database off for every module), a `GONOSUMDB` or `GOPRIVATE`
+  pattern that matches a public module (`GONOSUMDB` defaults to `GOPRIVATE`),
+  or `GOFLAGS=-mod=mod`. Without access to the build environment's settings,
   record `unverified` for them.
 - **References:** Go Modules Reference, environment variables and
   authenticating modules (read 2026-11-24)
 
-`go.sum` MUST be committed for each Go module, and the project's settings MUST
-leave out `GOSUMDB=off` (which turns the checksum database off for every
-module), a `GONOSUMDB` or `GOPRIVATE` pattern that matches a public module, and
-`GOFLAGS=-mod=mod`.
+`go.sum` MUST be committed for each Go module that has requirements, and the
+project's settings MUST leave out `GOSUMDB=off` (which turns the checksum
+database off for every module), a `GONOSUMDB` or `GOPRIVATE` pattern that
+matches a public module, and `GOFLAGS=-mod=mod`.
 
 **Rationale:** The `go` command checks each module it downloads against
 `go.sum` and the checksum database. A setting that turns the database off for

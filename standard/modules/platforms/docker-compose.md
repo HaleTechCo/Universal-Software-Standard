@@ -11,18 +11,19 @@ names Compose attributes directly. It uses no vendor profile and names no tool
 without one. The attributes were checked against the Compose Specification,
 which carries no version number (read 2026-11-24), and against the Docker
 Engine documentation and source of the same date. The hardening rules
-(USS-COMPOSE-002 to USS-COMPOSE-005) judge each service that a command in a
-document for users starts (the README, an install guide or a deployment
-guide). They judge it in each Compose profile that such a command turns on,
-whoever built its image, and also when the document offers it for evaluation or
-a trial. A Compose file that only the contributor guide names, for local
-development, is judged by USS-COMPOSE-001, USS-COMPOSE-006 and
-USS-COMPOSE-007. Each rule is judged on the service definitions that remain
-after Compose merges the files that the command names (`-f` files, `include`,
-`extends` and the default override file). Dockerfiles and `docker run`
-instructions are outside this module: the CIS Docker Benchmark rules of the
-Deployment hardening area cover them (USS-HRD-001 and USS-HRD-002). The core
-rules that this module does not refine apply as written.
+(USS-COMPOSE-002 to USS-COMPOSE-005) and the shutdown rule (USS-COMPOSE-008)
+judge each service that a command in a document for users starts (the README,
+an install guide or a deployment guide). They judge it in each Compose profile
+that such a command turns on, whoever built its image, and also when the
+document offers it for evaluation or a trial. A Compose file that only the
+contributor guide names, for local development, is judged by USS-COMPOSE-001,
+USS-COMPOSE-006 and USS-COMPOSE-007. Each rule is judged on the service
+definitions that remain after Compose merges the files that the command names
+(`-f` files, `include`, `extends` and the default override file). Dockerfiles
+and `docker run` instructions are outside this module: the CIS Docker
+Benchmark rules of the Deployment hardening area cover them (USS-HRD-001 and
+USS-HRD-002). The core rules that this module does not refine apply as
+written.
 
 ## Images
 

@@ -135,15 +135,24 @@ identifier.
   with its normal result, or its work is handed off (such as by returning it to
   a queue), and the process exits within the time limit, with a status of 0 when
   it finished cleanly. A process that is killed at once, or never exits, fails.
-  The stop grace period of the platform that runs the software is longer than
-  the time limit (such as `stop_grace_period` in Docker Compose, which defaults
-  to 10 seconds, or `terminationGracePeriodSeconds` in Kubernetes, which
-  defaults to 30 seconds). A platform that kills the process before the time
-  limit ends fails.
-- **References:** none
+  Then take each deployment file and each documented run command of the
+  project that runs the software (such as a Compose file, a Kubernetes
+  manifest or a `docker run` command). The stop grace period that each one
+  gives the software is longer than the time limit. Where one sets none, use
+  the platform's default: 10 seconds for `stop_grace_period` in Docker
+  Compose, 30 seconds for `terminationGracePeriodSeconds` in Kubernetes, and
+  10 seconds for `docker run` with a Linux container (`--stop-timeout`). A
+  grace period that is not longer than the time limit fails. A project with
+  no deployment file and no documented run command has nothing to judge in
+  this part.
+- **References:** Compose Specification, `stop_grace_period`; Kubernetes
+  documentation, Pod Lifecycle; Docker documentation, `docker container stop`
+  and `docker container run` (`--stop-timeout`) (each read 2026-12-07)
 
 On a termination signal, the service MUST stop taking new work, finish or hand
-off its work in progress within a time limit, and then exit.
+off its work in progress within a time limit, and then exit. The stop grace
+period that each deployment file and each documented run command of the
+project gives the software MUST be longer than that time limit.
 
 **Rationale:** A service is stopped at each deployment and each scaling step. An
 abrupt stop drops the requests in flight, and a stop that waits forever
