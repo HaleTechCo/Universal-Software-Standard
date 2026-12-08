@@ -188,6 +188,42 @@ it, and that right cannot be revoked. An application that owns its tables
 gives every flaw in its queries the power to drop them. A separate role for
 the migrations keeps that power away from the running application.
 
+### USS-PG-009: Refuse weak password methods
+
+- **Level:** SHOULD
+- **Applies when:** always
+- **Category:** Safety
+- **Verify:** Read the connection settings of the application (the connection
+  string or the options of the driver). They make the client refuse the `md5`
+  and `password` authentication methods. The settings, read 2026-12-07:
+  `require_auth` of libpq, from PostgreSQL 16, where `scram-sha-256` makes
+  the server complete exactly that method; `!md5,!password` refuses the two
+  but lets the server skip authentication, so it passes only with the
+  verify-full TLS of USS-PG-004; a driver that passes the setting to libpq,
+  such as psycopg 3, needs libpq 16 or later; `require_auth` of pgx, from
+  v5.10.0; `requireAuth` of pgjdbc, from 42.7.11. A driver that has no such
+  setting in its released code (such as node-postgres) fails the rule, and
+  the project records a Standard Deviation. A connection that sends no
+  password passes: it uses a client certificate, GSSAPI, or peer
+  authentication on a Unix-domain socket. A client that answers an `md5` or
+  `password` request from the server fails.
+- **References:** PostgreSQL 19 documentation, libpq connection parameters
+  (`require_auth`) and Password Authentication (read 2026-12-07); PostgreSQL
+  16 release notes, libpq `require_auth` (read 2026-12-07); PostgreSQL 18
+  release notes, "Deprecate MD5 password authentication" (read 2026-12-07);
+  pgx 5.10.0 changelog, and pgjdbc 42.7.11 changelog (each read 2026-12-07)
+
+The PostgreSQL client of the application SHOULD refuse the `md5` and
+`password` authentication methods.
+
+**Rationale:** The server chooses the method, so a client that accepts every
+method uses the weakest method that the server asks for. PostgreSQL 18
+deprecates MD5 password authentication, and a future release removes it. With
+`password`, the client sends the password itself, and only SSL encryption
+makes that safe; the PostgreSQL documentation says to avoid the method if
+possible. With SCRAM-SHA-256, the client sends a proof and not the password.
+Under `requires-fips`, the proof of USS-SEC-027, part (a), finds MD5 too.
+
 ### USS-PG-006: Set a statement timeout
 
 - **Level:** MUST

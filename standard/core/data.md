@@ -85,6 +85,41 @@ generated documentation.
 **Rationale:** Whoever reads, migrates or backs up the data needs to know what
 is in it. Generated documentation cannot fall behind the schema.
 
+### USS-DAT-008: Keep merged migrations unchanged and in order
+
+- **Level:** SHOULD
+- **Applies when:** uses-relational-database
+- **Category:** Reliability
+- **Verify:** A CI check fails when a change edits, renames or deletes a
+  migration (USS-DAT-001) that is on the default branch. It also fails when a
+  change adds a migration that sorts before the newest migration on the
+  default branch. The check can be the project's own script (such as a
+  comparison of the migration directory with the default branch), or the
+  check of the migration tool that CI runs against a database migrated with
+  the default branch. Examples of such a tool check, read 2026-12-07: the
+  `validate` command of Flyway fails on a changed checksum, and on a version
+  that is resolved but not applied, which is the state of a new migration
+  below the newest applied version while `outOfOrder` is `false` (its
+  default); Liquibase halts when a changeset that already ran has changed;
+  `atlas migrate validate` compares the migration directory with its
+  `atlas.sum` file. Each tool is an example, and any tool that does the same
+  job passes. In a test branch, change a migration that is on the default
+  branch: the check fails. A project with no such check fails.
+- **References:** Flyway documentation, `validate` command and `outOfOrder`
+  setting; Liquibase documentation, changeset checksums; Atlas
+  documentation, `atlas migrate validate` (each as an example, read
+  2026-12-07)
+
+A migration on the default branch SHOULD stay unchanged, and a new migration
+SHOULD sort after every migration that is already there. A fix to a merged
+migration is a new migration.
+
+**Rationale:** A migration on the default branch can already have run on a
+developer's database, in CI or in a release. If it changes, the databases
+that ran the old text have a different schema from new ones, and nothing
+records the difference. A migration that sorts before one that already ran is
+skipped or run out of order, as the tool decides.
+
 ## Protecting and returning data
 
 ### USS-DAT-004: Encrypt sensitive data at rest
