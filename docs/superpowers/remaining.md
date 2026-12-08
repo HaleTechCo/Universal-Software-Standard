@@ -256,3 +256,18 @@ fact at the version of its profile.
       PBKDF2 where `requires-fips` is true.
 - [ ] Name npm's `allowScripts` setting in USS-TS-015 once npm enforces it.
 - [ ] 1.0.0 when the maintainer declares it, after the record format settles.
+- [ ] Set the `Versions` floor of each tool profile to the oldest release
+      that has every setting of its baseline. Then check the facts of the
+      profile against that release. This needs research for each tool, and no
+      profile has had it yet.
+      A range such as pyright's `<1.2.0` covers every later 1.1.x release,
+      so the out-of-range check of conventions section 12 never applies.
+      Pick a narrower range, or change the check.
+- [ ] Reword the body and the rationale of USS-PY-003 so that they hold for
+      each type checker. They say that strict mode makes every function
+      annotated. pyright's strict mode has no return-annotation check.
+- [ ] Settings and flags that leave code unchecked, in both type-checker
+      profiles. pyright and mypy skip hidden directories, such as
+      `.github/scripts/`. pyright's `--skipunannotated` skips the bodies of
+      functions with no annotations. Judge them in the USS-PY-003 rows of
+      both profiles.

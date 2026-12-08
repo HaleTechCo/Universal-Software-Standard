@@ -6,10 +6,10 @@
 
 This module covers Python projects: the linter and type checker, the warnings
 of the test run, the Python version, and how the project declares, locks and
-checks its dependencies. It uses four vendor profiles:
+checks its dependencies. It uses five vendor profiles:
 `standard/vendors/astral-sh/ruff.md`, `standard/vendors/python/mypy.md`,
-`standard/vendors/osprey-oss/deptry.md` and
-`standard/vendors/google/osv-scanner.md`. It names two tools without a
+`standard/vendors/microsoft/pyright.md`, `standard/vendors/osprey-oss/deptry.md`
+and `standard/vendors/google/osv-scanner.md`. It names two tools without a
 profile: uv, which sets the package manager's settings, and pytest.
 USS-PY-003 is the Python safety check that USS-SAF-001 makes binding. The core
 rules that this module does not refine apply as written.
@@ -71,15 +71,17 @@ tested floor.
 - **Refines:** USS-SAF-001
 - **Verify:** CI runs a type checker on all of the project's Python code
   (source, tests and scripts) with its strict mode on (for mypy,
-  `strict = true`), and the job fails on any error. A file left out of the
-  run, or checked in a lower mode, is a failure, except for generated code,
-  vendored code and known-bad fixtures (conventions section 8) that the
-  configuration leaves out or relaxes with a reason, under the conditions of
-  USS-QLT-010 (CI shows that the generated code is current, and a test shows
-  that the type checker still rejects each known-bad fixture). An exclusion
-  that covers only files that the repository does not hold leaves nothing
-  out.
-- **References:** mypy 2.4.1 documentation, The mypy command line, `--strict`
+  `strict = true`; for pyright, `typeCheckingMode = "strict"`), and the job
+  fails on any error. A file left out of the run, or checked in a lower mode,
+  is a failure, except for generated code, vendored code and known-bad fixtures
+  (conventions section 8) that the configuration leaves out or relaxes with a
+  reason, under the conditions of USS-QLT-010 (CI shows that the generated
+  code is current, and a test shows that the type checker still rejects each
+  known-bad fixture). An exclusion that covers only files that the repository
+  does not hold leaves nothing out.
+- **References:** mypy 2.4.1 documentation, The mypy command line, `--strict`;
+  pyright 1.1.415 documentation, Configuration, `typeCheckingMode` (read
+  2026-12-08)
 
 CI MUST type-check all Python code in the type checker's strict mode, so
 every function is annotated. Generated code, vendored code and known-bad
@@ -100,7 +102,8 @@ build error and not a runtime failure.
   (`standard/vendors/python/mypy.md`). A project that uses another tool
   fails this rule (it records a Standard Deviation) and meets the outcome rule
   through that tool, configured to at least the baseline that USS-QLT-006
-  sets.
+  sets. For pyright, that baseline is the baseline of
+  `standard/vendors/microsoft/pyright.md`.
 - **References:** mypy 2.4.1 documentation, The mypy configuration file
 
 The project SHOULD type-check with mypy, configured per its vendor profile
@@ -305,15 +308,19 @@ the tools stay out of what users install.
   non-zero exit status, which deptry returns when it finds any violation). A
   type check or a test run also passes when it runs in an environment that CI
   builds fresh for the job, with only the project's declared packages and
-  their dependencies, and the job fails on an import that does not resolve
-  (for pyright, `reportMissingImports` is `error`, which is its default, and
-  the job runs `pyright --warnings`, which exits with 1 on a warning too). In
-  such an environment, an import of a package that only another package
-  declares resolves: USS-DEP-004 judges that import, not this rule.
+  their dependencies, and the job fails on an import that does not resolve.
+  For pyright, `reportMissingImports` is `error` (its default) and
+  `reportMissingModuleSource` is `warning` or higher. For an undeclared import
+  of a package for which pyright bundles a stub, pyright resolves the import
+  to the stub and reports only that warning. The job runs `pyright --warnings`
+  with no `--level error`, which exits with a non-zero status on a warning
+  too. In such an environment, an import of a package that only another
+  package declares resolves: USS-DEP-004 judges that import, not this rule.
 - **References:** deptry Docs, Rules and Violations (read 2026-11-24);
   deptry 0.25.1 source, `python/deptry/core.py` (exit status); pyright Docs,
   Configuration, `reportMissingImports` (read 2026-12-06); pyright Docs,
-  Command-line, `--warnings` (read 2026-12-06)
+  Command-line, `--warnings` (read 2026-12-06); pyright Docs, Import
+  Resolution (read 2026-12-08)
 
 CI MUST check the imports, and the job MUST fail on what the check finds. The
 check is an import check that finds each import of a third-party package that
