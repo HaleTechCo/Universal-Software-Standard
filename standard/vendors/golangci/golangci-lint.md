@@ -63,16 +63,20 @@ issues:
   uniq-by-line: false
 ```
 
-A configuration that sets `linters: default: all` and turns some linters off
-with `linters.disable`, each with a reason, includes this baseline when none
-of the linters that it turns off is in the baseline. The reference
-configuration says that `all` "enables all linters by default" (golangci-lint
-2.15.0, `.golangci.reference.yml`, `linters.default`, read 2026-12-07).
-USS-QLT-007 and USS-QLT-008 judge the linters that it turns off. Both this
-form and the `all` form of Ruff turn on the new linters of each upgrade. In
-2.15.0, `all` also takes in each linter that is deprecated at the warning
-level (such as `wsl`, `gomodguard` and `exhaustruct`), so the project turns
-those off (`pkg/lint/lintersdb/manager.go`, read 2026-12-07).
+A configuration can set `linters: default: all` in place of the baseline's
+list, and turn some linters off with `linters.disable`, each with a reason.
+The reference configuration says that `all` "enables all linters by default"
+(golangci-lint 2.15.0, `.golangci.reference.yml`, `linters.default`, read
+2026-12-07). Such a configuration meets the first condition of conventions
+section 12 for each linter of the baseline that it does not turn off.
+USS-QLT-007 and USS-QLT-008 judge the linters that it turns off. It includes
+this baseline only when the other settings of the baseline
+(`linters.settings`, `formatters` and `issues`) still have the baseline's
+values or stricter ones. Both this form and the `all` form of Ruff turn on
+the new linters of each upgrade. In 2.15.0, `all` also takes in each linter
+that is deprecated at the warning level (such as `wsl`, `gomodguard` and
+`exhaustruct`), so the project turns those off
+(`pkg/lint/lintersdb/manager.go`, read 2026-12-07).
 
 ## Mappings
 

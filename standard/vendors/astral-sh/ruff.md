@@ -42,15 +42,18 @@ ignore = [
 ]
 ```
 
-A configuration that sets `select = ["ALL"]` and turns some rules off with
-`ignore`, each with a reason, includes this baseline when none of the rules
-that it turns off is in the baseline. Ruff's documentation says that `ALL`
-"enables all rules" and that Ruff disables the rules of `ALL` that conflict
-with each other. USS-QLT-007 and USS-QLT-008 judge the rules that it turns
-off. Ruff's documentation also says: "Enabling `ALL` will implicitly enable new
-rules whenever you upgrade." A project that uses `ALL` meets new rules at each
-upgrade of Ruff. The preview setting of the baseline still applies (Ruff
-0.17.6, "Rule selection" in the documentation of the linter, read 2026-12-07).
+A configuration can set `select = ["ALL"]` in place of the baseline's list,
+and turn some rules off with `ignore`, each with a reason. Ruff's
+documentation says that `ALL` "enables all rules" and that Ruff disables the
+rules of `ALL` that conflict with each other. Such a configuration meets the
+first condition of conventions section 12 for each rule of the baseline that
+it does not turn off. USS-QLT-007 and USS-QLT-008 judge the rules that it
+turns off. It includes this baseline only when the other settings of the
+baseline, `preview = false` among them, still have the baseline's values or
+stricter ones. Ruff's documentation also says: "Enabling `ALL` will
+implicitly enable new rules whenever you upgrade." A project that uses `ALL`
+meets new rules at each upgrade of Ruff (Ruff 0.17.6, "Rule selection" in the
+documentation of the linter, read 2026-12-07).
 
 ## Mappings
 

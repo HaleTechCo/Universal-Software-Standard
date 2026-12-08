@@ -73,9 +73,9 @@ is not a web page, so the rule does not leave native and terminal UIs outside.
   one theme needs one run. A result that the checker could not decide (axe-core
   lists it as "incomplete", also called "needs review") is resolved by a
   person, or it fails the job. A person resolves it in a recorded decision,
-  such as an exclusion that names the node and gives a reason, or a reviewed
-  list of accepted results. A job that ignores such results, or counts them as
-  a pass, fails.
+  such as an exclusion that names the node and the rule of the result, and
+  gives a reason, or a reviewed list of accepted results. A job that ignores
+  such results, or counts them as a pass, fails.
 - **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024); axe-core
   (as an example of a checker, read 2026-11-24); axe-core API documentation,
   "incomplete" results (read 2026-12-07)

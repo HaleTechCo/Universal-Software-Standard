@@ -1,12 +1,13 @@
 # Practices from the trial audit: design
 
 **Status:** Approved by the maintainer on 2026-12-07. A builder check read
-it, and its answers are in the items. This is part 4a of "piece 4", the practices that a trial audit
-of another project found and that USS did not ask for. The maintainer
-accepted each item on 2026-12-06. On 2026-12-07 the maintainer chose the
-scope of USS-QLT-015 (every check, section 4.1), the split into two pull
-requests (section 3) and the narrow reading of the opt-out in USS-SEC-035
-(section 4.1). Part 4b, a pyright profile, follows in its own pull request.
+it, and its answers are in the items. This is part 4a of "piece 4", the
+practices that a trial audit of another project found and that USS did not
+ask for. The maintainer accepted each item on 2026-12-06. On 2026-12-07 the
+maintainer chose the scope of USS-QLT-015 (every check, section 4.1), the
+split into two pull requests (section 3) and the narrow reading of the opt-out
+in USS-SEC-035 (section 4.1). Part 4b, a pyright profile, follows in its own
+pull request.
 
 ## 1. Intent
 
@@ -115,9 +116,9 @@ with only its own keyword, and a rationale.
   - A run in which the check examines no file, such as a hook that reports
     that it found no files to check, fails the job.
   - The fixture can be made by the test at run time, in place of a file in
-    the repository. A secret scanner needs this, because a committed fake
-    secret would trip the scanner, push protection (USS-SEC-034) and the
-    host's dependency alerts.
+    the repository. A secret scanner usually needs this, because a committed
+    fake secret would trip the scanner, push protection (USS-SEC-034) and the
+    host's secret scanning alerts.
   - One fixture for each check is enough. Its expected finding is one rule
     of the check's configuration.
   - A check with no fixture fails the rule.

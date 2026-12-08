@@ -292,7 +292,7 @@ problem is fixed, and then hides the next problem on that line.
   the rule fails. A finding that the repository host dismissed is not judged
   here (USS-SEC-005, USS-SEC-028). The host ties the dismissal to that one
   finding, so a new finding raises a new alert. A project's own check meets
-  the rule when it reports each entry of an allow-list that matches nothing
+  the rule when it fails on each entry of an allow-list that matches nothing
   (such as a licence exception or an ignored advisory).
 - **References:** Ruff, unused-noqa (RUF100) (read 2026-11-24); golangci-lint,
   nolintlint settings (read 2026-11-24); ESLint, command line interface,
@@ -353,16 +353,17 @@ known. An exclusion with no reason lets untested code count as covered.
   here: USS-TST-001 judges a test run that runs no test. A scan that the
   repository host runs outside CI is not judged here. For each check, a
   known-bad fixture (conventions section 8) holds input that the check must
-  reject. A CI job, or a test that CI runs, runs the check on the fixture
-  with the project's own configuration and command. The job fails unless the
-  check exits with an error and reports the expected finding. A run in which
-  the check examines no file, such as a hook that reports that it found no
-  files to check, fails the job. The test can make the fixture at run time,
-  in place of a file in the repository. A secret scanner needs this, because
-  a committed fake secret would trip the scanner, push protection
-  (USS-SEC-034) and the host's dependency alerts. One fixture for each check
-  is enough. Its expected finding is one rule of the check's configuration.
-  A check with no fixture fails the rule.
+  reject. A CI job, or a test that CI runs, runs the check with the project's
+  own configuration and command, with the fixture's path in place of the
+  normal paths. The job fails unless the check exits with an error and
+  reports the expected finding. A run in which the check examines no file,
+  such as a hook that reports that it found no files to check, fails the job.
+  The test can make the fixture at run time, in place of a file in the
+  repository. A secret scanner usually needs this, because a committed fake
+  secret would trip the scanner, push protection (USS-SEC-034) and the host's
+  secret scanning alerts. One fixture for each check is enough. Its expected
+  finding is one rule of the check's configuration. A check with no fixture
+  fails the rule.
 - **References:** none
 
 Each check that CI runs SHOULD be shown, in CI, to reject a known-bad input

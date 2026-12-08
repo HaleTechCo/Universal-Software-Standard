@@ -31,7 +31,8 @@ Accessibility (ACC) area holds accessibility testing.
   options, `--passWithNoTests` (read 2026-12-07)
 
 CI MUST run the whole automated test suite on every change, and a failing test
-MUST fail the build. A run that runs no test MUST fail the job.
+MUST fail the build. The job MUST set no option that lets a run with no test
+pass, and a test filter that matches nothing MUST fail the job.
 
 **Rationale:** A test that nobody runs protects nothing, and a failure that
 does not stop the change is soon ignored.
@@ -176,8 +177,8 @@ the two finds the drift the day it happens, not when a client breaks.
   test, as it has no older format to build. It touches no existing table or
   row: a new table with its own indexes, a new type or a new function. An
   index or a constraint on an existing table is not such a migration, as it
-  can fail on existing data. A table rebuild (USS-DAT-002) is such an
-  example: its test asserts that the rows and values are unchanged.
+  can fail on existing data. A table rebuild (USS-DAT-002) is not such a
+  migration either: its test asserts that the rows and values are unchanged.
 - **References:** none
 
 Each migration (USS-DAT-001) MUST be tested against data in the format that it
