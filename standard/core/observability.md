@@ -21,7 +21,10 @@ service's own endpoints.
   (such as JSON, or key-value pairs with fixed keys), and has a timestamp, a
   level and a message. A line of free text without those three fields fails.
   For the project's own deployment, the sample comes from its production log
-  output, when the auditor has access.
+  output, when the auditor has access. The lines that libraries write are log
+  records too, so they reach the structured log (an example is an HTTP
+  server's error log, or a database or cache client's log, routed through the
+  structured logger).
 - **References:** OpenTelemetry Specification 1.63.0, Logs Data Model
   (Timestamp, SeverityText, Body)
 
@@ -132,10 +135,44 @@ identifier.
   with its normal result, or its work is handed off (such as by returning it to
   a queue), and the process exits within the time limit, with a status of 0 when
   it finished cleanly. A process that is killed at once, or never exits, fails.
-- **References:** none
+  Then take each place that starts the software as a long-running service
+  under a platform that stops it. The platform can be a container engine, an
+  orchestrator or a service manager. A document for users is the README, an
+  install guide or a deployment guide. Such a place is each deployment file
+  and each command that such a document gives or names. Examples are a
+  Compose file, a Kubernetes manifest, a systemd unit and a `docker run`
+  command. It is also each manifest or chart that the project publishes, and
+  each deployment file of the project's own production deployment
+  (operates-service). A file or a command that only the contributor guide
+  names, for local development, is not judged here. Neither is a task that
+  runs and exits, such as a migration or a Kubernetes Job. Neither is a
+  command that starts the process directly, such as `./server`, because it
+  sets no grace period. The stop grace period that each place gives the
+  software is longer than the time limit. Where one sets none, use the
+  platform's default: 10 seconds for `stop_grace_period` in Docker Compose,
+  30 seconds for `terminationGracePeriodSeconds` in Kubernetes, and 10
+  seconds for `docker run` with a Linux container (`--stop-timeout`). For
+  another platform, use the default that its own documentation gives, and
+  name that source in the evidence. A systemd unit has no fixed default:
+  `DefaultTimeoutStopSec` is 90 seconds in systemd's own build, but a
+  distribution or an operator can change it. So a systemd unit sets
+  `TimeoutStopSec` or `TimeoutSec`, and one that sets neither fails. A grace
+  period that is not longer than the time limit fails. A project with no such
+  place has nothing to judge in this part.
+- **References:** Compose Specification, `stop_grace_period`; Kubernetes
+  documentation, Pod Lifecycle; Docker documentation, `docker container stop`
+  and `docker container run` (`--stop-timeout`) (each read 2026-12-07);
+  systemd v262.2, systemd.service (`TimeoutStopSec=` and `TimeoutSec=`),
+  systemd-system.conf (`DefaultTimeoutStopSec=`) and the build option
+  `default-timeout-sec` in `meson_options.txt`
 
 On a termination signal, the service MUST stop taking new work, finish or hand
-off its work in progress within a time limit, and then exit.
+off its work in progress within a time limit, and then exit. A deployment file
+or a command for users can start the software as a long-running service under
+a platform that stops it. So can a file of the project's own production
+deployment. The stop grace period that each such file or command gives MUST be
+longer than that time limit. A systemd unit MUST set that period itself,
+because its default depends on the host.
 
 **Rationale:** A service is stopped at each deployment and each scaling step. An
 abrupt stop drops the requests in flight, and a stop that waits forever

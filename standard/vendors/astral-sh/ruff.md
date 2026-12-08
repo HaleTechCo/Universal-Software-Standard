@@ -42,13 +42,26 @@ ignore = [
 ]
 ```
 
+A configuration can set `select = ["ALL"]` in place of the baseline's list,
+and turn some rules off with `ignore`, each with a reason. Ruff's
+documentation says that `ALL` "enables all rules" and that Ruff disables the
+rules of `ALL` that conflict with each other. Such a configuration meets the
+first condition of conventions section 12 for each rule of the baseline that
+it does not turn off. USS-QLT-007 and USS-QLT-008 judge the rules that it
+turns off. It includes this baseline only when the other settings of the
+baseline, `preview = false` among them, still have the baseline's values or
+stricter ones. Ruff's documentation also says: "Enabling `ALL` will
+implicitly enable new rules whenever you upgrade." A project that uses `ALL`
+meets new rules at each upgrade of Ruff (Ruff 0.17.6, "Rule selection" in the
+documentation of the linter, read 2026-12-07).
+
 ## Mappings
 
 | Rule | Category | Tool rules or settings | Coverage | How to verify |
 |---|---|---|---|---|
 | USS-SEC-002 | Safety | `S201` (Flask debug mode on, in `S`) | partial: the rule finds only Flask's debug mode set on in a call, so other insecure defaults need a review | Run `ruff check .`; read the default values of the security settings. |
 | USS-SEC-004 | Safety | `S105`, `S106`, `S107` (hard-coded passwords, in `S`) | partial: these rules find only password-like strings, so a secret scan of the working tree and the history is still needed | Run `ruff check .`; a clean run shows that none of the three rules fires. |
-| USS-SEC-006 | Safety | `S105`, `S106`, `S107` (hard-coded passwords, in `S`) | partial: the rules find password-like strings in the code, not secret values in a built artifact or an image | Run `ruff check .`; inspect the built artifacts and images for secrets. |
+| USS-SEC-006 | Safety | `S105`, `S106`, `S107` (hard-coded passwords, in `S`) | partial: the rules find password-like strings in the code, not secret values in a built artifact or an image, and they do not find a secret on a command line (in a process that the software starts, a command in the documentation, a script or the CI configuration, or the value of an option of the software) | Run `ruff check .`; inspect the built artifacts and images for secrets; read the processes that the software starts, the commands in the documentation, scripts and CI configuration, and the options of the software, for a secret as an argument. |
 | USS-SEC-010 | Safety | `S602`, `S604`, `S605` (a shell started by a call, in `S`) | partial: the rules find the calls that use a shell, not whether the command string holds untrusted input, so the auditor judges each call that remains | Run `ruff check .`; read each suppression of these rules. |
 | USS-SEC-011 | Safety | `S301` (pickle), `S302` (marshal), `S506` (unsafe YAML load), in `S` | partial: other formats and libraries that can create arbitrary types (such as `shelve` or `jsonpickle`) are not covered | Run `ruff check .`; search the code for other deserializers. |
 | USS-SEC-013 | Safety | `S608` (SQL built from strings, in `S`) | partial: the rule finds only SQL text that is built by string formatting, so a query that another code path builds is not seen | Run `ruff check .`; read the query code for other ways to build SQL. |

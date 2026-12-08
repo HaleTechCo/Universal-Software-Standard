@@ -55,7 +55,9 @@ The software MUST collect no personal data beyond what the purposes in the
 inventory need.
 
 **Rationale:** Data that is not collected cannot leak, be misused or need to
-be deleted. Each extra field is a risk that has no purpose to balance it.
+be deleted. Each extra field is a risk that has no purpose to balance it. The
+same reasoning applies to what the software gives out, though this rule does
+not judge it: an export meant for sharing can leave out the IDs of persons.
 
 ### USS-PRV-003: Delete personal data when its retention ends
 
@@ -66,9 +68,14 @@ be deleted. Each extra field is a risk that has no purpose to balance it.
   retention period is given, and a job, a database expiry setting or a time
   to live (TTL) deletes the data when the period ends, with no manual step.
   Read the job's code or the setting. In a test instance, create data older
-  than the period and run the job, or wait for the setting to act: the data
-  is gone, from indexes and caches too. A retention period of "indefinitely",
-  or one that only an operator's action ends, fails.
+  than the period in the inventory. Run the job, or wait for the setting to
+  act. The data is gone, from indexes and caches too. Expiry can remove whole
+  time partitions (such as one for each month, in UTC). It then drops a
+  partition only after its newest record is past the period that the expiry
+  step uses. A record can then stay up to one partition's width longer. The
+  expiry step's period plus one partition's width is no longer than the
+  period in the inventory. A retention period of "indefinitely", or one that
+  only an operator's action ends, fails.
 - **References:** NIST Privacy Framework 1.0 (2020-01-16), CT.DM-P5
 
 Stored personal data MUST be deleted automatically when its retention period

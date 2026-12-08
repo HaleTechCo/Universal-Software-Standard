@@ -134,17 +134,34 @@ secret earlier, before the host stores it in the repository.
 - **Applies when:** uses-secrets
 - **Category:** Safety
 - **Verify:** Built artifacts and container images contain no secret values.
-  The software reads each secret from the environment, a secret store or a
-  protected file that is not part of the build.
-- **References:** CWE-798; OWASP Secrets Management Cheat Sheet (read
-  2026-11-23)
+  The software reads each secret from the environment, standard input, a
+  secret store or a protected file that is not part of the build. No secret
+  is passed in the command-line arguments of a process. Judge three things:
+  each process that the software starts; each command in the documentation,
+  the scripts and the CI configuration; and each option of the software that
+  sets a secret. Each such option takes the secret from a file, standard
+  input, the environment or a secret store, and never as the option's value.
+- **References:** CWE-798; CWE-214; OWASP Secrets Management Cheat Sheet (read
+  2026-11-23); Linux man-pages 6.19, proc(5), the `hidepid` mount option, and
+  proc_pid_environ(5) (read 2026-12-07); Linux kernel documentation,
+  `Documentation/filesystems/proc.rst`, `hidepid` (read 2026-12-07)
 
-Secrets MUST come from the environment, a secret store or a protected file
-outside the build, and never from built artifacts or container images.
-USS-SEC-004 covers secrets in the repository.
+Secrets MUST come from the environment, standard input, a secret store or a
+protected file outside the build, and never from built artifacts, container
+images or the command-line arguments of a process. This covers each process
+that the software starts, and each command in its documentation, scripts and
+CI configuration. Each option of the software that sets a secret MUST take it
+from a file, standard input, the environment or a secret store, and never as
+the option's value. USS-SEC-004 covers secrets in the repository.
 
 **Rationale:** A secret built into an artifact travels with every copy of the
-artifact and cannot be rotated without a new build.
+artifact and cannot be rotated without a new build. Other users of the machine
+can read a command line. On Linux, every user can read the command line of
+each process unless `/proc` is mounted with `hidepid` set to 1 or higher (the
+kernel also takes the names `noaccess`, `invisible` and `ptraceable`), but a
+read of the environment of a process needs a ptrace access check. CWE-214
+names both, and this rule keeps the environment, as the less exposed of the
+two.
 
 ### USS-SEC-007: Scope each credential
 
@@ -186,6 +203,44 @@ smallest set of permissions or scopes that the software works with.
 **Rationale:** Operators create most of the credentials that software uses,
 and they can grant only the permissions they know to be needed. Without this
 list, the easy choice is a credential with every permission.
+
+### USS-SEC-035: Warn while a security feature is weakened
+
+- **Level:** SHOULD
+- **Applies when:** has-cli or has-ui or is-network-service
+- **Category:** Safety
+- **Verify:** Take each setting that turns off or weakens a security feature.
+  These are the settings that USS-DOC-004 requires the configuration
+  reference to mark. In a test instance, turn the setting on and start the
+  software. At each start, it writes a warning that names the setting: a
+  record at warning level or higher in its log, or a line on its error
+  output. Where the software has an administration interface (an admin page,
+  a status command or an API for administrators), it also shows the setting
+  there while the setting is in effect. A setting that is in effect with no
+  warning fails.
+- **References:** CISA, Shifting the Balance of Cybersecurity Risk: Principles
+  and Approaches for Secure by Design Software (revised 2023-10-25),
+  Principle 1, Secure by Default Practices, item 5 (implement attention
+  grabbing alerts)
+
+While a setting that turns off or weakens a security feature is in effect,
+the software SHOULD warn at each start, and in its administration interface
+where it has one.
+
+Such a setting that is off by default, marked, with its risk, in the
+configuration reference (USS-DOC-004) and announced as this rule says meets
+USS-SEC-002, USS-DOC-004 and this rule. An example is a setting that turns off
+a FIPS mode that is on by default, in a project where `requires-fips` is
+false. Whether a setting can exist at all is for the rule of its feature to
+decide, and this rule excuses no setting that such a rule forbids. For
+example, USS-SEC-023 allows an opt-out of certificate checks only for one run,
+in software that can also trust one specific certificate or certificate
+authority.
+
+**Rationale:** A weakened setting is often set for a test or a migration, and
+then forgotten. The default protects new installs, and the reference states
+the risk. Only a warning while the setting is in effect reminds the operator,
+and the next operator, that it is still on.
 
 ## Input and output
 
@@ -305,14 +360,23 @@ safe in one context can change the meaning of the text around it in another.
   project's own for verifying identity, such as a home-made token format or
   password hashing scheme, is present. A library or identity provider passes
   by implementing an established method. Where the project verifies
-  passwords, check these three requirements of NIST SP 800-63B-4 section
-  3.1.1.2, Password Verifiers, and no other requirement of that section: a
-  minimum length (15 characters for a password that is the only factor, and 8
-  where it is used only with another factor); a comparison of each new
-  password against a blocklist of known, common or compromised passwords; and
-  storage as a salted hash from a suitable password hashing scheme.
-- **References:** CWE-287; NIST SP 800-63B-4, section 3.1.1.2 Password
-  Verifiers; OWASP ASVS 5.0 (V6.2 Password Security)
+  passwords, check four things. The first three are these requirements of
+  NIST SP 800-63B-4 section 3.1.1.2, Password Verifiers: a minimum length (15
+  characters for a password that is the only factor, and 8 where it is used
+  only with another factor); a comparison of each new password against a
+  blocklist of known, common or compromised passwords; and storage as a
+  salted hash from a suitable password hashing scheme. The rest of that
+  section is not judged here. The fourth: where a stored hash carries its own
+  cost (such as an iteration count or a memory size), the verifier refuses a
+  stored hash whose cost is above a limit that the project sets, so that a
+  planted or corrupt hash cannot make sign-in hang (CWE-400). The limit is a
+  cost that needs at most four times the work of the highest cost that the
+  project writes: for bcrypt, at most two cost steps above it; for an iteration
+  count, at most four times it; for Argon2, at most four times the product of
+  its memory and time costs. A limit only at the largest cost that the scheme
+  or its library allows is not enough.
+- **References:** CWE-287; CWE-400; NIST SP 800-63B-4, section 3.1.1.2
+  Password Verifiers; OWASP ASVS 5.0 (V6.2 Password Security)
 
 Authentication MUST use an established method, such as OIDC, SAML 2.0,
 WebAuthn, mutual TLS or password verification, through a maintained library,
@@ -321,10 +385,15 @@ library or identity provider that implements an established method meets this
 rule by implementing it. Password verification MUST meet these three
 requirements of NIST SP 800-63B-4 section 3.1.1.2: a minimum length, a
 blocklist of known passwords, and storage of each password as a salted hash
-from a suitable password hashing scheme.
+from a suitable password hashing scheme. Where a stored hash carries its own
+cost, the verifier MUST also refuse a stored hash whose cost needs more than
+four times the work of the highest cost that the project writes. A limit only
+at the largest cost that the scheme allows is not enough.
 
 **Rationale:** Established methods and their libraries have been reviewed and
-attacked for years; a new method has not.
+attacked for years; a new method has not. A stored hash that carries its own
+cost sets the work of each sign-in. A limit close to the cost that the project
+writes keeps a planted or corrupt hash from making sign-in use up the server.
 
 ### USS-SEC-016: No default credentials
 
@@ -367,12 +436,18 @@ every installation that keeps them is open to attack.
 - **References:** CISA, Shifting the Balance of Cybersecurity Risk (revised
   2023-10-25), Secure by Default Tactics (multifactor authentication); CISA
   Secure by Design Pledge (read 2026-11-23), multi-factor authentication goal;
-  NIST SP 800-63B-4
+  NIST SP 800-63B-4; RFC 6238, section 1.2 (read 2026-12-07)
 
 Every account that signs in interactively MUST be able to use multi-factor
 authentication, directly or through the identity provider.
 
 **Rationale:** A second factor limits the harm of a stolen or guessed password.
+Where `requires-fips` is true, the second factor uses only services that the
+cryptographic module approves (USS-SEC-027). Standard TOTP uses HMAC-SHA-1,
+which some modules do not approve (Go's module is one). So such a project uses
+WebAuthn, an identity provider, or TOTP with a hash and a key length that the
+module approves, where the authenticators that its users have support them.
+RFC 6238 allows HMAC-SHA-256 and HMAC-SHA-512.
 
 ### USS-SEC-018: Check authorization on every access
 
@@ -382,7 +457,11 @@ authentication, directly or through the identity provider.
 - **Verify:** Every route, handler and operation that reaches a protected
   resource performs a permission check, in server-side or other
   caller-independent code. The default for anything without an explicit rule is
-  denial. A test or review of an unprivileged caller shows access refused.
+  denial. A test or review of an unprivileged caller shows access refused. An
+  example of such a test walks the API description (such as the OpenAPI
+  document) and fails on each operation open to an unauthenticated caller that
+  a named allow-list does not hold. Such a test adds to the default of
+  denial, and does not replace it.
 - **References:** CWE-862; CWE-863; OWASP Authorization Cheat Sheet (read
   2026-11-23); NIST SP 800-53 Rev. 5 (Release 5.2.0) AC-3 (Access
   Enforcement)
@@ -568,14 +647,48 @@ chosen for.
 - **Category:** Safety
 - **Verify:** Each cryptographic module the software uses is listed in the NIST
   CMVP validated modules list under FIPS 140-3, is run in its approved mode
-  (shown by configuration or build settings), and its certificate is current.
-- **References:** FIPS 140-3; NIST CMVP (read 2026-11-23)
+  (shown by configuration or build settings, and proved as in part (a)), and
+  its certificate is current. Also check these three parts.
+  (a) Proof of approved mode. Where the module offers a mode that refuses
+  non-approved algorithms, CI runs the tests in that mode, with a test that
+  fails when the mode is off. Examples are Go's `GODEBUG=fips140=only`, which
+  the Go documentation calls a best effort mode for testing and not for
+  production, with possible false positives and false negatives; and OpenSSL
+  3 or later with only the FIPS and base providers loaded,
+  `default_properties = fips=yes`, and each run-time check of the FIPS
+  configuration (fips_config(5)) left on.
+  OpenSSL has no single switch that makes every non-approved algorithm fail.
+  A test that the mode refuses for a service that the module's security
+  policy approves (a false positive of the mode) can run outside the mode,
+  when the test names the service and the entry of the policy. A service that
+  the module itself records as non-approved is not approved cryptography,
+  even where the NIST lists of USS-SEC-026 allow its algorithm. Where the
+  module offers no such mode, search the code and the dependencies for
+  cryptography outside the module. A setting alone is not proof.
+  (b) The certified version. The build selects a module version that has a
+  current certificate. For Go, `GOFIPS140` is `certified` (the latest version
+  that obtained a certificate, which changes only in major Go releases) or a
+  version that the Go documentation lists with a current certificate. Go
+  removes an older version once a newer one obtains a certificate.
+  (c) The operator's part. The documentation names each cryptographic
+  function that the deployment supplies, such as the TLS proxy and the
+  database authentication.
+- **References:** FIPS 140-3; NIST CMVP (read 2026-11-23); Go documentation,
+  FIPS 140-3 Compliance: the `GOFIPS140` environment variable and the
+  `fips140` GODEBUG option (go.dev/doc/security/fips140, read 2026-12-07); Go
+  source at go1.27.4, `crypto/internal/fips140/hmac/hmac.go`, which records
+  HMAC over a hash other than SHA-2 or SHA-3 as non-approved (read
+  2026-12-07); OpenSSL documentation, fips_module(7) and fips_config(5)
+  (docs.openssl.org/master, read 2026-12-07)
 
 All cryptography MUST run in modules validated under FIPS 140-3, in their
-approved mode.
+approved mode. The documentation MUST name each cryptographic function that
+the deployment supplies.
 
 **Rationale:** Where a regulation or contract requires FIPS, only validated
-modules in approved mode meet it.
+modules in approved mode meet it. A setting shows only what was asked for. A
+test run in a mode that refuses non-approved algorithms shows what the code
+does.
 
 ## Security testing
 
