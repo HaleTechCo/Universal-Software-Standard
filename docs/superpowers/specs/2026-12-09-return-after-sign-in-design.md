@@ -51,7 +51,10 @@ has no rule for it now.
 - **Category:** Accessibility & Usability.
 - **Requirement:** After sign-in, the software shows the page that the user
   asked for, with its query string. It returns the user only to its own
-  pages. For any other target, it shows its default page.
+  pages, or to a destination on an allowlist that the project keeps. For any
+  other target, it shows its default page.
+  Changed on 2026-12-10 after the final review: an allowlist that the project
+  keeps is allowed, as ASVS 3.7.2 allows.
 - **Verify cases:**
   - Signed out, open a page deep in the software, with a query string. Sign
     in. The software shows that page with its query string.
@@ -62,7 +65,8 @@ has no rule for it now.
   - For each way that the software takes a return target from a request (a
     query parameter, a form field, a cookie or a header), give a target on
     another site: `https://example.invalid/`, `//example.invalid/` and
-    `/\example.invalid/`. The software shows its own default page.
+    `/\example.invalid/`, and that the allowlist does not hold. The
+    browser stays on the software's own pages.
 - **Rationale points:** the defect that Zac saw; the mechanism is free; the
   same-site limit stops an attacker from sending users to a site of the
   attacker through the sign-in page.

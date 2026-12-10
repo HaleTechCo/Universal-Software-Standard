@@ -14,6 +14,8 @@ Observability area (USS-OBS-002). Confirmation of an action that a model starts
 is in the AI features area (USS-AI-004); the confirmation in this area is for
 actions that a user starts. USS-UX-001 and USS-UX-002 cite WCAG success criteria
 that USS-ACC-001 also requires, and that overlap is accepted.
+USS-UX-012 limits the return target as ASVS 3.7.2 does, which USS-SEC-020 also
+requires, and that overlap is accepted.
 
 ## All interfaces
 
@@ -301,34 +303,43 @@ it, they vanish into a file.
 - **Applies when:** has-web-ui and handles-authentication
 - **Category:** Accessibility & Usability
 - **Verify:** Run each case in a test instance, in a browser. Use a page deep
-  in the software, with a query string. (1) Signed out, open that page. The
-  software asks for sign-in. Sign in. The software shows that page, with its
-  query string. (2) Sign in, then let the session expire while a page is open.
-  Go to another page, and sign in again. The software shows that page. (3) Do
-  cases 1 and 2 through each external identity provider, and with each second
-  factor that the software offers. (4) Find each way that the software takes a
-  return target from a request. Examples are a query parameter, a form field,
-  a cookie and a header. For each way, give a target on another site, in each
-  form that a browser can read as another site. These forms are such as
+  in the software, with a query string and a fragment. The page needs sign-in,
+  and the test account may open it. (1) Signed out, open the deep page. The
+  software asks for sign-in. Sign in. The software shows the same address, with
+  its query string and fragment. (2) Sign in, then let the session expire while
+  another page is open. Then open the deep page. Sign in again. The software
+  shows the deep page, with its query string and fragment. If the software
+  sends the user to sign in from the open page at once, it shows that page
+  after sign-in. (3) Do cases 1 and 2 with each way to sign in that the
+  software offers. Examples are a password, an emailed link, a passkey and each
+  external identity provider. Do them also with each second factor. (4) Find
+  each way that the software takes a return target from a request. Examples are
+  a query parameter, a form field, a cookie and a header. For each way, give a
+  target on another site that the allowlist does not hold. Give it in each form
+  that a browser can read as another site. Examples of these forms are
   `https://example.invalid/`, `//example.invalid/`, `/\example.invalid/`,
-  `https:example.invalid` and the same forms with percent-encoded characters.
-  Sign in. The software shows its own default page, and does not send the
-  browser to the other site. Opening the sign-in page with no target, and
-  landing on the default page, passes. The mechanism that holds the target
-  does not matter. Examples are a query parameter, the server session, a
-  cookie, the `state` of an OpenID Connect sign-in and the `RelayState` of a
-  SAML sign-in. Each one passes if the result is right. A case that shows the
-  home page in place of the requested page, or sends the browser to another
-  site, fails.
+  `https:example.invalid`, `https://<the software's host>@example.invalid/`,
+  `javascript:alert(1)` and the same forms with percent-encoded characters.
+  Sign in. The browser stays on the software's own pages. It shows the default
+  page, or a page that says the target is refused. Opening the sign-in page
+  with no target, and landing on the default page, passes. The mechanism that
+  holds the target does not matter. Examples are a query parameter, the server
+  session, a cookie, the `state` of an OpenID Connect sign-in and the
+  `RelayState` of a SAML sign-in. Each one passes if the result is right. Any
+  other result fails, and so does a browser that ends on a site that is not on
+  the allowlist after sign-in. A web UI that never asks people to sign in
+  passes.
 - **References:** CWE-601; OWASP Unvalidated Redirects and Forwards Cheat
-  Sheet (read 2026-12-10); OWASP ASVS 5.0 (v5.0.0), 3.7.2 (Level 2)
+  Sheet (read 2026-12-10); OWASP ASVS 5.0.0, V3.7.2 (Level 2)
 
-After sign-in, the software MUST show the page that the user asked for, with
-its query string, and MUST return the user only to its own pages.
+After sign-in, the software MUST show the page that the user asked for, with its
+query string and fragment. It MUST return the user only to its own pages, or to
+a destination on an allowlist that the project keeps.
 
-**Rationale:** A user who opens a deep page and lands on the home page after
-sign-in must find the page again, and some give up. Any mechanism can hold the
-target, so the rule judges the result. A target that the software does not
-check turns the sign-in page into an open redirect (CWE-601). An attacker
-then sends users to a site of the attacker through a link that shows the
-trusted name of the software. The limit to its own pages stops that.
+**Rationale:** A user who opens a deep page and lands on the default page after
+sign-in must find the page again. Any mechanism can hold the target, so the
+rule judges the result. A target that the software does not check turns the
+sign-in page into an open redirect (CWE-601). An attacker then sends users to a
+site of the attacker through a link that shows the trusted name of the
+software. The limit to its own pages, and to an allowlist that the project
+keeps, stops that.
