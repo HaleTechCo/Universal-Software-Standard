@@ -41,7 +41,7 @@ Which YAML crate should the validator use? The crate is called from one place,
 | Strict structs and `serde_json::Value` | Yes, proven by the tests `strict_struct_rejects_unknown_fields` and `parses_into_json_value` in `tools/uss/src/yaml.rs` | Not tested (rejected on the first two criteria) |
 | `wasm32-unknown-unknown` | Yes: `cargo build -p uss --lib --no-default-features --target wasm32-unknown-unknown --locked` succeeds | Not tested |
 
-Repository: https://github.com/bourumir-wyngs/serde-saphyr (licence
+Repository: https://github.com/bourumir-wyngs/serde-saphyr (license
 MIT OR Apache-2.0).
 
 ## Decision Outcome

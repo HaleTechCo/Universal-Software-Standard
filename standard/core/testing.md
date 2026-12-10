@@ -58,7 +58,7 @@ does not stop the change is soon ignored.
 
 Each module of the software, and each script file that CI runs to build, check,
 test or release it, that contains logic MUST have automated tests of its
-behaviour, its error cases included.
+behavior, its error cases included.
 
 **Rationale:** A unit test finds a fault where it is cheapest to fix, and it
 lets a later change to the module show at once what it breaks.
@@ -116,7 +116,7 @@ only against mocks.
 
 **Rationale:** A mock does what its author thought the service does. A real
 instance shows what the service does, including the differences in query
-behaviour, transactions and errors that cause faults in production.
+behavior, transactions and errors that cause faults in production.
 
 ### USS-TST-005: Test user workflows end to end
 

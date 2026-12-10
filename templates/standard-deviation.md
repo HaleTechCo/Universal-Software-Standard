@@ -39,7 +39,7 @@ Write the measures that reduce those risks, or write "None".
 
 ## Approval
 
-Follow your organisation's approval policy.
+Follow your organization's approval policy.
 
 - **Approver:** Write the name and role of the person who approved the deviation.
 - **Date:** Write the approval date as YYYY-MM-DD.

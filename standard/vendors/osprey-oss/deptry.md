@@ -11,7 +11,7 @@ project's files import with the dependencies that the project declares. It
 reports missing, unused, transitive and misplaced dependencies, and standard
 library modules that are declared as dependencies. Its source repository,
 `https://github.com/osprey-oss/deptry`, is in the `osprey-oss` GitHub
-organisation (the address of the older `fpgmaas/deptry` repository leads
+organization (the address of the older `fpgmaas/deptry` repository leads
 there). The Python module recommends it in USS-PY-014. Put the baseline below
 in `pyproject.toml`. The rules that the mappings name use the codes of the
 deptry 0.25.1 documentation (read 2026-11-24). In the 0.25.1 source

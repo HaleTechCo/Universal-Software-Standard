@@ -163,4 +163,4 @@ More documents:
 - [SECURITY.md](SECURITY.md): how to report a vulnerability.
 - [CHANGELOG.md](CHANGELOG.md): the changes in each release.
 
-USS is licensed under the [MIT licence](LICENSE).
+USS is licensed under the [MIT license](LICENSE).

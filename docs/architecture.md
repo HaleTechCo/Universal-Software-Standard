@@ -54,7 +54,7 @@ another `Source`. The library never reads a path by itself.
 - `release` holds the check for `release-check` that needs no I/O: which
   changed paths break an audit's claim to describe the release commit.
 - `yaml` is the single place that calls the YAML crate (ADR 0002).
-- `text` normalises input text: it removes a byte order mark and turns CRLF
+- `text` normalizes input text: it removes a byte order mark and turns CRLF
   into LF.
 - `source` gives access to the embedded or checked-out standard.
 

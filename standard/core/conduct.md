@@ -20,7 +20,7 @@ quality (QLT) area, and the tests are in the Testing area.
   or fixtures) for stubs and placeholders: functions that only return a
   constant or an empty value in place of a result, "not implemented"
   exceptions and branches, `TODO` or `FIXME` markers that stand for missing
-  behaviour, and mock or sample data returned as a real result. Each one that
+  behavior, and mock or sample data returned as a real result. Each one that
   a user can reach fails, unless the user documentation names the feature as
   unsupported.
 - **References:** none

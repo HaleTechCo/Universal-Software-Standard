@@ -67,9 +67,9 @@ is not a web page, so the rule does not leave native and terminal UIs outside.
   the job fail and so fails the build (the job sets no mode that reports without
   failing). In a test branch, add an image with no text alternative to a page:
   the job fails. A page that the checker does not run on, or a job that does not
-  fail on a violation, fails. The checker runs on each page in each colour
+  fail on a violation, fails. The checker runs on each page in each color
   theme that the UI offers (such as light and dark), set the way a user sets it
-  (a setting of the UI, or the browser's colour-scheme preference). A UI with
+  (a setting of the UI, or the browser's color-scheme preference). A UI with
   one theme needs one run. A result that the checker could not decide (axe-core
   lists it as "incomplete", also called "needs review") is resolved by a
   person, or it fails the job. A person resolves it in a recorded decision,
@@ -81,13 +81,13 @@ is not a web page, so the rule does not leave native and terminal UIs outside.
   "incomplete" results (read 2026-12-07)
 
 CI MUST run an automated accessibility checker (such as axe-core) on the UI's
-pages in each colour theme that the UI offers, a violation MUST fail the
+pages in each color theme that the UI offers, a violation MUST fail the
 build, and a result that the checker could not decide MUST be resolved by a
 person or fail the job.
 
 **Rationale:** An automated checker finds only a part of the problems that
 WCAG describes, but it finds that part at once, on every change, at the cost
-of a few seconds. A colour theme changes the contrast of every element, so a
+of a few seconds. A color theme changes the contrast of every element, so a
 page that passes in one theme can fail in another. A result that the checker
 could not decide is neither a pass nor a fail, and the job needs a person to
 settle it. The manual tests of the next rule cover the rest. Two more checks

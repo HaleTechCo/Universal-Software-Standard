@@ -13,7 +13,7 @@ project's own releases (USS-REL-001), the Supply chain (SUP) area holds the
 signing and build provenance of the project's own artifacts (USS-SUP-014,
 USS-SUP-015 and USS-SUP-016), the Dependencies (DEP) area holds the scanning
 of the project's own dependencies (USS-DEP-007), and the Licensing (LIC) area
-holds the project's own licence (USS-LIC-001). The rules here apply those
+holds the project's own license (USS-LIC-001). The rules here apply those
 ideas to plugins.
 
 ## Plugin interface
@@ -75,14 +75,14 @@ software (USS-REL-001), because the two change at different rates.
 - **Verify:** Find the manifest format in the plugin documentation and the
   code that reads it. The format has fields for the plugin's identity, its
   version, the versions of the host that it works with, the permissions that
-  it requests and its licence. Open the example plugin, or a plugin from the
+  it requests and its license. Open the example plugin, or a plugin from the
   test suite: its manifest fills each field. A format that lacks a field, or
   a plugin whose manifest leaves one empty, fails.
 - **References:** Visual Studio Code, Extension Manifest (read 2026-11-24), as
   an example of such a manifest
 
 Each plugin MUST carry a manifest that states its identity, its version, the
-host versions it works with, the permissions it requests and its licence.
+host versions it works with, the permissions it requests and its license.
 
 **Rationale:** The host and its users decide what to load from the manifest,
 before any plugin code runs. Without the permissions and the compatible host
@@ -338,24 +338,24 @@ revokes keys and delegations, not single target files, so a marketplace that
 uses it still needs its own signal for a version; revoking a publisher's key
 is guidance, not this rule's test.
 
-### USS-EXT-015: Show each plugin's licence
+### USS-EXT-015: Show each plugin's license
 
 - **Level:** MUST
 - **Applies when:** has-plugin-marketplace
 - **Category:** Features
 - **Verify:** Open the marketplace's listing for a sample of five plugins (or
   all, when there are fewer), in its user interface or API. Each listing shows
-  the plugin's licence as an SPDX licence expression (such as `MIT` or
-  `Apache-2.0 OR MIT`). A listing with no licence, one that is free text, or
+  the plugin's license as an SPDX license expression (such as `MIT` or
+  `Apache-2.0 OR MIT`). A listing with no license, one that is free text, or
   one whose identifiers are not on the SPDX License List (or are not
   `LicenseRef-` identifiers that the expression defines) fails.
 - **References:** SPDX License List 3.29.0
 
-Each listing MUST show the plugin's licence as an SPDX licence expression.
+Each listing MUST show the plugin's license as an SPDX license expression.
 
 **Rationale:** Users and their lawyers decide whether they can use a plugin
-from its licence, and a machine-readable expression lets tools check it. The
-project's own licence is declared under USS-LIC-001.
+from its license, and a machine-readable expression lets tools check it. The
+project's own license is declared under USS-LIC-001.
 
 ### USS-EXT-016: Offer search
 
@@ -391,6 +391,6 @@ cannot browse cannot compare plugins before choosing one.
 The marketplace SHOULD be self-hostable or mirrorable, for use without
 internet access.
 
-**Rationale:** Organisations with no outbound access still need plugins. The
+**Rationale:** Organizations with no outbound access still need plugins. The
 offline install of the software itself is in USS-DST-013; this rule is for the
 plugins.

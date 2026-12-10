@@ -164,7 +164,7 @@ warning keeps the exceptions few and reviewable.
 The repository MUST pin the exact Python version for development and CI, such
 as in `.python-version`.
 
-**Rationale:** Python versions differ in behaviour and in security fixes, so
+**Rationale:** Python versions differ in behavior and in security fixes, so
 a build that takes whichever version is installed is not repeatable.
 
 ### USS-PY-007: No end-of-life Python versions

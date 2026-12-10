@@ -4,7 +4,7 @@ use serde::Serialize;
 
 use super::{Catalog, Coverage, Fact, FactSource, Maintainer, Profile, Rule, RuleState};
 
-/// The whole catalog, ready to serialise. Every field is always present; a
+/// The whole catalog, ready to serialize. Every field is always present; a
 /// value that does not exist for an item is `null`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -254,7 +254,7 @@ impl From<&Profile> for ExportProfile {
 }
 
 impl Catalog {
-    /// Returns the catalog as plain data for serialisation.
+    /// Returns the catalog as plain data for serialization.
     #[must_use]
     pub fn export(&self) -> Export {
         Export {

@@ -39,7 +39,7 @@ pub fn check_record(
     out
 }
 
-/// Normalises a path from a record: forward slashes only, with `.` and
+/// Normalizes a path from a record: forward slashes only, with `.` and
 /// empty segments dropped.
 pub(crate) fn normalise(path: &str) -> String {
     path.replace('\\', "/")

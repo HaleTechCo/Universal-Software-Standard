@@ -97,7 +97,7 @@ The build SHOULD run Error Prone, configured per its vendor profile
 with the compile error that the author is already reading, and its checks use
 the compiler's types, which a check on the bytecode cannot always see.
 
-### USS-JAVA-004: Analyse with SpotBugs and Find Security Bugs
+### USS-JAVA-004: Analyze with SpotBugs and Find Security Bugs
 
 - **Level:** SHOULD
 - **Applies when:** always
@@ -115,7 +115,7 @@ the compiler's types, which a check on the bytecode cannot always see.
 - **References:** SpotBugs Maven Plugin 4.10.5.0, `spotbugs` and `check` goals
   (read 2026-11-24); Find Security Bugs 1.14.0, Bug Patterns (read 2026-11-24)
 
-The project SHOULD analyse its code with SpotBugs and the Find Security Bugs
+The project SHOULD analyze its code with SpotBugs and the Find Security Bugs
 plugin in CI, configured per their vendor profile
 (`standard/vendors/spotbugs/spotbugs.md`).
 
@@ -198,7 +198,7 @@ The repository MUST pin the exact JDK distribution and release for development
 and CI.
 
 **Rationale:** JDK builds from different vendors, and updates of one vendor,
-differ in security fixes and in behaviour. A build that takes the JDK that is
+differ in security fixes and in behavior. A build that takes the JDK that is
 installed gives different results on different machines and changes with no
 change to the code.
 

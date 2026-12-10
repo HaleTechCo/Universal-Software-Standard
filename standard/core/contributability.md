@@ -183,7 +183,7 @@ commands lets it work as a new contributor would after reading the guide.
 The repository MUST have a code of conduct, such as the Contributor Covenant,
 that says how to report a problem.
 
-**Rationale:** Contributors from outside the team need to know what behaviour
+**Rationale:** Contributors from outside the team need to know what behavior
 to expect and whom to tell when it fails.
 
 ### USS-CTB-009: Use DCO sign-off, not a CLA
@@ -193,14 +193,14 @@ to expect and whom to tell when it fails.
 - **Category:** Contributability
 - **Verify:** The contributing guide asks for a `Signed-off-by` line under the
   Developer Certificate of Origin. A CI job or a repository app checks that each
-  commit of a pull request has one. The project asks for no contributor licence
+  commit of a pull request has one. The project asks for no contributor license
   agreement (CLA). The commits since the last audit, or the last 12 months when
   there is none, that came from outside the team have the line.
 - **References:** Developer Certificate of Origin 1.1; OpenSSF OSPS Baseline
   v2026.08.28 (OSPS-LE-01.01)
 
 Contributors SHOULD certify their right to contribute by Developer
-Certificate of Origin sign-off, which CI checks, and no contributor licence
+Certificate of Origin sign-off, which CI checks, and no contributor license
 agreement SHOULD be required.
 
 **Rationale:** A sign-off is a line in the commit, so it costs a contributor
@@ -343,7 +343,7 @@ their account, nobody can fix, release or hand over the project.
 - **Verify:** A file in the repository (such as `GOVERNANCE.md` or a section of
   the contributing guide) says who takes the project over if its maintainers
   leave, or how the project is archived and its users told. It names a
-  person, a role or an organisation, not only "the community".
+  person, a role or an organization, not only "the community".
 - **References:** OpenSSF Best Practices Badge criteria (read 2026-11-24),
   access_continuity
 

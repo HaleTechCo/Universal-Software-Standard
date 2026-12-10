@@ -22,14 +22,14 @@ and not about security.
   call. Check the default of the library: where it is no timeout, or an
   infinite one, and the code does not set one, the call fails. A call that
   reads a stream for longer than a timeout allows needs no timeout for the
-  whole call when it can be cancelled and a read or idle deadline ends a read
+  whole call when it can be canceled and a read or idle deadline ends a read
   that stalls. Its connection still needs a finite timeout.
 - **References:** Amazon Builders' Library, Timeouts, retries, and backoff with
   jitter (2019-12-05); CWE-400
 
 Every outgoing network call in code that is not test code MUST have a finite
 timeout for the connection. It MUST also have a finite timeout for the whole
-call, or, for a stream, MUST be cancellable and have a read or idle deadline.
+call, or, for a stream, MUST be cancelable and have a read or idle deadline.
 
 **Rationale:** A call without a timeout waits as long as the other side stays
 silent, and each waiting call holds a thread, a connection and memory. A slow

@@ -152,7 +152,7 @@ facts:
   # Is any part of it sold?
   # Answer this. false is not a default.
   is-commercial: false
-  # Is it released under an OSI-approved licence?
+  # Is it released under an OSI-approved license?
   # Answer this. false is not a default.
   is-foss: false
   # Is it placed on the EU market?

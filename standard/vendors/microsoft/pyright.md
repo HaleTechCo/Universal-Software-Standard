@@ -7,7 +7,7 @@
 - **Versions:** >=1.1.415, <1.2.0
 
 pyright is a static type checker for Python. Its source repository is in the
-`microsoft` GitHub organisation. The Python module names this profile for the
+`microsoft` GitHub organization. The Python module names this profile for the
 other-tool route of USS-PY-004. Put the baseline below in `pyproject.toml`.
 Put the same keys in `pyrightconfig.json` if you prefer that file. When both
 files exist, pyright reads only `pyrightconfig.json` and ignores

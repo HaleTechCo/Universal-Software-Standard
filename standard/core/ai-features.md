@@ -154,10 +154,10 @@ ask for itself.
 - **References:** none
 
 The software MUST name exact model versions, not aliases that the provider can
-move, so that behaviour changes only with a deliberate update.
+move, so that behavior changes only with a deliberate update.
 
 **Rationale:** The same prompt can give different answers on a new model
-version. A moving alias changes the software's behaviour on the provider's
+version. A moving alias changes the software's behavior on the provider's
 schedule, with no change in the project's history to explain it, and it breaks
 the evaluation that the next rule asks for.
 
@@ -183,7 +183,7 @@ An evaluation suite with pass thresholds MUST run in CI before each change of
 model, prompt or model settings merges, and a regression MUST fail the check.
 
 **Rationale:** A model's output cannot be checked by reading the code, so the
-change of a prompt is a change of behaviour that only a run can show. A suite
+change of a prompt is a change of behavior that only a run can show. A suite
 that runs for each such change catches a regression while it is one commit
 large.
 

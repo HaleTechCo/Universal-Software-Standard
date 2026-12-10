@@ -2,7 +2,7 @@
 
 This page gives the purpose of each direct dependency (USS-DEP-011). A new
 dependency adds its entry here in the same change. `cargo deny` checks
-licences, advisories and sources (`deny.toml`), and `Cargo.lock` pins the
+licenses, advisories and sources (`deny.toml`), and `Cargo.lock` pins the
 exact versions.
 
 ## `tools/uss`

@@ -215,7 +215,7 @@ The repository MUST pin the exact Node.js release and the package manager's
 version, such as in the `packageManager` field, and CI MUST install those
 versions.
 
-**Rationale:** Node.js and the package manager differ in behaviour and in
+**Rationale:** Node.js and the package manager differ in behavior and in
 security fixes from release to release, so a build that takes whichever
 version is installed is not repeatable, and a pin that CI ignores pins
 nothing. Corepack, which reads the

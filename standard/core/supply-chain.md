@@ -373,8 +373,8 @@ compromised build cannot forge provenance.
 - **Category:** Safety
 - **Verify:** Where the host can enforce two-factor authentication for an
   account with write access to the repository, a setting enforces it. Such a
-  setting belongs to the organisation or group that owns the repository (for
-  example the GitHub organisation setting "Require two-factor authentication
+  setting belongs to the organization or group that owns the repository (for
+  example the GitHub organization setting "Require two-factor authentication
   for everyone in your organization", or the GitLab group setting "All users
   in this group must set up two-factor authentication"), to the server, or to
   a required single sign-on provider. Without access to the settings, the
@@ -432,9 +432,9 @@ that account, so the block covers maintainers too.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** No default of the repository, or of the organisation or group
+- **Verify:** No default of the repository, or of the organization or group
   that owns it, gives a person more than read access to the repository (for
-  example, a GitHub organisation base permission of "Read" or "No permission"
+  example, a GitHub organization base permission of "Read" or "No permission"
   passes, and "Write" fails). A role chosen at each invitation (for example in
   GitLab) is not a default. On some hosts, each collaborator on a repository
   that a personal account owns gets write access, and only the owner can
@@ -447,7 +447,7 @@ that account, so the block covers maintainers too.
   2026-11-28); GitLab Docs, Members of a project (read 2026-11-28), Add users
   to a project
 
-A person who is added to the repository, or to the organisation or group that
+A person who is added to the repository, or to the organization or group that
 owns it, MUST get at most read access to the repository, unless someone
 chooses a higher level for that person.
 
@@ -462,7 +462,7 @@ group without a decision about each person.
 - **Category:** Safety
 - **Verify:** The CI host's settings (for example the GitHub Actions policy
   "Require actions to be pinned to a full-length commit SHA", set for the
-  repository or for the organisation that owns it, read through the host's
+  repository or for the organization that owns it, read through the host's
   settings or API) make the host refuse to run a CI component that is not
   pinned to a full commit SHA. A setting that covers only some kinds of
   component passes, such as GitHub's, which leaves out reusable workflows.

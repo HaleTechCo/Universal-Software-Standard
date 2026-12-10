@@ -127,7 +127,7 @@ its own retention and its own protection.
 The audit trail MUST be append-only for the software, and a change to a record,
 or its removal, MUST be detectable. The one removal that is allowed is that of
 records whose retention period (USS-AUD-007) has ended, by a step outside the
-software's own role, and it is recognisable as expiry and not as tampering.
+software's own role, and it is recognizable as expiry and not as tampering.
 
 **Rationale:** A person who breaks in, or who abuses their rights, first wants
 to remove what shows it. A trail that shows its own damage keeps its value
@@ -241,7 +241,7 @@ theirs to set, from a default that is already lawful.
   alert rule). A log line alone does not count. A failure that raises no alert
   fails.
 - **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-5, where the
-  guidance says that organisations "may decide to take no additional actions
+  guidance says that organizations "may decide to take no additional actions
   after alerting designated roles or personnel" (read 2026-12-07); CWE-778
 
 A failure to write audit records MUST raise an alert to an operator. This alert

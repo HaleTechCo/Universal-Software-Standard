@@ -257,7 +257,7 @@ mod tests {
     #[test]
     fn record_schema_errors() {
         let cases = [
-            ("colour: red\n", "", "colour"),
+            ("color: red\n", "", "color"),
             (
                 "  requires-fips: false\n",
                 "  has-ui: \"yes\"\n",

@@ -42,7 +42,7 @@ one encoding that every system reads.
 - **Level:** SHOULD
 - **Applies when:** has-ui or has-cli
 - **Category:** Accessibility & Usability
-- **Verify:** Find the resource files or message catalogues that hold the
+- **Verify:** Find the resource files or message catalogs that hold the
   text for users (such as gettext files, ICU message files, `.resx` files, or
   string tables). Search the code for text that a user sees: labels, buttons,
   messages, errors, help text, and the strings that the command line prints.

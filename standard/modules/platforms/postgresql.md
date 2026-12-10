@@ -245,7 +245,7 @@ test server asks for MD5.
   PostgreSQL server. The sessions of that connection have `statement_timeout`
   set to a finite value above zero: in the connection options
   (`options=-c statement_timeout=...`), by a `SET statement_timeout` that runs
-  when each connection opens (such as a pool's initialisation statement), or as
+  when each connection opens (such as a pool's initialization statement), or as
   a default of the application's role or its database that the repository
   sets (`ALTER ROLE ... SET statement_timeout`, `ALTER DATABASE ... SET
   statement_timeout`). A value of 0 disables the timeout and fails. Where the
@@ -308,6 +308,6 @@ CI SHOULD run the integration tests against each PostgreSQL major version that
 the project's documentation names as supported.
 
 **Rationale:** Major versions of PostgreSQL change the planner, the defaults
-and the catalogue, so a query that works on one can behave differently on
+and the catalog, so a query that works on one can behave differently on
 another. The version that a user runs is the one that the project did not
 test, unless it tests all that it names.

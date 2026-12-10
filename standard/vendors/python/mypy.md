@@ -7,7 +7,7 @@
 - **Versions:** >=2.4.1, <3.0.0
 
 mypy is a static type checker for Python. Its source repository is in the
-`python` GitHub organisation. The Python module recommends it in
+`python` GitHub organization. The Python module recommends it in
 USS-PY-004. Put the baseline below in `pyproject.toml`. The settings and
 error codes that the baseline and the mappings name are from the mypy 2.4.1
 documentation. `strict = true` turns on a list of checks that mypy can change

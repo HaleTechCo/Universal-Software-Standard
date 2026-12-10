@@ -1575,7 +1575,7 @@ mod tests {
         assert!(!out_file.exists());
     }
 
-    /// Pins existing behaviour: one problem line names every planning record.
+    /// Pins existing behavior: one problem line names every planning record.
     #[test]
     fn release_check_joins_the_paths_of_several_planning_records() {
         let Some(repo) = new_repo() else { return };

@@ -81,7 +81,7 @@ wrong reason is visible.
 - **Applies when:** has-memory-unsafe-code
 - **Category:** Safety
 - **Verify:** The CI configuration runs the tests with a memory-error sanitizer
-  and an undefined-behaviour sanitizer that the toolchain offers (such as
+  and an undefined-behavior sanitizer that the toolchain offers (such as
   AddressSanitizer and UndefinedBehaviorSanitizer for C and C++, or Miri for
   Rust), on each pull request or on a schedule of at most a week, and a finding
   fails the job. For a schedule, the latest scheduled run is less than a week
@@ -90,7 +90,7 @@ wrong reason is visible.
 - **References:** Clang AddressSanitizer documentation (read 2026-11-24);
   Miri README (read 2026-11-24); CWE-119; CWE-787; CWE-416
 
-CI MUST run the tests with the memory-error and undefined-behaviour
+CI MUST run the tests with the memory-error and undefined-behavior
 sanitizers that the toolchain offers (such as AddressSanitizer and
 UndefinedBehaviorSanitizer, or Miri for Rust).
 

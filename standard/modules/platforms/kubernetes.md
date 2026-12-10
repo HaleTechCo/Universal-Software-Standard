@@ -14,7 +14,7 @@ uses one vendor profile, `standard/vendors/stackrox/kube-linter.md`, and names
 one tool without a profile, kubeconform, because it has no rule set. The rules
 were checked against Kubernetes 1.37, Helm 4.3.2 (Helm 4 is the current major
 version; its documentation pages are at 4.3.1, and some of them say that they
-are not yet updated for Helm 4, so the behaviour that the rules rely on was
+are not yet updated for Helm 4, so the behavior that the rules rely on was
 also run on Helm 4.3.2), kube-linter 0.8.3 and kubeconform 0.8.0, the current
 releases on 2026-11-24. The core rules that this module does not refine apply
 as written.

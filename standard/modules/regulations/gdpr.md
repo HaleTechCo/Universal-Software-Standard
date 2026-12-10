@@ -33,9 +33,9 @@ qualified person confirms each row, and what is left, for the project.
 | Access and portability | Arts. 15, 20 | USS-GDPR-001 | partial: the further information that Art. 15(1) and (2) lists, and the direct transmission to another controller (Art. 20(2)) |
 | Rectification | Art. 16 | USS-GDPR-002 | partial: the time in which the controller acts, and telling each recipient (Art. 19) |
 | Erasure | Art. 17 | USS-GDPR-003, USS-DAT-005 | partial: informing other controllers of the erasure (Art. 17(2)), and telling each recipient (Art. 19) |
-| Data protection by design and by default | Art. 25(1) and (2) | USS-PRV-002, USS-PRV-005, USS-SEC-002 | partial: the other measures of Art. 25(1), such as pseudonymisation, and the limits on storage period and accessibility of Art. 25(2) |
+| Data protection by design and by default | Art. 25(1) and (2) | USS-PRV-002, USS-PRV-005, USS-SEC-002 | partial: the other measures of Art. 25(1), such as pseudonymization, and the limits on storage period and accessibility of Art. 25(2) |
 | Records of processing | Art. 30(1)–(4) | USS-GDPR-007, USS-PRV-001 | partial: the content of the record that the project assembles, and making it available to the supervisory authority on request |
-| Security of processing | Art. 32(1) | USS-SEC-022, USS-DAT-004 | partial: pseudonymisation, resilience, restoring availability and regular testing of the measures |
+| Security of processing | Art. 32(1) | USS-SEC-022, USS-DAT-004 | partial: pseudonymization, resilience, restoring availability and regular testing of the measures |
 | Breach notification | Arts. 33–34 | USS-GDPR-006 | partial: the content of the notification, the documentation of each breach, and the processor's notice to the controller |
 | Impact assessment | Art. 35 | none | none: a qualified person judges whether an assessment is needed and carries it out |
 | Transfers to third countries | Chapter V (Arts. 44–49) | none | none: a qualified person chooses the transfer mechanism |
@@ -108,7 +108,7 @@ the software can change what it stores.
   except data that Article 17(3) lets the controller keep (for example, data
   that a legal obligation requires). A store that still holds other data about
   the person fails. Whether an erasure request is granted under Article 17(1)
-  is the controller's judgement and is not checked.
+  is the controller's judgment and is not checked.
 - **References:** Regulation (EU) 2016/679, Official Journal L 119, 4.5.2016,
   Article 17(1) and (3) (read 2026-11-24)
 

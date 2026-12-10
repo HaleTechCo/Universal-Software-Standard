@@ -48,7 +48,7 @@ what the project holds about them.
   value. A field that is collected and has no entry, or whose stated purpose
   does not use it, or that the code collects and never reads, fails.
 - **References:** Regulation (EU) 2016/679 (GDPR), Article 5(1)(c), data
-  minimisation: personal data is "adequate, relevant and limited to what is
+  minimization: personal data is "adequate, relevant and limited to what is
   necessary in relation to the purposes for which they are processed"
 
 The software MUST collect no personal data beyond what the purposes in the

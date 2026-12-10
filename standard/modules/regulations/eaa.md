@@ -27,7 +27,7 @@ to the extent that they do not need a fundamental alteration of the product or
 service or impose a disproportionate burden, which the operator assesses and
 documents (Article 14). The Directive also leaves out pre-recorded time-based
 media and office file formats published before 28 June 2025, third-party
-content, and archives (Article 2(4)). Compliance with a harmonised standard
+content, and archives (Article 2(4)). Compliance with a harmonized standard
 whose reference the Official Journal publishes gives a presumption of
 conformity (Article 15(1)). When this module was written, no reference to EN
 301 549 was found for this Directive (searched on 2026-11-24): EN 301 549
@@ -53,7 +53,7 @@ service, and for each member state where it is offered.
 |---|---|---|---|
 | Meet the accessibility requirements | Art. 4(1)–(3); Annex I Sections I–IV | USS-ACC-001, USS-EAA-001 | partial: the hardware, self-service terminal and packaging requirements, the requirements for specific services (Section IV), and the functional performance criteria (Section VII) |
 | Explain how the service meets them | Art. 13(2); Annex V points 1–3 | USS-EAA-002, USS-ACC-005 | partial: the oral format of the information, keeping it for as long as the service is in operation, and the information on how the delivery process and its monitoring ensure compliance |
-| Accessible information and instructions | Annex I Section I point 1, Section II point (b) and Section III point (b) | USS-EAA-003 | partial: labelling on a product, packaging, the description of the user interface and of the interfaces with assistive devices, and information about a service's link to its products |
+| Accessible information and instructions | Annex I Section I point 1, Section II point (b) and Section III point (b) | USS-EAA-003 | partial: labeling on a product, packaging, the description of the user interface and of the interfaces with assistive devices, and information about a service's link to its products |
 | Support services | Annex I Section I point 3 and Section III point (d) | none | none: a qualified person sets up support services that give accessibility information |
 | Conformity, assessment and market surveillance | Arts. 7, 13(3)–(5), 14, 16–23 | none | none: a qualified person handles the conformity assessment, the EU declaration, the CE marking, the Article 14 assessment and the dealings with the authorities |
 
@@ -82,7 +82,7 @@ later version, that apply to it, except to the extent that Article 14 of the
 Directive lifts them (a fundamental alteration, or a disproportionate burden).
 
 **Rationale:** Article 15 of the Directive presumes a product or service to be
-in conformity when it meets a harmonised standard whose reference the Official
+in conformity when it meets a harmonized standard whose reference the Official
 Journal publishes. No such reference to EN 301 549 was found for this
 Directive on 2026-11-24, so the presumption does not yet exist, and the
 Annex I requirements remain the legal test. EN 301 549 was drafted for them

@@ -410,7 +410,7 @@ module points to it.
 - Use MUST or MUST NOT when the absence is a defect in every project the rule
   applies to, and any team of any size can meet the rule. Examples: safety
   flags, input validation, secrets handling, pinned dependencies, tests in CI,
-  a licence file.
+  a license file.
 - Use SHOULD or SHOULD NOT when the practice is valuable but legitimate
   reasons to skip it exist. Examples: an SBOM for an internal tool, signed
   artifacts, ARM64 builds, offline install.
@@ -640,7 +640,7 @@ A Standard Deviation records an approved decision not to follow a rule.
 - `review-by` MUST NOT be earlier than `date`.
 
 A deviation from a SHOULD or SHOULD NOT rule keeps the project compliant. A
-MUST or MUST NOT rule can be deviated from too: organisations do what they
+MUST or MUST NOT rule can be deviated from too: organizations do what they
 have to, and the Standard Deviation records it honestly. But the project is
 then **not compliant**, and its statement reports the deviation as
 `N documented MUST deviations`. The word "compliant" keeps its meaning.
@@ -650,7 +650,7 @@ To record a deviation:
 1. Copy `templates/standard-deviation.md` into the project, for example to
    `docs/standard-deviations/USS-SEC-012.md`.
 2. Fill in every section of the copy.
-3. Get approval as your organisation's policy says.
+3. Get approval as your organization's policy says.
 4. Add the deviation to `deviations` in `.uss/record.yaml`.
 5. Run `uss check .uss/record.yaml`.
 6. In the next audit, record the rule's result as `deviation`, with the
@@ -790,7 +790,7 @@ To record an audit:
 A repository can hold several independently released units. Each one MUST
 have its own record. The repository's root `.uss/record.yaml` covers the
 repository-wide rules (such as CI, supply chain, `SECURITY.md` and the
-licence). It lists the directory of each component in `components`, such as
+license). It lists the directory of each component in `components`, such as
 `components: [libs/core, cli, web]`.
 
 - Each component directory MUST hold its own `.uss/record.yaml`, with its own
@@ -834,9 +834,9 @@ content. No module names a host profile. AGENTS.md names it.
 
 A profile is in `standard/vendors/<vendor>/<product>.md`: exactly one
 directory below `standard/vendors/`. `<vendor>` is the lowercase name of the
-organisation that owns the tool's source repository. For a host, it is the
-lowercase name of the organisation that runs the host, such as `github` or
-`gitlab`. A profile is labelled `community` (written by USS contributors until
+organization that owns the tool's source repository. For a host, it is the
+lowercase name of the organization that runs the host, such as `github` or
+`gitlab`. A profile is labeled `community` (written by USS contributors until
 the vendor takes it over) or `vendor`. The vendor's maintainers own a
 vendor-maintained profile through CODEOWNERS. Profiles ship with USS releases,
 and adding one is a MINOR release (section 10).

@@ -111,7 +111,7 @@ facts:
   has-multiple-users: false
   # Is any part of it sold?
   is-commercial: false
-  # Is it released under an OSI-approved licence?
+  # Is it released under an OSI-approved license?
   is-foss: true
   # Is it placed on the EU market?
   sold-in-eu: false

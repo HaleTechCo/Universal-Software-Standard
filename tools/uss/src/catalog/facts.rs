@@ -217,8 +217,8 @@ mod tests {
                 "implication cycle",
             ),
             (
-                "### a\n\n- **Question:** Q?\n- **Definition:** D.\n- **Colour:** red\n",
-                "unknown field \"Colour\"",
+                "### a\n\n- **Question:** Q?\n- **Definition:** D.\n- **Color:** red\n",
+                "unknown field \"Color\"",
             ),
         ];
         for (i, (body, want)) in cases.iter().enumerate() {
@@ -230,9 +230,9 @@ mod tests {
     #[test]
     fn parse_facts_reports_line_of_field() {
         let (_, text) =
-            run("# T\n\n### a\n\n- **Question:** Q?\n- **Definition:** D.\n- **Colour:** red\n");
+            run("# T\n\n### a\n\n- **Question:** Q?\n- **Definition:** D.\n- **Color:** red\n");
         assert!(
-            text.contains("applicability.md:7: unknown field \"Colour\""),
+            text.contains("applicability.md:7: unknown field \"Color\""),
             "{text}"
         );
     }

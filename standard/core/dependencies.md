@@ -318,13 +318,13 @@ attack.
 - **Verify:** For each directory or file of third-party code in the
   repository, a machine-readable record that the scanner of USS-DEP-007 reads
   (such as a manifest entry, or a component in an SPDX or CycloneDX file in the
-  repository) names its source, its upstream version and its licence. Where
+  repository) names its source, its upstream version and its license. Where
   the project has an update tool (USS-DEP-014), that tool reads the record
   too. A record that only people read, such as a note in a README, is a
   failure.
 - **References:** SPDX 3.0.1; CycloneDX 1.7
 
-The source, upstream version and licence of each piece of vendored code MUST
+The source, upstream version and license of each piece of vendored code MUST
 be recorded in a form that vulnerability scanners and update tools read.
 
 **Rationale:** Vendored code has no package manager to track its version. A
@@ -373,7 +373,7 @@ recorded in the change that adds it. The check covers whether the dependency
 is maintained, whether it is deprecated or archived, whether it has more than
 one maintainer, and whether the standard library is enough instead. A
 dependency that fails a point can still be added when the record gives the
-reason. Licence compatibility is a Licensing (LIC) rule (USS-LIC-003).
+reason. License compatibility is a Licensing (LIC) rule (USS-LIC-003).
 
 **Rationale:** A dependency that nobody maintains, or that one person
 maintains, is a risk that the project takes on with every release it ships.

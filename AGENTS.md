@@ -125,7 +125,7 @@ in `USS-SEC-013`.
    `uss show templates/standard-deviation.md`.
 7. Do not write the approver in the Standard Deviation or `approved-by` in
    the record. The developer gets the approval under the policy of their
-   organisation.
+   organization.
 8. After the approval, the developer adds the Standard Deviation to
    `deviations` in the record. Until then, the rule has no Standard Deviation.
 9. If the developer wants a Standard Deviation from a MUST or MUST NOT rule,
@@ -429,7 +429,7 @@ has its own record (conventions section 11, "Components").
    the record of each unit.
 
 The root record covers the rules for the whole repository, such as CI, the
-supply chain, `SECURITY.md` and the licence. The repository is compliant when
+supply chain, `SECURITY.md` and the license. The repository is compliant when
 the root record and the record of each unit are compliant. `uss release-check`
 examines the latest audit of every record.
 
@@ -580,7 +580,7 @@ templates and the `uss` tool.
 A change is done when all of these are true:
 
 - `cargo xtask check` passes.
-- Each change in behaviour has tests.
+- Each change in behavior has tests.
 - When a command or an option changes, each document that names it changes in
   the same commit.
 - You read the source of each reference that you added or changed.

@@ -19,7 +19,7 @@ language's code imports or that a manifest for that language declares
 The `tool` directive of `go.mod` tracks the tools that a project runs. The
 requirements of a tool "behave like any other requirements in your module
 graph" (Go documentation, Managing dependencies, read 2026-12-07). A tool in
-the main `go.mod` therefore joins the product's vulnerability scan, licence
+the main `go.mod` therefore joins the product's vulnerability scan, license
 check and SBOM. A separate `tools/go.mod` with its own `tool` directives keeps
 the tools out of them. A modfile with another name, such as `tools.mod`, gives
 the same split. Dependabot reads only files named `go.mod` (dependabot-core,
@@ -339,7 +339,7 @@ one CI step.
   or unset, unless the request carries a context with a deadline (such as one
   from `context.WithTimeout`, set with `http.NewRequestWithContext`). A call
   that reads a stream for longer than a `Timeout` allows passes when it uses a
-  cancellable context (such as one from `context.WithCancel`) and has a read
+  cancelable context (such as one from `context.WithCancel`) and has a read
   or idle deadline that ends a read that stalls, such as a deadline on the
   connection (set, for example, through a custom dialer) or a timer that
   cancels the context when no data arrives for a set time.
@@ -356,7 +356,7 @@ one CI step.
 Outbound HTTP calls in code that is not test code MUST NOT use
 `http.DefaultClient`, the package-level helpers such as `http.Get`, or an
 `http.Client` with no `Timeout`, unless each request carries a context with a
-deadline, or reads a stream under a cancellable context and a read or idle
+deadline, or reads a stream under a cancelable context and a read or idle
 deadline over a connection with a finite connect timeout.
 
 **Rationale:** `DefaultClient` and the helpers that use it have no timeout,

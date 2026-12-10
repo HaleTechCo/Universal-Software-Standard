@@ -286,7 +286,7 @@ edited to look better.
   published wheel, counts. Other added files, such as a signature of a
   published file, do not count. A setting of the channel can make it refuse.
   For example, GitHub has the repository setting "Enable release
-  immutability" and an organisation policy that turns it on. Some hosts apply
+  immutability" and an organization policy that turns it on. Some hosts apply
   such a setting only to the releases published after it was turned on. For
   example, GitHub marks each release that the setting covers "Immutable", and
   earlier releases stay open to change. The policy of a registry can also make

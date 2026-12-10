@@ -136,7 +136,7 @@ is about honesty toward users.
   location that the platform's conventions name. On Linux, that is the directory
   of the matching XDG variable or its default: `XDG_CONFIG_HOME` (`~/.config`),
   `XDG_DATA_HOME` (`~/.local/share`), `XDG_CACHE_HOME` (`~/.cache`) and
-  `XDG_STATE_HOME` (`~/.local/state`), and the software honours the variable
+  `XDG_STATE_HOME` (`~/.local/state`), and the software honors the variable
   when it is set. On Windows, it is a Known Folder (such as the roaming or local
   application data folder) that the software gets from the system and does not
   build by hand. On macOS, it is the matching folder under `~/Library` (such as
@@ -249,25 +249,25 @@ format, such as JSON.
 improves, and scripts that parse it break. A machine format is a promise that
 scripts can rely on.
 
-### USS-UX-010: Honour NO_COLOR
+### USS-UX-010: Honor NO_COLOR
 
 - **Level:** MUST
 - **Applies when:** has-cli
 - **Category:** Accessibility & Usability
 - **Verify:** Run each command that prints, in a pseudo-terminal (so that the
-  software would use colour by default), first with `NO_COLOR` unset and then
+  software would use color by default), first with `NO_COLOR` unset and then
   with `NO_COLOR=1`. With it set, the output has no ANSI escape sequences that
-  set colour (for example, the sequences that set the foreground or
-  background colour). Colour in the output when `NO_COLOR` is set to a value
-  that is not empty fails. When it is unset or empty, colour is permitted.
+  set color (for example, the sequences that set the foreground or
+  background color). Color in the output when `NO_COLOR` is set to a value
+  that is not empty fails. When it is unset or empty, color is permitted.
 - **References:** NO_COLOR (no-color.org, read 2026-11-24)
 
-The interface MUST print no ANSI colour when the `NO_COLOR` environment
+The interface MUST print no ANSI color when the `NO_COLOR` environment
 variable is set to a value that is not empty.
 
-**Rationale:** Colour does not help every user: some cannot tell the colours
+**Rationale:** Color does not help every user: some cannot tell the colors
 apart, and some terminals and logs show the escape codes as clutter. One
-variable lets a person turn colour off for all their tools together.
+variable lets a person turn color off for all their tools together.
 
 ### USS-UX-011: Keep output and messages apart
 

@@ -24,7 +24,7 @@ security policy.
 - **Verify:** The repository root has a README file. It says what the software
   does, how to install or build it (or links to the page that does), and how
   to start using it, such as a first command or a first call. A README that
-  names only the project and a licence fails.
+  names only the project and a license fails.
 - **References:** none
 
 The repository root MUST have a README that says what the software does, how

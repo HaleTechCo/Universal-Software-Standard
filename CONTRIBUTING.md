@@ -113,8 +113,8 @@ points:
 3. Does it have more than one maintainer?
 4. Is the standard library enough instead?
 
-Give a reason for each point that the dependency fails. Check the licence too
-(USS-LIC-003). `cargo xtask check` runs cargo-deny for the licence check.
+Give a reason for each point that the dependency fails. Check the license too
+(USS-LIC-003). `cargo xtask check` runs cargo-deny for the license check.
 
 Dependabot opens pull requests for updates. It waits some days after a
 release before it does. The `cooldown` settings in `.github/dependabot.yml`
@@ -135,7 +135,7 @@ give the number of days.
 The maintainer names each outside contributor in the `CHANGELOG.md` entry of
 the release that holds the change.
 
-## Licence
+## License
 
-USS is under the MIT licence (see [LICENSE](LICENSE)). Your contribution is
-under the same licence. USS asks for no other agreement.
+USS is under the MIT license (see [LICENSE](LICENSE)). Your contribution is
+under the same license. USS asks for no other agreement.

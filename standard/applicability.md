@@ -228,12 +228,12 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 ### is-commercial
 
 - **Question:** Is any part of it sold?
-- **Definition:** Yes when any edition, tier, feature or licence of it is sold. It is true once the repository holds the terms of sale, even before the first sale. If no part of it is sold yet and the repository holds no terms of sale, the fact is planned.
+- **Definition:** Yes when any edition, tier, feature or license of it is sold. It is true once the repository holds the terms of sale, even before the first sale. If no part of it is sold yet and the repository holds no terms of sale, the fact is planned.
 
 ### is-foss
 
-- **Question:** Is it released under an OSI-approved licence?
-- **Definition:** Yes when it is released under a licence that the Open Source Initiative (OSI) has approved. It is true once the repository holds a licence file for an OSI-approved licence, even before the first release. If it is not released under such a licence yet and the repository holds no such file, the fact is planned.
+- **Question:** Is it released under an OSI-approved license?
+- **Definition:** Yes when it is released under a license that the Open Source Initiative (OSI) has approved. It is true once the repository holds a license file for an OSI-approved license, even before the first release. If it is not released under such a license yet and the repository holds no such file, the fact is planned.
 
 ### sold-in-eu
 

@@ -36,10 +36,10 @@ qualified person confirms each row, and what is left, for the product.
 | No known exploitable vulnerabilities | Annex I Part I(2)(a) | USS-DEP-007, USS-DEP-008 | partial: the scan covers known vulnerabilities in dependencies, not in the product's own code |
 | Secure by default, with a reset | Annex I Part I(2)(b) | USS-SEC-002 | partial: reset to the original state |
 | Automatic security updates | Annex I Part I(2)(c) | USS-CRA-008 | partial: where automatic updates do not fit |
-| Access control | Annex I Part I(2)(d) | USS-SEC-015, USS-SEC-018 | partial: reporting on possible unauthorised access |
+| Access control | Annex I Part I(2)(d) | USS-SEC-015, USS-SEC-018 | partial: reporting on possible unauthorized access |
 | Confidentiality | Annex I Part I(2)(e) | USS-SEC-022, USS-DAT-004 | partial: data that is neither sensitive nor sent over a network |
 | Integrity | Annex I Part I(2)(f) | USS-SEC-009, USS-SUP-014 | partial: integrity of stored data and configuration, and reports on corruption |
-| Data minimisation | Annex I Part I(2)(g) | USS-PRV-002 | partial: data that is not personal |
+| Data minimization | Annex I Part I(2)(g) | USS-PRV-002 | partial: data that is not personal |
 | Availability and resilience | Annex I Part I(2)(h)–(i) | USS-RES-004 | partial: availability after an incident and the effect on other devices or networks |
 | Limited attack surface | Annex I Part I(2)(j) | USS-SEC-003 | partial: external interfaces |
 | Exploit mitigation | Annex I Part I(2)(k) | USS-SAF-001, USS-SAF-002 | partial: mitigation outside native code |
@@ -204,7 +204,7 @@ release, which is its own reading for a qualified person to confirm.
   audit or in the last 12 months when there is none, the update was
   disseminated without delay, was free of charge to its users, and came with an
   advisory message that gives users the relevant information, including any
-  action they can take. An update behind a payment, a licence upgrade or a
+  action they can take. An update behind a payment, a license upgrade or a
   subscription tier fails, unless it belongs to a tailor-made product and the
   manufacturer and a business user agreed otherwise.
 - **References:** Regulation (EU) 2024/2847, Official Journal L, 20.11.2024,

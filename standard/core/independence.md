@@ -28,7 +28,7 @@ what lets a deployment swap one service for another.
   vendor runs, except that it can load the assets that a feature loads from a
   CDN or another public host: it starts and does its main job as the guide
   describes. Search the code and the configuration for such connections (a
-  licence server, a phone-home call, a required sign-in to a hosted service):
+  license server, a phone-home call, a required sign-in to a hosted service):
   each is optional and off by default, or the guide names it as an optional
   integration. Only a connection that the software needs to start or to do its
   main job is judged here. An asset that a feature loads from a CDN or another
@@ -74,7 +74,7 @@ into a lesser product, and pushes users toward the hosted one.
   feature that needs it by its nature, such as fetching a remote web page or
   sending email to an outside address, is not on the list). A required
   connection to a service that the project or a vendor runs, which the software
-  needs to start or to do its main job (such as a licence server or a
+  needs to start or to do its main job (such as a license server or a
   phone-home call), is judged by USS-IND-001, not here, so the test lets the
   software reach that service. An asset that a feature loads from a CDN or
   another public host is judged here only. Run the software in a test
@@ -110,7 +110,7 @@ there, often in a way that is hard to find.
   run its documented features (from the install guide, the dependency
   manifests, the container and deployment files, and the configuration). For
   each, find a FOSS option (a service or tool released under an OSI-approved
-  licence) that the documentation names or that the code supports through a
+  license) that the documentation names or that the code supports through a
   setting or an interface, and that gives the same feature. A proprietary
   product, service or subscription that is not optional (the software does not
   work, or a documented feature does not work, without it) and has no FOSS
