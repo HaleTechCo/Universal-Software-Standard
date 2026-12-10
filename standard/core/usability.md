@@ -292,3 +292,43 @@ no result can write its structured log stream to standard output.
 **Rationale:** A pipe or a redirect carries only standard output. If messages
 are mixed into it, the next program reads them as data, and if errors go to
 it, they vanish into a file.
+
+## Web interfaces
+
+### USS-UX-012: Return to the requested page after sign-in
+
+- **Level:** MUST
+- **Applies when:** has-web-ui and handles-authentication
+- **Category:** Accessibility & Usability
+- **Verify:** Run each case in a test instance, in a browser. Use a page deep
+  in the software, with a query string. (1) Signed out, open that page. The
+  software asks for sign-in. Sign in. The software shows that page, with its
+  query string. (2) Sign in, then let the session expire while a page is open.
+  Go to another page, and sign in again. The software shows that page. (3) Do
+  cases 1 and 2 through each external identity provider, and with each second
+  factor that the software offers. (4) Find each way that the software takes a
+  return target from a request. Examples are a query parameter, a form field,
+  a cookie and a header. For each way, give a target on another site, in each
+  form that a browser can read as another site. These forms are such as
+  `https://example.invalid/`, `//example.invalid/`, `/\example.invalid/`,
+  `https:example.invalid` and the same forms with percent-encoded characters.
+  Sign in. The software shows its own default page, and does not send the
+  browser to the other site. Opening the sign-in page with no target, and
+  landing on the default page, passes. The mechanism that holds the target
+  does not matter. Examples are a query parameter, the server session, a
+  cookie, the `state` of an OpenID Connect sign-in and the `RelayState` of a
+  SAML sign-in. Each one passes if the result is right. A case that shows the
+  home page in place of the requested page, or sends the browser to another
+  site, fails.
+- **References:** CWE-601; OWASP Unvalidated Redirects and Forwards Cheat
+  Sheet (read 2026-12-10); OWASP ASVS 5.0 (v5.0.0), 3.7.2 (Level 2)
+
+After sign-in, the software MUST show the page that the user asked for, with
+its query string, and MUST return the user only to its own pages.
+
+**Rationale:** A user who opens a deep page and lands on the home page after
+sign-in must find the page again, and some give up. Any mechanism can hold the
+target, so the rule judges the result. A target that the software does not
+check turns the sign-in page into an open redirect (CWE-601). An attacker
+then sends users to a site of the attacker through a link that shows the
+trusted name of the software. The limit to its own pages stops that.
