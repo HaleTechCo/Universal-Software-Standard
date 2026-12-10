@@ -79,17 +79,22 @@ tested floor.
   code is current, and a test shows that the type checker still rejects each
   known-bad fixture). An exclusion that covers only files that the repository
   does not hold leaves nothing out.
-- **References:** mypy 2.4.1 documentation, The mypy command line, `--strict`;
-  pyright 1.1.415 documentation, Configuration, `typeCheckingMode` (read
-  2026-12-08)
+- **References:** mypy 2.4.1 documentation, The mypy command line, `--strict`
+  and `--disallow-untyped-defs`; pyright 1.1.415 documentation,
+  Configuration, `typeCheckingMode`, `reportMissingParameterType` and
+  `reportUnknownParameterType`, and Type inference, Return Type Inference
+  (read 2026-12-09)
 
-CI MUST type-check all Python code in the type checker's strict mode, so
-every function is annotated. Generated code, vendored code and known-bad
-fixtures may be left out or relaxed, as USS-QLT-010 allows.
+CI MUST type-check all Python code in the type checker's strict mode.
+Generated code, vendored code and known-bad fixtures may be left out or
+relaxed, as USS-QLT-010 allows.
 
-**Rationale:** Strict mode refuses unannotated functions, so the checker sees
-the type of every value that crosses a function boundary, and a mismatch is a
-build error and not a runtime failure.
+**Rationale:** In strict mode, mypy and pyright both require annotations on
+the parameters of a function. mypy also requires an annotation for the return
+type. pyright infers the return type from the `return` statements, and reports
+it when the type is unknown. The checker then sees the type of every value
+that crosses a function boundary, and a mismatch is a build error and not a
+runtime failure.
 
 ### USS-PY-004: Type-check with mypy
 

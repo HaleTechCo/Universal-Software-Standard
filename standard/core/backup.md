@@ -182,8 +182,9 @@ person is away. A schedule that fits the RPO is what keeps the RPO true.
   offline (such as detached media). Without access to the storage settings,
   the auditor records `unverified`.
 - **References:** CISA, Back Up Business Data (read 2026-11-24), the 3-2-1
-  rule; CISA #StopRansomware Guide (2023-09); CIS Critical Security Controls
-  v8.1, safeguard 11.4
+  rule; US-CERT, Data Backup Options (Ruggiero and Heckathorn, 2012), the
+  3-2-1 rule; CISA #StopRansomware Guide (2023-09); CIS Critical Security
+  Controls v8.1, safeguard 11.4
 
 Backups MUST follow the 3-2-1 rule (three copies, counting the production
 data, on two kinds of storage, one off-site), and one copy MUST be immutable or
@@ -191,8 +192,8 @@ offline.
 
 **Rationale:** Attackers who reach production look for the backups and delete or
 encrypt them. A copy that nobody can change, wherever the attacker is, leaves a
-way back. Counting the production data as one of the three copies is USS's own
-reading; the CISA page does not say whether it counts.
+way back. The production data counts as one of the three copies, as the
+US-CERT paper on backup options says: "1 primary and 2 backups".
 
 ### USS-BAK-008: Encrypt backups
 

@@ -344,14 +344,20 @@ one CI step.
   connection (set, for example, through a custom dialer) or a timer that
   cancels the context when no data arrives for a set time.
   `Transport.IdleConnTimeout` does not count, because it closes idle pooled
-  connections and does not end a read that stalls.
-- **References:** Go `net/http` package documentation (Go 1.27.4); CWE-400
+  connections and does not end a read that stalls. The stream case replaces
+  only the `Timeout` of the client. The connection still needs a finite
+  timeout, such as the `Timeout` of the `net.Dialer` and the
+  `TLSHandshakeTimeout` of the `Transport` (`http.DefaultTransport` sets 30
+  and 10 seconds). A `net.Dialer` with no `Timeout` waits for the connect
+  with no limit of its own.
+- **References:** Go `net/http` and `net` package documentation (Go 1.27.4);
+  CWE-400
 
 Outbound HTTP calls in code that is not test code MUST NOT use
 `http.DefaultClient`, the package-level helpers such as `http.Get`, or an
 `http.Client` with no `Timeout`, unless each request carries a context with a
 deadline, or reads a stream under a cancellable context and a read or idle
-deadline.
+deadline over a connection with a finite connect timeout.
 
 **Rationale:** `DefaultClient` and the helpers that use it have no timeout,
 and so has a `Client` whose `Timeout` is zero, so a server that stops
