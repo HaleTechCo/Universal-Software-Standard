@@ -90,6 +90,23 @@ The old history is gone from this machine. The worktrees under
 remote-tracking branches are pruned. The reflogs are expired, and
 `git gc --prune=now` removed the old commits.
 
+## Done on 2026-12-09
+
+- USS-DEP-006: `uss` builds serde-saphyr with the `deserialize` feature only,
+  so `nohash-hasher` and `base64` are out of `Cargo.lock`.
+- Rulings R5 and R9 have their additions in AGENTS.md. An audit with no
+  person present changes no file outside `.uss/`: it reports a missing
+  snippet or `.uss/audits/` exclusion and does not add it. The upgrade
+  workflow shows the developer each rule that passed before and fails now.
+- USS-BAK-007 cites the US-CERT paper "Data Backup Options" (2012) for
+  counting the production copy.
+- USS-RES-001 and USS-GO-013 say that the stream case replaces only the
+  timeout for the whole call, and that the connection still needs a finite
+  timeout.
+- The golangci-lint row for USS-QLT-005 names errcheck's built-in exclusions,
+  `disable-default-exclusions` and `exclude-functions`.
+- The body and the rationale of USS-PY-003 hold for mypy and pyright.
+
 ## 1. Reminders
 
 - [ ] **A second admin (USS-CTB-016).** Invite the second person as owner of
@@ -126,10 +143,8 @@ remote-tracking branches are pruned. The reflogs are expired, and
 | USS-BAK-013 | A workflow that mirrors to GitLab or Codeberg. | 2.3 |
 | USS-DOC-007 | Request the free copy of ASD-STE100 Issue 9, and reword the Verify. | 2.3 |
 | USS-PRF-001 | A budget of 150 ms for `uss check` (median of 20 warm runs), with `cargo xtask bench`. | 2.3 |
-| USS-DEP-006 | Build serde-saphyr with `deserialize` only, which drops nohash-hasher. | 2.3 |
 | CodeQL and USS-CTB-003 | CodeQL default setup is on, and it runs only in CI. It does not analyse pull requests from forks, so USS-SEC-028 needs a CodeQL workflow (advanced setup) with "Require code scanning results" in the ruleset (section 1). Make a ruling or a Standard Deviation for USS-CTB-003. Or rule that Clippy with a security lint set counts as the SAST tool. | 4.4 |
-| Additions to rulings R4, R5 and R9 | Add the sentences of the report to AGENTS.md. | 2.5 |
-| USS-BAK-007 | Cite the US-CERT paper in place of "USS's own reading". | 2.5 |
+| Addition to ruling R4 | Add a `questions:` list to the results format, which `uss report` counts as "not compliant". Land it before 1.0.0. | 2.5 |
 | USS-SUP-009 and stale approvals | The rule needs an approval from someone other than the author, not an approval of the latest commits. Both host profiles recommend more (`require_last_push_approval`, `reset_approvals_on_push`). Decide whether the rule requires the approval of the latest commits. | — |
 | Release audit through a pull request | USS-SUP-018 makes every change go through a pull request. A squash merge gives the audited commit a new SHA, but the audit and fix steps of AGENTS.md assume direct commits to the default branch. Decide how a release audit goes through a pull request, and change "Release audit" and "Fix the project" to match. | — |
 
@@ -207,24 +222,11 @@ fact at the version of its profile.
       out packages or classes. Neither profile names these settings, so the
       auditor gets no hint. Add a row or a guard that judges them as
       USS-QLT-010 does.
-- [ ] **The default exclusions of errcheck.** errcheck skips a built-in list
-      of functions, such as the writes to a `bytes.Buffer`, even with no
-      exclusion preset. The golangci-lint row for USS-QLT-005 names only the
-      `std-error-handling` preset. Add the built-in list and the setting that
-      turns it off (`disable-default-exclusions`).
 - [ ] **`excludeBugsFile` and `chooseVisitors` in the SpotBugs profile.** No
       guard covers them. `excludeBugsFile` hides the findings of an earlier
       report, so it tolerates known findings (USS-QLT-001).
       `chooseVisitors` runs only the detectors that it names, so it turns the
       others off, as `omitVisitors` does (USS-QLT-006). Add a guard for each.
-- [ ] **The stream case of USS-RES-001 and USS-GO-013.** A call that reads a
-      stream passes when it can be cancelled and has a read or idle deadline.
-      Neither rule says that the connect still needs a finite timeout. Say
-      that the stream case replaces only the timeout for the whole call.
-- [ ] **AGENTS.md, "With no person present".** Audit step 14 adds the
-      `.uss/audits/` exclusion to each formatter, and step 15 commits it. The
-      rules for an audit with no person present do not say whether an agent
-      in CI makes this change. Decide, and write the answer in that list.
 - [ ] **The checks of USS-HRD-001.** The rule judges images by the Level 1
       recommendations of section 4 of the CIS Docker Benchmark v1.9.0, which
       needs registration to download. List those checks in the rule, as
@@ -263,9 +265,6 @@ fact at the version of its profile.
       A range such as pyright's `<1.2.0` covers every later 1.1.x release,
       so the out-of-range check of conventions section 12 never applies.
       Pick a narrower range, or change the check.
-- [ ] Reword the body and the rationale of USS-PY-003 so that they hold for
-      each type checker. They say that strict mode makes every function
-      annotated. pyright's strict mode has no return-annotation check.
 - [ ] Settings and flags that leave code unchecked, in both type-checker
       profiles. pyright and mypy skip hidden directories, such as
       `.github/scripts/`. pyright's `--skipunannotated` skips the bodies of
