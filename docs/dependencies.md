@@ -14,7 +14,7 @@ exact versions.
 | `minijinja`      | Normal   | Renders the audit report from the template in `templates/`. The template, not code, holds the report text. |
 | `regex`          | Normal   | Reads rule IDs and rule fields in the Markdown files, and checks ID formats. |
 | `serde`          | Normal   | Turns parsed YAML and JSON into typed values.                       |
-| `serde-saphyr`   | Normal   | Parses YAML. ADR 0002 records why it was chosen.                    |
+| `serde-saphyr`   | Normal   | Parses YAML. ADR 0002 records why it was chosen. `uss` writes no YAML, so it builds with the `deserialize` feature only. The `serialize` feature would add the archived crate `nohash-hasher` (USS-DEP-006). |
 | `serde_json`     | Normal   | Reads the JSON Schemas, and writes the catalog as JSON for `uss export` and `uss applicable --json`. |
 | `tempfile`       | Development | Makes scratch directories in the tests of `cli/`.                |
 
