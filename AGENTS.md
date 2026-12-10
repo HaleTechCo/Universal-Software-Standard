@@ -224,12 +224,14 @@ in `USS-SEC-013`.
     (USS)".
 12. If the project has no USS snippet, add it as "Adopt a new project" says.
     In that case, also offer the CI template if the project publishes
-    releases on GitHub.
+    releases on GitHub. With no person present, do not add the snippet.
+    Report that it is missing.
 13. If the developer accepts the CI template, add it as "Adopt a new project"
     says. With no person present, do not offer it.
 14. If the project already had the USS snippet, check each formatter, spell
     checker and linter that rewrites files. Make sure that each one excludes
-    `.uss/audits/`. Add each exclusion that is missing.
+    `.uss/audits/`. Add each exclusion that is missing. With no person
+    present, do not add an exclusion. Report each one that is missing.
 15. Commit the files that you changed or added in this workflow. These can be
     the record, the draft Standard Deviations, the snippet, the CI template
     and the exclusions.
@@ -474,6 +476,10 @@ audit:
    on USS-REL-011, "Audit each release". Write the question as the evidence.
    The audit is not complete until a person answers the question.
 6. If USS-REL-011 does not apply to the record, stop. Report the question.
+7. Change no file outside `.uss/`, so that the audited commit stays the
+   commit to release. Do not add the USS snippet or an exclusion of
+   `.uss/audits/` (steps 12 and 14 of "Audit an existing project"). Report
+   each one that is missing.
 
 Each `unverified` result makes the report say "Not compliant", until a
 person answers its question.
@@ -508,9 +514,11 @@ audit.
 11. Commit the records and the files that you changed.
 12. Do the steps in "Audit an existing project". Skip "Before every workflow",
     because you did it at the start. Audit every rule that applies.
-13. Merge the branch when the project is compliant with the new version. If
-    the project was not compliant before the upgrade, merge the branch when
-    the developer accepts the new report.
+13. Merge the branch when the project is compliant with the new version.
+14. If the project was not compliant before the upgrade, compare the old and
+    the new report. Show the developer each rule that passed before the
+    upgrade and fails now. Merge the branch when the developer accepts the
+    new report.
 
 ## Agent conduct
 
