@@ -1,5 +1,7 @@
 //! Repository automation. `cargo xtask check` runs every check.
 
+mod vale;
+
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
@@ -212,9 +214,35 @@ fn check() -> Result<(), String> {
     )
 }
 
+/// Runs Vale. The arguments before `--` go to Vale, and those after it are paths.
+fn run_vale(arguments: &[String]) -> ExitCode {
+    let (args, paths) = match arguments.iter().position(|argument| argument == "--") {
+        Some(split) => (&arguments[..split], &arguments[split + 1..]),
+        None => (arguments, &[][..]),
+    };
+    match vale::vale(&workspace_root(), args, paths) {
+        Ok((status, output)) => {
+            print!("{output}");
+            if status == 0 {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::FAILURE
+            }
+        }
+        Err(message) => {
+            eprintln!("{message}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
 fn main() -> ExitCode {
-    if std::env::args().nth(1).as_deref() != Some("check") {
-        println!("Usage: cargo xtask check");
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    if arguments.first().map(String::as_str) == Some("vale") {
+        return run_vale(&arguments[1..]);
+    }
+    if arguments.first().map(String::as_str) != Some("check") {
+        println!("Usage: cargo xtask check | cargo xtask vale [VALE ARGS...] [-- PATHS...]");
         return ExitCode::FAILURE;
     }
     match check() {
