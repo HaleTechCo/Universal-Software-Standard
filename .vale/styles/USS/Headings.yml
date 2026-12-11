@@ -1,0 +1,62 @@
+extends: capitalization
+message: "'%s' should use sentence-style capitalization."
+link: "https://developers.google.com/style/capitalization"
+level: warning
+scope: heading
+match: $sentence
+# This rule replaces Google.Headings (turned off in .vale.ini). It is a copy
+# of that rule with more exceptions, because Vale cannot add an exception to
+# a rule of another style. Keep it in step with Google.Headings v0.7.2.
+exceptions:
+  # The exceptions of Google.Headings.
+  - Azure
+  - CLI
+  - Cosmos
+  - Docker
+  - Emmet
+  - gRPC
+  - I
+  - Kubernetes
+  - Linux
+  - macOS
+  - Marketplace
+  - MongoDB
+  - REPL
+  - Studio
+  - TypeScript
+  - URLs
+  - Visual
+  - VS
+  - Windows
+  - JSON
+  # Names of this project.
+  - Universal Software Standard
+  - Standard Deviation
+  - Standard Deviations
+  - USS
+  - Definition of Done
+  # The section names of the MADR template in docs/adr/.
+  - Context and Problem Statement
+  - Considered Options
+  - Decision Outcome
+  - Decision Drivers
+  # Fact names, such as `has-ui`. The text is lower case by design.
+  - '[a-z]+(?:-[a-z]+)+'
+  # Proper nouns in the titles of modules.
+  - Rust
+  - Compose
+  - Helm
+  - PostgreSQL
+  - JavaScript
+  - GitHub
+  - GitLab
+  - NullAway
+  - OSV-Scanner
+  - OpenSSF Scorecard
+  - Error Prone
+  - SpotBugs
+  - Find Security Bugs
+  - EU Cyber Resilience Act
+  - European Accessibility Act
+  - WCAG
+  - Level AA

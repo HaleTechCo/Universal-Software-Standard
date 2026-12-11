@@ -211,6 +211,19 @@ TypeScript gets no rule: TSDoc sets the syntax, not the wording. (My call.)
      `.uss/audits/` (generated reports that no one edits), `target/`, and
      third-party text such as a code of conduct copied from another project
      (conventions section 8).
+   - Decisions of the maintainer, 2026-12-10:
+     - Off: `Google.Colons`, `Google.Acronyms` and `Google.Contractions`.
+       The rule fields, the RFC 2119 keywords and "do not" need them off.
+     - Suggestion: `Google.WordList`, `Google.WordListCase` and
+       `Google.DateFormat`, and the rules that never fail CI (`Passive`,
+       `Parens`, `Semicolons`, `Timeless`, `Anthropomorphism` and
+       `ExcessiveClaims`).
+     - Kept, with exceptions: `Google.Headings` (a copy in the style `USS`
+       knows the proper nouns and the MADR names, and is off for the files
+       that hold rules), `FirstPerson`, `Ordinal`, `Units`, `GenderBias` and
+       `LyHyphens` (one-off text through `TokenIgnores`).
+     - Kept, and the text changes: `OxfordComma`, `Quotes`, `Will`,
+       `Ellipses`, `Spelling` and `Vale.Spelling`.
 3. **Vocabulary.** A Vale vocabulary for USS. Its accept list holds the terms
    of the project, the rule IDs, the fact names and the tool names, so that
    `Vale.Spelling` accepts them. Its reject list holds the names that the
