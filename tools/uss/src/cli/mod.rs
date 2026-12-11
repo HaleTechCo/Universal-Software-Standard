@@ -11,7 +11,7 @@ use crate::evaluate::{
     applicable, check_record, evaluate, leaves_project, normalise, resolve_facts,
     resolve_planned_facts, roadmap, version_mismatch, walk,
 };
-use crate::record::{Record, Results, parse_results};
+use crate::record::{AuditRef, Record, Results, parse_results};
 use crate::release::only_uss_changes;
 use crate::report::render;
 use crate::source::{Embedded, Source, uss_files, uss_path};
@@ -88,6 +88,19 @@ enum Command {
         out: Option<PathBuf>,
         /// The results file.
         results: PathBuf,
+    },
+    /// Compare two audits.
+    Diff {
+        /// The project record.
+        #[arg(long, default_value = ".uss/record.yaml")]
+        record: PathBuf,
+        /// Print the comparison as JSON.
+        #[arg(long)]
+        json: bool,
+        /// The results file of the older audit.
+        old: PathBuf,
+        /// The results file of the newer audit.
+        new: PathBuf,
     },
     /// Check that the latest audits are for the release commit, and write the reports.
     ReleaseCheck {
@@ -502,6 +515,151 @@ fn run_report(
     written.map_or(EXIT_USAGE, |()| 0)
 }
 
+/// Returns the entry of `record.audits` whose results path is `results`.
+/// Both sides are normalized, and `results` is taken relative to `root`.
+fn audit_entry<'r>(root: &Path, record: &'r Record, results: &Path) -> Option<&'r AuditRef> {
+    let given = normalise(&shown(results));
+    let root = normalise(&shown(root));
+    let relative = match given.strip_prefix(&format!("{root}/")) {
+        Some(rest) if !root.is_empty() => rest.to_string(),
+        _ => given,
+    };
+    record
+        .audits
+        .iter()
+        .find(|a| normalise(&a.results) == relative)
+}
+
+/// Returns the path of the data file of the audit with the results file
+/// `results`: the one next to the report of its entry in `record.audits`, or
+/// next to the default report path when the record has no such entry.
+fn data_for_results(root: &Path, record: &Record, results: &Path) -> PathBuf {
+    match audit_entry(root, record, results) {
+        Some(entry) => root.join(normalise(&data_path(&entry.report))),
+        None => PathBuf::from(data_path(&default_report_path(&shown(results)))),
+    }
+}
+
+/// Reads the data file at `file`. A missing file gives `Ok(None)`.
+fn read_data_file(src: &dyn Source, file: &Path) -> Result<Option<AuditData>, String> {
+    let name = shown(file);
+    match std::fs::read(file) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("{name}: cannot read the data file: {e}")),
+        Ok(bytes) => parse_data(src, &name, &bytes).map(Some),
+    }
+}
+
+/// Calculates the data of the audit `results_path`, as `uss report` does. It
+/// does so only when the results pin the version of this `uss` and the audit
+/// is the latest in the record. `Err` holds the exit code.
+fn calculate_new(
+    src: &dyn Source,
+    catalog: &Catalog,
+    record: &Record,
+    record_path: &Path,
+    results_path: &Path,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> Result<AuditData, i32> {
+    let root = project_root(record_path);
+    let missing = || {
+        let name = shown(&data_for_results(&root, record, results_path));
+        format!(
+            "{name}: no data file, and it is not the latest audit at USS {}, so uss diff cannot calculate it.",
+            catalog.registry.version
+        )
+    };
+    let latest = record.latest_audit().is_some_and(|l| {
+        audit_entry(&root, record, results_path)
+            .is_some_and(|e| normalise(&e.results) == normalise(&l.results))
+    });
+    if !latest {
+        let _ = writeln!(err, "{}", missing());
+        return Err(1);
+    }
+    let results = read_results(src, results_path).map_err(|e| {
+        let _ = writeln!(err, "{e}");
+        1
+    })?;
+    if results.standard.version != catalog.registry.version {
+        let _ = writeln!(err, "{}", missing());
+        return Err(1);
+    }
+    let project = OsProject { root };
+    let diagnostics = check_record(src, catalog, record, &project);
+    if !diagnostics.is_empty() {
+        let written = diagnostics.iter().try_for_each(|d| writeln!(out, "{d}"));
+        return Err(written.map_or(EXIT_USAGE, |()| 1));
+    }
+    match evaluate(catalog, record, &results) {
+        Ok(evaluation) => Ok(snapshot(catalog, record, &evaluation)),
+        Err(diagnostics) => {
+            let written = diagnostics.iter().try_for_each(|d| writeln!(out, "{d}"));
+            Err(written.map_or(EXIT_USAGE, |()| 1))
+        }
+    }
+}
+
+/// Compares the audits `old_path` and `new_path` and prints the comparison,
+/// as the report section or as JSON.
+fn run_diff(
+    src: &dyn Source,
+    record_path: &Path,
+    json: bool,
+    old_path: &Path,
+    new_path: &Path,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
+    let (catalog, record) = match load_project(src, record_path, err) {
+        Ok(loaded) => loaded,
+        Err(code) => return code,
+    };
+    let root = project_root(record_path);
+    let old_file = data_for_results(&root, &record, old_path);
+    let old = match read_data_file(src, &old_file) {
+        Ok(Some(old)) => old,
+        Ok(None) => {
+            let _ = writeln!(
+                err,
+                "{}: no data file. uss diff needs the data file that uss report writes next to each report.",
+                shown(&old_file)
+            );
+            return 1;
+        }
+        Err(e) => {
+            let _ = writeln!(err, "{e}");
+            return 1;
+        }
+    };
+    let new_file = data_for_results(&root, &record, new_path);
+    let new = match read_data_file(src, &new_file) {
+        Ok(Some(new)) => new,
+        Ok(None) => match calculate_new(src, &catalog, &record, record_path, new_path, out, err) {
+            Ok(new) => new,
+            Err(code) => return code,
+        },
+        Err(e) => {
+            let _ = writeln!(err, "{e}");
+            return 1;
+        }
+    };
+    let comparison = compare(&old, &new, &catalog);
+    let text = if json {
+        match serde_json::to_string_pretty(&comparison) {
+            Ok(text) => format!("{text}\n"),
+            Err(e) => {
+                let _ = writeln!(err, "cannot write the comparison: {e}");
+                return 1;
+            }
+        }
+    } else {
+        section(&Previous::Found(comparison))
+    };
+    write!(out, "{text}").map_or(EXIT_USAGE, |()| 0)
+}
+
 /// What `release-check` keeps of one audited record.
 struct Audited {
     report: String,
@@ -707,6 +865,12 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
                     out,
                     err,
                 ),
+                Command::Diff {
+                    record,
+                    json,
+                    old,
+                    new,
+                } => run_diff(src.as_ref(), &record, json, &old, &new, out, err),
                 Command::ReleaseCheck {
                     record,
                     out: out_path,
@@ -1370,6 +1534,128 @@ results:
         let report = std::fs::read_to_string(proj.path().join(".uss/audits/b.md")).unwrap();
         assert!(report.contains("cannot be read"), "{report}");
         assert!(report.contains("format 2 is not supported"), "{report}");
+    }
+
+    /// Runs `uss diff` with `extra` options before the two results files.
+    fn diff_for(rec: &str, extra: &[&str], old: &str, new: &str) -> (i32, String, String) {
+        let std_root = fixture_root();
+        let mut args = vec![
+            "--standard-root",
+            std_root.path().to_str().unwrap(),
+            "diff",
+            "--record",
+            rec,
+        ];
+        args.extend_from_slice(extra);
+        args.extend_from_slice(&[old, new]);
+        run_capture(&args)
+    }
+
+    /// A project with an audit `a` (failing, reported) and an audit `b` (good,
+    /// not reported). Returns the record and the two results files.
+    fn diff_project(dir: &Path) -> (String, String, String) {
+        let rec = write_project(dir, "docs/d.md", &["docs/d.md"]);
+        let a = write_dated_results(dir, "a", "2026-11-01", FAILING);
+        add_audit(&rec, "a", "2026-11-01");
+        let (code, out, err) = report_for(&rec, &a);
+        assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+        let b = write_dated_results(dir, "b", "2026-11-21", GOOD_RESULTS);
+        add_audit(&rec, "b", "2026-11-21");
+        (rec, a, b)
+    }
+
+    #[test]
+    fn diff_text_matches_section() {
+        let proj = tempfile::TempDir::new().unwrap();
+        let (rec, a, b) = diff_project(proj.path());
+        let (code, out, err) = report_for(&rec, &b);
+        assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+        let report = std::fs::read_to_string(proj.path().join(".uss/audits/b.md")).unwrap();
+        let (code, out, err) = diff_for(&rec, &[], &a, &b);
+        assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+        assert!(
+            out.starts_with("## Changes since the last audit\n"),
+            "{out}"
+        );
+        assert!(report.contains(&out), "{out}\n---\n{report}");
+    }
+
+    #[test]
+    fn diff_json_has_groups() {
+        let proj = tempfile::TempDir::new().unwrap();
+        let (rec, a, b) = diff_project(proj.path());
+        let (code, out, err) = diff_for(&rec, &["--json"], &a, &b);
+        assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+        let value: serde_json::Value = serde_json::from_str(&out).unwrap();
+        for key in ["worse", "better", "new", "removed"] {
+            assert!(
+                value.get(key).is_some_and(serde_json::Value::is_array),
+                "{key}: {out}"
+            );
+        }
+        assert_eq!(value["better"].as_array().unwrap().len(), 1, "{out}");
+        assert!(out.ends_with("}\n"), "{out}");
+    }
+
+    #[test]
+    fn diff_calculates_latest_without_data() {
+        let proj = tempfile::TempDir::new().unwrap();
+        let (rec, a, b) = diff_project(proj.path());
+        assert!(!proj.path().join(".uss/audits/b.json").exists());
+        let (code, out, err) = diff_for(&rec, &[], &a, &b);
+        assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+        assert!(out.contains("### Better (1)"), "{out}");
+        assert!(!proj.path().join(".uss/audits/b.json").exists());
+    }
+
+    #[test]
+    fn diff_refuses_new_without_data_that_is_not_latest() {
+        let proj = tempfile::TempDir::new().unwrap();
+        let (rec, a, b) = diff_project(proj.path());
+        write_dated_results(proj.path(), "c", "2026-12-01", GOOD_RESULTS);
+        add_audit(&rec, "c", "2026-12-01");
+        let (code, out, err) = diff_for(&rec, &[], &a, &b);
+        assert_eq!((code, out.as_str()), (1, ""));
+        assert!(err.contains("b.json: no data file, and it is not the latest audit at USS 0.1.0, so uss diff cannot calculate it."), "{err}");
+    }
+
+    #[test]
+    fn diff_missing_old_data() {
+        let proj = tempfile::TempDir::new().unwrap();
+        let (rec, a, b) = diff_project(proj.path());
+        std::fs::remove_file(proj.path().join(".uss/audits/a.json")).unwrap();
+        let (code, out, err) = diff_for(&rec, &[], &a, &b);
+        assert_eq!((code, out.as_str()), (1, ""));
+        assert!(err.contains("a.json: no data file. uss diff needs the data file that uss report writes next to each report."), "{err}");
+    }
+
+    #[test]
+    fn diff_finds_entry_with_backslashes() {
+        let proj = tempfile::TempDir::new().unwrap();
+        let (rec, a, b) = diff_project(proj.path());
+        let text = std::fs::read_to_string(&rec).unwrap();
+        let text = text
+            .replace(
+                "results: .uss/audits/a.yaml",
+                r"results: '.uss\audits\a.yaml'",
+            )
+            .replace("report: .uss/audits/a.md", r"report: '.uss\audits\a.md'")
+            .replace(
+                "results: .uss/audits/b.yaml",
+                r"results: '.uss\audits\b.yaml'",
+            )
+            .replace("report: .uss/audits/b.md", r"report: '.uss\audits\b.md'");
+        assert!(text.contains(r".uss\audits\b.md"), "{text}");
+        std::fs::write(&rec, text).unwrap();
+        let (code, out, err) = diff_for(&rec, &[], &a, &b);
+        assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+        assert!(out.contains("### Better (1)"), "{out}");
+    }
+
+    #[test]
+    fn diff_usage_error() {
+        let (code, _, err) = run_capture(&["diff", "only-one.yaml"]);
+        assert_eq!(code, 2, "{err}");
     }
 
     #[test]
