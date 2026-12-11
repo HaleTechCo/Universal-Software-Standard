@@ -583,7 +583,9 @@ templates and the `uss` tool.
   - Explanations and reference text use the third person and the present
     tense.
   - Rust doc comments use the third person (RFC 1574, USS-RUST-012). A summary
-    that starts with a verb reads `Returns`, not `Return`.
+    that starts with a verb reads `Returns`, not `Return`. A doc comment that
+    clap turns into `uss --help` text is UI text. It uses the imperative, as
+    `docs/cli.md` does.
   - Steps follow the next item.
 - Write steps in the ASD-STE100 style (USS-DOC-007). Use one instruction in
   each sentence, the imperative, and the active voice. Use at most 20 words in

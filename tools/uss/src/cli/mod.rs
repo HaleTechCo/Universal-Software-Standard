@@ -32,7 +32,7 @@ const EXIT_USAGE: i32 = 2;
     arg_required_else_help = true
 )]
 struct Cli {
-    /// Uses a USS checkout at DIR instead of the standard embedded in this binary.
+    /// Use a USS checkout at DIR instead of the standard embedded in this binary.
     #[arg(long, global = true, value_name = "DIR")]
     standard_root: Option<PathBuf>,
 
@@ -43,41 +43,41 @@ struct Cli {
 /// The `uss` subcommands.
 #[derive(Subcommand, Debug)]
 enum Command {
-    /// Checks the standard's files for problems.
+    /// Check the standard's files for problems.
     Lint,
-    /// Prints the version of the standard.
+    /// Print the version of the standard.
     Version,
-    /// Lists the rules that apply to a project.
+    /// List the rules that apply to a project.
     Applicable {
-        /// Prints a JSON array instead of tab-separated lines.
+        /// Print a JSON array instead of tab-separated lines.
         #[arg(long)]
         json: bool,
-        /// Prints the full text of each rule instead of one line.
+        /// Print the full text of each rule instead of one line.
         #[arg(long, conflicts_with = "json")]
         full: bool,
-        /// Lists the roadmap rules of the planned items instead.
+        /// List the roadmap rules of the planned items instead.
         #[arg(long)]
         roadmap: bool,
         /// The project record (`.uss/record.yaml`).
         record: PathBuf,
     },
-    /// Prints a file of the standard, or lists the files.
+    /// Print a file of the standard, or list the files.
     Show {
         /// The file's path, such as `standard/registry.yaml`. Omit it to list the files.
         path: Option<String>,
     },
-    /// Exports the rule catalog for other tools.
+    /// Export the rule catalog for other tools.
     Export {
-        /// Prints the catalog as JSON.
+        /// Print the catalog as JSON.
         #[arg(long)]
         json: bool,
     },
-    /// Checks a project's record against the standard and the project's files.
+    /// Check a project's record against the standard and the project's files.
     Check {
         /// The project record (`.uss/record.yaml`).
         record: PathBuf,
     },
-    /// Writes the Markdown audit report for an audit's results.
+    /// Write the Markdown audit report for an audit's results.
     Report {
         /// The project record.
         #[arg(long, default_value = ".uss/record.yaml")]
@@ -88,7 +88,7 @@ enum Command {
         /// The results file.
         results: PathBuf,
     },
-    /// Checks that the latest audits are for the release commit, and writes the reports.
+    /// Check that the latest audits are for the release commit, and write the reports.
     ReleaseCheck {
         /// The project record.
         #[arg(long, default_value = ".uss/record.yaml")]
