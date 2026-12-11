@@ -129,3 +129,5 @@ devDependencies
 (?i)copied text
 (?i)test code
 Standard Deviations?
+Codeberg
+(?i)hashers?
