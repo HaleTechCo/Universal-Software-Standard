@@ -97,7 +97,8 @@ pub struct Planned {
     pub adopt: Vec<String>,
 }
 
-/// The inputs to compliance for one independently released unit.
+/// The inputs to compliance for one project, or for one component of a
+/// repository.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub struct Record {

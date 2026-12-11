@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/HaleTechCo/Universal-Software-Standard/schema/record.schema.json",
   "title": "USS project record",
-  "description": "The inputs to compliance for one independently released unit: .uss/record.yaml.",
+  "description": "The inputs to compliance for one project, or for one component of a repository: .uss/record.yaml.",
   "type": "object",
   "additionalProperties": false,
   "required": ["standard", "project", "facts"],
