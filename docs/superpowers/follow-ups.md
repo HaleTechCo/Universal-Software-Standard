@@ -1,4 +1,4 @@
-# USS follow-ups
+# USS follow-ups (2026-11-27)
 
 [remaining.md](remaining.md) replaces this list from 2026-11-27.
 

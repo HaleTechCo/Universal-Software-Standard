@@ -1,4 +1,4 @@
-# Going public unblocks most USS follow-ups
+# Going public unblocks most USS follow-ups (2026-11-27)
 
 Six decisions unblock most of the open follow-ups, and the one that unblocks the
 most is making the repository public: at no cost it clears the four

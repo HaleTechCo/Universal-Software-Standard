@@ -1,4 +1,4 @@
-# Metadata rules for packages, plugins and projects
+# Metadata rules for packages, plugins and projects (2026-11-27)
 
 Research for the `todo.txt` item "metadata": "there should be MUST for
 certain metadata (like what the parent tool/marketplace requires) and SHOULDs

@@ -1,4 +1,4 @@
-# Fixes for the `uss` tool failures of the USS self-audit (follow-ups 4.2, 4.3, 4.4, 4.8 and USS-PRF-001)
+# Fixes for the `uss` tool failures of the USS self-audit (follow-ups 4.2, 4.3, 4.4, 4.8 and USS-PRF-001) (2026-11-27)
 
 Read on 2026-11-25. Repository facts come from the files named; local measurements are mine (build `cargo build --release --locked`, PowerShell `Measure-Command`, `.tools/bin/cargo-deny.exe` 0.22.0 run with a scratch config outside the repository; nothing was installed and no repository file was changed). Version and licence numbers come from `gh api -X GET` (GitHub releases, read-only) and `cargo info` (crates.io index) on 2026-11-25.
 
