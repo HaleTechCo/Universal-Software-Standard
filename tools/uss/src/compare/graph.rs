@@ -24,6 +24,34 @@ pub(super) fn stack_ids(s: &Stack) -> BTreeSet<String> {
     out
 }
 
+/// What a resolution starts from: the facts that a record answers yes with
+/// its stack entries, and the rules that it adopts.
+#[derive(Clone)]
+pub(super) struct Start {
+    pub(super) facts: BTreeSet<String>,
+    pub(super) adopted: BTreeSet<String>,
+}
+
+impl Start {
+    /// Returns what the record `r` starts from.
+    pub(super) fn of(r: &RecordData) -> Self {
+        let mut facts: BTreeSet<String> = r
+            .facts
+            .iter()
+            .filter(|(_, yes)| **yes)
+            .map(|(id, _)| id.clone())
+            .collect();
+        facts.extend(stack_ids(&r.stack));
+        let adopted = r
+            .decisions
+            .iter()
+            .filter(|(_, yes)| **yes)
+            .map(|(id, _)| id.clone())
+            .collect();
+        Self { facts, adopted }
+    }
+}
+
 /// One `MAY` rule that enables facts.
 struct Enabling<'a> {
     /// The rule ID.
@@ -60,7 +88,7 @@ impl<'a> Graph<'a> {
         }
     }
 
-    /// Returns `facts` with the facts that they imply added.
+    /// Returns the facts that `facts` imply.
     fn implied(&self, facts: &BTreeSet<String>) -> Vec<String> {
         facts
             .iter()
@@ -70,28 +98,22 @@ impl<'a> Graph<'a> {
             .collect()
     }
 
-    /// Returns the true facts of `r` under this graph, the Now view, as
-    /// `evaluate::resolve_facts` computes them from a catalog.
+    /// Returns the true facts of a record that starts from `s` under this
+    /// graph, the Now view, as `evaluate::resolve_facts` computes them from a
+    /// catalog.
     ///
-    /// Starts from the facts that the record answers yes and the stack
-    /// entries, then repeats until nothing changes: adds the facts that each
-    /// true fact implies, and the facts that each adopted `MAY` rule enables
-    /// when its condition holds. Returns `None` when an adopted rule that
-    /// enables facts has no condition that parses.
-    pub(super) fn resolve(&self, r: &RecordData) -> Option<BTreeSet<String>> {
+    /// Starts from `s.facts`, then repeats until nothing changes: adds the
+    /// facts that each true fact implies, and the facts that each adopted
+    /// `MAY` rule enables when its condition holds. Returns `None` when an
+    /// adopted rule that enables facts has no condition that parses.
+    pub(super) fn resolve(&self, s: &Start) -> Option<BTreeSet<String>> {
         let adopted: Vec<(&Expr, &[String])> = self
             .enables
             .iter()
-            .filter(|e| r.decisions.get(e.rule) == Some(&true))
+            .filter(|e| s.adopted.contains(e.rule))
             .map(|e| e.condition.as_ref().map(|c| (c, e.facts)))
             .collect::<Option<_>>()?;
-        let mut facts: BTreeSet<String> = r
-            .facts
-            .iter()
-            .filter(|(_, yes)| **yes)
-            .map(|(id, _)| id.clone())
-            .collect();
-        facts.extend(stack_ids(&r.stack));
+        let mut facts = s.facts.clone();
         loop {
             let before = facts.len();
             let implied = self.implied(&facts);
@@ -115,7 +137,7 @@ impl<'a> Graph<'a> {
     pub(super) fn closure(
         &self,
         start: BTreeSet<String>,
-        adopted: &BTreeSet<&str>,
+        adopted: &BTreeSet<String>,
     ) -> BTreeSet<String> {
         let mut set = start;
         loop {
@@ -173,7 +195,7 @@ mod tests {
             let r = record(yaml);
             let want = resolve_facts(&c, &r);
             assert_eq!(
-                Graph::new(&cd).resolve(&record_data(&r)),
+                Graph::new(&cd).resolve(&Start::of(&record_data(&r))),
                 Some(want),
                 "{yaml}"
             );
@@ -195,7 +217,11 @@ mod tests {
                 r.decisions.insert(id.clone(), Decision { adopt: true });
             }
             let want = resolve_facts(&c, &r);
-            assert_eq!(graph.resolve(&record_data(&r)), Some(want), "{fact}");
+            assert_eq!(
+                graph.resolve(&Start::of(&record_data(&r))),
+                Some(want),
+                "{fact}"
+            );
         }
     }
 
@@ -227,9 +253,9 @@ mod tests {
     fn resolve_refuses_an_adopted_rule_with_a_broken_condition() {
         let cd = data(&[], &[("USS-M-001", "and and", &["x"])]);
         let mut r = record_data(&record("facts: {}\n"));
-        assert_eq!(Graph::new(&cd).resolve(&r), Some(set(&[])));
+        assert_eq!(Graph::new(&cd).resolve(&Start::of(&r)), Some(set(&[])));
         r.decisions.insert("USS-M-001".to_string(), true);
-        assert_eq!(Graph::new(&cd).resolve(&r), None);
+        assert_eq!(Graph::new(&cd).resolve(&Start::of(&r)), None);
     }
 
     #[test]
@@ -243,7 +269,7 @@ mod tests {
             ],
         );
         let g = Graph::new(&cd);
-        let adopted: BTreeSet<&str> = ["USS-M-001", "USS-P-001"].into_iter().collect();
+        let adopted = set(&["USS-M-001", "USS-P-001"]);
         assert_eq!(g.closure(set(&["a"]), &adopted), set(&["a", "b", "c", "d"]));
         assert_eq!(g.closure(set(&["x"]), &adopted), set(&["x"]));
         assert_eq!(g.enabled_by("USS-P-001"), set(&["f"]));

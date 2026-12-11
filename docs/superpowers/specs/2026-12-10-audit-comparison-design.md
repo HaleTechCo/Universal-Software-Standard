@@ -84,14 +84,16 @@ For a **new** rule (it applies now, and did not apply before):
 
 1. If the old data file does not list the rule ID as an active rule of its
    version: **New in the standard.**
-2. Otherwise, evaluate the rule's condition, as the new data file holds it,
-   with the old record:
+2. If the old record planned the adoption of the rule, and the plan changed:
+   **The record changed**, with the plan.
+3. Otherwise, evaluate the rule's condition, as the new data file holds it,
+   with the old record. Resolve the old record's facts under the `Implies` and
+   `Enables` of the new data file. The old record cannot answer a fact that is
+   new in the standard, so it takes the new record's answer.
    - true: **The standard changed when the rule applies.** The old project
      would get the rule under the new standard.
-   - false: **The record changed**, with the facts, decisions and planned
-     items that the condition names and that changed.
-   - a fact in the condition that the old record does not have: the fact is
-     new, so **the standard changed when the rule applies**.
+   - false: **The record changed**, with the changes that decide the
+     condition (below).
 
 For a **removed** rule (it applied before, and does not apply now):
 
@@ -99,9 +101,27 @@ For a **removed** rule (it applied before, and does not apply now):
    active rule: **Retired**, with `Retired in` and `Replaced by` when the
    running `uss` knows them.
 2. Otherwise, evaluate the rule's condition, as the new data file holds it,
-   with the old record:
+   with the old record, resolved as above:
    - false: **The standard changed when the rule applies.**
-   - true: **The record changed**, with what changed, as above.
+   - true: **The record changed**, with the changes that decide the
+     condition.
+
+A group of record changes **decides** the condition when making the changes
+together in the old record gives the condition the value that it has in the
+new record. The cause names each change of every smallest such group, which
+holds no smaller group that decides. For example, for `(has-a or has-b) and has-c`
+with all three facts made true, the smallest groups are `has-a, has-c` and
+`has-b, has-c`. The cause names all three changes. When the condition has the
+same value in both records, no change decides it. The cause also names a
+change to the planned adoption of the rule.
+
+The comparison tries only the changes that **reach** the condition. A change
+reaches it when the facts that it changes, or the facts that its decision
+enables, lead to a fact of the condition through `Implies` and `Enables`. A
+fact that goes from no answer to false changes nothing. When no group
+decides, or more than ten changes reach the condition, the cause names each
+change that reaches it. When the cause names no change, it is **cause
+unknown**.
 
 When a condition cannot be evaluated from the data files, for example because
 a stored condition does not parse, the cause is **cause unknown**. (A file
