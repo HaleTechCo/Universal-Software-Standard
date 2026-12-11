@@ -12,7 +12,7 @@ whose skills send the agent to `AGENTS.md`. ADR 0003 records this split.
 | -------------- | ------------------------------------------------------------------ |
 | `standard/`    | The rules (Markdown), the registry (`registry.yaml`), the conventions, and the vendor profiles. |
 | `schema/`      | The JSON Schemas of the record and of the audit results.           |
-| `templates/`   | The audit report template, the `AGENTS.md` snippet and the CI workflow for adopters. |
+| `templates/`   | The audit report template, the `AGENTS.md` snippet, and the CI workflow for adopters. |
 | `skills/`      | The two skills of the Claude plugin: `adopt` and `audit`.          |
 | `.claude-plugin/` | The plugin manifest and the marketplace file.                   |
 | `tools/uss/`   | The `uss` library and command (a Rust crate).                      |

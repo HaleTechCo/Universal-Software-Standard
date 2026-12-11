@@ -16,7 +16,7 @@ is the version that `.uss/record.yaml` pins.
   one makes the project not compliant.
 - Follow every applicable SHOULD and SHOULD NOT rule. Skip one only if the
   record lists a Standard Deviation for it.
-- Do not change `facts`, `planned`, `decisions` or `deviations` in the record
+- Do not change `facts`, `planned`, `decisions`, or `deviations` in the record
   without the developer.
 - To audit the project, follow "Audit an existing project" in the output of
   `uss show AGENTS.md`.

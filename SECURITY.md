@@ -12,7 +12,7 @@ Report a vulnerability privately. Do not open a public issue.
 4. Describe the problem. Give the affected version, the steps to reproduce it,
    and its effect.
 
-If the "Report a vulnerability" button is missing, the maintainers have not
+If the `Report a vulnerability` button is missing, the maintainers have not
 yet turned the feature on. Open a public issue that asks for a private
 channel. Do not put details of the vulnerability in that issue.
 

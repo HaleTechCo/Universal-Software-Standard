@@ -174,7 +174,7 @@ in `USS-SEC-013`.
    - The developer confirms each planned item.
 6. The `false` values of the template are placeholders, not answers. Do not
    add or remove a fact.
-7. Remove the comment "Answer this. false is not a default." from each fact
+7. Remove the comment `Answer this. false is not a default.` from each fact
    that you answer. Keep the other comments.
 8. Ask the developer to confirm the facts, as "Questions to the developer"
    says. If a definition fits the project in two ways, give both readings.
@@ -220,8 +220,7 @@ in `USS-SEC-013`.
     new rules only. If a planned item changes, run
     `uss applicable --roadmap .uss/record.yaml`. Ask about the new rules only.
 11. Look for the USS snippet in `AGENTS.md` and `CLAUDE.md` in the project
-    root. The heading "Universal Software Standard
-    (USS)" starts the snippet.
+    root. The heading "Universal Software Standard (USS)" starts the snippet.
 12. If the project has no USS snippet, add it as "Adopt a new project" says.
     In that case, also offer the CI template if the project publishes
     releases on GitHub. With no person present, do not add the snippet.
@@ -348,7 +347,7 @@ in `USS-SEC-013`.
 17. Save the results file after each area, so that a stopped audit can
     continue.
 18. Add each suppression in the checks of the project to `suppressions`, with
-    `file`, `rule` and `reason`. A suppression turns off or relaxes a check
+    `file`, `rule`, and `reason`. A suppression turns off or relaxes a check
     for part of the code. It is a comment, an attribute, or a setting.
 19. A file-level directive is a suppression. So is a setting that turns rules
     off for named paths. So is a path exclusion of generated code, vendored
@@ -371,7 +370,7 @@ in `USS-SEC-013`.
     count such a finding as a suppression. Write its path as `file`, or its
     URL when it has no path. Add its line as `line` when the host gives one.
     Write its query or its secret type as `rule`. Write its dismissal comment
-    as `reason`, or "no reason given" when it has none.
+    as `reason`, or `no reason given` when it has none.
 
 #### Finish the audit
 
@@ -392,7 +391,7 @@ in `USS-SEC-013`.
    the scores. If the record plans items, it also prints the roadmap line.
    Do not edit the report.
 7. Commit the record, the results file, and the report together. Show the
-   statement, the scores and the roadmap line to the developer.
+   statement, the scores, and the roadmap line to the developer.
 
 #### Fix the project
 
@@ -466,7 +465,7 @@ compliant.
 audit:
 
 1. Ask nothing.
-2. Do not change `facts`, `planned`, `decisions` or `deviations` in the
+2. Do not change `facts`, `planned`, `decisions`, or `deviations` in the
    record.
 3. If `uss check` reports a problem that needs such a change, stop. Report
    the problem.
@@ -481,7 +480,7 @@ audit:
    `.uss/audits/` (steps 12 and 14 of "Audit an existing project"). Report
    each one that is missing.
 
-Each `unverified` result makes the report say "Not compliant," until a
+Each `unverified` result makes the report say `Not compliant`, until a
 person answers its question.
 
 ### Upgrade the pinned version
