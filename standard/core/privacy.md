@@ -30,7 +30,7 @@ person.
 A maintained inventory MUST list each kind of personal data that the software
 handles, with its purpose, where it is stored and how long it is kept.
 
-**Rationale:** The software cannot limit, delete or protect data that nobody
+**Rationale:** The software cannot limit, delete, or protect data that nobody
 has listed. The inventory is also the base for each answer to a user who asks
 what the project holds about them.
 
@@ -41,15 +41,16 @@ what the project holds about them.
 - **Category:** Safety
 - **Verify:** For each kind of personal data in the inventory (USS-PRV-001),
   the inventory names a purpose, and the code that uses the data serves that
-  purpose. Take each form, API field, event and log field that collects
+  purpose. Take each form, API field, event, and log field that collects
   personal data: each maps to an entry in the inventory, and the purpose of
   that entry uses the field: read the code that uses the field and find the
   step of the purpose (such as sending the mail, or billing) that needs its
   value. A field that is collected and has no entry, or whose stated purpose
   does not use it, or that the code collects and never reads, fails.
 - **References:** Regulation (EU) 2016/679 (GDPR), Article 5(1)(c), data
-  minimization: personal data is "adequate, relevant and limited to what is
-  necessary in relation to the purposes for which they are processed"
+  minimization: personal data is "adequate, relevant and
+  limited to what is necessary in relation to the purposes for which they are
+  processed"
 
 The software MUST collect no personal data beyond what the purposes in the
 inventory need.
@@ -65,16 +66,16 @@ not judge it: an export meant for sharing can leave out the IDs of persons.
 - **Applies when:** handles-personal-data and stores-persistent-data
 - **Category:** Safety
 - **Verify:** For each kind of personal data in the inventory (USS-PRV-001), a
-  retention period is given, and a job, a database expiry setting or a time
+  retention period is given, and a job, a database expiry setting, or a time
   to live (TTL) deletes the data when the period ends, with no manual step.
   Read the job's code or the setting. In a test instance, create data older
   than the period in the inventory. Run the job, or wait for the setting to
-  act. The data is gone, from indexes and caches too. Expiry can remove whole
+  act. The data is gone from indexes and caches too. Expiry can remove whole
   time partitions (such as one for each month, in UTC). It then drops a
   partition only after its newest record is past the period that the expiry
   step uses. A record can then stay up to one partition's width longer. The
   expiry step's period plus one partition's width is no longer than the
-  period in the inventory. A retention period of "indefinitely", or one that
+  period in the inventory. A retention period of `indefinitely`, or one that
   only an operator's action ends, fails.
 - **References:** NIST Privacy Framework 1.0 (2020-01-16), CT.DM-P5
 
@@ -93,10 +94,10 @@ stays after its purpose has ended is held for no reason and can still leak.
   report and telemetry code for secrets, credentials and sensitive data, such
   as passwords, tokens, keys, session identifiers, connection strings, card
   numbers and the fields that the inventory (USS-PRV-001) lists as sensitive.
-  A call that writes a request body, a header map or a whole object in one
+  A call that writes a request body, a header map, or a whole object in one
   piece is a finding unless it filters those fields. Run the software, trigger
   an error and a login, and read the logs: no secret or sensitive value
-  appears in clear text. A value that is masked, hashed or removed passes.
+  appears in clear text. A value that is masked, hashed, or removed passes.
 - **References:** OWASP Logging Cheat Sheet (read 2026-11-24), the section
   Data to exclude; CWE-532; CWE-359
 

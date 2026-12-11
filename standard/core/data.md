@@ -22,7 +22,7 @@ Testing (TST) area holds the test of each migration (USS-TST-007).
 - **Verify:** The repository holds the migrations (such as numbered SQL
   files, or files of a migration tool) in order, and the software or its
   installer runs the pending ones when it starts or upgrades, with no manual
-  step. Take each change to a schema, a file format or a stored structure
+  step. Take each change to a schema, a file format, or a stored structure
   since the last audit, or the last 12 months when there is none: it comes
   with a migration in the same change. Search the code for schema statements
   (such as `CREATE`, `ALTER` and `DROP`) outside the migration files: none
@@ -30,7 +30,7 @@ Testing (TST) area holds the test of each migration (USS-TST-007).
   fails.
 - **References:** none
 
-Each change to the structure of stored data, a database schema or a file
+Each change to the structure of stored data, a database schema, or a file
 format, MUST be made by a versioned migration in the repository, which runs
 automatically on upgrade.
 
@@ -46,7 +46,7 @@ every installation the same path, and the repository records it.
 - **Verify:** Read each migration that runs on upgrade (USS-DAT-001), for those
   added since the last audit, or the last 12 months when there is none. None
   drops a table or a column, removes a field from stored documents, truncates a
-  table or deletes rows. A rebuild passes when the migration copies every row
+  table, or deletes rows. A rebuild passes when the migration copies every row
   and column into the replacement, drops the original in the same transaction,
   and has a test (USS-TST-007) that asserts the rows and values are unchanged;
   all three are required. Where the structure must shrink, the repository has a
@@ -74,7 +74,7 @@ structure, moves the data, and removes the old one in a later, separate step.
 - **Category:** Reliability
 - **Verify:** The repository has the structure of the stored data as schema
   files, or as documentation (written or generated from the schema): each
-  table, collection or file kind, with its fields and their types. Compare
+  table, collection or file kind with its fields and their types. Compare
   with the current migrations (USS-DAT-001): each stored structure that they
   create appears in the documentation.
 - **References:** none
@@ -108,7 +108,7 @@ is in it. Generated documentation cannot fall behind the schema.
   Flyway's `validate` command also fails on each pending migration, so a
   check that runs it alone adds `*:pending` to `ignoreMigrationPatterns`.
   Liquibase halts when a changeset that already ran has changed, which covers
-  an edit only. It identifies a changeset by its id, its author and the path
+  an edit only. It identifies a changeset by its id, its author, and the path
   of its changelog file, and it runs each new changeset where it sits in the
   changelog. So this check does not find a renamed file, a deleted changeset
   or a new changeset before the newest one. `atlas migrate validate` only
@@ -140,7 +140,7 @@ the migration tool applies them. A fix to a merged migration is a new
 migration.
 
 **Rationale:** A migration on the default branch can already have run on a
-developer's database, in CI or in a release. If it changes, the databases
+developer's database, in CI, or in a release. If it changes, the databases
 that ran the old text have a different schema from new ones, and nothing
 records the difference. A migration that comes before one that already ran is
 skipped or run out of order, as the tool decides.
@@ -153,7 +153,7 @@ skipped or run out of order, as the tool decides.
 - **Applies when:** handles-sensitive-data
 - **Category:** Safety
 - **Verify:** For each store that holds sensitive data (a database, files, a
-  cache), the documentation, the deployment configuration or the code shows
+  cache), the documentation, the deployment configuration, or the code shows
   encryption of the stored data: by the storage layer (such as disk, volume or
   database encryption) or by the software (such as encrypted fields). Without
   access to the hosting settings, the auditor records `unverified` for storage
@@ -165,15 +165,15 @@ skipped or run out of order, as the tool decides.
 - **References:** CWE-311; CWE-312; OWASP ASVS 5.0, V14 (Data Protection);
   NIST SP 800-111 (2007-11)
 
-Sensitive data MUST be encrypted where the software stores it, by the storage
-layer or by the software. For storage that the operator provides, encryption
-by the software meets this rule, and so does documentation that names each
-store that holds sensitive data and requires encryption at rest, with how to
-set it up. Backups are the Backup (BAK) area's (USS-BAK-008 and USS-BAK-014).
+Sensitive data MUST be encrypted where the software stores it, either by the
+storage layer or by the software. For storage that the operator provides,
+encryption by the software meets this rule, and so does documentation that names
+each store that holds sensitive data and requires encryption at rest, with how
+to set it up. Backups are the Backup (BAK) area's (USS-BAK-008 and USS-BAK-014).
 
 **Rationale:** Stored data outlives the process that wrote it, and it reaches
 readers who never pass through the software, such as a lost disk, a copied
-backup or an operator with file access. Encryption leaves them with data that
+backup, or an operator with file access. Encryption leaves them with data that
 they cannot read, as long as the keys are kept apart from the data.
 
 ### USS-DAT-005: Delete a user's data on request
@@ -181,7 +181,7 @@ they cannot read, as long as the keys are kept apart from the data.
 - **Level:** MUST
 - **Applies when:** stores-user-data
 - **Category:** Reliability
-- **Verify:** The software has an operation, a command or a documented
+- **Verify:** The software has an operation, a command, or a documented
   procedure that deletes all the data of one user. Run it on a test user in a
   test instance, and then search each store (the primary database, search
   indexes and caches, and the files) for the user's identifier and name: no
@@ -221,7 +221,7 @@ did what, so it leaves with its retention period instead.
 
 Users MAY be able to export all their data in a documented, open format.
 
-**Rationale:** An export lets users leave, keep a copy and move to other
+**Rationale:** An export lets users leave, keep a copy, and move to other
 software, so the software holds them by its worth and not by their data.
 
 ### USS-DAT-007: Offer data import

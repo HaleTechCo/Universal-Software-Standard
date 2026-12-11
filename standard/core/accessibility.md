@@ -14,8 +14,8 @@ itself belong to the Usability (UX) area.
 
 The pages that the software serves count, including a page that a third-party
 component builds, such as an API reference viewer that the project ships. Such
-a page is under the author's control. WCAG 2.2 section 5.4 ("Statement of
-Partial Conformance - Third Party Content", read 2026-12-07) allows a statement
+a page is under the author's control. WCAG 2.2 section 5.4 (read 2026-12-07,
+"Statement of Partial Conformance - Third Party Content") allows a statement
 of partial conformance only for content that the author does not control. Such
 a statement says that the page does not conform.
 
@@ -24,7 +24,7 @@ a statement says that the page does not conform.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Accessibility & Usability
-- **Verify:** Take the screens, pages and dialogs that the user documentation
+- **Verify:** Take the screens, pages, and dialogs that the user documentation
   describes (the main workflows) and the screens that those workflows pass
   through. A page that a third-party component builds and that the software
   serves is under the author's control, so it counts (WCAG 2.2 section 5.4
@@ -42,7 +42,7 @@ Every user interface MUST meet WCAG 2.2 at Level AA; a UI that is not web
 content MUST meet it as WCAG2ICT applies it.
 
 **Rationale:** Level AA is the level that laws and procurement rules name most
-often, and the criteria are free, tested and common to the whole industry. A
+often, and the criteria are free, tested, and common to the whole industry. A
 UI that people cannot perceive, operate or understand shuts them out of the
 software. WCAG2ICT is the W3C's own reading of the criteria for software that
 is not a web page, so the rule does not leave native and terminal UIs outside.
@@ -71,7 +71,7 @@ is not a web page, so the rule does not leave native and terminal UIs outside.
   theme that the UI offers (such as light and dark), set the way a user sets it
   (a setting of the UI, or the browser's color-scheme preference). A UI with
   one theme needs one run. A result that the checker could not decide (axe-core
-  lists it as "incomplete", also called "needs review") is resolved by a
+  lists it as `incomplete`, also called `needs review`) is resolved by a
   person, or it fails the job. A person resolves it in a recorded decision,
   such as an exclusion that names the node and the rule of the result, and
   gives a reason, or a reviewed list of accepted results. A job that ignores
@@ -116,7 +116,7 @@ its rules is the idea of USS-QLT-015.
   methods fails.
 - **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024)
 
-The main workflows MUST be tested by hand, with a keyboard only and with a
+The main workflows MUST be tested by hand, with a keyboard only, and with a
 screen reader, at least once per release or once a quarter, and the dated
 results MUST be recorded.
 
@@ -151,11 +151,10 @@ sets no schedule for testing.
 When the system asks for reduced motion, the UI MUST turn off animation that
 is not essential.
 
-**Rationale:** For people with vestibular disorders, moving and scrolling
-effects can cause dizziness and nausea. The setting is the way in which they
-tell software about it. WCAG 2.2 asks for this at Level AAA (2.3.3), above the
-level of the first rule of this area, so this rule makes it a requirement by
-itself.
+**Rationale:** Moving and scrolling effects can cause dizziness and nausea for
+people with vestibular disorders. The setting is the way in which they tell
+software about it. WCAG 2.2 asks for this at Level AAA (2.3.3), above the level
+of the first rule of this area, so this rule makes it a requirement by itself.
 
 ### USS-ACC-005: Publish an accessibility statement
 

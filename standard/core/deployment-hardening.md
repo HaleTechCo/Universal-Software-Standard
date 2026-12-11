@@ -4,8 +4,8 @@
 - **Kind:** area
 - **Applies when:** ships-container-image or deploys-to-kubernetes
 
-This area covers how the images, Compose files and Kubernetes manifests that the
-project publishes are configured for safe operation. Its rules count toward
+This area covers how the images, Compose files, and Kubernetes manifests that
+the project publishes are configured for safe operation. Its rules count toward
 Safety by default; the probes rule counts toward Reliability. Running without
 elevated privileges is USS-SEC-003, and the benchmarks that this area requires
 cover it for containers. The Observability (OBS) area holds the health and
@@ -44,9 +44,9 @@ community of practitioners, so the project does not restate it.
   project publishes (in the repository, the documentation or a release). For
   each, check the Level 1 recommendations of the section "Container Runtime"
   of the CIS Docker Benchmark against its options, such as capabilities,
-  privileged mode, mounts, ports and resource limits, by hand or with a tool
-  that implements the benchmark. Each Level 1 recommendation that applies to
-  the options in it is met. A file or an instruction that fails one fails the
+  privileged mode, mounts, ports and resource limits, either by hand or with a
+  tool that implements the benchmark. Each Level 1 recommendation that applies
+  to the options in it is met. A file or an instruction that fails one fails the
   rule.
 - **References:** CIS Docker Benchmark v1.9.0, section 5, Level 1
 
@@ -71,7 +71,7 @@ one.
   `securityContext.readOnlyRootFilesystem: true` in Kubernetes. Then run the
   software that way for its documented tasks: it works, and each path that it
   writes to (found from the errors when a write fails) is a declared volume,
-  tmpfs or mount in that file, instruction or manifest. A container with a
+  tmpfs or mount in that file, instruction, or manifest. A container with a
   writable root filesystem, or one that writes to a path that is not declared,
   fails.
 - **References:** Kubernetes documentation, Configure a Security Context for
@@ -100,9 +100,9 @@ ASVS-level rules (USS-SEC-019 to USS-SEC-021).
   template`) and take the manifests that the project publishes. Apply them,
   with a server-side dry run, to a namespace that enforces the Restricted
   profile (the label `pod-security.kubernetes.io/enforce: restricted`): every
-  workload (pods and the pod templates of controllers) is accepted, with no
-  violation and no warning from the profile. A workload that the profile
-  rejects fails.
+  workload (pods and the pod templates of controllers) is accepted with no
+  violation and no warning from the profile. A workload that the profile rejects
+  fails.
 - **References:** Kubernetes documentation, Pod Security Standards (read
   2026-11-24), Restricted profile
 
@@ -185,10 +185,10 @@ policy limits what an attacker can reach from a pod that is compromised.
   that the project publishes. For each workload, search the code and the
   documentation for calls to the Kubernetes API (a Kubernetes client library, or
   a call to the API server). A workload that makes none sets
-  `automountServiceAccountToken: false`, on the pod or on its service account. A
-  workload that makes calls can mount the token; the permissions of the roles
-  that its service account is bound to are judged by USS-SEC-007, not here. A
-  workload that mounts a token without calling the API fails.
+  `automountServiceAccountToken: false`, either on the pod or on its service
+  account. A workload that makes calls can mount the token; the permissions of
+  the roles that its service account is bound to are judged by USS-SEC-007, not
+  here. A workload that mounts a token without calling the API fails.
 - **References:** Kubernetes documentation, Role Based Access Control Good
   Practices (read 2026-11-24)
 

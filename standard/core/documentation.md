@@ -5,7 +5,7 @@
 
 This area covers the documents that tell people what the software is, how it is
 built and how to use and configure it: the README, the architecture document,
-the configuration reference, the API reference, the troubleshooting guide and
+the configuration reference, the API reference, the troubleshooting guide, and
 the language of instructions. It also covers the description and the topics of
 the repository on its host. Its rules count toward Maintainability by default.
 The rule on instructions counts toward Accessibility & Usability, and the rules
@@ -59,7 +59,7 @@ behind the structure are in the ADRs of the Architecture (ARC) area.
 - **Applies when:** has-cli or has-ui or is-network-service
 - **Category:** Maintainability
 - **Verify:** Collect the settings that the code reads: command-line options,
-  environment variables and configuration keys. A search for the code that
+  environment variables, and configuration keys. A search for the code that
   reads them (for example, calls that read the environment, or the option
   parser's definitions) finds them. A configuration reference lists each one
   with its default and its effect, and marks each setting that holds a secret.
@@ -103,15 +103,15 @@ knowingly only if the reference says what it costs.
 - **Applies when:** is-library
 - **Category:** Maintainability
 - **Verify:** List the public items of the library: each exported function,
-  type, constant and module, in the way that the language defines "public".
+  type, constant and module, in the way that the language defines `public`.
   Each one has reference documentation, either generated from the code (such
   as doc comments that a documentation tool reads) or kept next to it. A
   documentation tool's own report of undocumented public items, where one
   exists, gives the list.
 - **References:** none
 
-Every public item of the library MUST have reference documentation, generated
-from the code or kept next to it.
+Every public item of the library MUST have reference documentation, either
+generated from the code or kept next to it.
 
 **Rationale:** The public items are the library's contract with its callers,
 and a caller cannot rely on a contract that is not written down.
@@ -123,13 +123,13 @@ and a caller cannot rely on a contract that is not written down.
   is-network-service)
 - **Category:** Maintainability
 - **Verify:** The user documentation has a troubleshooting section or page. It
-  lists the common errors and failure modes, each with its cause and its fix.
-  Take the bug reports closed since the last audit, or the last 12 months when
-  there is none: each error that they name more than once has an entry.
+  lists the common errors and failure modes and gives the cause and the fix of
+  each. Take the bug reports closed since the last audit, or the last 12 months
+  when there is none: each error that they name more than once has an entry.
 - **References:** none
 
-The user documentation SHOULD list common errors and failure modes, each with
-its cause and its fix.
+The user documentation SHOULD list common errors and failure modes and give the
+cause and the fix of each.
 
 **Rationale:** A guide that answers the same question once saves it from being
 asked again in every issue, and the answer reaches users who never file one.
@@ -195,7 +195,7 @@ no fact for a public repository.
 - **Applies when:** is-foss
 - **Category:** Contributability
 - **Verify:** The repository has one or more topics on its host that classify
-  the software by its purpose, subject area, community or language. For
+  the software by its purpose, subject area, community, or language. For
   example, an auditor reads GitHub topics or GitLab project topics on the
   host's page or through its API. The auditor reads from the host whether the
   repository is public. A repository that is not public passes, with its
@@ -207,7 +207,7 @@ no fact for a public repository.
   GitLab Docs, Project topics (read 2026-11-28)
 
 The repository MAY have one or more topics on its host that classify the
-software by its purpose, subject area, community or language. A repository
+software by its purpose, subject area, community, or language. A repository
 that is not public is exempt.
 
 **Rationale:** A person can open a topic on the host and find each project

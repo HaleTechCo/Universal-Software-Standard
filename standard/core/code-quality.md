@@ -6,7 +6,7 @@
 This area covers the checks that keep code clean and the rules that keep
 those checks honest. Its rules count toward Maintainability by default. The
 check-integrity rules (USS-QLT-006 to USS-QLT-015) apply to every kind of
-check: linters, compilers, type checkers, security scanners, tests and
+check: linters, compilers, type checkers, security scanners, tests, and
 coverage. A "zero violations" target is meaningless if a project can reach it
 by turning the check off. The Conduct (CON) area holds the Definition of
 Done, the Testing area holds the tests themselves, and the Language and
@@ -19,10 +19,10 @@ runtime safety (SAF) area holds the safety options of each toolchain.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Maintainability
-- **Verify:** The CI configuration runs a linter or static analyzer for each
-  language that the project's own code uses, on each pull request and each
-  push to the default branch. The job exits with a failure when it reports
-  any violation. A run of the linter on the default branch reports none.
+- **Verify:** The CI configuration runs a linter or static analyzer on each pull
+  request and each push to the default branch, for each language that the
+  project's own code uses. The job exits with a failure when it reports any
+  violation. A run of the linter on the default branch reports none.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.7.2
 
 CI MUST run a linter or static analyzer for each language in the project, and
@@ -55,7 +55,7 @@ each diff to the change itself.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Maintainability
-- **Verify:** For each compiler, type checker and build tool in the CI
+- **Verify:** For each compiler, type checker, and build tool in the CI
   configuration, the build turns warnings into errors (such as `-Werror`,
   `-D warnings` or a strict mode) or fails on any warning in its output. A
   clean build on the default branch prints no warning. A warning from a package
@@ -63,7 +63,7 @@ each diff to the change itself.
   judged by USS-DEP-006, not here.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.6.2
 
-CI MUST treat the warnings of every compiler, type checker and build tool as
+CI MUST treat the warnings of every compiler, type checker, and build tool as
 errors.
 
 **Rationale:** A warning names a defect that the tool can see and the author
@@ -95,7 +95,7 @@ keeps what was removed.
 - **Verify:** Look for each place where the code catches an error or receives
   one as a return value and drops it: an empty catch or except block, an
   error assigned to a discard name, an unchecked return code, a promise
-  without a rejection handler. Each one is handled, passed on or reported
+  without a rejection handler. Each one is handled, passed on, or reported
   (logged, returned or shown), or has a comment on or directly above that
   line that says why ignoring it is safe. A linter's unchecked-error rules
   (such as `errcheck`) can list the places.
@@ -227,7 +227,7 @@ right.
   `# ruff: noqa`, `// @ts-nocheck`) and, in each configuration file of a
   check, for settings that turn rules off for named paths (such as Ruff's
   `per-file-ignores` or golangci-lint's `linters.exclusions.rules`). A
-  suppression that names one rule and covers one line, statement or block
+  suppression that names one rule and covers one line, statement, or block
   passes. A file-level directive or a path setting passes when it names its
   rules (or one linter of a tool that runs several) and its paths, and gives a
   reason, as USS-QLT-007 describes it. A path setting that covers only files
@@ -235,7 +235,7 @@ right.
   dependencies or a virtual environment that Git ignores) is not a
   suppression. A default of the tool that the baseline of its USS profile
   keeps is not a suppression; a setting that widens it is. A suppression of
-  every rule of a check fails, whether it covers a line, a file or a path. The
+  every rule of a check fails, whether it covers a line, a file, or a path. The
   one exception is generated code, vendored code and known-bad fixtures
   (conventions section 8). They may be excluded from every rule, with a
   reason. For generated code, CI shows that it is current. For a known-bad
@@ -321,7 +321,7 @@ is noise at best, and at worst it hides a new problem.
 Each skipped or disabled test MUST name a tracked issue.
 
 **Rationale:** A skipped test is a check that is turned off. The issue is the
-record that someone will turn it on again.
+record that someone intends to turn it on again.
 
 ### USS-QLT-014: Give a reason for each coverage exclusion
 

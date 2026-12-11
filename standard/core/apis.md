@@ -5,7 +5,7 @@
 - **Applies when:** exposes-network-api
 
 This area covers the network APIs that the software offers to other programs:
-the contract, the version, the way old versions end, errors, collections and
+the contract, the version, the way old versions end, errors, collections, and
 retries. Its rules count toward Compatibility by default, because an API is a
 promise to its clients. The Security (SEC) area holds input validation and
 authorization of API calls, the Testing (TST) area holds the tests against the
@@ -27,7 +27,7 @@ contract, and the Data (DAT) area holds the changes to stored data.
   as the form posts of server-rendered pages), the routes that serve the
   contract, the health and readiness endpoints that USS-OBS-003 judges, and a
   metrics endpoint in a published format that the documentation names. Compare
-  the contract with the implementation: each route, operation or message in the
+  the contract with the implementation: each route, operation, or message in the
   code appears in the contract, and each one in the contract exists in the code.
   A contract that the build generates from the code passes. An API with no
   contract file, or one that differs from the code in an operation, fails.
@@ -48,7 +48,7 @@ promise. A contract that has drifted from the code misleads each of them.
 - **Applies when:** always
 - **Category:** Compatibility
 - **Verify:** The contract (USS-API-001) or the documentation states the API's
-  version, and the version is part of the contract, the address or a request
+  version, and the version is part of the contract, the address, or a request
   header. Make each comparison below with a contract-diff tool (such as oasdiff
   for OpenAPI, buf breaking for protobuf or GraphQL Inspector for GraphQL) or
   by hand. Where the project publishes releases, compare the contract of each
@@ -56,17 +56,17 @@ promise. A contract that has drifted from the code misleads each of them.
   with the contract of the release before it. Before its first release, there
   is nothing to compare, and only the first check (the stated version)
   applies. Where the project publishes no releases, such as a service that
-  only the project deploys, compare the old and the new contract of each
-  change to the contract since the last audit, or in the last 12 months when
-  there is none. These changes are breaking changes: in a response, a field
-  that is removed or becomes optional; in a request, a field or a parameter
-  that becomes required, or a field that is renamed; an operation, or a way to
-  authenticate, that is removed or renamed; a value that is removed or
-  renamed; a changed type; a changed meaning of a field or a value. A breaking
-  change ships under a new major API version. A breaking change within the
-  same major version fails, unless it closes a vulnerability and its advisory
-  names the break (see USS-SEC-031 for the advisory, and USS-REL-006 for the
-  changelog entry that names it).
+  only the project deploys, compare the old contract and
+  the new contract of each change to the contract since the last audit, or in
+  the last 12 months when there is none. These changes are breaking changes: in
+  a response, a field that is removed or becomes optional; in a request, either
+  a field or a parameter that becomes required, or a field that is renamed; an
+  operation, or a way to authenticate, that is removed or renamed; a value that
+  is removed or renamed; a changed type; a changed meaning of a field or a
+  value. A breaking change ships under a new major API version. A breaking
+  change within the same major version fails, unless it closes a vulnerability
+  and its advisory names the break (see USS-SEC-031 for the advisory, and
+  USS-REL-006 for the changelog entry that names it).
 - **References:** OpenAPI Specification 3.2.1, the info object (its version
   field)
 
@@ -135,7 +135,7 @@ shared libraries and gateways read the error.
 - **Verify:** List each operation that returns a collection (a list, a search
   result or a stream of records). For each one whose size grows with the
   stored data or with usage, the contract shows a page size or limit
-  parameter, a way to get the next page (such as a cursor, a page token or an
+  parameter, a way to get the next page (such as a cursor, a page token, or an
   offset) and a maximum for the page size, and the code enforces the maximum.
   Request more than the maximum from a test instance: the response is no
   larger than the maximum, or it is an error. An operation that returns each

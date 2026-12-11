@@ -28,9 +28,9 @@ software, USS-TRU-004 requires it.
   the last audit, or the last 12 months when there is none, together with the
   latest release before that period. For each, list the features that a user had
   at no charge, and the features of each paid edition, from the documentation,
-  the feature list, the pricing page and the changelog of that version. Compare
+  the feature list, the pricing page, and the changelog of that version. Compare
   the lists of the earlier version with those of the latest version. A feature
-  that was free and is now behind a payment, a paid tier or a paid license
+  that was free and is now behind a payment, a paid tier, or a paid license
   fails, and so does one that is gone from the free edition while a paid edition
   of the latest version keeps it. A feature that is free in the latest version
   passes, whatever its place in the product. A feature removed from every
@@ -57,7 +57,7 @@ edition is a breaking change, which USS-REL-007 holds.
   the latest with each earlier one. A later license is more restrictive when
   it gives users fewer of the permissions that the earlier one gives (to use,
   copy, modify, distribute or sublicense, or to use commercially), or when it
-  adds a condition on use, modification or distribution that the earlier
+  adds a condition on use, modification, or distribution that the earlier
   license lacks and that limits who may use the software or for what (such as
   a limit on the field of use, or a charge for use). A later release under
   such a license fails. A later release under the same license, or under one
@@ -114,7 +114,7 @@ offers these at all is for the Security and Audit logging areas.
 - **Category:** Fairness
 - **Verify:** List each way in which a user can export their own data in an open
   and documented format (a screen, a command, an API call, a documented file
-  copy); an open format is one whose specification is public, such as JSON, CSV
+  copy); an open format is one whose specification is public, such as JSON, CSV,
   or SQLite. Software that offers none fails. Run the exports for a test
   account: together they hold each kind of data that the account has. For each
   way, search the code and the configuration for a check of the state of the
@@ -140,10 +140,10 @@ software it stays the optional USS-DAT-006.
 - **Category:** Fairness
 - **Verify:** List the changes to pricing or to license terms since the last
   audit, or the last 12 months when there is none, from the history of the price
-  list, the terms and the license files. For each, find the changelog entry that
-  announces it, and compare its date with the date on which the change takes
-  effect. A change with no changelog entry, or with an entry dated on or after
-  the day it takes effect, fails.
+  list, the terms, and the license files. For each, find the changelog entry
+  that announces it, and compare its date with the date on which the change
+  takes effect. A change with no changelog entry, or with an entry dated on or
+  after the day it takes effect, fails.
 - **References:** none
 
 Each change to pricing or to license terms SHOULD be announced in the

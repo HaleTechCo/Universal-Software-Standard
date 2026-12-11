@@ -105,10 +105,10 @@ latest run shows a schedule that the host has turned off.
 - **Level:** SHOULD
 - **Applies when:** has-memory-unsafe-code
 - **Category:** Safety
-- **Verify:** A published document (in the repository, the documentation or the
+- **Verify:** A published document (in the repository, the documentation, or the
   project's website) names each memory-unsafe component of the project, and for
   each one the plan and the dates to move it to a memory-safe language or to
-  isolate it. A roadmap that says only "we will adopt Rust" or that has no dates
+  isolate it. A roadmap that says only `we will adopt Rust` or that has no dates
   fails.
 - **References:** CISA and partners, The Case for Memory Safe Roadmaps
   (2023-12-06); CISA and FBI, Product Security Bad Practices (Version 2.0,
@@ -127,11 +127,11 @@ reviewers see that the risk is being reduced.
 - **Applies when:** has-memory-unsafe-code
 - **Category:** Safety
 - **Verify:** List the components added since the last audit, or the last 12
-  months when there is none (a new directory, package, crate or service with its
-  own build). Each one is written in a memory-safe language. A component that is
-  not fails: a reason written in the repository does not make it pass, and a
-  project with a reason (such as a platform interface that has no memory-safe
-  binding) records a Standard Deviation instead.
+  months when there is none (a new directory, package, crate, or service with
+  its own build). Each one is written in a memory-safe language. A component
+  that is not fails: a reason written in the repository does not make it pass,
+  and a project with a reason (such as a platform interface that has no
+  memory-safe binding) records a Standard Deviation instead.
 - **References:** CISA and FBI, Product Security Bad Practices (Version 2.0,
   2025-01-17); CWE-119; CWE-787; CWE-416
 

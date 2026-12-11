@@ -5,7 +5,7 @@
 
 This area covers how a project records and keeps its structure: decision
 records, configuration kept out of code, stateless service instances, service
-boundaries and module boundaries. Its rules count toward Maintainability by
+boundaries, and module boundaries. Its rules count toward Maintainability by
 default. The Documentation (DOC) area holds the architecture document that
 describes the result, and the Deployment hardening and Operations areas hold how
 a deployed service runs.
@@ -21,7 +21,7 @@ a deployed service runs.
   a data store, an external service that the software depends on, the split
   into deployable parts, or any other choice that the project names as costly
   to reverse. For each significant decision that the project has made, an
-  ADR exists, and it states the context, the options considered and the
+  ADR exists, and it states the context, the options considered, and the
   reason for the choice. A decision made before the first ADR passes when a
   later ADR records it. A record that lists no option other than the one
   chosen fails.
@@ -29,7 +29,7 @@ a deployed service runs.
   Decisions (2011-11-15)
 
 Each significant technical decision MUST have an architecture decision record
-(ADR) in the repository that states the context, the options considered and
+(ADR) in the repository that states the context, the options considered, and
 the reason for the choice.
 
 **Rationale:** A decision is easy to see in the code and hard to understand.
@@ -43,7 +43,7 @@ fits or reverses it and repeats the mistake that it avoided.
   ships-container-image
 - **Category:** Maintainability
 - **Verify:** List the settings that differ between deployments: addresses,
-  limits and feature switches. Each one is read from the environment or from a
+  limits, and feature switches. Each one is read from the environment or from a
   configuration file at start-up, and the code holds no value for it other than
   a default that suits a local run. A search of the code for host names, ports
   and URLs of a deployment finds none. The same build artifact runs in each

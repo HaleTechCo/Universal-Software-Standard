@@ -96,7 +96,7 @@ cannot turn off.
 
 **Rationale:** Debug settings are changed to cut noise, and the audit trail
 disappears with the noise. A stream of its own can be given its own access,
-its own retention and its own protection.
+its own retention, and its own protection.
 
 ### USS-AUD-004: Make the audit trail tamper-evident
 
@@ -106,21 +106,21 @@ its own retention and its own protection.
 - **Verify:** Read the permissions that the software's own credentials have on
   the audit store (such as database grants, file modes or object-store
   policies): they allow adding records and do not allow changing or deleting
-  them. Then, in a test copy of the trail, change one record and remove
-  another whose retention period (USS-AUD-007) has not ended, and run the
+  them. Then, in a test copy of the trail, change one record and
+  remove another whose retention period (USS-AUD-007) has not ended, and run the
   project's check for it (such as a hash chain, a signature, or a write-once
   store with its report): the check reports both. A relational store can meet
   this, for example, with a runtime role that holds only INSERT and SELECT on
-  the audit tables; triggers that refuse UPDATE, DELETE and TRUNCATE on the
+  the audit tables; triggers that refuse UPDATE, DELETE, and TRUNCATE on the
   table and on each partition (a statement aimed at a partition does not fire
-  the statement triggers of its parent); time partitions, so that expiry
-  removes a whole partition once its newest record is past the retention
-  period; and a hash chain anchored for each partition. Where records are
-  removed at the end of their retention period, the step that removes them
-  runs outside the software's own role (such as a storage lifecycle rule or a
-  separate retention process), removes only records past that period, and
-  the check reports the removal as expiry and not as tampering. A trail that
-  the software can rewrite, or a change that no check finds, fails.
+  the statement triggers of its parent); time partitions, so that expiry removes
+  a whole partition once its newest record is past the retention period; and a
+  hash chain anchored for each partition. Where records are removed at the end
+  of their retention period, the step that removes them runs outside the
+  software's own role (such as a storage lifecycle rule or a separate retention
+  process), removes only records past that period, and the check reports the
+  removal as expiry and not as tampering. A trail that the software can rewrite,
+  or a change that no check finds, fails.
 - **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-9; OWASP ASVS
   5.0.0, V16.4.2
 
@@ -142,7 +142,7 @@ even when it cannot be kept out of reach.
   is in UTC (written with a Z or with an offset of +00:00), and the code takes
   it from the system clock and not from a client's value. For the project's own
   deployment, the configuration of the hosts or the platform names a time
-  source that they synchronize with (such as NTP, chrony or a cloud time
+  source that they synchronize with (such as NTP, chrony, or a cloud time
   service). For software that others run, the documentation tells operators to
   synchronize the clock of the host and names the time source that the
   software relies on. A local-time timestamp, or a clock with no time source,
@@ -258,7 +258,7 @@ hole is small.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** The documentation describes how to export the audit records or
-  stream them to a SIEM (a command, an API, a file drop or a forwarding
+  stream them to a SIEM (a command, an API, a file drop, or a forwarding
   setting), and names the format, a published specification such as syslog
   per RFC 5424, OCSF or CEF. Run the export on a test instance and take a
   sample of 20 records (all, if fewer): each parses with a parser or schema

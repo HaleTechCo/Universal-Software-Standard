@@ -41,7 +41,7 @@ do about it.
 
 **Rationale:** An error that says only that something failed leaves the user
 to guess, and they guess wrong or give up. The two parts are what let a person
-recover alone, without the support line or the source code.
+recover alone without the support line or the source code.
 
 ### USS-UX-002: Confirm or undo destructive actions
 
@@ -51,16 +51,16 @@ recover alone, without the support line or the source code.
 - **Verify:** List the actions that a user can start and that delete or
   overwrite user data (delete, empty, reset, overwrite on save or import,
   bulk change). For each, read the code and try it in a test instance. In a
-  UI, the action first asks for confirmation (a dialog that names what will be
-  lost), or an undo is available afterwards (an undo command, a recycle bin,
-  or a restore from history) and brings the data back. For a command-line
-  command, the command either asks for confirmation when it runs interactively,
-  or does the action only when an explicit option such as `--force` or `--yes`
-  is given. An action that destroys data at once, with no confirmation, no
-  option and no undo, fails.
+  UI, the action first asks for confirmation (a dialog that names what is lost),
+  or an undo is available afterwards (an undo command, a recycle bin, or a
+  restore from history) and brings the data back. For a command-line command,
+  the command either asks for confirmation when it runs interactively, or does
+  the action only when an explicit option such as `--force` or `--yes` is given.
+  An action that destroys data at once, with no confirmation, no option, and no
+  undo, fails.
 - **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024), 3.3.4 Error
   Prevention (Legal, Financial, Data); Command Line Interface Guidelines
-  (clig.dev, read 2026-11-24), Arguments and flags
+  (clig.dev, read 2026-11-24), "Arguments and flags"
 
 An action that a user starts and that deletes or overwrites user data MUST ask
 for confirmation first or be undoable; a command-line option such as `--force`
@@ -102,13 +102,13 @@ later; the settings that do exist are documented (USS-DOC-003).
 - **Applies when:** has-ui
 - **Category:** Fairness
 - **Verify:** Walk through each flow in the UI where the user gives consent,
-  pays, signs up, changes a plan or cancels. Check for each of these: (1) a
+  pays, signs up, changes a plan, or cancels. Check for each of these: (1) a
   cost that the user first sees after the flow has started (every mandatory
   charge is shown at the first step that shows a price); (2) a choice to
-  decline worded to shame or blame the user (such as "No, I don't want to save
-  money"); (3) a consent or opt-in box that is ticked or on when the screen
-  opens; (4) a cancellation that takes more steps than the sign-up took, or
-  that needs a channel that the sign-up did not (such as a phone call when the
+  decline worded to shame or blame the user (such as `No, I don't want to save
+  money`); (3) a consent or opt-in box that is ticked or on when the screen
+  opens; (4) a cancellation that takes more steps than the sign-up took, or that
+  needs a channel that the sign-up did not (such as a phone call when the
   sign-up was online). For other designs that the EDPB guidelines and the FTC
   report list as deceptive (such as disguised ads, or a button to decline that
   is hidden), check the same flows. One such pattern fails the rule.
@@ -131,7 +131,7 @@ is about honesty toward users.
 - **Applies when:** has-ui or has-cli
 - **Category:** Accessibility & Usability
 - **Verify:** Run the software on each platform that it supports, use it, and
-  list the files that it creates for configuration, data, cache and state
+  list the files that it creates for configuration, data, cache, and state
   (compare the user's home and profile folders before and after). Each is in the
   location that the platform's conventions name. On Linux, that is the directory
   of the matching XDG variable or its default: `XDG_CONFIG_HOME` (`~/.config`),
@@ -159,7 +159,7 @@ platform's conventions name (such as the XDG Base Directory Specification on
 Linux).
 
 **Rationale:** Users and tools know where to look to back up settings, clear a
-cache or move a profile. A file in the wrong place is lost in a move, and a
+cache, or move a profile. A file in the wrong place is lost in a move, and a
 cache among the data is backed up for nothing.
 
 ## Command-line interfaces
@@ -200,7 +200,7 @@ scripts and pipes the way that they expect.
   prints a version. A command that rejects either option, or fails to print,
   fails.
 - **References:** Command Line Interface Guidelines (clig.dev, read
-  2026-11-24), Help and Arguments and flags
+  2026-11-24), "Help" and "Arguments and flags"
 
 The command-line interface MUST support `--help` and `--version`.
 
@@ -302,37 +302,36 @@ it, they vanish into a file.
 - **Level:** MUST
 - **Applies when:** has-web-ui and handles-authentication
 - **Category:** Accessibility & Usability
-- **Verify:** Run each case in a test instance, in a browser. Use a page deep
-  in the software, with a query string and a fragment. The page needs sign-in,
+- **Verify:** Run each case in a test instance, in a browser. Use a page deep in
+  the software that has a query string and a fragment. The page needs sign-in,
   and the test account may open it. (1) Signed out, open the deep page. The
-  software asks for sign-in. Sign in. The software shows the same address, with
+  software asks for sign-in. Sign in. The software shows the same address with
   its query string and fragment. (2) Sign in, then let the session expire while
   another page is open. Then open the deep page. Sign in again. The software
-  shows the deep page, with its query string and fragment. If the software
-  sends the user to sign in from the open page at once, it shows that page
-  after sign-in. (3) Do cases 1 and 2 with each way to sign in that the
-  software offers. Examples are a password, an emailed link, a passkey and each
-  external identity provider. Do them also with each second factor. (4) Find
-  each way that the software takes a return target from a request. Examples are
-  a query parameter, a form field, a cookie and a header. For each way, give a
-  target on another site that the allowlist does not hold. Give it in each form
-  that a browser can read as another site. Examples of these forms are
+  shows the deep page with its query string and fragment. If the software sends
+  the user to sign in from the open page at once, it shows that page after
+  sign-in. (3) Do cases 1 and 2 with each way to sign in that the software
+  offers. Examples are a password, an emailed link, a passkey, and each external
+  identity provider. Do them also with each second factor. (4) Find each way
+  that the software takes a return target from a request. Examples are a query
+  parameter, a form field, a cookie, and a header. For each way, give a target
+  on another site that the allowlist does not hold. Give it in each form that a
+  browser can read as another site. Examples of these forms are
   `https://example.invalid/`, `//example.invalid/`, `/\example.invalid/`,
   `https:example.invalid`, `https://<the software's host>@example.invalid/`,
-  `javascript:alert(1)` and the same forms with percent-encoded characters.
-  Sign in. The browser stays on the software's own pages. It shows the default
-  page, or a page that says the target is refused. Opening the sign-in page
-  with no target, and landing on the default page, passes. The mechanism that
-  holds the target does not matter. Examples are a query parameter, the server
-  session, a cookie, the `state` of an OpenID Connect sign-in and the
-  `RelayState` of a SAML sign-in. Each one passes if the result is right. Any
-  other result fails, and so does a browser that ends on a site that is not on
-  the allowlist after sign-in. A web UI that never asks people to sign in
-  passes.
+  `javascript:alert(1)` and the same forms with percent-encoded characters. Sign
+  in. The browser stays on the software's own pages. It shows the default page,
+  or a page that says the target is refused. Opening the sign-in page with no
+  target, and landing on the default page, passes. The mechanism that holds the
+  target does not matter. Examples are a query parameter, the server session, a
+  cookie, the `state` of an OpenID Connect sign-in and the `RelayState` of a
+  SAML sign-in. Each one passes if the result is right. Any other result fails,
+  and so does a browser that ends on a site that is not on the allowlist after
+  sign-in. A web UI that never asks people to sign in passes.
 - **References:** CWE-601; OWASP Unvalidated Redirects and Forwards Cheat
   Sheet (read 2026-12-10); OWASP ASVS 5.0.0, V3.7.2 (Level 2)
 
-After sign-in, the software MUST show the page that the user asked for, with its
+After sign-in, the software MUST show the page that the user asked for with its
 query string and fragment. It MUST return the user only to its own pages, or to
 a destination on an allowlist that the project keeps.
 

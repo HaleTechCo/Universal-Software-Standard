@@ -5,14 +5,14 @@
 - **Applies when:** operates-service
 
 This area covers how the project runs its own production deployment: the
-objectives that the service is held to, the alerts and runbooks that keep it
-there, and what the team does and says when it fails. Its rules count toward
-Reliability. The Observability (OBS) area holds the metrics that the symptom
-alerts read (USS-OBS-004) and the Backup (BAK) area holds the alert on failed
-backups (USS-BAK-010). The Documentation (DOC) area holds the style of
-instructions, which the runbooks follow (USS-DOC-007). The incident response
-here is operational: restoring the service. Handling a reported vulnerability
-and its advisory belong to the Security (SEC) area (USS-SEC-029 to
+objectives that the service is held to, the alerts and
+runbooks that keep it there, and what the team does and says when it fails. Its
+rules count toward Reliability. The Observability (OBS) area holds the metrics
+that the symptom alerts read (USS-OBS-004) and the Backup (BAK) area holds the
+alert on failed backups (USS-BAK-010). The Documentation (DOC) area holds the
+style of instructions, which the runbooks follow (USS-DOC-007). The incident
+response here is operational: restoring the service. Handling a reported
+vulnerability and its advisory belong to the Security (SEC) area (USS-SEC-029 to
 USS-SEC-031).
 
 ### USS-OPS-001: Set service-level objectives
@@ -69,7 +69,7 @@ USS-AI-007) is outside it.
 always have a cause that was foreseen. A symptom alert fires for both. Cause
 alerts remain useful as tickets and as aids to diagnosis. The service metrics
 (USS-OBS-004) hold the inputs. An alert that another rule requires for a named
-condition, such as a failed backup, a failed audit write or a reached AI cost
+condition, such as a failed backup, a failed audit write, or a reached AI cost
 limit, is required by that rule, and a pager is a fit channel for it.
 
 ### USS-OPS-003: Link a runbook from every alert
@@ -77,13 +77,13 @@ limit, is required by that rule, and a pager is a fit channel for it.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Reliability
-- **Verify:** List every alert rule in the monitoring configuration, paging or
-  not. Each has a link to a runbook (such as a runbook field, a label or an
-  annotation of the rule), and the link opens a document in a place that the
-  on-call people can reach. The document says how to diagnose the alert (what
-  to look at and what each finding means) and how to resolve it (the steps, or
-  who to call when the steps end). An alert with no link, a broken link, or a
-  document that only repeats the alert's name fails.
+- **Verify:** List every alert rule in the monitoring configuration, either
+  paging or not. Each has a link to a runbook (such as a runbook field, a label,
+  or an annotation of the rule), and the link opens a document in a place that
+  the on-call people can reach. The document says how to diagnose the alert
+  (what to look at and what each finding means) and how to resolve it (the
+  steps, or who to call when the steps end). An alert with no link, a broken
+  link, or a document that only repeats the alert's name fails.
 - **References:** Google, Site Reliability Engineering (2016), chapter 1,
   "Emergency Response" (the playbook)
 
@@ -104,8 +104,8 @@ leaves the knowledge in the project and not in one person.
   severity levels, each with a criterion that decides the level from the
   effect on users or data. It says how to escalate: who is called next and
   when, as a trigger such as a time without progress or a severity level. It
-  says how to communicate: who tells whom, and through which channel, inside
-  the team and to users. A document that lacks one of the four fails.
+  says how to communicate: who tells whom, inside the team and to users, and
+  through which channel. A document that lacks one of the four fails.
 - **References:** Google, Site Reliability Engineering (2016), chapter 14;
   Google, The Site Reliability Workbook (2018), chapter 9; NIST SP 800-61
   Rev. 3 (April 2025), section 2.2 and RS.MA-04

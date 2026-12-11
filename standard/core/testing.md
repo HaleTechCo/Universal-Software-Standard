@@ -46,7 +46,7 @@ does not stop the change is soon ignored.
 - **Category:** Reliability
 - **Verify:** List the modules (files, packages or classes) of the software,
   and the scripts that CI runs to build, check, test or release it, that hold
-  logic: a branch, a loop, a calculation or a parse. A helper that a developer
+  logic: a branch, a loop, a calculation, or a parse. A helper that a developer
   runs only by hand, outside CI, and that does not ship is outside this list.
   Commands written inline in the CI configuration (such as a `run:` step) are
   outside the list. A script file that CI runs is in it when it holds logic.
@@ -75,10 +75,10 @@ lets a later change to the module show at once what it breaks.
   read, such as documentation, comments and prose, and no code, configuration
   or data that a program acts on. Leave out each change that fixes only the
   development or CI toolchain (the commit types `build` and `ci`), such as the
-  CI configuration, the build scripts or the settings of a linter. A fix to code
-  or configuration that the shipped software runs with stays in. So does a fix
-  to a build file that changes the shipped artifact, such as a Containerfile or
-  a release build setting. A change with another label that fixes a defect of
+  CI configuration, the build scripts, or the settings of a linter. A fix to
+  code or configuration that the shipped software runs with stays in. So does a
+  fix to a build file that changes the shipped artifact, such as a Containerfile
+  or a release build setting. A change with another label that fixes a defect of
   the software counts too, when the auditor sees it. Each remaining fix adds or
   changes a test in the same change. Run the test against the code before the
   fix: it fails, and with the fix it passes. A fix with no test, or whose test
@@ -100,17 +100,17 @@ change near it. The test keeps the fix.
 - **Level:** SHOULD
 - **Applies when:** uses-database or uses-network
 - **Category:** Reliability
-- **Verify:** List the code that talks to a database, a message broker or
+- **Verify:** List the code that talks to a database, a message broker, or
   another service. Its tests run against a real instance of the service (such
   as a container that CI starts with Testcontainers or a service container of
   the CI host), in at least one test for each such integration. Tests that
   use only mocks, fakes or an in-memory substitute of a different kind of
   database fail. A service that cannot run in CI (a paid third-party API) may
   have a recorded contract test, and the documentation says so.
-- **References:** Testcontainers (testcontainers.com, read 2026-11-24), as an
+- **References:** Testcontainers (`testcontainers.com`, read 2026-11-24), as an
   example
 
-Tests of code that talks to a database, a message broker or another service
+Tests of code that talks to a database, a message broker, or another service
 SHOULD run against a real instance of it, such as a container in CI, and not
 only against mocks.
 
@@ -175,7 +175,7 @@ the two finds the drift the day it happens, not when a client breaks.
   migration with no such test fails. A test that migrates an empty database
   does not count. A migration that only creates new objects needs no such
   test, as it has no older format to build. It touches no existing table or
-  row: a new table with its own indexes, a new type or a new function. An
+  row: a new table with its own indexes, a new type, or a new function. An
   index or a constraint on an existing table is not such a migration, as it
   can fail on existing data. A table rebuild (USS-DAT-002) is not such a
   migration either: its test asserts that the rows and values are unchanged.
@@ -193,7 +193,7 @@ real data, and it fails on the day of the upgrade, when going back is hard.
 - **Level:** MUST
 - **Applies when:** handles-authentication
 - **Category:** Reliability
-- **Verify:** List each protected operation (each route, command or function
+- **Verify:** List each protected operation (each route, command, or function
   that USS-SEC-018 puts behind an authorization check). For each one, an
   automated test calls it as a caller without the permission (not signed in,
   or with a different role or another user's identity) and checks that it is
@@ -226,7 +226,7 @@ door has opened.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2; Stryker Mutator,
   PIT, mutmut and cargo-mutants as examples (read 2026-11-24)
 
-Mutation testing SHOULD run on the authentication, authorization and other
+Mutation testing SHOULD run on the authentication, authorization, and other
 security-relevant code, and on the code whose failure the project names as
 critical, and each surviving mutant SHOULD be fixed or recorded with a reason.
 
@@ -239,7 +239,7 @@ notice a fault. A mutation survivor shows a change that no test catches.
 - **Applies when:** always
 - **Category:** Reliability
 - **Verify:** List the code that accepts a wide range of inputs: parsers,
-  encoders and decoders, numeric calculations and data transformations. Each
+  encoders and decoders, numeric calculations, and data transformations. Each
   one has at least one property-based test (such as with Hypothesis,
   fast-check or proptest) that states a property (for example, that decoding
   an encoded value gives the original) and checks it against generated inputs.
@@ -270,8 +270,8 @@ the largest number.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2; CWE-20; OSS-Fuzz (read
   2026-11-24)
 
-Each parser of untrusted input MUST be fuzzed, with sanitizers on, in CI or on
-a continuous fuzzing service.
+Each parser of untrusted input MUST be fuzzed in CI or on a continuous fuzzing
+service, with sanitizers on.
 
 **Rationale:** In memory-unsafe code a malformed input can become a memory
 fault that an attacker uses. Fuzzing finds such inputs faster than review, and
@@ -295,8 +295,8 @@ the host has turned off.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2; CWE-20; OSS-Fuzz (read
   2026-11-24)
 
-Each parser of untrusted input SHOULD be fuzzed, in CI or on a continuous
-fuzzing service.
+Each parser of untrusted input SHOULD be fuzzed in CI or on a continuous fuzzing
+service.
 
 **Rationale:** A safe language turns many faults into errors, but a parser can
 still hang, use too much memory or give a wrong result on a crafted input. The

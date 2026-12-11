@@ -43,7 +43,7 @@ start or to do its main job. Assets that a feature loads from a CDN or another
 public host are USS-IND-003's.
 
 **Rationale:** A user who cannot run the software themselves depends on its
-maker for the service, the data and the price. A guide matters as much as the
+maker for the service, the data, and the price. A guide matters as much as the
 ability: software that only the maker knows how to run is not self-hostable.
 
 ### USS-IND-002: Do not cut down the self-hosted edition
@@ -96,7 +96,7 @@ A required connection to a service that the project or a vendor runs is
 USS-IND-001's.
 
 **Rationale:** Many sites restrict outbound traffic, or have none at all. A
-feature that quietly reaches out for a font, a script or an update check fails
+feature that quietly reaches out for a font, a script, or an update check fails
 there, often in a way that is hard to find.
 
 ## Open dependencies
@@ -112,7 +112,7 @@ there, often in a way that is hard to find.
   each, find a FOSS option (a service or tool released under an OSI-approved
   license) that the documentation names or that the code supports through a
   setting or an interface, and that gives the same feature. A proprietary
-  product, service or subscription that is not optional (the software does not
+  product, service, or subscription that is not optional (the software does not
   work, or a documented feature does not work, without it) and has no FOSS
   option fails. Proprietary services that are optional integrations pass.
 - **References:** none
@@ -132,7 +132,7 @@ stays independent when it can also point at a model that the user runs.
 - **Category:** Compatibility
 - **Verify:** List the external services that the software calls or deploys
   to (object storage, queues, identity, databases, metrics and tracing, and
-  similar), from the code, the deployment files and the configuration. For
+  similar), from the code, the deployment files, and the configuration. For
   each, find the interface that the software uses to reach it: an open or
   widely implemented protocol (such as an S3-compatible API, OpenID Connect,
   OpenTelemetry, SMTP or SQL), or an interface that is proprietary to one
@@ -144,11 +144,11 @@ stays independent when it can also point at a model that the user runs.
   2026-12-06)
 
 The software SHOULD NOT require one cloud provider's proprietary services; it
-uses open or widely implemented protocols, such as S3-compatible storage, OIDC
+uses open or widely implemented protocols, such as S3-compatible storage, OIDC,
 or OpenTelemetry.
 
 **Rationale:** A required service of one provider ties the software, and its
-users, to that provider's prices, regions and terms. A common protocol lets the
+users, to that provider's prices, regions, and terms. A common protocol lets the
 user choose the provider, or run the service themselves.
 
 ## Databases
@@ -180,7 +180,7 @@ and why it cannot be had elsewhere.
 - **Level:** MUST
 - **Applies when:** uses-relational-database
 - **Category:** Compatibility
-- **Verify:** List the databases that the documentation, the release notes and
+- **Verify:** List the databases that the documentation, the release notes, and
   the configuration claim to support. Open the CI configuration: its test job
   runs the full test suite (the same suite that the project runs against its
   main database; USS-TST-001 has the tests in CI, and USS-TST-004 has the tests

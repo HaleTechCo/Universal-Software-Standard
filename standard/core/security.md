@@ -3,7 +3,7 @@
 - **Prefix:** SEC
 - **Kind:** area
 
-This area covers how software is designed, built, tested and supported so that
+This area covers how software is designed, built, tested, and supported so that
 it resists attack: secrets, input and output handling, authentication and
 authorization, web applications and APIs, transport and cryptography, security
 testing, vulnerability handling, and the settings of the repository host. Its
@@ -22,7 +22,7 @@ built by concatenation, therefore fails both that rule and the ASVS rule.
 - **Applies when:** uses-network or handles-sensitive-data or stores-user-data
 - **Category:** Safety
 - **Verify:** A threat model in the repository or the project's documentation
-  names the assets, the trust boundaries, the threats and the control for each
+  names the assets, the trust boundaries, the threats, and the control for each
   threat, and matches the current architecture: no component it names is
   missing from the code, and no major component of the code is missing from
   it. Length and format are free: a short document passes when it names
@@ -32,7 +32,7 @@ built by concatenation, therefore fails both that rule and the ASVS rule.
   Cheat Sheet (read 2026-11-23); Threat Modeling Manifesto (read 2026-11-24)
 
 A written threat model MUST cover the current architecture: the assets, the
-trust boundaries, the threats and the controls for each.
+trust boundaries, the threats, and the controls for each.
 
 **Rationale:** Controls chosen without a model of the threats tend to protect
 what is easy to protect. A model that tracks the architecture shows where the
@@ -81,17 +81,17 @@ rights.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** A secret scan of the working tree and the full history finds no
-  credential, key or token. The only exceptions are clearly fake example and
+  credential, key, or token. The only exceptions are clearly fake example and
   test values, and credentials that the scanner's configuration suppresses with
   a reason that records their revocation.
 - **References:** CWE-798; OpenSSF OSPS Baseline v2026.08.28 (OSPS-BR-07.01)
 
 The project MUST NOT commit any secret to the repository or its history.
 
-**Rationale:** Anyone who can read the repository, now or through a fork or
-clone, can read every secret in its history. Removing a secret from the latest
-commit does not remove it from the history. A revoked credential grants no
-access, so it is no longer a secret.
+**Rationale:** Anyone who can read the repository now or through a fork or clone
+can read every secret in its history. Removing a secret from the latest commit
+does not remove it from the history. A revoked credential grants no access, so
+it is no longer a secret.
 
 ### USS-SEC-005: Scan every change for secrets
 
@@ -146,10 +146,10 @@ secret earlier, before the host stores it in the repository.
   proc_pid_environ(5) (read 2026-12-07); Linux kernel documentation,
   `Documentation/filesystems/proc.rst`, `hidepid` (read 2026-12-07)
 
-Secrets MUST come from the environment, standard input, a secret store or a
+Secrets MUST come from the environment, standard input, a secret store, or a
 protected file outside the build, and never from built artifacts, container
 images or the command-line arguments of a process. This covers each process
-that the software starts, and each command in its documentation, scripts and
+that the software starts, and each command in its documentation, scripts, and
 CI configuration. Each option of the software that sets a secret MUST take it
 from a file, standard input, the environment or a secret store, and never as
 the option's value. USS-SEC-004 covers secrets in the repository.
@@ -251,7 +251,7 @@ and the next operator, that it is still on.
 - **Category:** Safety
 - **Verify:** Each entry point that takes input from outside the trust boundary
   (requests, files, messages, command-line arguments, environment) validates
-  it against an allow-list of the expected type, length, range and format
+  it against an allow-list of the expected type, length, range, and format
   before use.
 - **References:** CWE-20; OWASP Input Validation Cheat Sheet (read
   2026-11-23)
@@ -267,9 +267,9 @@ into an attack than input that is only checked against what is known to be bad.
 - **Level:** MUST NOT
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** In the software's own code, no call to a shell or command
-  interpreter includes untrusted input in its command string. A constant shell
-  command that carries no untrusted input passes.
+- **Verify:** In the software's own code, no call to a shell or
+  command interpreter includes untrusted input in its command string. A constant
+  shell command that carries no untrusted input passes.
 - **References:** CWE-78
 
 The software's own code MUST NOT pass untrusted input to a shell or command
@@ -303,13 +303,13 @@ gives the sender control of the process.
 - **Applies when:** uses-network or handles-authentication or uses-cryptography
 - **Category:** Safety
 - **Verify:** Each security check (authentication, authorization, signature and
-  certificate validation, policy lookups) denies access on an error, a timeout
+  certificate validation, policy lookups) denies access on an error, a timeout,
   or a missing value. Look at error and exception paths, and at defaults for
   values that cannot be read.
 - **References:** CWE-636
 
 When a security check cannot complete, access MUST be denied. This covers an
-error, a timeout and a missing value.
+error, a timeout, and a missing value.
 
 **Rationale:** A check that allows access when it fails can be defeated by
 making it fail.
@@ -335,9 +335,9 @@ SQL, so external input cannot change what a query does.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** Where data is written into HTML, a URL, a log, a terminal or
-  another interpreter or format, other than a database query or a shell
-  command, the code encodes or escapes it for that context, through a library
-  or the framework's automatic escaping.
+  another interpreter or format, other than a database query or a shell command,
+  the code encodes or escapes it for that context, either through a library or
+  the framework's automatic escaping.
 - **References:** CWE-116; CWE-117
 
 Data written into another interpreter or format (HTML, URLs, logs, terminals)
@@ -356,7 +356,7 @@ safe in one context can change the meaning of the text around it in another.
 - **Category:** Safety
 - **Verify:** Authentication code uses an established method (such as OIDC,
   SAML 2.0, WebAuthn, mutual TLS or password verification) through a
-  maintained library, framework or identity provider. No method of the
+  maintained library, framework, or identity provider. No method of the
   project's own for verifying identity, such as a home-made token format or
   password hashing scheme, is present. A library or identity provider passes
   by implementing an established method. Where the project verifies
@@ -400,7 +400,7 @@ writes keeps a planted or corrupt hash from making sign-in use up the server.
 - **Level:** MUST NOT
 - **Applies when:** handles-authentication
 - **Category:** Safety
-- **Verify:** Images, packages, installers, the Compose files and manifests
+- **Verify:** Images, packages, installers, the Compose files, and manifests
   that the documentation says to deploy, and the source that the
   documentation says to run, contain no default or shared password, key or
   token, and nothing that they read by default supplies one. Unique
@@ -439,7 +439,7 @@ every installation that keeps them is open to attack.
   NIST SP 800-63B-4; RFC 6238, section 1.2 (read 2026-12-07)
 
 Every account that signs in interactively MUST be able to use multi-factor
-authentication, directly or through the identity provider.
+authentication, either directly or through the identity provider.
 
 **Rationale:** A second factor limits the harm of a stolen or guessed password.
 Where `requires-fips` is true, the second factor uses only services that the
@@ -454,7 +454,7 @@ RFC 6238 allows HMAC-SHA-256 and HMAC-SHA-512.
 - **Level:** MUST
 - **Applies when:** handles-authentication
 - **Category:** Safety
-- **Verify:** Every route, handler and operation that reaches a protected
+- **Verify:** Every route, handler, and operation that reaches a protected
   resource performs a permission check, in server-side or other
   caller-independent code. The default for anything without an explicit rule is
   denial. A test or review of an unprivileged caller shows access refused. An
@@ -547,7 +547,7 @@ deviation.
 - **References:** NIST SP 800-52 Rev. 2; RFC 9325 (BCP 195); RFC 8446
 
 Every connection to another host that carries the software's data,
-credentials or code MUST use TLS 1.2 or later, or another protocol with equal
+credentials, or code MUST use TLS 1.2 or later, or another protocol with equal
 protection such as SSH. Connections inside a private network are included.
 
 **Rationale:** Unencrypted traffic can be read and changed by anyone on the
@@ -605,10 +605,10 @@ long public review finds.
 - **Level:** SHOULD
 - **Applies when:** implements-cryptography
 - **Category:** Safety
-- **Verify:** CI runs, for each algorithm and protocol that the project
-  implements and for which published test vectors exist, those vectors (such
-  as Project Wycheproof's, or those linked from the NIST CAVP algorithm
-  pages), and a mismatch fails the CI check.
+- **Verify:** CI runs, for each algorithm and
+  protocol that the project implements and for which published test vectors
+  exist, those vectors (such as Project Wycheproof's, or those linked from the
+  NIST CAVP algorithm pages), and a mismatch fails the CI check.
 - **References:** Project Wycheproof (read 2026-11-24); NIST Cryptographic
   Algorithm Validation Program (CAVP) (read 2026-11-24)
 
@@ -628,13 +628,13 @@ crafted to exploit known attacks, such as invalid curve points.
   Rev. 2 and OWASP ASVS 5.0 Appendix C: no algorithm or key size that either
   disallows for the use appears. For example, a search finds no SHA-1 for
   digital signature generation, no RSA key shorter than 2048 bits for digital
-  signature generation, and no MD5, RC4, DES, 3DES or Blowfish for a security
+  signature generation, and no MD5, RC4, DES, 3DES, or Blowfish for a security
   purpose.
 - **References:** NIST SP 800-131A Rev. 2; OWASP ASVS 5.0, Appendix C
   (Cryptography Standards); CWE-327; CWE-328
 
-The project MUST NOT use, for a security purpose, any algorithm or key size
-that NIST SP 800-131A disallows or that OWASP ASVS 5.0 Appendix C marks
+The project MUST NOT use, for a security purpose, any algorithm or
+key size that NIST SP 800-131A disallows or that OWASP ASVS 5.0 Appendix C marks
 Disallowed.
 
 **Rationale:** A disallowed algorithm no longer gives the protection it was
@@ -663,16 +663,15 @@ chosen for.
   when the test names the service and the entry of the policy. A service that
   the module itself records as non-approved is not approved cryptography,
   even where the NIST lists of USS-SEC-026 allow its algorithm. Where the
-  module offers no such mode, search the code and the dependencies for
-  cryptography outside the module. A setting alone is not proof.
-  (b) The certified version. The build selects a module version that has a
-  current certificate. For Go, `GOFIPS140` is `certified` (the latest version
+  module offers no such mode, search the code and
+  the dependencies for cryptography outside the module. A setting alone is not
+  proof. (b) The certified version. The build selects a module version that has
+  a current certificate. For Go, `GOFIPS140` is `certified` (the latest version
   that obtained a certificate, which changes only in major Go releases) or a
-  version that the Go documentation lists with a current certificate. Go
-  removes an older version once a newer one obtains a certificate.
-  (c) The operator's part. The documentation names each cryptographic
-  function that the deployment supplies, such as the TLS proxy and the
-  database authentication.
+  version that the Go documentation lists with a current certificate. Go removes
+  an older version once a newer one obtains a certificate. (c) The operator's
+  part. The documentation names each cryptographic function that the deployment
+  supplies, such as the TLS proxy and the database authentication.
 - **References:** FIPS 140-3; NIST CMVP (read 2026-11-23); Go documentation,
   FIPS 140-3 Compliance: the `GOFIPS140` environment variable and the
   `fips140` GODEBUG option (go.dev/doc/security/fips140, read 2026-12-07); Go
@@ -770,7 +769,7 @@ no private way either.
   (OSPS-VM-01.01)
 
 The security policy SHOULD state target times to acknowledge a report, assess
-it and release a fix.
+it, and release a fix.
 
 **Rationale:** Reporters and users can plan around stated times, and the
 project can be held to them.
@@ -781,7 +780,7 @@ project can be held to them.
 - **Applies when:** publishes-releases
 - **Category:** Safety
 - **Verify:** For each fixed vulnerability in a released version, a published
-  advisory (such as a repository security advisory, a database entry or a
+  advisory (such as a repository security advisory, a database entry, or a
   release note) names the affected and fixed versions and a CVE or other
   public ID.
 - **References:** OSV schema 1.9.2; CSAF 2.0; CVE Program, CVE JSON Record
@@ -802,10 +801,10 @@ fix is announced where they look.
 - **Category:** Safety
 - **Verify:** For each release, any known vulnerability in a dependency that the
   release is not affected by has a VEX statement (in a format such as OpenVEX,
-  CSAF VEX or CycloneDX VEX) published with that release, giving the status
-  and a justification.
+  CSAF VEX or CycloneDX VEX) giving the status and a justification, published
+  with that release.
 - **References:** CISA Minimum Requirements for Vulnerability Exploitability
-  eXchange (VEX) (2023-04-21); OpenVEX 0.2.0, CSAF 2.0 (4.5 Profile 5: VEX) or
+  eXchange (VEX) (2023-04-21); OpenVEX 0.2.0, CSAF 2.0 (4.5 Profile 5: VEX), or
   CycloneDX 1.7 VEX
 
 When a known vulnerability in a dependency does not affect a release, the

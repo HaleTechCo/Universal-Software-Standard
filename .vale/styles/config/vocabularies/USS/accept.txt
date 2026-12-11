@@ -102,3 +102,10 @@ Ruggiero
 Nygard
 Heckathorn
 Birsan
+(?i)unwritable
+(?i)enableable
+(?i)disableable
+(?i)mirrorable
+(?i)undoable
+(?i)matklad
+(?i)exchange

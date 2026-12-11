@@ -24,14 +24,14 @@ too.
 - **Category:** Fairness
 - **Verify:** List each license model, tier and offering (each edition, tier,
   feature, add-on and support plan that is sold) from the pricing page, the
-  order forms and the license files. For each, find a published list price
+  order forms, and the license files. For each, find a published list price
   (an amount, or a formula with published rates) and a published list of what
   it includes, both public: readable by anyone on the project's website or in
   its documentation, with no sign-in and no contact with sales. An offering
-  priced only as "contact sales", or with no list of its contents, fails.
+  priced only as `contact sales`, or with no list of its contents, fails.
 - **References:** none
 
-Each license model, tier and offering SHOULD have a published list price and
+Each license model, tier, and offering SHOULD have a published list price and
 a published list of what it includes, public to anyone.
 
 **Rationale:** A buyer who cannot work out the full cost before talking to
@@ -81,7 +81,7 @@ they do not use. Bundles can still be offered next to the single prices.
 - **Category:** Fairness
 - **Verify:** For each feature that is sold on its own and is also in one or
   more bundles, compare its stand-alone list price with the list price of the
-  cheapest bundle that includes it, for the same unit and the same period. A
+  cheapest bundle that includes it for the same unit and the same period. A
   feature whose stand-alone price is above that bundle price fails.
 - **References:** none
 
@@ -98,7 +98,7 @@ the single price a decoy: buying only what you need becomes a penalty.
 - **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Fairness
-- **Verify:** Open the published terms, each agreement template and each
+- **Verify:** Open the published terms, each agreement template, and each
   agreement that the auditor can read. Each states a cap on future price
   increases (a percentage, or a formula based on a named index). An agreement
   with no stated cap fails.
@@ -115,8 +115,8 @@ over time. A stated cap lets them judge the cost of that over the years.
 - **Applies when:** always
 - **Category:** Fairness
 - **Verify:** List the price increases announced since the last audit, or the
-  last 12 months when there is none, from the price list history and the
-  announcements. For each, find the inflation index that the terms or the
+  last 12 months when there is none. Take them from the price list history and
+  the announcements. For each, find the inflation index that the terms or the
   announcement name (such as a consumer price index, CPI). Take the change in
   that index over the 12 months before the announcement, and add 3 percentage
   points. An increase above that sum, or an increase with no named index, fails.
@@ -274,7 +274,7 @@ network or a firewall, or to move to an offline license, without an outage.
 - **Category:** Fairness
 - **Verify:** Apply an expired license to a test installation that holds
   data. A user can sign in, open and read the data that they had, such as
-  with a switch to read-only. Software that stops, locks users out or
+  with a switch to read-only. Software that stops, locks users out, or
   hides their data fails.
 - **References:** none
 
@@ -294,12 +294,12 @@ work. The export of the data is held by USS-TRU-004.
 - **Category:** Fairness
 - **Verify:** List the license models on the pricing page and in the license
   terms. A model is a distinct rule for what a license counts or how long it
-  lasts, such as named user, concurrent, node-locked, subscription or
+  lasts, such as named user, concurrent, node-locked, subscription, or
   perpetual. Fewer than three models that a customer can choose from fails.
 - **References:** none
 
 Customers SHOULD be able to choose from at least three license models, such as
-named user, concurrent, node-locked, subscription and perpetual.
+named user, concurrent, node-locked, subscription, and perpetual.
 
 **Rationale:** Customers use software in different ways: a fixed team, a pool
 of occasional users, a single machine. The number three is a figure that USS
