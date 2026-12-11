@@ -301,8 +301,11 @@ fn vale_arguments(root: &Path, args: &[String], paths: &[String]) -> Vec<String>
     all
 }
 
-/// The Markdown and Rust files in `git ls-files -z` output (NUL-separated).
-fn lintable_files(listing: &[u8]) -> Vec<String> {
+/// The Markdown and Rust files in `git ls-files -z` output (NUL-separated)
+/// for which `exists` is true. Git still lists a tracked file that was
+/// deleted but not staged, and Vale stops with error E100 on a path that does
+/// not exist.
+fn lintable_files(listing: &[u8], exists: impl Fn(&str) -> bool) -> Vec<String> {
     String::from_utf8_lossy(listing)
         .split_terminator('\0')
         .filter(|path| {
@@ -310,13 +313,14 @@ fn lintable_files(listing: &[u8]) -> Vec<String> {
                 .extension()
                 .is_some_and(|ext| ext == "md" || ext == "rs")
         })
+        .filter(|path| exists(path))
         .map(ToString::to_string)
         .collect()
 }
 
-/// The files of `VALE_PATHS` that Git tracks. The check reads only what the
-/// repository holds, so a file that Git does not track, such as a private
-/// note on one computer, never changes the result.
+/// The files of `VALE_PATHS` that Git tracks and that exist. The check reads
+/// only what the repository holds, so a file that Git does not track, such as
+/// a private note on one computer, never changes the result.
 fn tracked_files(root: &Path) -> Result<Vec<String>, String> {
     let output = Command::new("git")
         .current_dir(root)
@@ -327,7 +331,7 @@ fn tracked_files(root: &Path) -> Result<Vec<String>, String> {
     if !output.status.success() {
         return Err("git ls-files failed.".to_string());
     }
-    let files = lintable_files(&output.stdout);
+    let files = lintable_files(&output.stdout, |path| root.join(path).is_file());
     if files.is_empty() {
         return Err("git ls-files lists no file of VALE_PATHS.".to_string());
     }
@@ -428,11 +432,20 @@ mod tests {
     fn lintable_files_splits_on_nul_and_keeps_prose_and_rust() {
         let listing = b"README.md\0docs/a b.md\0tools/x.rs\0.github/ci.yml\0LICENSE\0";
         assert_eq!(
-            lintable_files(listing),
+            lintable_files(listing, |_| true),
             ["README.md", "docs/a b.md", "tools/x.rs"]
         );
-        assert_eq!(lintable_files(b"").len(), 0);
-        assert_eq!(lintable_files(b"LICENSE\0").len(), 0);
+        assert_eq!(lintable_files(b"", |_| true).len(), 0);
+        assert_eq!(lintable_files(b"LICENSE\0", |_| true).len(), 0);
+    }
+
+    #[test]
+    fn lintable_files_drops_paths_that_do_not_exist() {
+        let listing = b"README.md\0docs/gone.md\0tools/x.rs\0";
+        assert_eq!(
+            lintable_files(listing, |path| path != "docs/gone.md"),
+            ["README.md", "tools/x.rs"]
+        );
     }
 
     #[test]
