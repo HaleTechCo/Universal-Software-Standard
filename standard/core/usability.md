@@ -30,9 +30,9 @@ requires, and that overlap is accepted.
   says what went wrong (in words that name the thing, such as the field, the
   file or the command, and not only a code), and it says what the user can do
   about it (a corrected input, a step to take, or where to find help). A
-  message with only a code or a generic text (such as "An error occurred"),
+  message with only a code or a generic text (such as `An error occurred`),
   or one that gives no next step, fails.
-- **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024), 3.3.1 Error
+- **References:** WCAG 2.2 (W3C Recommendation, December 12, 2024), 3.3.1 Error
   Identification and 3.3.3 Error Suggestion; Command Line Interface
   Guidelines (clig.dev, read 2026-11-24), Errors
 
@@ -58,7 +58,7 @@ recover alone without the support line or the source code.
   the action only when an explicit option such as `--force` or `--yes` is given.
   An action that destroys data at once, with no confirmation, no option, and no
   undo, fails.
-- **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024), 3.3.4 Error
+- **References:** WCAG 2.2 (W3C Recommendation, December 12, 2024), 3.3.4 Error
   Prevention (Legal, Financial, Data); Command Line Interface Guidelines
   (clig.dev, read 2026-11-24), "Arguments and flags"
 
@@ -113,7 +113,7 @@ later; the settings that do exist are documented (USS-DOC-003).
   report list as deceptive (such as disguised ads, or a button to decline that
   is hidden), check the same flows. One such pattern fails the rule.
 - **References:** EDPB Guidelines 03/2022 on deceptive design patterns in
-  social media platform interfaces (Version 2.0, adopted 14 February 2023); FTC
+  social media platform interfaces (Version 2.0, adopted February 14, 2023); FTC
   staff report, Bringing Dark Patterns to Light (September 2022)
 
 The UI MUST NOT use deceptive design, such as hidden costs, confirmshaming,
@@ -148,7 +148,7 @@ is about honesty toward users.
   the program data Known Folder; on macOS, the matching folder under `/Library`.
   A file that the software creates directly in the home folder or in another
   place that the conventions do not name fails.
-- **References:** XDG Base Directory Specification 0.8 (8 May 2021); Windows
+- **References:** XDG Base Directory Specification 0.8 (May 8, 2021); Windows
   Known Folders (Microsoft Learn, read 2026-11-24); Apple, File System
   Programming Guide, File System Basics (updated 2018-04-09); Filesystem
   Hierarchy Standard 3.0 (freedesktop.org, read 2026-11-24), sections 3.7, 5.5
@@ -302,21 +302,21 @@ it, they vanish into a file.
 - **Level:** MUST
 - **Applies when:** has-web-ui and handles-authentication
 - **Category:** Accessibility & Usability
-- **Verify:** Run each case in a test instance, in a browser. Use a page deep in
-  the software that has a query string and a fragment. The page needs sign-in,
-  and the test account may open it. (1) Signed out, open the deep page. The
-  software asks for sign-in. Sign in. The software shows the same address with
-  its query string and fragment. (2) Sign in, then let the session expire while
-  another page is open. Then open the deep page. Sign in again. The software
-  shows the deep page with its query string and fragment. If the software sends
-  the user to sign in from the open page at once, it shows that page after
-  sign-in. (3) Do cases 1 and 2 with each way to sign in that the software
-  offers. Examples are a password, an emailed link, a passkey, and each external
-  identity provider. Do them also with each second factor. (4) Find each way
-  that the software takes a return target from a request. Examples are a query
-  parameter, a form field, a cookie, and a header. For each way, give a target
-  on another site that the allowlist does not hold. Give it in each form that a
-  browser can read as another site. Examples of these forms are
+- **Verify:** Run each case in a test instance, in a browser. Use a page that is
+  deep in the software and has a query string and a fragment. The page needs
+  sign-in, and the test account may open it. (1) Signed out, open the deep page.
+  The software asks for sign-in. Sign in. The software shows the same address
+  with its query string and fragment. (2) Sign in, then let the session expire
+  while another page is open. Then open the deep page. Sign in again. The
+  software shows the deep page with its query string and fragment. If the
+  software sends the user to sign in from the open page at once, it shows that
+  page after sign-in. (3) Do cases 1 and 2 with each way to sign in that the
+  software offers. Examples are a password, an emailed link, a passkey, and each
+  external identity provider. Do them also with each second factor. (4) Find
+  each way that the software takes a return target from a request. Examples are
+  a query parameter, a form field, a cookie, and a header. For each way, give a
+  target on another site that the allowlist does not hold. Give it in each form
+  that a browser can read as another site. Examples of these forms are
   `https://example.invalid/`, `//example.invalid/`, `/\example.invalid/`,
   `https:example.invalid`, `https://<the software's host>@example.invalid/`,
   `javascript:alert(1)` and the same forms with percent-encoded characters. Sign
@@ -331,9 +331,9 @@ it, they vanish into a file.
 - **References:** CWE-601; OWASP Unvalidated Redirects and Forwards Cheat
   Sheet (read 2026-12-10); OWASP ASVS 5.0.0, V3.7.2 (Level 2)
 
-After sign-in, the software MUST show the page that the user asked for with its
-query string and fragment. It MUST return the user only to its own pages, or to
-a destination on an allowlist that the project keeps.
+After sign-in, the software MUST show the page that the user asked for,
+including its query string and fragment. It MUST return the user only to its own
+pages, or to a destination on an allowlist that the project keeps.
 
 **Rationale:** A user who opens a deep page and lands on the default page after
 sign-in must find the page again. Any mechanism can hold the target, so the

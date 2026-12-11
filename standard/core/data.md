@@ -30,8 +30,8 @@ Testing (TST) area holds the test of each migration (USS-TST-007).
   fails.
 - **References:** none
 
-Each change to the structure of stored data, a database schema, or a file
-format, MUST be made by a versioned migration in the repository, which runs
+Each change to the structure of stored data (a database schema or a file format)
+MUST be made by a versioned migration in the repository, which runs
 automatically on upgrade.
 
 **Rationale:** A change that is made by hand differs between installations, so

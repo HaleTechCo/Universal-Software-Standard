@@ -192,8 +192,8 @@ offline.
 
 **Rationale:** Attackers who reach production look for the backups and delete or
 encrypt them. A copy that nobody can change, wherever the attacker is, leaves a
-way back. The production data counts as one of the three copies, as the United
-States CERT paper on backup options says: `1 primary and 2 backups`.
+way back. The production data counts as one of the three copies, as the US-CERT
+paper on backup options says: "1 primary and 2 backups."
 
 ### USS-BAK-008: Encrypt backups
 

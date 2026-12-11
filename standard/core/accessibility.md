@@ -35,8 +35,8 @@ a statement says that the page does not conform.
   criteria as WCAG2ICT applies them to non-web software. A criterion that a
   screen does not meet, and that is not marked as not applicable to it (for
   example, a criterion for video on a screen with no video), fails the rule.
-- **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024); WCAG2ICT
-  (W3C Group Note, 11 December 2025)
+- **References:** WCAG 2.2 (W3C Recommendation, December 12, 2024); WCAG2ICT
+  (W3C Group Note, December 11, 2025)
 
 Every user interface MUST meet WCAG 2.2 at Level AA; a UI that is not web
 content MUST meet it as WCAG2ICT applies it.
@@ -76,9 +76,9 @@ is not a web page, so the rule does not leave native and terminal UIs outside.
   such as an exclusion that names the node and the rule of the result, and
   gives a reason, or a reviewed list of accepted results. A job that ignores
   such results, or counts them as a pass, fails.
-- **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024); axe-core
+- **References:** WCAG 2.2 (W3C Recommendation, December 12, 2024); axe-core
   (as an example of a checker, read 2026-11-24); axe-core API documentation,
-  "incomplete" results (read 2026-12-07)
+  `incomplete` results (read 2026-12-07)
 
 CI MUST run an automated accessibility checker (such as axe-core) on the UI's
 pages in each color theme that the UI offers, a violation MUST fail the
@@ -114,7 +114,7 @@ its rules is the idea of USS-QLT-015.
   records exist for every release in the period. A workflow with no record for a
   release or span, a record with no date, or a record of only one of the two
   methods fails.
-- **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024)
+- **References:** WCAG 2.2 (W3C Recommendation, December 12, 2024)
 
 The main workflows MUST be tested by hand, with a keyboard only, and with a
 screen reader, at least once per release or once a quarter, and the dated

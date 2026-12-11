@@ -80,8 +80,8 @@ they do not use. Bundles can still be offered next to the single prices.
 - **Applies when:** always
 - **Category:** Fairness
 - **Verify:** For each feature that is sold on its own and is also in one or
-  more bundles, compare its stand-alone list price with the list price of the
-  cheapest bundle that includes it for the same unit and the same period. A
+  more bundles, compare, for the same unit and the same period, its stand-alone
+  list price with the list price of the cheapest bundle that includes it. A
   feature whose stand-alone price is above that bundle price fails.
 - **References:** none
 

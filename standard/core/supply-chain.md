@@ -435,13 +435,13 @@ that account, so the block covers maintainers too.
 - **Category:** Safety
 - **Verify:** No default of the repository, or of the organization or group
   that owns it, gives a person more than read access to the repository (for
-  example, a GitHub organization base permission of "Read" or "No permission"
-  passes, and "Write" fails). A role chosen at each invitation (for example in
+  example, a GitHub organization base permission of `Read` or `No permission`
+  passes, and `Write` fails). A role chosen at each invitation (for example in
   GitLab) is not a default. On some hosts, each collaborator on a repository
-  that a personal account owns gets write access, and only the owner can
-  invite one (for example GitHub). That access is the owner's choice at each
-  invitation, not a default. Without access to the settings, the auditor
-  records `unverified`.
+  that a personal account owns gets write access, and only the owner can invite
+  one (for example GitHub). That access is the owner's choice at each
+  invitation, not a default. Without access to the settings, the auditor records
+  `unverified`.
 - **References:** OpenSSF OSPS Baseline v2026.08.28 (OSPS-AC-02.01); GitHub
   Docs, Setting base permissions for an organization (read 2026-11-28); GitHub
   Docs, Permission levels for a personal account repository (read

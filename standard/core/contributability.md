@@ -162,7 +162,7 @@ An `AGENTS.md` SHOULD give coding agents the exact setup, build, test and
 check commands and the project's conventions.
 
 **Rationale:** An agent reads files and runs commands, and it cannot ask what
-the team means by `run the usual checks`. A file that holds the exact
+the team means by "run the usual checks." A file that holds the exact
 commands lets it work as a new contributor would after reading the guide.
 
 ## External contributions

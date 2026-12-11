@@ -103,7 +103,7 @@ knowingly only if the reference says what it costs.
 - **Applies when:** is-library
 - **Category:** Maintainability
 - **Verify:** List the public items of the library: each exported function,
-  type, constant and module, in the way that the language defines `public`.
+  type, constant and module, in the way that the language defines a public item.
   Each one has reference documentation, either generated from the code (such
   as doc comments that a documentation tool reads) or kept next to it. A
   documentation tool's own report of undocumented public items, where one

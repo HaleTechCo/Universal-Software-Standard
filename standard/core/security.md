@@ -400,20 +400,21 @@ writes keeps a planted or corrupt hash from making sign-in use up the server.
 - **Level:** MUST NOT
 - **Applies when:** handles-authentication
 - **Category:** Safety
-- **Verify:** Images, packages, installers, the Compose files, and manifests
-  that the documentation says to deploy, and the source that the
-  documentation says to run, contain no default or shared password, key or
+- **Verify:** Images, packages, installers, the Compose files and
+  manifests that the documentation says to deploy, and the source that the
+  documentation says to run, contain no default or shared password, key, or
   token, and nothing that they read by default supplies one. Unique
   credentials pass whether the operator sets them on first run or each
-  installation generates its own. A development sample is outside this rule
-  when its credentials are marked in it as public and each port that it opens
-  to the host (for a container, each published port) binds only to loopback.
+  installation generates its own. A
+  development sample is outside this rule when its credentials are marked in it
+  as public and each port that it opens to the host (for a container, each
+  published port) binds only to loopback.
 - **References:** CISA, Shifting the Balance of Cybersecurity Risk (revised
   2023-10-25), Secure by Default Tactics (eliminate default passwords); CISA
   Secure by Design Pledge (read 2026-11-23), default passwords goal; CWE-1392;
   CWE-798
 
-The software MUST NOT ship with a default or shared password, key or token,
+The software MUST NOT ship with a default or shared password, key, or token,
 whether it ships as an image, a package or an installer, or as the Compose
 files, manifests or source that the documentation says to deploy or run.
 Instead, for example, the operator sets unique credentials on first run, or

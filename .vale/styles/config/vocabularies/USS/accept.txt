@@ -108,4 +108,3 @@ Birsan
 (?i)mirrorable
 (?i)undoable
 (?i)matklad
-(?i)exchange

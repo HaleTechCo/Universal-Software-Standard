@@ -285,17 +285,17 @@ edited to look better.
   published file. For example, a wheel with a build tag, next to the
   published wheel, counts. Other added files, such as a signature of a
   published file, do not count. A setting of the channel can make it refuse.
-  For example, GitHub has the repository setting "Enable release
-  immutability" and an organization policy that turns it on. Some hosts apply
-  such a setting only to the releases published after it was turned on. For
-  example, GitHub marks each release that the setting covers `Immutable`, and
-  earlier releases stay open to change. The policy of a registry can also make
-  it refuse. For example, npm, Maven Central and the Go module proxy, with its
-  checksum database, refuse by policy. A protected tag alone does not pass
-  where the files of a release can still change. For example, the GitLab
-  Release links API can change the URL of a release's link. A channel that
-  lets a published file or version change fails. Without access to the
-  settings, the auditor records `unverified`.
+  For example, GitHub has the repository setting `Enable release immutability`
+  and an organization policy that turns it on. Some hosts apply such a setting
+  only to the releases published after it was turned on. For example, GitHub
+  marks each release that the setting covers `Immutable`, and earlier releases
+  stay open to change. The policy of a registry can also make it refuse. For
+  example, npm, Maven Central and the Go module proxy, with its checksum
+  database, refuse by policy. A protected tag alone does not pass where the
+  files of a release can still change. For example, the GitLab Release links API
+  can change the URL of a release's link. A channel that lets a published file
+  or version change fails. Without access to the settings, the auditor records
+  `unverified`.
 - **References:** GitHub Docs, Immutable releases (read 2026-11-28); GitHub
   Docs, Preventing changes to your releases (read 2026-11-28); GitLab Docs,
   Release links API (read 2026-11-28), Update a release link; npm Docs, npm

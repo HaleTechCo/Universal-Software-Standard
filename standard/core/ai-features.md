@@ -288,8 +288,8 @@ out where the duty starts.
   query string; and it passes no client token on to other services. A request
   with a token for another audience is refused. A remote server that serves a
   request with no valid token fails.
-- **References:** MCP Specification 2026-07-28, Authorization, and Security
-  Best Practices (Token Passthrough); RFC 9728
+- **References:** MCP Specification 2026-07-28, "Authorization" and "Security
+  Best Practices" (Token Passthrough); RFC 9728
 
 A remote MCP server MUST authenticate its clients as the MCP authorization
 specification describes.

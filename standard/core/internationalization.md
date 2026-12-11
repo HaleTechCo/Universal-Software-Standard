@@ -26,7 +26,7 @@ Reading a UI with assistive technology belongs to the Accessibility (ACC) area.
   through each entry point to each store and out again: it comes back
   identical. A store or exchange that uses another encoding, or a string that
   changes, fails.
-- **References:** The Unicode Standard, Version 18.0.0 (16 September 2026);
+- **References:** The Unicode Standard, Version 18.0.0 (September 16, 2026);
   RFC 3629 (November 2003)
 
 Text MUST be handled as Unicode, and encoded as UTF-8 where it is stored or
@@ -72,7 +72,7 @@ show at once which strings still lack a translation.
   and compare a screen that shows each kind of value: the group and decimal
   separators, the order of the date, and the currency position change with the
   locale. A value that is the same in both, or a hand-built format, fails.
-- **References:** Unicode CLDR, Version 49 (22 October 2026); W3C
+- **References:** Unicode CLDR, Version 49 (October 22, 2026); W3C
   Internationalization, Localization vs. Internationalization (read
   2026-11-24)
 

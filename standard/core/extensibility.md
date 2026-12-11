@@ -148,7 +148,7 @@ when the plugin is wrong or hostile; a convention that plugins behave does not.
   that is missing, or that leaves something behind, fails.
 - **References:** none
 
-Plugins MUST be installable, enableable, disableable, upgradeable and
+Plugins MUST be installable, enableable, disableable, upgradeable, and
 uninstallable, and uninstalling a plugin MUST remove everything that the plugin
 added.
 
@@ -210,7 +210,7 @@ lists, which is why the rules that follow apply once it exists.
   installer code. Each plugin package in the index carries a signature, and
   the process verifies the publisher's identity before the first package of a
   publisher is listed (by the documented method, such as a domain check or an
-  identity check). The host checks the signature, against a key that it trusts
+  identity check). The host checks the signature against a key that it trusts
   before it installs or upgrades a plugin. In a test instance, install a package
   with a changed byte, and a package that is signed by a key that does not
   belong to its publisher: the host refuses both. A package without a signature,

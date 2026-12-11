@@ -87,10 +87,10 @@ turns a slow database into a restart storm.
   queue length, pool use, memory or CPU use). A set that lacks one of the four
   fails.
 - **References:** Google SRE Book (2016), chapter 6, the four golden signals;
-  Prometheus, Exposition formats (read 2026-11-24), the text format, and
-  OpenMetrics
+  Prometheus, Exposition formats (read 2026-11-24), "the text format" and
+  "OpenMetrics"
 
-The service SHOULD expose metrics for its request rate, errors, latency and
+The service SHOULD expose metrics for its request rate, errors, latency, and
 saturation in a standard format (such as OpenTelemetry or the Prometheus
 exposition format).
 
@@ -166,13 +166,13 @@ identifier.
   systemd-system.conf (`DefaultTimeoutStopSec=`) and the build option
   `default-timeout-sec` in `meson_options.txt`
 
-On a termination signal, the service MUST stop taking new work, finish, or hand
-off its work in progress within a time limit, and then exit. A deployment file
-or a command for users can start the software as a long-running service under
-a platform that stops it. So can a file of the project's own production
+On a termination signal, the service MUST stop taking new work, finish its work
+in progress or hand it off within a time limit, and then exit. A deployment file
+or a command for users can start the software as a long-running service under a
+platform that stops it. So can a file of the project's own production
 deployment. The stop grace period that each such file or command gives MUST be
-longer than that time limit. A systemd unit MUST set that period itself,
-because its default depends on the host.
+longer than that time limit. A systemd unit MUST set that period itself, because
+its default depends on the host.
 
 **Rationale:** A service is stopped at each deployment and each scaling step. An
 abrupt stop drops the requests in flight, and a stop that waits forever
