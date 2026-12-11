@@ -525,12 +525,12 @@ audit.
     because you did it at the start. Audit every rule that applies.
 13. Merge the branch when the project is compliant with the new version.
 14. If the project was not compliant before the upgrade, compare the old and
-    the new audit. Run `uss diff --json <old results> <new results>`. Show the
-    developer each rule in `worse`. Merge the branch when the developer
-    accepts the new audit.
+    the new audit. Run `uss diff --json <old results> <new results>`.
     - If `uss diff` reports no data file, compare the old and the new report
       by hand.
-    - Show the developer each rule that passed before and fails now.
+    - Show the developer each rule that got worse. These rules are in
+      `worse`, or you find them by hand.
+    - Merge the branch when the developer accepts the new audit.
 
 ## Agent conduct
 
