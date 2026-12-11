@@ -415,8 +415,8 @@ server's connections.
   `Package `, or with the name of the program in a command. A comment that
   does not follow it fails. The evidence names the file and the lines of each
   comment in the sample and of each one that fails.
-- **References:** Go Doc Comments (read 2026-12-10), the sections Package
-  comments, Commands, `Types`, `Funcs`, and `Consts`; revive 1.17.1,
+- **References:** Go Doc Comments (read 2026-12-10), the sections "Package
+  comments," "Commands," "Types," "Funcs," and "Consts"; revive 1.17.1,
   `rule/exported.go` (read 2026-12-10), the messages at lines 183, 270, and
   353
 

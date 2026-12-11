@@ -559,9 +559,9 @@ every applicable MAY rule adopted.
 
 ### Roadmap
 
-A roadmap rule is as section 5 defines it. The audit
-may record a result for it. It does not have to. The roadmap status of the
-rule comes from that result and from the record:
+A roadmap rule is as section 5 defines it. The audit may record a result for
+it. It does not have to. The roadmap status of the rule comes from that result
+and from the record:
 
 | Status | When |
 |---|---|
@@ -627,7 +627,8 @@ A Standard Deviation records an approved decision not to follow a rule.
   level, the USS version, the scope (what exactly is not followed), the
   reason, the risks and impact, the compensating controls, the approval
   (approver and date), the review-by date, and the remediation plan, if any.
-- The approval follows the policy of the organization. USS sets no approval process.
+- The approval follows the policy of the organization. USS sets no approval
+  process.
 - Each deviation MUST be listed in `deviations` in the record (section 11),
   with `rule`, `document`, `approved-by`, `date` and, when set, `review-by`.
   `document` MUST name a file that exists.
@@ -738,7 +739,8 @@ To start a record:
 ### Audit results
 
 An audit writes its results file (section 14) at `.uss/audits/<date>.yaml`,
-where `<date>` is the audit date. `schema/audit-results.schema.json` defines the format.
+where `<date>` is the audit date. `schema/audit-results.schema.json` defines
+the format.
 
 | Key | Present | Content |
 |---|---|---|
@@ -764,11 +766,10 @@ results:
 ### The report
 
 `uss report` writes the report (section 14) `.uss/audits/<date>.md` from the
-results file, with the layout in `templates/audit-report.md.j2`.
-`uss report` and
-`uss release-check` first run the checks of `uss check` on the record, and
-refuse a record that fails them. The report shows the compliance statement
-and the category scores first. Then it lists the stack entries that no module
+results file, with the layout in `templates/audit-report.md.j2`. `uss report`
+and `uss release-check` first run the checks of `uss check` on the record, and
+refuse a record that fails them. The report shows the compliance statement and
+the category scores first. Then it lists the stack entries that no module
 covers. Then it shows every applicable rule with its outcome and evidence,
 grouped by outcome in the order fail, unverified, deviation, declined, and
 pass. In each group, the rules are sorted by level, from MUST to MAY, then by
@@ -968,7 +969,7 @@ self-contained. Use the term as this section writes it.
 | Term | Definition or home |
 |---|---|
 | area | The group of rules that one file under `standard/core/` holds (section 2). A rule ID prefix names it, such as `SEC` in `USS-SEC-013`. |
-| audit | An examination of a project at one commit against the rules that apply now. It writes a results file and a report. |
+| audit | An examination of a project at one commit against the rules that apply now. It writes a results file and a report. It may also judge roadmap rules (section 8, "Roadmap"). |
 | audited commit | The commit that an audit examines. See `uss show AGENTS.md`. The `commit` key of the results file holds its SHA (section 11). |
 | auditor | The person or agent that runs an audit. The `auditor` key of the results file names it (section 11). |
 | baseline | The configuration of a tool that its vendor profile holds, ready to copy (section 12). |
