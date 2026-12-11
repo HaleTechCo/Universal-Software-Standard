@@ -5,6 +5,7 @@
 
 mod data;
 mod diff;
+mod graph;
 mod render;
 
 pub use data::{

@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::catalog::{Catalog, RuleState};
+use crate::catalog::{Catalog, Level, RuleState};
 use crate::evaluate::{Evaluation, resolve_facts};
 use crate::record::{Outcome, Record, Stack, load};
 use crate::source::Source;
@@ -118,6 +118,11 @@ pub struct CatalogData {
     pub retired: Vec<String>,
     /// Every fact ID of the catalog, sorted.
     pub facts: Vec<String>,
+    /// The facts that each fact implies, for every fact with an `Implies`.
+    pub implies: BTreeMap<String, Vec<String>>,
+    /// The facts that each active `MAY` rule enables, for every such rule with
+    /// an `Enables`.
+    pub enables: BTreeMap<String, Vec<String>>,
 }
 
 /// The inputs of the record that decide which rules apply.
@@ -162,15 +167,18 @@ pub struct SuppressionData {
     pub reason: String,
 }
 
-/// Returns the snapshot of the audit `ev` of `r` against `c`.
-#[must_use]
-pub fn snapshot(c: &Catalog, r: &Record, ev: &Evaluation<'_>) -> AuditData {
+/// Returns the parts of the catalog `c` that a comparison needs.
+pub(super) fn catalog_data(c: &Catalog) -> CatalogData {
     let mut retired = Vec::new();
     let mut active = BTreeMap::new();
+    let mut enables = BTreeMap::new();
     for rule in &c.rules {
         match &rule.state {
             RuleState::Active(a) => {
                 active.insert(rule.id.clone(), a.applies.to_string());
+                if a.level == Level::May && !a.enables.is_empty() {
+                    enables.insert(rule.id.clone(), a.enables.clone());
+                }
             }
             RuleState::Retired { .. } => retired.push(rule.id.clone()),
         }
@@ -178,9 +186,46 @@ pub fn snapshot(c: &Catalog, r: &Record, ev: &Evaluation<'_>) -> AuditData {
     retired.sort();
     let mut facts: Vec<String> = c.facts.keys().cloned().collect();
     facts.sort();
+    let implies = c
+        .facts
+        .iter()
+        .filter(|(_, f)| !f.implies.is_empty())
+        .map(|(id, f)| (id.clone(), f.implies.clone()))
+        .collect();
+    CatalogData {
+        active,
+        retired,
+        facts,
+        implies,
+        enables,
+    }
+}
+
+/// Returns the inputs of the record `r` that decide which rules apply.
+pub(super) fn record_data(r: &Record) -> RecordData {
     let mut deviations: Vec<String> = r.deviations.iter().map(|d| d.rule.clone()).collect();
     deviations.sort();
     deviations.dedup();
+    RecordData {
+        stack: r.stack.clone(),
+        facts: r.facts.clone(),
+        decisions: r
+            .decisions
+            .iter()
+            .map(|(id, d)| (id.clone(), d.adopt))
+            .collect(),
+        planned: PlannedData {
+            facts: r.planned.facts.clone(),
+            stack: r.planned.stack.clone(),
+            adopt: r.planned.adopt.clone(),
+        },
+        deviations,
+    }
+}
+
+/// Returns the snapshot of the audit `ev` of `r` against `c`.
+#[must_use]
+pub fn snapshot(c: &Catalog, r: &Record, ev: &Evaluation<'_>) -> AuditData {
     let mut rules: Vec<RuleData> = ev
         .rules
         .iter()
@@ -222,26 +267,8 @@ pub fn snapshot(c: &Catalog, r: &Record, ev: &Evaluation<'_>) -> AuditData {
             })
             .collect(),
         rules,
-        catalog: CatalogData {
-            active,
-            retired,
-            facts,
-        },
-        record: RecordData {
-            stack: r.stack.clone(),
-            facts: r.facts.clone(),
-            decisions: r
-                .decisions
-                .iter()
-                .map(|(id, d)| (id.clone(), d.adopt))
-                .collect(),
-            planned: PlannedData {
-                facts: r.planned.facts.clone(),
-                stack: r.planned.stack.clone(),
-                adopt: r.planned.adopt.clone(),
-            },
-            deviations,
-        },
+        catalog: catalog_data(c),
+        record: record_data(r),
         resolved_facts: resolve_facts(c, r).into_iter().collect(),
         suppressions: ev
             .suppressions
@@ -357,6 +384,23 @@ planned: { facts: [has-web-ui] }
         assert!(active.iter().all(|id| d.catalog.active.contains_key(*id)));
         assert_eq!(d.catalog.retired, ["USS-SEC-004"]);
         assert!(d.catalog.facts.contains(&"uses-database".to_string()));
+        let implies: Vec<(&str, &[String])> = d
+            .catalog
+            .implies
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_slice()))
+            .collect();
+        assert_eq!(implies, [("has-web-ui", &["has-ui".to_string()][..])]);
+        let enables: Vec<(&str, &[String])> = d
+            .catalog
+            .enables
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_slice()))
+            .collect();
+        assert_eq!(
+            enables,
+            [("USS-EXT-001", &["has-plugin-interface".to_string()][..])]
+        );
         assert_eq!(
             d.resolved_facts,
             ["has-plugin-interface", "lang.go", "uses-database"]
