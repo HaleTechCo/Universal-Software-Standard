@@ -122,7 +122,7 @@ a host setting blocks the merge. An alert alone does not block the merge. A
 finding dismissed on the host is a suppression, and its dismissal comment
 gives the reason. USS-QLT-012 does not apply to it, because the host ties the
 dismissal to that one finding. Other suppressions follow the check-integrity
-rules USS-QLT-006 to USS-QLT-014.
+rules USS-QLT-006 to USS-QLT-015.
 
 **Rationale:** A blocked merge keeps a secret caught by the scan out of the
 default branch. An alert alone lets the change merge. USS-SEC-034 stops a
@@ -719,7 +719,7 @@ the merge; or a host setting blocks the merge. An alert alone does not block
 the merge. A finding dismissed on the host is a suppression, and its
 dismissal comment gives the reason. USS-QLT-012 does not apply to it, because
 the host ties the dismissal to that one finding. Other suppressions follow the
-check-integrity rules USS-QLT-006 to USS-QLT-014.
+check-integrity rules USS-QLT-006 to USS-QLT-015.
 
 **Rationale:** Static analysis finds many classes of flaw before they ship, and
 a finding that does not block the merge is easy to ignore.

@@ -1,10 +1,10 @@
 # Applicability facts
 
-A fact is a yes or no statement about a project. Rules use facts in their `Applies when` expression to say which projects they cover.
+A fact is as section 5 of `conventions.md` defines it. Rules use facts in their `Applies when` expression to say which projects they cover.
 
 An agent infers each fact from the code. Then it confirms the answer with the developer.
 
-A fact is true when the software at the audited commit does it. This includes its build, its CI, and its documents. A project can decide on something that the code does not show yet. The record lists such an item in its `planned` block, and the developer confirms each planned item. The facts about how the software is offered have a fixed reading, which their Definitions give.
+A fact is true when the software at the audited commit does it. This includes its build, its CI, and its documents. A project can decide on something that the code does not show yet. Such an item is a planned item, as section 5 of `conventions.md` defines it, and the developer confirms it. The facts about how the software is offered have a fixed reading, which their Definitions give.
 
 Some facts imply others. If a fact is yes, every fact it implies is also yes.
 

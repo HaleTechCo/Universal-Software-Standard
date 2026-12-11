@@ -111,3 +111,21 @@ Birsan
 (?i)sbdchd
 (?i)unprotect
 devDependencies
+(?i)audited commits?
+(?i)results files?
+(?i)lockfiles?
+(?i)known-bad fixtures?
+(?i)vendored code
+(?i)roadmap rules?
+(?i)planned items?
+(?i)stack identifiers?
+(?i)tool rules?
+(?i)vendor profiles?
+(?i)regulation modules?
+(?i)dated working records?
+(?i)prose linters?
+(?i)generated code
+(?i)generated text
+(?i)copied text
+(?i)test code
+Standard Deviations?
