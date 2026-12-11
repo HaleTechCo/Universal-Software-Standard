@@ -164,7 +164,7 @@ on, and a wrong reason is visible there.
 - **Refines:** USS-SUP-001
 - **Verify:** `rust-toolchain.toml` exists and its `channel` names an exact
   release with three numbers (such as `1.100.0`). A channel of `stable`,
-  `beta` or `nightly`, or a release with no patch number (such as `1.100`),
+  `beta`, or `nightly`, or a release with no patch number (such as `1.100`),
   fails. Its `components` list holds each component that the CI steps use
   (such as `rustfmt` for `cargo fmt` and `clippy` for `cargo clippy`).
 - **References:** The rustup Book, Overrides, the toolchain file (read

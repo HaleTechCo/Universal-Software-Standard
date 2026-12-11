@@ -335,7 +335,7 @@ one CI step.
   Test code is as conventions section 8 defines it, such as a `_test.go`
   file or a package that only test code imports. A call fails when it
   uses `http.DefaultClient`, a package-level helper (`http.Get`, `http.Head`,
-  `http.Post` or `http.PostForm`), or an `http.Client` whose `Timeout` is zero
+  `http.Post`, or `http.PostForm`), or an `http.Client` whose `Timeout` is zero
   or unset, unless the request carries a context with a deadline (such as one
   from `context.WithTimeout`, set with `http.NewRequestWithContext`). A call
   that reads a stream for longer than a `Timeout` allows passes when it uses a
@@ -370,7 +370,7 @@ answering holds the call, its goroutine, and its connection for good.
 - **Category:** Reliability
 - **Refines:** USS-RES-001
 - **Verify:** Each `http.Server` in the code sets `ReadHeaderTimeout` to a
-  value above zero. It also sets `ReadTimeout`, `WriteTimeout` and
+  value above zero. It also sets `ReadTimeout`, `WriteTimeout`, and
   `IdleTimeout` to values above zero, except for a timeout that its handlers
   do not allow (such as a `WriteTimeout` on a handler that streams a response
   for longer). A server that is started with `http.ListenAndServe`, which

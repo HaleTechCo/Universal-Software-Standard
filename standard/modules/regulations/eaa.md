@@ -55,7 +55,7 @@ service, and for each member state where it is offered.
 | Explain how the service meets them | Art. 13(2); Annex V points 1–3 | USS-EAA-002, USS-ACC-005 | partial: the oral format of the information, keeping it for as long as the service is in operation, and the information on how the delivery process and its monitoring ensure compliance |
 | Accessible information and instructions | Annex I Section I point 1, Section II point (b) and Section III point (b) | USS-EAA-003 | partial: labeling on a product, packaging, the description of the user interface and of the interfaces with assistive devices, and information about a service's link to its products |
 | Support services | Annex I Section I point 3 and Section III point (d) | none | none: a qualified person sets up support services that give accessibility information |
-| Conformity assessment and market surveillance | Arts. 7, 13(3)–(5), 14, 16–23 | none | none: a qualified person handles the conformity assessment, the EU declaration, the CE marking, the Article 14 assessment, and the dealings with the authorities |
+| Conformity, assessment, and market surveillance | Arts. 7, 13(3)–(5), 14, 16–23 | none | none: a qualified person handles the conformity assessment, the EU declaration, the CE marking, the Article 14 assessment, and the dealings with the authorities |
 
 ## Requirements
 
@@ -69,7 +69,7 @@ service, and for each member state where it is offered.
   workflows pass through. Take the version of EN 301 549 that the project
   uses (V4.1.1 or a later version). For each one, take the requirements of
   that version that the standard says apply to its kind (web content,
-  documents or software) and check each one. A requirement that is not met,
+  documents, or software) and check each one. A requirement that is not met,
   and that the standard does not mark as not applicable to it, fails the rule,
   except a requirement that Article 14 lifts (a fundamental alteration, or a
   disproportionate burden). A version earlier than V4.1.1 fails.

@@ -26,7 +26,7 @@ language's code imports or that a manifest for that language declares
 - **Category:** Maintainability
 - **Refines:** USS-QLT-001, USS-SEC-028
 - **Verify:** The CI configuration runs a linter on all of the project's
-  Python code (source, tests and scripts), and the job fails on any
+  Python code (source, tests, and scripts), and the job fails on any
   violation. The linter's configuration enables rules in each of four
   groups: correctness (such as undefined names and unused imports), style,
   import order, and security (such as the Bandit checks). A run on the
@@ -89,8 +89,8 @@ CI MUST type-check all Python code in the type checker's strict mode.
 Generated code, vendored code and known-bad fixtures may be left out or
 relaxed, as USS-QLT-010 allows.
 
-**Rationale:** mypy and pyright both require annotations on the parameters of a
-function in strict mode. mypy also requires an annotation for the return type.
+**Rationale:** In strict mode both mypy and pyright require annotations on the
+parameters of a function. mypy also requires an annotation for the return type.
 pyright infers the return type from the `return` statements, and reports it when
 the type is unknown. The checker then sees the type of every value that crosses
 a function boundary, and a mismatch is a build error and not a runtime failure.

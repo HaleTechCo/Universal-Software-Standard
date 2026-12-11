@@ -205,8 +205,8 @@ the author did not write.
 - **References:** React documentation, `StrictMode` (read 2026-11-24); Next.js
   documentation, `reactStrictMode` (read 2026-11-24)
 
-The application MUST render its root inside `<StrictMode>` itself or through
-the setting of the framework that creates the root.
+The application MUST render its root inside `<StrictMode>`, either itself or
+through the setting of the framework that creates the root.
 
 **Rationale:** `StrictMode` re-runs renders, effects and ref callbacks, and
 warns about deprecated APIs, to expose impure rendering and missing cleanup.

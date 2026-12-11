@@ -53,7 +53,7 @@ qualified person confirms each row, and what is left, for the project.
   search indexes) and compare the result with the stores: every item of
   personal data about that person is in the export, except data that would
   adversely affect the rights and freedoms of others. The export is in a
-  structured, commonly used and machine-readable format (such as JSON, CSV or
+  structured, commonly used and machine-readable format (such as JSON, CSV, or
   XML), and not in a format that only the software can read, or only an image
   or a PDF of text. The operator can run it. An export
   that omits an item, or is in another format, fails.
@@ -104,7 +104,7 @@ the software can change what it stores.
   procedure that the operator can run and that erases all personal data about
   one person. Run it on a test person in a test instance, and then search each
   store that the software controls (the primary database, search indexes,
-  caches and files) for the person's identifier and name: no record remains,
+  caches, and files) for the person's identifier and name: no record remains,
   except data that Article 17(3) lets the controller keep (for example, data
   that a legal obligation requires). A store that still holds other data about
   the person fails. Whether an erasure request is granted under Article 17(1)

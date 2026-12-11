@@ -20,8 +20,8 @@ directory by rendering the chart with its `values.yaml` through the Helm 3
 library that it embeds; a project that renders its charts with Helm 4 can lint
 the rendered output instead. The checks report on Deployments, StatefulSets,
 DaemonSets, ReplicaSets, Pods, Jobs, CronJobs and similar workloads (its
-`DeploymentLike` kind), on their pod specs, init containers, and ephemeral
-containers included unless a mapping says otherwise.
+`DeploymentLike` kind), on their pod specs, with init containers and
+ephemeral containers included unless a mapping says otherwise.
 
 The Restricted Pod Security Standard that USS-HRD-004 requires is not mapped as
 one rule: kube-linter tests a part of it. It checks the host namespaces

@@ -176,8 +176,8 @@ undeclared variable, into errors. ES modules are strict without a directive.
 - **References:** TypeScript 6.0 or later, TSConfig Reference, `checkJs`
   (read 2026-11-24); TypeScript 6.0 release notes (strict by default)
 
-CI SHOULD type-check JavaScript from JSDoc types or declaration files with the
-TypeScript compiler, with `checkJs` and `strict` on.
+CI SHOULD type-check JavaScript with the TypeScript compiler, reading types from
+JSDoc types or declaration files, with `checkJs` and `strict` on.
 
 **Rationale:** The compiler reads JSDoc types, so a JavaScript project gets
 the same checks for null values and wrong argument types that a TypeScript
@@ -299,7 +299,7 @@ install different code with no change to the project.
   `CI=false` for pnpm). A step that resolves versions afresh (such as
   `npm install`) fails.
 - **References:** npm Docs, `npm ci` (npm 11.20.0, read 2026-11-24); pnpm Docs,
-  pnpm install, `--frozen-lockfile` (read 2026-11-24); Yarn Docs, yarn
+  `pnpm install`, `--frozen-lockfile` (read 2026-11-24); Yarn Docs, yarn
   install, `--immutable` (read 2026-11-24); Bun Docs, bun install,
   `--frozen-lockfile` (read 2026-11-24)
 
@@ -345,7 +345,7 @@ happens to bring the package in.
 - **References:** npm Docs, package.json: devDependencies (npm 11.20.0, read
   2026-11-24)
 
-Packages used only to build, test or lint MUST be in `devDependencies`, and
+Packages used only to build, test, or lint MUST be in `devDependencies`, and
 `dependencies` MUST hold only runtime packages.
 
 **Rationale:** A package manager that installs for production leaves out

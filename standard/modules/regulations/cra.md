@@ -173,17 +173,17 @@ in the product or in a user's systems.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** The product information (such as the README, the documentation,
-  the download or store page, or the packaging) states the end date of the
-  support period with at least the month and the year. A support period with no
-  end date, or an end date with no month, fails. The period from the date the
+  the download or store page, or the packaging) states, with at least the month
+  and the year, the end date of the support period. A support period with no end
+  date, or an end date with no month, fails. The period from the date the
   release under audit was placed on the market to the end date is at least five
   years, or, where the project has documented an expected use time of less than
   five years for the product, corresponds to that time. Any other period fails.
 - **References:** Regulation (EU) 2024/2847, Official Journal L, 20.11.2024,
   Article 13(8) and (19) (read 2026-11-24)
 
-The product information MUST state the end date of the support period with at
-least the month and the year, and the support period MUST be at least five
+The product information MUST state, with at least the month and the year, the
+end date of the support period, and the support period MUST be at least five
 years, counted from the date the release is placed on the market, unless the
 product is expected to be in use for less than five years, in which case it
 corresponds to the expected use time.

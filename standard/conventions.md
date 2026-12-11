@@ -662,7 +662,7 @@ The standard uses SemVer, applied to the standard as a document. Projects pin
 a version in their record, and upgrading is a deliberate act (just like pinned
 dependencies), so:
 
-- **MAJOR**: changes to the conventions, rule format, record format or
+- **MAJOR**: changes to the conventions, rule format, record format, or
   compliance definition; raising a rule's level; retiring rules in bulk.
 - **MINOR**: new rules, areas, modules, or facts.
 - **PATCH**: wording, references, or verification text with no normative
@@ -909,7 +909,7 @@ A configuration includes the baseline of a profile when both of these hold:
 
 A baseline rule that the configuration turns off for the whole project is
 judged by USS-QLT-007 and USS-QLT-008. It does not also fail a rule that says
-`includes the baseline`, and USS-QLT-006 does not judge it again.
+"includes the baseline," and USS-QLT-006 does not judge it again.
 
 A project that runs a tool with the baseline of its profile can mark the
 rules that the profile maps with `full` as `pass`, and give the profile and the

@@ -20,7 +20,7 @@ too. A project that uses them judges the rules as the rules say.
 
 The baseline assumes a project on GitLab Free that a group owns. These features
 are Free: protected branches and tags, the merge check `Pipelines must succeed`,
-group two-factor enforcement and the job token settings. Service Desk, push
+group two-factor enforcement, and the job token settings. Service Desk, push
 mirrors, topics, the package registry settings, and the SAST and pipeline secret
 detection templates are Free too. Required approvals and their settings are
 Premium. Secret push protection, dependency scanning, immutable container tags
@@ -46,7 +46,7 @@ Deviation. For USS-SUP-007, GitLab Free covers the default branch but not the
 release tags. A Maintainer can delete a protected release tag and create it
 again. Premium gives a route. On Free, the project needs a Standard Deviation
 for the release tags. A Standard Deviation from a MUST rule makes the project
-`not compliant`. The two rows give the details.
+**not compliant**. The two rows give the details.
 
 Run each command in a clone of the project. `glab api` replaces `:fullpath`
 with the path of the project of the current directory. `<group>` is the

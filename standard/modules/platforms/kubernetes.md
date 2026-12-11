@@ -123,12 +123,12 @@ the mistake in CI, and finds the API that a newer version has removed.
 - **Applies when:** platform.helm and deploys-to-kubernetes
 - **Category:** Maintainability
 - **Refines:** USS-QLT-001
-- **Verify:** CI runs `helm lint --strict` with the path of each chart that the
-  project ships (Helm 4 requires the path) with or without further flags that
-  set values. The job fails when the command exits with a non-zero status: Helm
-  exits with status 1 when it reports an error, and with `--strict` a warning
-  counts as a failure. A chart for which no such command runs, or a command
-  whose failure the job tolerates, fails.
+- **Verify:** CI runs `helm lint --strict`,
+  with or without further flags that set values, with the path of each chart
+  that the project ships (Helm 4 requires the path). The job fails when the
+  command exits with a non-zero status: Helm exits with status 1 when it reports
+  an error, and with `--strict` a warning counts as a failure. A chart for which
+  no such command runs, or a command whose failure the job tolerates, fails.
 - **References:** Helm 4.3.1 documentation, `helm lint` (read 2026-11-24); Helm
   4.3.2, run of `helm lint` and `helm lint --strict` on a chart with a warning
   (2026-11-24)
