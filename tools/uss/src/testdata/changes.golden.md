@@ -28,7 +28,7 @@ Compared with the audit of 2026-11-21 (USS 0.1.0, commit `abcdef0`).
 
 | Rule | Level | Outcome | Cause |
 | --- | --- | --- | --- |
-| USS-DB-001 | MUST | fail | The record changed: fact uses-database: false → true |
+| USS-DB-001 | MUST | fail | The record changed: uses-database: false → true |
 
 ### Removed (1)
 
@@ -38,7 +38,7 @@ Compared with the audit of 2026-11-21 (USS 0.1.0, commit `abcdef0`).
 
 ### Record changes (1)
 
-- fact uses-database: false → true
+- uses-database: false → true
 
 ### Suppressions (2)
 

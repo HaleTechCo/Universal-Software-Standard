@@ -90,6 +90,11 @@ enum Command {
         results: PathBuf,
     },
     /// Compare two audits.
+    ///
+    /// Read the data file of each audit, which `uss report` writes next to the
+    /// report: the report path with `.md` replaced by `.json`. When NEW has no
+    /// data file, calculate its data as `uss report` does, if NEW is the latest
+    /// audit in the record and pins the version of this `uss`.
     Diff {
         /// The project record.
         #[arg(long, default_value = ".uss/record.yaml")]
@@ -420,9 +425,15 @@ fn previous_section(
             path,
             reason: format!("cannot read the file: {e}"),
         },
-        Ok(bytes) => match parse_data(src, &shown(&file), &bytes) {
+        Ok(bytes) => match parse_data(src, &path, &bytes) {
             Ok(old) => Previous::Found(compare(&old, current, catalog)),
-            Err(reason) => Previous::Unreadable { path, reason },
+            Err(reason) => {
+                // The section names the file once, so the reason drops its name.
+                let reason = reason
+                    .strip_prefix(&format!("{path}: "))
+                    .map_or_else(|| reason.clone(), ToString::to_string);
+                Previous::Unreadable { path, reason }
+            }
         },
     };
     section(&previous)
@@ -515,19 +526,23 @@ fn run_report(
     written.map_or(EXIT_USAGE, |()| 0)
 }
 
-/// Returns the entry of `record.audits` whose results path is `results`.
-/// Both sides are normalized, and `results` is taken relative to `root`.
+/// Returns `path` in one form, so that two names of one file compare equal:
+/// the canonical path when the file exists, or else the absolute path.
+fn resolved(path: &Path) -> PathBuf {
+    std::fs::canonicalize(path)
+        .or_else(|_| std::path::absolute(path))
+        .unwrap_or_else(|_| path.to_path_buf())
+}
+
+/// Returns the entry of `record.audits` whose results path is `results`. It
+/// resolves the path of each entry against `root`, and both sides against the
+/// working directory, so a relative and an absolute path can match.
 fn audit_entry<'r>(root: &Path, record: &'r Record, results: &Path) -> Option<&'r AuditRef> {
-    let given = normalise(&shown(results));
-    let root = normalise(&shown(root));
-    let relative = match given.strip_prefix(&format!("{root}/")) {
-        Some(rest) if !root.is_empty() => rest.to_string(),
-        _ => given,
-    };
+    let given = resolved(results);
     record
         .audits
         .iter()
-        .find(|a| normalise(&a.results) == relative)
+        .find(|a| resolved(&root.join(normalise(&a.results))) == given)
 }
 
 /// Returns the path of the data file of the audit with the results file
@@ -1532,8 +1547,12 @@ results:
         let (code, out, err) = report_for(&rec, &second);
         assert_eq!(code, 0, "stdout: {out} stderr: {err}");
         let report = std::fs::read_to_string(proj.path().join(".uss/audits/b.md")).unwrap();
-        assert!(report.contains("cannot be read"), "{report}");
-        assert!(report.contains("format 2 is not supported"), "{report}");
+        assert!(
+            report.contains("The data file of the previous audit (`.uss/audits/a.json`) cannot be read: format 2 is not supported; this uss reads format 1\n"),
+            "{report}"
+        );
+        let local = shown(proj.path());
+        assert!(!report.contains(&local), "{report}");
     }
 
     /// Runs `uss diff` with `extra` options before the two results files.
@@ -1594,6 +1613,7 @@ results:
             );
         }
         assert_eq!(value["better"].as_array().unwrap().len(), 1, "{out}");
+        assert!(out.starts_with("{\n  \"format\": 1,\n"), "{out}");
         assert!(out.ends_with("}\n"), "{out}");
     }
 
@@ -1617,6 +1637,33 @@ results:
         let (code, out, err) = diff_for(&rec, &[], &a, &b);
         assert_eq!((code, out.as_str()), (1, ""));
         assert!(err.contains("b.json: no data file, and it is not the latest audit at USS 0.1.0, so uss diff cannot calculate it."), "{err}");
+    }
+
+    #[test]
+    fn diff_refuses_new_without_data_at_another_version() {
+        let proj = tempfile::TempDir::new().unwrap();
+        let (rec, a, b) = diff_project(proj.path());
+        let text = std::fs::read_to_string(&b).unwrap();
+        std::fs::write(&b, text.replace("version: 0.1.0", "version: 0.2.0")).unwrap();
+        let (code, out, err) = diff_for(&rec, &[], &a, &b);
+        assert_eq!((code, out.as_str()), (1, ""));
+        assert!(err.contains("b.json: no data file, and it is not the latest audit at USS 0.1.0, so uss diff cannot calculate it."), "{err}");
+    }
+
+    /// A relative record path and an absolute `NEW` name the same audit.
+    #[test]
+    fn audit_entry_resolves_both_sides_against_the_root() {
+        let proj = tempfile::TempDir::new().unwrap();
+        let (rec, _, _) = diff_project(proj.path());
+        let record = read_record(&Embedded, Path::new(&rec)).unwrap();
+        let cwd = std::env::current_dir().unwrap();
+        let absolute = cwd.join(".uss").join("audits").join("b.yaml");
+        let entry = audit_entry(Path::new("."), &record, &absolute);
+        assert_eq!(entry.map(|e| e.date.as_str()), Some("2026-11-21"));
+        let relative = audit_entry(Path::new("."), &record, Path::new(".uss/audits/a.yaml"));
+        assert_eq!(relative.map(|e| e.date.as_str()), Some("2026-11-01"));
+        let elsewhere = cwd.join("other").join(".uss").join("audits").join("b.yaml");
+        assert!(audit_entry(Path::new("."), &record, &elsewhere).is_none());
     }
 
     #[test]

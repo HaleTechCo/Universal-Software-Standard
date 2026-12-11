@@ -291,7 +291,7 @@ pub fn snapshot(c: &Catalog, r: &Record, ev: &Evaluation<'_>) -> AuditData {
 pub fn to_json(d: &AuditData) -> Result<String, String> {
     let mut out =
         serde_json::to_string_pretty(d).map_err(|e| format!("cannot write the data file: {e}"))?;
-    out.push(char::from(10));
+    out.push('\n');
     Ok(out)
 }
 
@@ -299,21 +299,22 @@ pub fn to_json(d: &AuditData) -> Result<String, String> {
 ///
 /// # Errors
 ///
-/// Returns the problem as text when `bytes` is not JSON, holds a format that
-/// this build does not read, or does not match `schema/audit-data.schema.json`.
+/// Returns the problem as text when `bytes` is not JSON, has no format, holds
+/// a format that this build does not read, or does not match
+/// `schema/audit-data.schema.json`.
 pub fn parse_data(src: &dyn Source, name: &str, bytes: &[u8]) -> Result<AuditData, String> {
     let value: serde_json::Value =
         serde_json::from_slice(bytes).map_err(|e| format!("{name}: not valid JSON: {e}"))?;
-    let format = value.get("format").and_then(serde_json::Value::as_u64);
+    let Some(format) = value.get("format") else {
+        return Err(format!("{name}: the data file has no format"));
+    };
     let Some(schema) = format
+        .as_u64()
         .and_then(|f| u32::try_from(f).ok())
         .and_then(data_schema)
     else {
-        let shown = value
-            .get("format")
-            .map_or_else(|| "missing".to_string(), ToString::to_string);
         return Err(format!(
-            "{name}: format {shown} is not supported; this uss reads format {DATA_FORMAT}"
+            "{name}: format {format} is not supported; this uss reads format {DATA_FORMAT}"
         ));
     };
     load(src, name, bytes, schema).map_err(|e| e.to_string())
@@ -460,6 +461,12 @@ planned: { facts: [has-web-ui] }
             err.contains("format 2 is not supported; this uss reads format 1"),
             "{err}"
         );
+    }
+
+    #[test]
+    fn parse_data_rejects_missing_format() {
+        let err = parse_data(&Embedded, "x.json", b"{ \"date\": \"2026-11-01\" }").unwrap_err();
+        assert_eq!(err, "x.json: the data file has no format");
     }
 
     #[test]

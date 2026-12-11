@@ -12,5 +12,5 @@ pub use data::{
     AuditData, CatalogData, DATA_FORMAT, PlannedData, RecordData, RuleData, ScoreData, StatusData,
     SuppressionData, data_schema, parse_data, snapshot, to_json,
 };
-pub use diff::{Added, Cause, Comparison, Dropped, Moved, Side, compare};
+pub use diff::{Added, COMPARISON_FORMAT, Cause, Comparison, Dropped, Moved, Side, compare};
 pub use render::{Previous, section};

@@ -13,10 +13,16 @@ use crate::catalog::{Catalog, RuleState};
 use crate::expr::{Expr, parse};
 use crate::record::Outcome;
 
+/// The version of the shape of a [`Comparison`] in JSON, the output of
+/// `uss diff --json`. Any change to the shape bumps it.
+pub const COMPARISON_FORMAT: u32 = 1;
+
 /// The result of comparing two audits.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Comparison {
+    /// The version of the shape of the comparison: [`COMPARISON_FORMAT`].
+    pub format: u32,
     /// The earlier audit.
     pub before: Side,
     /// The later audit.
@@ -498,6 +504,7 @@ pub fn compare(old: &AuditData, new: &AuditData, catalog: &Catalog) -> Compariso
         }
     }
     Comparison {
+        format: COMPARISON_FORMAT,
         before: side(old),
         after: side(new),
         worse,

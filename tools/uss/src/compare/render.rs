@@ -241,6 +241,7 @@ mod tests {
 
     fn empty() -> Comparison {
         Comparison {
+            format: 1,
             before: side(
                 "Compliant with USS 0.1.0 as of 2026-11-21.",
                 "2026-11-21",
@@ -295,7 +296,7 @@ mod tests {
             level: "MUST".to_string(),
             outcome: Outcome::Fail,
             cause: Cause::RecordChanged {
-                changes: vec!["fact uses-database: false → true".to_string()],
+                changes: vec!["uses-database: false → true".to_string()],
             },
         }];
         c.removed = vec![Dropped {
@@ -306,7 +307,7 @@ mod tests {
                 replaced_by: Some("USS-NEW-001".to_string()),
             },
         }];
-        c.record_changes = vec!["fact uses-database: false → true".to_string()];
+        c.record_changes = vec!["uses-database: false → true".to_string()];
         c.suppressions_added = vec![SuppressionData {
             file: "src/db.go".to_string(),
             line: Some(3),

@@ -142,9 +142,13 @@ exist.
   results file pins the version of the standard that this `uss` carries and
   `NEW` is the latest audit in the record.
 
-With `--json`, the object has these keys: `before`, `after`, `worse`,
-`better`, `level-changed`, `new`, `removed`, `record-changes`,
-`suppressions-added`, and `suppressions-removed`.
+With `--json`, the object has these keys: `format`, `before`, `after`,
+`worse`, `better`, `level-changed`, `new`, `removed`, `record-changes`,
+`suppressions-added`, and `suppressions-removed`. `format` is the version of
+the shape of the object, and it is `1`. Each rule in `new` and `removed` has a
+`cause`. Its `kind` is `new-in-standard`, `standard-changed`,
+`record-changed` (with `changes`), `retired` (with `retired-in` and
+`replaced-by`), or `unknown`.
 
 Exit 0 when the comparison is made. Exit 1 when the data file of `OLD` is
 missing, when `NEW` has no data file and the command cannot calculate it, or
