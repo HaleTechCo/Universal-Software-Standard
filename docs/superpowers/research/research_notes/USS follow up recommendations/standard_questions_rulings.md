@@ -1,4 +1,4 @@
-# USS follow-ups: open questions about the standard, and the rulings to confirm
+# USS follow-ups: open questions about the standard, and the rulings to confirm (2026-11-27)
 
 Scope: `docs/superpowers/follow-ups.md` section 2.5 (R1 to R10, the three
 "other readings", the collapsed Plan 3 and Plan 4 rulings), section 3, section

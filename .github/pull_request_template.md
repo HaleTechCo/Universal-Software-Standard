@@ -10,7 +10,8 @@ The list is the same as in [AGENTS.md](../AGENTS.md#definition-of-done).
 - [ ] Each change in behavior has tests.
 - [ ] When a command or an option changes, each document that names it changes
       in the same commit.
-- [ ] I read the source of each reference that I added or changed.
+- [ ] The author read the source of each reference that this change adds or
+      changes.
 
 ## Dependencies
 

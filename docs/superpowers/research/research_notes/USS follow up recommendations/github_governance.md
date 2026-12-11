@@ -1,4 +1,4 @@
-# GitHub platform and governance decisions before USS 0.1.0 (follow-ups 2.1, 2.2, 2.3, 2.4, 4.5)
+# GitHub platform and governance decisions before USS 0.1.0 (follow-ups 2.1, 2.2, 2.3, 2.4, 4.5) (2026-11-27)
 
 All sources were read on 2026-11-25. "Inference" means my reasoning, not a source. Read-only `gh api -X GET` calls on this repository gave the local facts (org plan `free`, 1 seat, repo private, `allow_forking` false, fork-PR-workflows-for-private-repos all false, 149 commits all by one author, CI job `check` with name `check (${{ matrix.os }})`).
 

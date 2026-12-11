@@ -89,7 +89,7 @@ pub struct Results {
     pub path: String,
 }
 
-/// Parses and validates an audit results file.
+/// Parses and validates a results file.
 ///
 /// # Errors
 ///

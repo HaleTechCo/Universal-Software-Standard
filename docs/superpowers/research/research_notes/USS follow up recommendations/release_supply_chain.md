@@ -1,4 +1,4 @@
-# USS 0.1.0 release, install steps and trial: supply-chain and workflow recommendations
+# USS 0.1.0 release, install steps and trial: supply-chain and workflow recommendations (2026-11-27)
 
 Read 2026-11-25. Tool-call budget was reached before every item was covered. Items marked "(not checked)" rest on my prior knowledge, not on a source read today, and need a check before the release plan relies on them. Source reads are by WebFetch (summaries from a small model; quotes below are as returned). Tool versions come from `gh api repos/<tool>/releases/latest` on 2026-11-25.
 

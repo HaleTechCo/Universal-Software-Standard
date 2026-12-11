@@ -4,17 +4,16 @@
 - **Kind:** module
 - **Applies when:** lang.go
 
-This module covers Go projects: the linter, the formatter and `go vet`, the
-race detector, the Go toolchain, how the project keeps `go.mod` and `go.sum`,
-and the timeouts of HTTP clients and servers. It uses one vendor profile:
-`standard/vendors/golangci/golangci-lint.md`. It names `govulncheck` without a
-profile. Go links only the packages that the code imports, so USS-DEP-005 is
-met by the toolchain.
-USS-GO-004 is the Go safety check that USS-SAF-001 makes binding. The core
-rules that this module does not refine apply as written.
-Its dependency rules judge only the third-party packages that its own
-language's code imports or that a manifest for that language declares
-(conventions section 5).
+This module covers Go projects: the linter, the formatter and `go vet`, the race
+detector, the Go toolchain, how the project keeps `go.mod` and `go.sum`, the
+timeouts of HTTP clients and servers, and the wording of doc comments. It uses
+one vendor profile: `standard/vendors/golangci/golangci-lint.md`. It names
+`govulncheck` without a profile. Go links only the packages that the code
+imports, so USS-DEP-005 is met by the toolchain. USS-GO-004 is the Go safety
+check that USS-SAF-001 makes binding. The core rules that this module does not
+refine apply as written. Its dependency rules judge only the third-party
+packages that its own language's code imports or that a manifest for that
+language declares (conventions section 5).
 
 The `tool` directive of `go.mod` tracks the tools that a project runs. The
 requirements of a tool "behave like any other requirements in your module
@@ -384,3 +383,49 @@ timeouts that its handlers allow, each to a value above zero.
 **Rationale:** A server with no timeouts keeps each slow or silent connection
 open, so a client that sends its request a byte at a time can use up the
 server's connections.
+
+## Documentation
+
+### USS-GO-015: Word doc comments to the Go convention
+
+- **Level:** SHOULD
+- **Applies when:** always
+- **Category:** Accessibility & Usability
+- **Refines:** USS-DOC-010
+- **Verify:** Find the doc comment convention that the style guide of the
+  project names (USS-DOC-010). It is Go Doc Comments
+  (<https://go.dev/doc/comment>). A project with no guide fails. A guide
+  that names the convention of the language names this one. A guide that
+  names another convention fails. Under that convention, the first sentence
+  of a doc comment is a complete sentence that names the declared item. The
+  item is usually the subject, such as `Path returns the path.` A type comment
+  can start with an article, such as `A Reader serves content ...`. A comment
+  on a group of constants or variables introduces the group. The comment of a
+  command starts with the name of the program. Run `revive` with its
+  `exported` rule through the golangci-lint profile
+  (`standard/vendors/golangci/golangci-lint.md`). Expect no finding whose
+  message says `should be of the form`. Other findings of the rule belong to
+  other rules. The rule does not check that the first sentence is complete,
+  and it does not check package comments or the comments of a group. Then
+  take a sample of the doc comments of exported items and the package
+  comments. The sample has at least ten comments, or all of them when there
+  are fewer. When two or more files hold doc comments, it takes them from at
+  least two files. Check that the first sentence of each comment follows the
+  convention. For a package comment, the first sentence starts with
+  `Package `, or with the name of the program in a command. A comment that
+  does not follow it fails. The evidence names the file and the lines of each
+  comment in the sample and of each one that fails.
+- **References:** Go Doc Comments (read 2026-12-10), the sections "Package
+  comments," "Commands," "Types," "Funcs," and "Consts"; revive 1.17.1,
+  `rule/exported.go` (read 2026-12-10), the messages at lines 183, 270, and
+  353
+
+The first sentence of each doc comment of an exported item SHOULD follow Go
+Doc Comments. The style guide of the project names this convention, and the
+code follows it everywhere.
+
+**Rationale:** The Go documentation says that doc comments for types start
+with complete sentences that name the declared symbol. It adds that an
+explicit subject makes the text easier to search. `go doc` and `pkg.go.dev`
+show these comments as they are, so a comment that starts with another word
+reads out of place.

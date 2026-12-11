@@ -79,7 +79,7 @@ pub struct Deviation {
 pub struct AuditRef {
     /// Audit date, `YYYY-MM-DD`.
     pub date: String,
-    /// Path of the audit results file.
+    /// Path of the results file.
     pub results: String,
     /// Path of the generated report.
     pub report: String,
@@ -97,7 +97,8 @@ pub struct Planned {
     pub adopt: Vec<String>,
 }
 
-/// The inputs to compliance for one independently released unit.
+/// The inputs to compliance for one project, or for one component of a
+/// repository.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub struct Record {

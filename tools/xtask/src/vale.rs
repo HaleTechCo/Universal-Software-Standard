@@ -53,10 +53,12 @@ pub const VALE_ASSETS: [(&str, &str, &str, &str); 6] = [
 pub const VALE_PATHS: &[&str] = &[
     "README.md",
     "AGENTS.md",
+    "CLAUDE.md",
     "CONTRIBUTING.md",
     "GOVERNANCE.md",
     "SECURITY.md",
     "CHANGELOG.md",
+    ".github",
     "docs",
     "standard",
     "templates",
@@ -69,8 +71,14 @@ pub const VALE_PATHS: &[&str] = &[
 /// with `**/`, so absolute paths match too. A star in `\x2a` form keeps `/*`
 /// out of the string literal, where Vale would read it as a comment start.
 pub const VALE_EXCLUDE: &[&str] = &[
-    // Dated working records: plans and specs keep the words of their day.
-    "**/docs/superpowers/\x2a*",
+    // Dated working records: a date in the file name or in the first heading,
+    // and the project does not update them after the work. They keep the words
+    // of their day. `docs/superpowers/remaining.md` stays in scope: it is a
+    // list that the project updates.
+    "**/docs/superpowers/plans/\x2a*",
+    "**/docs/superpowers/specs/\x2a*",
+    "**/docs/superpowers/research/\x2a*",
+    "**/docs/superpowers/follow-ups.md",
     // Generated text: `uss report` writes the audit files.
     "**/.uss/audits/\x2a*",
     // Generated text: the test data of `uss` holds output that tests compare.
@@ -293,12 +301,57 @@ fn vale_arguments(root: &Path, args: &[String], paths: &[String]) -> Vec<String>
     all
 }
 
-/// Installs both, then runs Vale with `.vale.ini` over `paths`, or over
-/// `VALE_PATHS` when `paths` is empty, minus `VALE_EXCLUDE`, with `args`
-/// before the paths. Returns Vale's exit status and its standard output.
+/// The Markdown and Rust files in `git ls-files -z` output (NUL-separated)
+/// for which `exists` is true. Git still lists a tracked file that was
+/// deleted but not staged, and Vale stops with error E100 on a path that does
+/// not exist.
+fn lintable_files(listing: &[u8], exists: impl Fn(&str) -> bool) -> Vec<String> {
+    String::from_utf8_lossy(listing)
+        .split_terminator('\0')
+        .filter(|path| {
+            Path::new(path)
+                .extension()
+                .is_some_and(|ext| ext == "md" || ext == "rs")
+        })
+        .filter(|path| exists(path))
+        .map(ToString::to_string)
+        .collect()
+}
+
+/// The files of `VALE_PATHS` that Git tracks and that exist. The check reads
+/// only what the repository holds, so a file that Git does not track, such as
+/// a private note on one computer, never changes the result.
+fn tracked_files(root: &Path) -> Result<Vec<String>, String> {
+    let output = Command::new("git")
+        .current_dir(root)
+        .args(["ls-files", "-z", "--"])
+        .args(VALE_PATHS)
+        .output()
+        .map_err(|error| format!("Cannot run git: {error}"))?;
+    if !output.status.success() {
+        return Err("git ls-files failed.".to_string());
+    }
+    let files = lintable_files(&output.stdout, |path| root.join(path).is_file());
+    if files.is_empty() {
+        return Err("git ls-files lists no file of VALE_PATHS.".to_string());
+    }
+    Ok(files)
+}
+
+/// Installs both, then runs Vale with `.vale.ini` over `paths`, or over the
+/// tracked files of `VALE_PATHS` when `paths` is empty, minus `VALE_EXCLUDE`,
+/// with `args` before the paths. Returns Vale's exit status and its standard
+/// output.
 pub fn vale(root: &Path, args: &[String], paths: &[String]) -> Result<(i32, String), String> {
     let binary = install_vale(root)?;
     install_google_style(root)?;
+    let listed;
+    let paths = if paths.is_empty() {
+        listed = tracked_files(root)?;
+        &listed[..]
+    } else {
+        paths
+    };
     let mut command = Command::new(&binary);
     command
         .current_dir(root)
@@ -345,23 +398,20 @@ pub fn check_prose(root: &Path) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{prose_failed, sha256_hex, vale_arguments, vale_asset, verify_sha256};
+    use super::{
+        lintable_files, prose_failed, sha256_hex, vale_arguments, vale_asset, verify_sha256,
+    };
     use std::path::Path;
 
     #[test]
     fn prose_failed_judges_status_and_output() {
         assert!(!prose_failed(0, ""));
-        assert!(!prose_failed(
-            0, "
-  
-"
-        ));
+        assert!(!prose_failed(0, "\n  \n"));
         assert!(prose_failed(1, ""));
         assert!(prose_failed(2, ""));
         assert!(prose_failed(
             0,
-            "a.md:1:1:Google.Will:Avoid using 'will'.
-"
+            "a.md:1:1:Google.Will:Avoid using 'will'.\n"
         ));
     }
 
@@ -371,11 +421,31 @@ mod tests {
         assert_eq!(all[0], "--no-global");
         assert!(all[1].starts_with("--config=") && all[1].ends_with(".vale.ini"));
         assert_eq!(all[2], "--output=line");
-        assert!(all[3].starts_with("--glob=!{**/docs/superpowers"));
+        assert!(all[3].starts_with("--glob=!{**/docs/superpowers/plans"));
         assert!(all.contains(&"README.md".to_string()));
         let named = vale_arguments(Path::new("/r"), &[], &["x.md".to_string()]);
         assert_eq!(named.last().map(String::as_str), Some("x.md"));
         assert!(!named.contains(&"README.md".to_string()));
+    }
+
+    #[test]
+    fn lintable_files_splits_on_nul_and_keeps_prose_and_rust() {
+        let listing = b"README.md\0docs/a b.md\0tools/x.rs\0.github/ci.yml\0LICENSE\0";
+        assert_eq!(
+            lintable_files(listing, |_| true),
+            ["README.md", "docs/a b.md", "tools/x.rs"]
+        );
+        assert_eq!(lintable_files(b"", |_| true).len(), 0);
+        assert_eq!(lintable_files(b"LICENSE\0", |_| true).len(), 0);
+    }
+
+    #[test]
+    fn lintable_files_drops_paths_that_do_not_exist() {
+        let listing = b"README.md\0docs/gone.md\0tools/x.rs\0";
+        assert_eq!(
+            lintable_files(listing, |path| path != "docs/gone.md"),
+            ["README.md", "tools/x.rs"]
+        );
     }
 
     #[test]

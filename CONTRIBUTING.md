@@ -67,7 +67,8 @@ pull request template repeats it as a checklist.
 
 Also follow these rules:
 
-- Write steps in the ASD-STE100 style (USS-DOC-007).
+- Follow the writing rules in "Conventions" of
+  [AGENTS.md](AGENTS.md#conventions).
 - Do not reuse or renumber a rule ID. See section 4 of
   [`standard/conventions.md`](standard/conventions.md).
 - Keep the version at 0.1.0 until the first release.

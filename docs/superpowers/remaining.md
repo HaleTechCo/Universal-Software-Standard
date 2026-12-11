@@ -33,8 +33,8 @@ released, and no alpha, beta or release candidate is planned before it.
 The repository settings are on. Changes to `main` now go through pull
 requests.
 
-- Security: private vulnerability reporting, Dependabot alerts and security
-  updates, secret scanning with push protection, and CodeQL default setup for
+- Security: private vulnerability reporting, Dependabot (alerts and security
+  updates), secret scanning with push protection, and CodeQL default setup for
   Rust and GitHub Actions.
 - Actions: each action must be pinned to a full-length commit SHA. The
   workflow token stays read-only. A first-time contributor's pull request
@@ -43,18 +43,18 @@ requests.
   force pushes. It requires a pull request (0 approvals) and the checks
   `check (ubuntu-latest)`, `check (windows-latest)` and
   `check (macos-latest)`, on a branch that is up to date with `main`. It also
-  requires code scanning results from CodeQL, with both thresholds at "All".
+  requires code scanning results from CodeQL, with both thresholds at `All`.
 - The organisation's "GitHub recommended" security configuration is the
   default for new repositories.
-- Ruleset `release tags` on `refs/tags/v*`: it blocks updates, deletion and
+- Ruleset `release tags` on `refs/tags/v*`: it blocks updates, deletion, and
   force pushes. Tags can still be created.
 - Releases are immutable once published.
-- Pull requests merge by squash only, with the pull request title and
-  description as the commit message. Auto-merge is allowed, and merged
+- Pull requests merge by squash only. The pull request title and
+  description become the commit message. Auto-merge is allowed, and merged
   branches are deleted.
 - The topics are set, and Projects is off.
 - Secret scanning of generic (non-provider) patterns and validity checks are
-  not offered. Under "Secret Protection", the settings show only push
+  not offered. Under "Secret Protection" the settings show only push
   protection. They appear to need GitHub Secret Protection, which an
   organisation on the Free plan cannot buy.
 
@@ -62,8 +62,8 @@ The standard now covers these settings.
 
 - Eight new rules: USS-SUP-017 to USS-SUP-020, USS-SEC-034, USS-REL-013,
   USS-DOC-008 and USS-DOC-009.
-- Four changed rules. USS-SEC-005 is now "Scan every change for secrets", and
-  USS-SEC-028 is "Run static security analysis on every change". In both, a
+- Four changed rules. USS-SEC-005 is now "Scan every change for secrets" and
+  USS-SEC-028 is "Run static security analysis on every change"; in both, a
   scan that the host runs counts when it blocks the merge. USS-DEP-007 and
   USS-SEC-029 also changed.
 - A GitHub profile and a GitLab profile, under `standard/vendors/`. Each maps
@@ -74,7 +74,7 @@ The standard now covers these settings.
 
 Decision: USS-SUP-010 stays as written. A project whose CI system cannot meet
 it, such as a project on GitLab, records a Standard Deviation. Because the
-rule is a MUST, that project is "not compliant". The same applies to the
+rule is a MUST, that project is "not compliant." The same applies to the
 release-tag part of USS-SUP-007 on GitLab Free. The GitLab profile says so.
 
 Decision: USS-QLT-012 does not apply to a finding that the host dismissed.
@@ -87,7 +87,7 @@ because `uss` speaks English only.
 
 The old history is gone from this machine. The worktrees under
 `.claude/worktrees/` and their branches are removed, and the stale
-remote-tracking branches are pruned. The reflogs are expired, and
+remote-tracking branches are pruned. The `git reflog` entries are expired, and
 `git gc --prune=now` removed the old commits.
 
 ## Done on 2026-12-09
@@ -107,6 +107,21 @@ remote-tracking branches are pruned. The reflogs are expired, and
   `disable-default-exclusions` and `exclude-functions`.
 - The body and the rationale of USS-PY-003 hold for mypy and pyright.
 
+## Done on 2026-12-10
+
+- Part 1 (PR #19): American English across the repository, and Vale in
+  `cargo xtask check` with the Google style.
+- Part 2 (branch `feat/writing-style-rules`): the rules USS-DOC-010 and
+  USS-DOC-011. It also added the module rules on doc comments: USS-RUST-012
+  (RFC 1574), USS-PY-017 (PEP 257 or the Google Python Style Guide),
+  USS-GO-015 (Go Doc Comments), and USS-JAVA-011 (the Oracle guide for
+  `javadoc`). The golangci-lint profile has a row for USS-GO-015. Part 2 also
+  added the Vale profile `standard/vendors/vale-cli/vale.md`. It added the
+  glossary as section 14 "Terms" of `standard/conventions.md`. It also added
+  the scope of the prose check.
+  AGENTS.md "Conventions" names the guide and the voice of each group of text.
+  The doc comments under `tools/` use the third person.
+
 ## 1. Reminders
 
 - [ ] **A second admin (USS-CTB-016).** Invite the second person as owner of
@@ -114,7 +129,7 @@ remote-tracking branches are pruned. The reflogs are expired, and
       required approvals of the `main` ruleset to 1 (report 2.1 and 2.3).
 - [ ] **The commit email.** The history keeps the personal address, as
       decided. To keep it out of future commits, set
-      `git config user.email` to the GitHub noreply address. Past commits keep
+      `git config user.email` to the GitHub `noreply` address. Past commits keep
       the old address.
 
 - [ ] **A live test on GitLab Free (optional).** Protect a tag that only a
@@ -144,7 +159,7 @@ remote-tracking branches are pruned. The reflogs are expired, and
 | USS-DOC-007 | Request the free copy of ASD-STE100 Issue 9, and reword the Verify. | 2.3 |
 | USS-PRF-001 | A budget of 150 ms for `uss check` (median of 20 warm runs), with `cargo xtask bench`. | 2.3 |
 | CodeQL and USS-CTB-003 | CodeQL default setup is on, and it runs only in CI. It does not analyse pull requests from forks, so USS-SEC-028 needs a CodeQL workflow (advanced setup) with "Require code scanning results" in the ruleset (section 1). Make a ruling or a Standard Deviation for USS-CTB-003. Or rule that Clippy with a security lint set counts as the SAST tool. | 4.4 |
-| Addition to ruling R4 | Add a `questions:` list to the results format, which `uss report` counts as "not compliant". Land it before 1.0.0. | 2.5 |
+| Addition to ruling R4 | Add a `questions:` list to the results format, which `uss report` counts as "not compliant." Land it before 1.0.0. | 2.5 |
 | USS-SUP-009 and stale approvals | The rule needs an approval from someone other than the author, not an approval of the latest commits. Both host profiles recommend more (`require_last_push_approval`, `reset_approvals_on_push`). Decide whether the rule requires the approval of the latest commits. | — |
 | Release audit through a pull request | USS-SUP-018 makes every change go through a pull request. A squash merge gives the audited commit a new SHA, but the audit and fix steps of AGENTS.md assume direct commits to the default branch. Decide how a release audit goes through a pull request, and change "Release audit" and "Fix the project" to match. | — |
 | Rule meaning and `Applies when` | Conventions section 4 says that a change to a rule's meaning needs a new ID. It does not say whether a rule's `Applies when`, or a fact's `Implies`, is part of the meaning. Before the first release, conditions changed under the same ID (for example, fae23e9 widened USS-I18N-006). After the release, an auditor and a maintainer can read it two ways. Two readings: (a) `Applies when` and `Implies` are part of a rule's meaning, so a change needs a new ID; (b) they are not, so a change can keep the ID with a CHANGELOG entry. Recommendation: decide which reading. Source: the review of `docs/superpowers/specs/2026-12-10-audit-comparison-design.md`. | — |
@@ -272,3 +287,13 @@ fact at the version of its profile.
       `.github/scripts/`. pyright's `--skipunannotated` skips the bodies of
       functions with no annotations. Judge them in the USS-PY-003 rows of
       both profiles.
+- [ ] Install the Rust tree-sitter grammar for Vale (`Grammars = rust`, with
+      `vale sync` or a pinned `grammar-rust` download with a checksum). Vale
+      then reads Rust comments by syntax and stops warning W101. Until then,
+      Vale finds comments by their delimiters and can read `/*` in a string
+      literal as a comment.
+- [ ] USS-DOC-007 has the same gap as USS-DOC-010 had. Its Verify does not say
+      how to draw the sample, or that the evidence names the sampled
+      `file:line` ranges.
+- [ ] Vale's lists that it does not flag keep their comma style. A full pass
+      for serial commas across all lists is open.

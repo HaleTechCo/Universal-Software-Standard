@@ -4,18 +4,17 @@
 - **Kind:** module
 - **Applies when:** lang.python
 
-This module covers Python projects: the linter and type checker, the warnings
-of the test run, the Python version, and how the project declares, locks, and
-checks its dependencies. It uses five vendor profiles:
+This module covers Python projects: the linter and type checker, the warnings of
+the test run, the Python version, how the project declares, locks, and checks
+its dependencies, and the wording of docstrings. It uses five vendor profiles:
 `standard/vendors/astral-sh/ruff.md`, `standard/vendors/python/mypy.md`,
 `standard/vendors/microsoft/pyright.md`, `standard/vendors/osprey-oss/deptry.md`
 and `standard/vendors/google/osv-scanner.md`. It names two tools without a
-profile: uv, which sets the package manager's settings, and pytest.
-USS-PY-003 is the Python safety check that USS-SAF-001 makes binding. The core
-rules that this module does not refine apply as written.
-Its dependency rules judge only the third-party packages that its own
-language's code imports or that a manifest for that language declares
-(conventions section 5).
+profile: uv, which sets the package manager's settings, and pytest. USS-PY-003
+is the Python safety check that USS-SAF-001 makes binding. The core rules that
+this module does not refine apply as written. Its dependency rules judge only
+the third-party packages that its own language's code imports or that a manifest
+for that language declares (conventions section 5).
 
 ## Checks
 
@@ -232,28 +231,28 @@ version, such as `~=1.2` or `>=1.2,<2`.
 major version can change what the project builds with no change to the
 project.
 
-### USS-PY-010: Install from a hashed lock file
+### USS-PY-010: Install from a hashed lockfile
 
 - **Level:** MUST
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-002, USS-DEP-003
-- **Verify:** The repository holds a lock file (such as `uv.lock`, or a
+- **Verify:** The repository holds a lockfile (such as `uv.lock`, or a
   PEP 751 `pylock.toml`) that records a hash for the files of each package
   that it resolves. CI and the build scripts install from it with a command
-  that fails when the lock file is out of date with `pyproject.toml` (such
+  that fails when the lockfile is out of date with `pyproject.toml` (such
   as `uv sync --locked`). A step that resolves versions afresh, or that uses
-  the lock file without checking that it is current (such as `--frozen`),
+  the lockfile without checking that it is current (such as `--frozen`),
   fails.
 - **References:** PEP 751; uv Docs, Locking and syncing (read 2026-11-24);
   uv Docs, Resolution (2026-11-05)
 
-CI and builds MUST install from a committed lock file with hashes (such as
+CI and builds MUST install from a committed lockfile with hashes (such as
 `uv.lock`, or a PEP 751 `pylock.toml`), with a command that fails when the
-lock file is out of date (such as `uv sync --locked`).
+lockfile is out of date (such as `uv sync --locked`).
 
 **Rationale:** The hashes show that the code that is installed is the code
-that was resolved, and the failing command shows that the lock file still
+that was resolved, and the failing command shows that the lockfile still
 matches `pyproject.toml`.
 
 ### USS-PY-011: Manage dependencies with uv
@@ -274,8 +273,8 @@ matches `pyproject.toml`.
 The project SHOULD resolve, lock, and install its dependencies and its Python
 version with uv.
 
-**Rationale:** One tool covers the resolver, the lock file, the install
-command that checks the lock file and the Python version, so the project
+**Rationale:** One tool covers the resolver, the lockfile, the install
+command that checks the lockfile and the Python version, so the project
 needs no glue between them.
 
 ### USS-PY-012: Keep development dependencies out of the runtime set
@@ -364,7 +363,7 @@ dependencies, from the metadata that `pyproject.toml` already holds.
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-007
-- **Verify:** CI runs OSV-Scanner over the project's lock file (`uv.lock` or
+- **Verify:** CI runs OSV-Scanner over the project's lockfile (`uv.lock` or
   `pylock.toml`) with a configuration that includes the baseline of the
   OSV-Scanner profile (`standard/vendors/google/osv-scanner.md`), and the
   job fails on a finding. A project that uses another tool fails this rule (it
@@ -373,10 +372,10 @@ dependencies, from the metadata that `pyproject.toml` already holds.
 - **References:** OSV-Scanner Docs, Supported Artifacts and Manifests (read
   2026-11-24)
 
-The project SHOULD scan its lock file with OSV-Scanner, configured per its
+The project SHOULD scan its lockfile with OSV-Scanner, configured per its
 vendor profile (`standard/vendors/google/osv-scanner.md`).
 
-**Rationale:** OSV-Scanner reads the lock file, so it sees the transitive
+**Rationale:** OSV-Scanner reads the lockfile, so it sees the transitive
 dependencies, and it reads the same vulnerability data for Python,
 TypeScript, and Maven projects.
 
@@ -400,3 +399,45 @@ so resolution ignores releases younger than that.
 **Rationale:** A relative age moves with the clock, so each new resolution
 keeps the delay. An absolute timestamp stops delaying anything once it is
 old.
+
+## Documentation
+
+### USS-PY-017: Word docstrings to one convention
+
+- **Level:** SHOULD
+- **Applies when:** always
+- **Category:** Accessibility & Usability
+- **Refines:** USS-DOC-010
+- **Verify:** Find the docstring convention that the style guide of the
+  project names (USS-DOC-010). It is PEP 257 or the Google Python Style
+  Guide. A project with no guide fails. A guide that names neither, or names
+  both with no rule to pick one, fails. A guide that only names the
+  convention of the language fails, because Python has two. Take a sample of
+  the docstrings of public functions and methods. A function or method is
+  public when neither its name nor the names of its module and its package
+  start with an underscore. A function that the `__all__` of its module lists is
+  public too. The sample has at least ten docstrings, or all of them when there
+  are fewer. When two or more files hold docstrings, it takes them from at least
+  two files. Check the summary line of each docstring in the sample against the
+  convention. For PEP 257, it is a command, such as `Return the path.` For the
+  Google guide, it is a command or a description, such as `Returns the path.`,
+  and the style is the same within each file. A `@property` takes the style of
+  an attribute under the Google guide, such as `The Bigtable path.`, and a noun
+  phrase passes under PEP 257. A function or method that breaks the convention
+  fails. No linter in the baseline of the profiles checks this. The evidence
+  names the convention, and the file and the lines of each docstring in the
+  sample and of each one that fails.
+- **References:** PEP 257, Docstring Conventions (last modified 2024-04-17,
+  read 2026-12-10), One-line Docstrings; Google Python Style Guide (read
+  2026-12-10), section 3.8.3 on functions and methods
+
+The summary line of the docstring of each public function and method SHOULD
+follow one published convention: PEP 257 or the Google Python Style Guide.
+The style guide of the project names it, and the code follows it everywhere.
+Where the guide allows both, it picks one.
+
+**Rationale:** PEP 257 says the summary line gives the effect of the
+function or method as a command, not as a description. The Google guide
+accepts a description if each file keeps one style. A reader who knows which
+form to expect reads a summary faster. One named convention also settles a
+review comment on wording.

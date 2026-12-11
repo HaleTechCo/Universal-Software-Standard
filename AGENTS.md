@@ -348,7 +348,8 @@ in `USS-SEC-013`.
     continue.
 18. Add each suppression in the checks of the project to `suppressions`, with
     `file`, `rule`, and `reason`. A suppression turns off or relaxes a check
-    for part of the code. It is a comment, an attribute, or a setting.
+    for part of the code or the documentation. It is a comment, an attribute,
+    or a setting.
 19. A file-level directive is a suppression. So is a setting that turns rules
     off for named paths. So is a path exclusion of generated code, vendored
     code or a known-bad fixture (conventions section 8).
@@ -357,6 +358,11 @@ in `USS-SEC-013`.
     - A path setting is not a suppression when it covers only files that the
       repository does not hold. Examples are build output, installed
       dependencies and a virtual environment that Git ignores.
+    - A path setting of a prose linter can leave out text outside the
+      documentation that USS-DOC-011 defines. If it leaves out only such
+      text, and names the kind and the reason, it is not a suppression.
+      The setting can be in a configuration file or in the command that runs
+      the linter.
     - A default of a tool is not a suppression when the baseline of its
       profile (conventions section 12) keeps it.
 20. Add `line` when you know it. It is the line of the comment, the attribute,
@@ -410,27 +416,27 @@ in `USS-SEC-013`.
 7. Run `uss report .uss/audits/<date>.yaml` again. Commit the record, the
    results file, and the report together.
 
-### Projects with several released units
+### Projects with several released components
 
-A repository can hold units that the project releases separately. Each unit
-has its own record (conventions section 11, "Components").
+A repository can hold components that the project releases separately. Each
+component has its own record (conventions section 11, "Components").
 
-1. Write a record for each unit at `<unit>/.uss/record.yaml`, with its own
-   stack, facts, decisions, Standard Deviations, and audits.
-2. Write the paths in the record of a unit relative to the directory of the
-   unit.
+1. Write a record for each component at `<component>/.uss/record.yaml`, with
+   its own stack, facts, decisions, Standard Deviations, and audits.
+2. Write the paths in the record of a component relative to the directory of
+   the component.
 3. Pin the same USS version in every record.
-4. In the root record, list the directory of each unit in `components`, such
-   as `components: [libs/core, cli]`.
+4. In the root record, list the directory of each component in `components`,
+   such as `components: [libs/core, cli]`.
 5. Adopt or audit each record on its own. Run the workflow from the directory
-   of the unit.
+   of the component.
 6. Run `uss check .uss/record.yaml` from the repository root. It also checks
-   the record of each unit.
+   the record of each component.
 
 The root record covers the rules for the whole repository, such as CI, the
 supply chain, `SECURITY.md` and the license. The repository is compliant when
-the root record and the record of each unit are compliant. `uss release-check`
-examines the latest audit of every record.
+the root record and the record of each component are compliant.
+`uss release-check` examines the latest audit of every record.
 
 ### Release audit
 
@@ -570,9 +576,30 @@ templates and the `uss` tool.
   - `fix(standard)` for a fix that changes only the prose of rules.
   - `docs` for documents outside the product.
   - `ci` and `build` for CI settings and build settings.
+- Follow the Google developer documentation style guide in American English
+  (USS-DOC-010). Vale checks it in `cargo xtask check` (USS-DOC-011).
+- Write each group of text in one voice:
+  - Rule text uses the third person and the RFC 2119 keywords.
+  - The explanations of the standard, the ADRs, and the reference pages use
+    the third person and the present tense.
+  - Text that speaks to the reader uses the second person ("you"), as the
+    Google guide does. Such text is in the root documents, `.github/` (the
+    templates of issues and pull requests), the guides under `docs/`,
+    `templates/`, and `skills/`.
+  - Rust doc comments use the third person (RFC 1574, USS-RUST-012). A summary
+    that starts with a verb reads `Returns`, not `Return`. A doc comment that
+    clap turns into `uss --help` text is UI text. It uses the imperative, as
+    `docs/cli.md` does.
+  - Steps follow the next item.
 - Write steps in the ASD-STE100 style (USS-DOC-007). Use one instruction in
   each sentence, the imperative, and the active voice. Use at most 20 words in
-  a sentence of a step, and 25 in other sentences.
+  a sentence of a step. Use at most 25 words in a sentence of any other text,
+  such as an explanation or reference text.
+- Apply the word limits only to sentences of prose. A `Verify` value is prose.
+  Table cells, code, quotations, and source lists (such as `References`) have
+  no limit.
+- Use the terms of the glossary, which is section 14 "Terms" of
+  `standard/conventions.md`.
 - Use UTF-8 and LF line endings. Wrap prose at 80 columns.
 
 ### Definition of Done

@@ -1,6 +1,6 @@
-# USS project record: the inputs to compliance for one independently
-# released unit. Copy this file to .uss/record.yaml in the project root,
-# fill it in, then run: uss check .uss/record.yaml
+# USS project record: the inputs to compliance for one project, or for one
+# component of a repository. Copy this file to .uss/record.yaml in the
+# project root, fill it in, then run: uss check .uss/record.yaml
 # Format: schema/record.schema.json. Meaning: standard/conventions.md.
 
 # The version of the standard that the project follows.

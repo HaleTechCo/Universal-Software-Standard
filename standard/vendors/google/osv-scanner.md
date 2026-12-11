@@ -6,11 +6,11 @@
 - **Maintainer:** community
 - **Versions:** >=2.7.1, <3.0.0
 
-OSV-Scanner reads a project's lock files and manifests and reports the
+OSV-Scanner reads a project's lockfiles and manifests and reports the
 packages in them that have known vulnerabilities in the OSV database. The
 Python module recommends it in USS-PY-015. The TypeScript module and the Maven
-module recommend it too, each for its own lock files. Put the baseline below
-in an `osv-scanner.toml` file in the directory of each lock file, because the
+module recommend it too, each for its own lockfiles. Put the baseline below
+in an `osv-scanner.toml` file in the directory of each lockfile, because the
 file applies only to the files in its own directory. The commands, the
 settings and the exit codes that the profile names are from the OSV-Scanner V2
 documentation (read 2026-11-24), and the version range is from release 2.7.1.
@@ -21,7 +21,7 @@ over.
 ## Baseline configuration
 
 ```toml
-# Scan every lock file of the repository, and fail the CI job on any
+# Scan every lockfile of the repository, and fail the CI job on any
 # finding (exit code 1):
 #
 #   osv-scanner scan source --recursive .
@@ -39,7 +39,7 @@ over.
 
 | Rule | Category | Tool rules or settings | Coverage | How to verify |
 |---|---|---|---|---|
-| USS-DEP-007 | Safety | `osv-scanner scan source --recursive .` over every supported lock file | partial: the CI job must run on each pull request, on each push to the default branch and on a schedule, and vendored code needs its own record | Read the CI job and its triggers; confirm that it fails on exit code 1. |
+| USS-DEP-007 | Safety | `osv-scanner scan source --recursive .` over every supported lockfile | partial: the CI job must run on each pull request, on each push to the default branch and on a schedule, and vendored code needs its own record | Read the CI job and its triggers; confirm that it fails on exit code 1. |
 | USS-DEP-008 | Safety | `IgnoredVulns` entries in `osv-scanner.toml`, each with `reason` and `effectiveUntil` | partial: an ignore for an affected product must link an issue and expire at most 30 days after it is recorded, and each finding that is not ignored must be fixed | Run the scan and expect exit code 0; read each `IgnoredVulns` entry for its reason and its date. |
 
 ## Check-integrity guards

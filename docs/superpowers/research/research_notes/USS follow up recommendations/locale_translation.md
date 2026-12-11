@@ -1,4 +1,4 @@
-# Locale and translation: in USS audits, and of USS itself
+# Locale and translation: in USS audits, and of USS itself (2026-11-27)
 
 Research notes for the `todo.txt` item "translations/locale"
 (`docs/superpowers/follow-ups.md:339-341`). The maintainer's answer covers

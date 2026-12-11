@@ -281,16 +281,16 @@ not meet this rule.
 URL, a branch, or a tag can change what it serves, so the same manifest can
 install different code with no change to the project.
 
-### USS-TS-010: Install with a frozen lock file
+### USS-TS-010: Install with a frozen lockfile
 
 - **Level:** MUST
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-002, USS-DEP-003
-- **Verify:** The repository holds the lock file of its package manager
+- **Verify:** The repository holds the lockfile of its package manager
   (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock` or `bun.lock`). Each CI
   step that installs dependencies uses the manager's frozen mode, which fails
-  when the lock file is out of date with `package.json`: `npm ci`,
+  when the lockfile is out of date with `package.json`: `npm ci`,
   `pnpm install --frozen-lockfile`, `yarn install --immutable` (or
   `--frozen-lockfile`, its alias), `bun ci` or `bun install --frozen-lockfile`.
   pnpm and Yarn turn their frozen mode on by default in a CI environment, so a
@@ -303,12 +303,12 @@ install different code with no change to the project.
   `yarn install`, `--immutable` (read 2026-11-24); Bun Docs, `bun install`,
   `--frozen-lockfile` (read 2026-11-24)
 
-The package manager's lock file MUST be committed, and CI MUST install in the
+The package manager's lockfile MUST be committed, and CI MUST install in the
 manager's frozen mode, such as `pnpm install --frozen-lockfile` or `npm ci`.
 
-**Rationale:** The lock file fixes the versions and their integrity hashes,
+**Rationale:** The lockfile fixes the versions and their integrity hashes,
 and the frozen mode stops the install when it no longer matches
-`package.json`, so CI builds what the lock file records.
+`package.json`, so CI builds what the lockfile records.
 
 ### USS-TS-011: Use pnpm
 
@@ -456,7 +456,7 @@ them.
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-007
-- **Verify:** CI runs OSV-Scanner over the project's lock file
+- **Verify:** CI runs OSV-Scanner over the project's lockfile
   (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock` or `bun.lock`) with a
   configuration that includes the baseline of the OSV-Scanner profile
   (`standard/vendors/google/osv-scanner.md`), and the job fails on a finding.
@@ -466,9 +466,9 @@ them.
 - **References:** OSV-Scanner Docs, Supported Languages and Lockfiles (read
   2026-11-24)
 
-The project SHOULD scan its lock file with OSV-Scanner, configured per its
+The project SHOULD scan its lockfile with OSV-Scanner, configured per its
 vendor profile (`standard/vendors/google/osv-scanner.md`).
 
-**Rationale:** OSV-Scanner reads the lock file, so it sees the transitive
+**Rationale:** OSV-Scanner reads the lockfile, so it sees the transitive
 dependencies, and it reads the same vulnerability data for Python,
 TypeScript, and Maven projects.
