@@ -6,15 +6,16 @@
 
 This module covers Java projects: the compiler's warnings, the checks that read
 the code for bug patterns, nullness and security flaws, the formatter, the
-pinned JDK, and the language's two classic hazards: deserialization and XML
-parsers. Build, dependency, and plugin rules are in the Maven module
-(`standard/modules/tools/maven.md`). The module uses three vendor profiles:
-`standard/vendors/google/error-prone.md`, `standard/vendors/uber/nullaway.md`
-and `standard/vendors/spotbugs/spotbugs.md`. It names google-java-format without
-a profile, because a formatter has no rule set. USS-JAVA-001 is the Java safety
-check that USS-SAF-001 makes binding. In this module, a release is one exact JDK
-version (such as `25.0.1`), and a feature release is its Java number (such as
-`25`). The core rules that this module does not refine apply as written.
+pinned JDK, the wording of doc comments, and the language's two classic hazards:
+deserialization and XML parsers. Build, dependency, and plugin rules are in the
+Maven module (`standard/modules/tools/maven.md`). The module uses three vendor
+profiles: `standard/vendors/google/error-prone.md`,
+`standard/vendors/uber/nullaway.md` and `standard/vendors/spotbugs/spotbugs.md`.
+It names google-java-format without a profile, because a formatter has no rule
+set. USS-JAVA-001 is the Java safety check that USS-SAF-001 makes binding. In
+this module, a release is one exact JDK version (such as `25.0.1`), and a
+feature release is its Java number (such as `25`). The core rules that this
+module does not refine apply as written.
 
 ## Checks
 
@@ -289,6 +290,8 @@ with the content of a local file or of a URL, so a document from an attacker
 can read files or reach internal hosts. The settings above stop the parser
 from reading a DTD or resolving an external entity at all.
 
+## Documentation
+
 ### USS-JAVA-011: Word doc comments in the third person
 
 - **Level:** SHOULD
@@ -296,24 +299,31 @@ from reading a DTD or resolving an external entity at all.
 - **Category:** Accessibility & Usability
 - **Refines:** USS-DOC-010
 - **Verify:** Find the doc comment convention that the style guide of the
-  project names (USS-DOC-010). It is the Oracle guide `How to Write Doc
-  Comments for the Javadoc Tool`: a description is in the third person and
+  project names (USS-DOC-010). It is the Oracle guide on how to write doc
+  comments for the `javadoc` tool: a description is in the third person and
   descriptive, such as `Gets the label.`, and not a command, such as `Get the
-  label.` A guide that names another convention fails. Take a sample of the
-  doc comments of public and protected items. The sample has at least ten
-  comments, or all of them when there are fewer. When two or more files hold
-  doc comments, it takes them from at least two files. Check that the
-  first sentence of each comment, or of each description for a method, is in
-  the third person. A sentence that is a command fails. No common linter
-  checks the mood, so the audit reads the sample. The evidence names the file
-  and the lines of each comment in the sample and of each one that fails.
-- **References:** Oracle, `How to Write Doc Comments for the Javadoc Tool` (read
-  2026-12-10, in a copy at checkstyle.org because oracle.com refused the
-  request), the section on the third person
+  label.` A project with no guide fails. A guide that names the convention of
+  the language names this one. A guide that names another convention fails.
+  Take a sample of the doc comments of public and protected items. The
+  sample has at least ten comments, or all of them when there are fewer.
+  When two or more files hold doc comments, it takes them from at least two
+  files. Check the first sentence of the main description of each comment.
+  The text of the tags `@param` and `@return` is not part of the check. A
+  sentence that is a command fails. A sentence that is a noun phrase passes,
+  because the guide lets a class, an interface, or a field description leave
+  out the subject. No common linter checks the mood, so the audit reads the
+  sample. The evidence names the file and the lines of each comment in the
+  sample and of each one that fails.
+- **References:** Oracle, How to Write Doc Comments for the `javadoc` Tool
+  (<https://www.oracle.com/technical-resources/articles/java/javadoc-tool.html>,
+  which refused the request with status 403; read 2026-12-10 in the copy at
+  <https://checkstyle.org/styleguides/doc-comments-style/doc-comments-styleguide.html>,
+  which `checkstyle` calls a cached page of the Oracle guide), the section on
+  the third person
 
-Each doc comment of a public or protected item SHOULD describe the item
-in the third person. The style guide of the project names the Oracle guide,
-and the code follows it everywhere.
+Each doc comment of a public or protected item SHOULD describe the item in
+the third person. The style guide of the project names the Oracle guide, and
+the code follows it everywhere.
 
 **Rationale:** The Oracle guide prefers `Gets the label.` to `Get the label.`.
 The `javadoc` tool copies the first sentence into the summary tables, so each

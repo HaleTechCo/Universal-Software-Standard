@@ -6,18 +6,17 @@
 
 This module covers Rust projects: Clippy and rustfmt, the compiler's safety
 checks and unsafe code, the pinned toolchain, and how the project keeps
-`Cargo.toml` and `Cargo.lock`. Clippy and rustfmt ship with the toolchain, so
-their rules are MUSTs, not tool SHOULDs; Clippy has no separate tool rule, and
-USS-RUST-001 names it directly. This repository's own `Cargo.toml` lint table
-is an example of the Clippy baseline. The module uses two vendor profiles:
-`standard/vendors/rust-lang/clippy.md` and
-`standard/vendors/embarkstudios/cargo-deny.md`. It names Miri without a
-profile. USS-RUST-003 and USS-RUST-004 are the Rust safety checks that
-USS-SAF-001 makes binding. The core rules that this module does not refine
-apply as written.
-Its dependency rules judge only the third-party packages that its own
-language's code imports or that a manifest for that language declares
-(conventions section 5).
+`Cargo.toml` and `Cargo.lock`, and the wording of doc comments. Clippy and
+rustfmt ship with the toolchain, so their rules are MUSTs, not tool SHOULDs;
+Clippy has no separate tool rule, and USS-RUST-001 names it directly. This
+repository's own `Cargo.toml` lint table is an example of the Clippy baseline.
+The module uses two vendor profiles: `standard/vendors/rust-lang/clippy.md` and
+`standard/vendors/embarkstudios/cargo-deny.md`. It names Miri without a profile.
+USS-RUST-003 and USS-RUST-004 are the Rust safety checks that USS-SAF-001 makes
+binding. The core rules that this module does not refine apply as written. Its
+dependency rules judge only the third-party packages that its own language's
+code imports or that a manifest for that language declares (conventions section
+5).
 
 ## Checks
 
@@ -284,6 +283,8 @@ with that version, and only a build with that version shows whether the claim
 holds. The flag resolves only direct dependencies to their minimum, so a
 transitive dependency with a wrong lower bound does not block the check.
 
+## Documentation
+
 ### USS-RUST-012: Word doc comments to RFC 1574
 
 - **Level:** SHOULD
@@ -291,14 +292,18 @@ transitive dependency with a wrong lower bound does not block the check.
 - **Category:** Accessibility & Usability
 - **Refines:** USS-DOC-010
 - **Verify:** Find the doc comment convention that the style guide of the
-  project names (USS-DOC-010). It is RFC 1574: the summary line is in the
-  third person singular present, such as `Returns the path.` A guide that
-  names another convention fails. Take a sample of the `///` and `//!` doc
-  comments of public items. The sample has at least ten comments, or all of
-  them when there are fewer. When two or more files hold doc comments, it
-  takes them from at least two files. Check that the summary line of each
-  comment starts with a verb in the third person, such as `Returns` and not
-  `Return`. A summary line that does not fails. No common linter checks the
+  project names (USS-DOC-010). It is RFC 1574. A project with no guide
+  fails. A guide that names the convention of the language names this one. A
+  guide that names another convention fails. Take a sample of the `///` and
+  `//!` doc comments of public items. A public item is one that the public
+  API of the crate reaches from the crate root. An item that is `pub` in a
+  private module does not count, unless the crate root re-exports it. The
+  sample has at least ten comments, or all of them when there are fewer.
+  When two or more files hold doc comments, it takes them from at least two
+  files. Check the summary line of each comment. A summary line that begins
+  with a verb has the verb in the third person singular present, such as
+  `Returns` and not `Return`. A summary line in the imperative fails. A
+  summary line that is a noun phrase passes. No common linter checks the
   mood, so the audit reads the sample. The evidence names the file and the
   lines of each comment in the sample and of each one that fails.
 - **References:** Rust RFC 1574, More API Documentation Conventions (read

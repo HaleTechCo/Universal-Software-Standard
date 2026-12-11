@@ -4,18 +4,17 @@
 - **Kind:** module
 - **Applies when:** lang.python
 
-This module covers Python projects: the linter and type checker, the warnings
-of the test run, the Python version, and how the project declares, locks, and
-checks its dependencies. It uses five vendor profiles:
+This module covers Python projects: the linter and type checker, the warnings of
+the test run, the Python version, how the project declares, locks, and checks
+its dependencies, and the wording of docstrings. It uses five vendor profiles:
 `standard/vendors/astral-sh/ruff.md`, `standard/vendors/python/mypy.md`,
 `standard/vendors/microsoft/pyright.md`, `standard/vendors/osprey-oss/deptry.md`
 and `standard/vendors/google/osv-scanner.md`. It names two tools without a
-profile: uv, which sets the package manager's settings, and pytest.
-USS-PY-003 is the Python safety check that USS-SAF-001 makes binding. The core
-rules that this module does not refine apply as written.
-Its dependency rules judge only the third-party packages that its own
-language's code imports or that a manifest for that language declares
-(conventions section 5).
+profile: uv, which sets the package manager's settings, and pytest. USS-PY-003
+is the Python safety check that USS-SAF-001 makes binding. The core rules that
+this module does not refine apply as written. Its dependency rules judge only
+the third-party packages that its own language's code imports or that a manifest
+for that language declares (conventions section 5).
 
 ## Checks
 
@@ -401,6 +400,8 @@ so resolution ignores releases younger than that.
 keeps the delay. An absolute timestamp stops delaying anything once it is
 old.
 
+## Documentation
+
 ### USS-PY-017: Word docstrings to one convention
 
 - **Level:** SHOULD
@@ -409,26 +410,33 @@ old.
 - **Refines:** USS-DOC-010
 - **Verify:** Find the docstring convention that the style guide of the
   project names (USS-DOC-010). It is PEP 257 or the Google Python Style
-  Guide. A guide that names neither, or names both with no rule to pick one,
-  fails. Take a sample of the docstrings of public modules, classes,
-  functions, and methods. The sample has at least ten docstrings, or all of
-  them when there are fewer. When two or more files hold docstrings, it
-  takes them from at least two files. Check the summary line of each
-  docstring against the convention. For PEP 257, the summary line is a
-  command, such as `Return the path.` For the Google guide, the summary line
-  is a command or a description, such as `Returns the path.`, and the style
-  is the same within each file. A docstring that breaks the convention fails.
-  No linter in the baseline of the profiles checks this. The evidence names
-  the convention, and the file and the lines of each docstring in the sample
-  and of each one that fails.
-- **References:** PEP 257, Docstring Conventions (read 2026-12-10), One-line
-  Docstrings; Google Python Style Guide (read 2026-12-10), section 3.8.3 on
-  functions and methods
+  Guide. A project with no guide fails. A guide that names neither, or names
+  both with no rule to pick one, fails. A guide that only names the
+  convention of the language fails, because Python has two. Take a sample of
+  the docstrings of public items. A public item is a module, class,
+  function, or method whose name has no leading underscore, in a module and
+  a package whose names have none, or an item that `__all__` lists when the
+  module has one. The sample has at least ten docstrings, or all of them
+  when there are fewer. When two or more files hold docstrings, it takes
+  them from at least two files. Check the summary line of each function and
+  method against the convention. For PEP 257, it is a command, such as
+  `Return the path.` For the Google guide, it is a command or a description,
+  such as `Returns the path.`, and the style is the same within each file.
+  A `@property` takes the style of an attribute under the Google guide, such
+  as `The Bigtable path.`, and a noun phrase passes under PEP 257. PEP 257
+  sets no command for a class or a module, so judge their docstrings only
+  against the other rules of the guide. A function or method that breaks the
+  convention fails. No linter in the baseline of the profiles checks this.
+  The evidence names the convention, and the file and the lines of each
+  docstring in the sample and of each one that fails.
+- **References:** PEP 257, Docstring Conventions (last modified 2024-04-17,
+  read 2026-12-10), One-line Docstrings; Google Python Style Guide (read
+  2026-12-10), section 3.8.3 on functions and methods
 
-The summary line of each docstring SHOULD follow one published convention:
-PEP 257 or the Google Python Style Guide. The style guide of the project
-names it, and the code follows it everywhere. Where the guide allows both,
-it picks one.
+The summary line of the docstring of each public function and method SHOULD
+follow one published convention: PEP 257 or the Google Python Style Guide.
+The style guide of the project names it, and the code follows it everywhere.
+Where the guide allows both, it picks one.
 
 **Rationale:** PEP 257 says the summary line gives the effect of the
 function or method as a command, not as a description. The Google guide
