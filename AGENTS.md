@@ -586,11 +586,15 @@ templates and the `uss` tool.
     that starts with a verb reads `Returns`, not `Return`. A doc comment that
     clap turns into `uss --help` text is UI text. It uses the imperative, as
     `docs/cli.md` does.
-  - Steps follow the next item.
+  - Steps use the imperative and the active voice, in the ASD-STE100 style.
+    The next item gives the rules.
+  - The files under `templates/` and `skills/` follow the same groups. Their
+    steps use the imperative. Their other text uses the third person and the
+    present tense.
 - Write steps in the ASD-STE100 style (USS-DOC-007). Use one instruction in
   each sentence, the imperative, and the active voice. Use at most 20 words in
-  a sentence of a step, and 25 in other sentences.
-- Use at most 25 words in a sentence of any other text.
+  a sentence of a step. Use at most 25 words in a sentence of any other text,
+  such as an explanation or reference text.
 - Use the terms of the glossary, which is section 14 "Terms" of
   `standard/conventions.md`.
 - Use UTF-8 and LF line endings. Wrap prose at 80 columns.
