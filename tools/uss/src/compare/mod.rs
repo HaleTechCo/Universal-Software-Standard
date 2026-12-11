@@ -4,8 +4,10 @@
 //! audit writes next to its report.
 
 mod data;
+mod diff;
 
 pub use data::{
     AuditData, CatalogData, DATA_FORMAT, PlannedData, RecordData, RuleData, ScoreData, StatusData,
     SuppressionData, data_schema, parse_data, snapshot, to_json,
 };
+pub use diff::{Added, Cause, Comparison, Dropped, Moved, Side, compare};
