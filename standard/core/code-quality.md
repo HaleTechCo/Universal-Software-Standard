@@ -235,16 +235,18 @@ right.
   dependencies or a virtual environment that Git ignores) is not a
   suppression. A prose linter's path setting that leaves out only text outside
   the documentation of USS-DOC-011, and names the kind and reason, is not a
-  suppression. A default of the tool that the baseline of its USS profile
-  keeps is not a suppression; a setting that widens it is. A suppression of
-  every rule of a check fails, whether it covers a line, a file, or a path. The
-  one exception is generated code, vendored code and known-bad fixtures
-  (conventions section 8). They may be excluded from every rule, with a
-  reason. For generated code, CI shows that it is current. For a known-bad
-  fixture, a test shows that each check still rejects it. For vendored code,
-  the reason alone is enough. The exception does not cover a secret scanner:
-  a secret rule still judges a fixture, and a fake secret in one passes
-  through the scanner's ignore-file entry for that finding (USS-QLT-009).
+  suppression. The setting can be in a configuration file or in the command that
+  runs the check, such as a `--glob` argument. The kind and the reason can then
+  sit next to the command. A default of the tool that the baseline of its USS
+  profile keeps is not a suppression; a setting that widens it is. A suppression
+  of every rule of a check fails, whether it covers a line, a file, or a path.
+  The one exception is generated code, vendored code and known-bad fixtures
+  (conventions section 8). They may be excluded from every rule, with a reason.
+  For generated code, CI shows that it is current. For a known-bad fixture, a
+  test shows that each check still rejects it. For vendored code, the reason
+  alone is enough. The exception does not cover a secret scanner: a secret rule
+  still judges a fixture, and a fake secret in one passes through the scanner's
+  ignore-file entry for that finding (USS-QLT-009).
 - **References:** none
 
 A suppression MUST NOT cover every rule of a check, except that generated
@@ -254,7 +256,9 @@ that shows it is current, and a known-bad fixture needs a test that shows each
 check still rejects it. Any other file or path suppression MUST NOT leave out
 its rules or its reason. A prose linter's path setting that leaves out only
 text outside the documentation of USS-DOC-011, and names the kind and reason,
-is not a suppression.
+is not a suppression. The setting can be in a configuration file or in the
+command that runs the check. The kind and the reason can then sit next to the
+command.
 
 **Rationale:** A blanket suppression also hides every problem that is added
 later to the lines it covers.

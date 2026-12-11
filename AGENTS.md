@@ -357,6 +357,11 @@ in `USS-SEC-013`.
     - A path setting is not a suppression when it covers only files that the
       repository does not hold. Examples are build output, installed
       dependencies and a virtual environment that Git ignores.
+    - A path setting of a prose linter can leave out text outside the
+      documentation that USS-DOC-011 defines. If it leaves out only such
+      text, and names the kind and the reason, it is not a suppression.
+      The setting can be in a configuration file or in the command that runs
+      the linter.
     - A default of a tool is not a suppression when the baseline of its
       profile (conventions section 12) keeps it.
 20. Add `line` when you know it. It is the line of the comment, the attribute,
