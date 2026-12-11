@@ -142,8 +142,12 @@ exist.
   results file pins the version of the standard that this `uss` carries and
   `NEW` is the latest audit in the record.
 
-Exit 1 when the data file of `OLD` is missing, when `NEW` has no data file and
-the command cannot calculate it, or when a data file cannot be read.
+Exit 0 when the comparison is made. Exit 1 when the data file of `OLD` is
+missing, when `NEW` has no data file and the command cannot calculate it, or
+when a data file cannot be read. Exit 1 also when the record does not load, or
+when the record check finds problems while the command calculates `NEW`. These
+problems print on standard output, as for `uss report`. Exit 2 for a usage
+error.
 
 ### `uss release-check`
 

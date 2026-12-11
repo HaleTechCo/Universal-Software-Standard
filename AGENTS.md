@@ -25,6 +25,8 @@ These workflows apply USS to one project. They use these terms:
   `commit` in the results file holds its SHA.
 - A **report** is `.uss/audits/<date>.md`. `uss report` writes it from a
   results file.
+- A **data file** is `.uss/audits/<date>.json`. `uss report` writes it next
+  to the report. `uss diff` and the next report read it.
 - A **rule that applies** is a rule that `uss applicable .uss/record.yaml`
   lists.
 - The **developer** is the person who owns the project.
@@ -396,8 +398,9 @@ in `USS-SEC-013`.
 6. `uss report` writes the report, then prints the compliance statement and
    the scores. If the record plans items, it also prints the roadmap line.
    Do not edit the report.
-7. Commit the record, the results file, and the report together. Show the
-   statement, the scores, and the roadmap line to the developer.
+7. Commit the record, the results file, the report, and the data file
+   together. Show the statement, the scores, and the roadmap line to the
+   developer. Also show the section "Changes since the last audit."
 
 #### Fix the project
 
@@ -410,11 +413,12 @@ in `USS-SEC-013`.
 4. After each area, commit the fixes. Set `commit` to the new SHA that
    `git rev-parse HEAD` prints.
 5. Set `date` to the date of today. If the date changed, rename the results
-   file and the report. Change their entry in `audits` to match.
+   file, the report, and the data file. Change their entry in `audits` to
+   match.
 6. Audit again each rule that you fixed, and each rule whose evidence the
    fixes changed. Correct each `file:line` that a fix moved.
 7. Run `uss report .uss/audits/<date>.yaml` again. Commit the record, the
-   results file, and the report together.
+   results file, the report, and the data file together.
 
 ### Projects with several released components
 
@@ -450,7 +454,7 @@ differences:
    `uss release-check` refuses a release when a record plans it and no record
    has it true.
 3. To release from your computer, audit the commit to release. Commit the
-   record, the results file, and the report.
+   record, the results file, the report, and the data file.
 4. Run `uss release-check`. It examines the latest audit of each record. It
    writes the reports to `uss-report.md`.
 5. Delete `uss-report.md` after you read it. Do not commit it.
@@ -521,9 +525,9 @@ audit.
     because you did it at the start. Audit every rule that applies.
 13. Merge the branch when the project is compliant with the new version.
 14. If the project was not compliant before the upgrade, compare the old and
-    the new report. Show the developer each rule that passed before the
-    upgrade and fails now. Merge the branch when the developer accepts the
-    new report.
+    the new audit. Run `uss diff --json <old results> <new results>`. Show the
+    developer each rule in `worse`. Merge the branch when the developer
+    accepts the new report.
 
 ## Agent conduct
 
