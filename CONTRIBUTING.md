@@ -42,6 +42,10 @@ None is open at present (2026-11-25).
 - `cargo xtask check` sets up and runs every check that CI runs.
 - `cargo run --locked -p uss -- lint` checks the standard files.
 - `cargo test --locked -p uss` runs the tests of `uss`.
+- `cargo xtask vale` shows the findings of Vale.
+
+`cargo xtask check` also runs Vale on the prose. Vale checks the Markdown
+files and the comments of the `.rs` files under `tools/`.
 
 How long `cargo xtask check` takes, on Windows 11 (x86-64):
 
@@ -49,7 +53,7 @@ How long `cargo xtask check` takes, on Windows 11 (x86-64):
 - Cold run, after `cargo clean`: about 140 seconds (2 minutes 17 seconds).
   The cargo-deny tool was already under `.tools`. Without it, the first run
   also downloads and builds it. The first run also downloads Vale and the
-  Google style. These times may not include the prose check.
+  Google style. These times predate the prose check.
 
 Each time comes from one run, measured with the `time` command of a POSIX
 shell. Other machines give other times. A run in CI takes longer, because it
@@ -95,10 +99,6 @@ answer:
 
 Make the change to the record in the same pull request. The maintainer
 confirms the answer or the decision in the review.
-
-`cargo xtask check` also runs Vale on the prose. Vale checks the Markdown
-files and the comments of the `.rs` files under `tools/`. Run
-`cargo xtask vale` to see the findings.
 
 ## Vendor profiles
 

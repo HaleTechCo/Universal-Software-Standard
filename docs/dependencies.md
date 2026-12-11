@@ -22,7 +22,7 @@ exact versions.
 
 | Dependency | Kind   | Purpose and reason                                                  |
 | ---------- | ------ | ------------------------------------------------------------------- |
-| `sha2`     | Normal | Checks the SHA-256 of each Vale and Google style download. The Rust standard library has no hash function. |
+| `sha2`     | Normal | Checks the SHA-256 of each Vale and Google style download. The Rust standard library has no SHA-256. |
 
 ## Tools that `cargo xtask check` downloads
 

@@ -548,6 +548,7 @@ templates and the `uss` tool.
 ### Commands
 
 - `cargo xtask check` sets up and runs every check that CI runs.
+- `cargo xtask vale` checks the prose with Vale and shows each finding.
 - `cargo build --locked` builds the workspace.
 - `cargo test --locked -p uss` runs the tests of `uss`.
 - `cargo run --locked -p uss -- lint` checks the standard files.
