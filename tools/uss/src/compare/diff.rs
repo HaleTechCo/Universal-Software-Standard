@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Serialize;
 
 use super::data::{AuditData, RuleData, ScoreData, SuppressionData};
-use super::graph::{Graph, stack_ids};
+use super::graph::{Graph, Start, stack_ids};
 use crate::catalog::{Catalog, RuleState};
 use crate::expr::{Expr, parse};
 use crate::record::Outcome;
@@ -179,18 +179,40 @@ fn rank(o: Outcome) -> u8 {
     }
 }
 
-/// What a record change touches, so a cause can pick the changes that reach
-/// a condition.
+/// What a record change touches, so a cause can pick the changes that decide
+/// a condition. `old` and `new` say whether each record has the item.
 #[derive(Debug, PartialEq, Eq)]
 enum Target {
-    /// A fact, or a stack entry as the fact that it makes true.
-    Fact(String),
-    /// The decision on the rule with this ID.
-    Decision(String),
+    /// A fact that a record answers yes, or a stack entry as the fact that it
+    /// makes true.
+    Fact { id: String, old: bool, new: bool },
+    /// The adoption of the rule with this ID.
+    Decision { rule: String, old: bool, new: bool },
     /// The planned adoption of the rule with this ID.
     PlannedAdopt(String),
     /// A change that no condition reads.
     Other,
+}
+
+impl Target {
+    /// Returns `s` with this change set as the later record has it, when
+    /// `later` is true, or as the earlier record has it.
+    fn set(&self, s: &Start, later: bool) -> Start {
+        let mut s = s.clone();
+        let (items, id, has) = match self {
+            Self::Fact { id, old, new } => (&mut s.facts, id, if later { new } else { old }),
+            Self::Decision { rule, old, new } => {
+                (&mut s.adopted, rule, if later { new } else { old })
+            }
+            Self::PlannedAdopt(_) | Self::Other => return s,
+        };
+        if *has {
+            items.insert(id.clone());
+        } else {
+            items.remove(id);
+        }
+        s
+    }
 }
 
 struct Change {
@@ -202,21 +224,23 @@ fn shown(v: Option<&bool>) -> String {
     v.map_or_else(|| "(none)".to_string(), ToString::to_string)
 }
 
+/// Adds a change for each item of `new` and not `old`, and of `old` and not
+/// `new`. `make` gets the item and whether `new` holds it.
 fn set_changes(
     old: &BTreeSet<String>,
     new: &BTreeSet<String>,
     out: &mut Vec<Change>,
-    make: impl Fn(&str) -> (Target, String),
+    make: impl Fn(&str, bool) -> (Target, String),
 ) {
     for id in new.difference(old) {
-        let (target, text) = make(id);
+        let (target, text) = make(id, true);
         out.push(Change {
             target,
             text: format!("{text} added"),
         });
     }
     for id in old.difference(new) {
-        let (target, text) = make(id);
+        let (target, text) = make(id, false);
         out.push(Change {
             target,
             text: format!("{text} removed"),
@@ -224,19 +248,21 @@ fn set_changes(
     }
 }
 
+/// Adds a change for each key whose value differs. `make` gets the key and
+/// whether each side has it as true.
 fn map_changes(
     old: &BTreeMap<String, bool>,
     new: &BTreeMap<String, bool>,
     out: &mut Vec<Change>,
     suffix: &str,
-    make: impl Fn(&str) -> Target,
+    make: impl Fn(&str, bool, bool) -> Target,
 ) {
     let keys: BTreeSet<&String> = old.keys().chain(new.keys()).collect();
     for k in keys {
         let (a, b) = (old.get(k), new.get(k));
         if a != b {
             out.push(Change {
-                target: make(k),
+                target: make(k, a == Some(&true), b == Some(&true)),
                 text: format!("{k}{suffix}: {} → {}", shown(a), shown(b)),
             });
         }
@@ -246,42 +272,67 @@ fn map_changes(
 fn record_changes(old: &AuditData, new: &AuditData) -> Vec<Change> {
     let (o, n) = (&old.record, &new.record);
     let mut out = Vec::new();
-    map_changes(&o.facts, &n.facts, &mut out, "", |k| {
-        Target::Fact(k.to_string())
+    map_changes(&o.facts, &n.facts, &mut out, "", |k, old, new| {
+        Target::Fact {
+            id: k.to_string(),
+            old,
+            new,
+        }
     });
-    set_changes(&stack_ids(&o.stack), &stack_ids(&n.stack), &mut out, |id| {
-        (Target::Fact(id.to_string()), id.to_string())
-    });
-    map_changes(&o.decisions, &n.decisions, &mut out, " adopt", |k| {
-        Target::Decision(k.to_string())
-    });
+    set_changes(
+        &stack_ids(&o.stack),
+        &stack_ids(&n.stack),
+        &mut out,
+        |id, added| {
+            let target = Target::Fact {
+                id: id.to_string(),
+                old: !added,
+                new: added,
+            };
+            (target, id.to_string())
+        },
+    );
+    map_changes(
+        &o.decisions,
+        &n.decisions,
+        &mut out,
+        " adopt",
+        |k, old, new| Target::Decision {
+            rule: k.to_string(),
+            old,
+            new,
+        },
+    );
     let list = |v: &[String]| v.iter().cloned().collect::<BTreeSet<String>>();
     set_changes(
         &list(&o.planned.facts),
         &list(&n.planned.facts),
         &mut out,
-        |id| (Target::Other, format!("planned fact {id}")),
+        |id, _| (Target::Other, format!("planned fact {id}")),
     );
     set_changes(
         &stack_ids(&o.planned.stack),
         &stack_ids(&n.planned.stack),
         &mut out,
-        |id| (Target::Other, format!("planned stack {id}")),
+        |id, _| (Target::Other, format!("planned stack {id}")),
     );
     set_changes(
         &list(&o.planned.adopt),
         &list(&n.planned.adopt),
         &mut out,
-        |id| {
+        |id, _| {
             (
                 Target::PlannedAdopt(id.to_string()),
                 format!("planned adopt {id}"),
             )
         },
     );
-    set_changes(&list(&o.deviations), &list(&n.deviations), &mut out, |id| {
-        (Target::Other, format!("Standard Deviation for {id}"))
-    });
+    set_changes(
+        &list(&o.deviations),
+        &list(&n.deviations),
+        &mut out,
+        |id, _| (Target::Other, format!("Standard Deviation for {id}")),
+    );
     out
 }
 
@@ -289,11 +340,15 @@ fn record_changes(old: &AuditData, new: &AuditData) -> Vec<Change> {
 struct Context<'a> {
     /// The implications of the later standard.
     graph: Graph<'a>,
+    /// What the earlier record starts from.
+    old_start: Start,
+    /// What the later record starts from.
+    new_start: Start,
     /// The facts of the earlier record under the later standard, or `None`
     /// when they cannot be resolved.
     old_facts: Option<BTreeSet<String>>,
     /// The rules that either record adopts.
-    adopted: BTreeSet<&'a str>,
+    adopted: BTreeSet<String>,
     /// The changes in the record.
     changes: Vec<Change>,
 }
@@ -301,17 +356,18 @@ struct Context<'a> {
 impl<'a> Context<'a> {
     fn new(old: &'a AuditData, new: &'a AuditData) -> Self {
         let graph = Graph::new(&new.catalog);
-        let old_facts = graph.resolve(&old.record);
-        let adopted = old
-            .record
-            .decisions
-            .iter()
-            .chain(&new.record.decisions)
-            .filter(|(_, yes)| **yes)
-            .map(|(id, _)| id.as_str())
+        let old_start = Start::of(&old.record);
+        let new_start = Start::of(&new.record);
+        let old_facts = graph.resolve(&old_start);
+        let adopted = old_start
+            .adopted
+            .union(&new_start.adopted)
+            .cloned()
             .collect();
         Self {
             graph,
+            old_start,
+            new_start,
             old_facts,
             adopted,
             changes: record_changes(old, new),
@@ -324,26 +380,54 @@ impl<'a> Context<'a> {
         !self.graph.closure(start, &self.adopted).is_disjoint(idents)
     }
 
-    /// Returns the changes that reach the condition `expr` of the rule `id`:
-    /// a change to a fact or a stack entry whose closure under the later
-    /// standard meets the facts of the condition, a decision on a rule whose
-    /// enabled facts do, and a change to the planned adoption of the rule.
+    /// Returns whether the change `c` alone decides the condition `expr`:
+    /// whether making it in the earlier record, or undoing it in the later
+    /// record, changes whether `expr` holds under the later standard.
+    fn decides(&self, expr: &Expr, c: &Change) -> bool {
+        let holds = |s: &Start| self.graph.resolve(s).map(|f| expr.eval(&f));
+        [(&self.old_start, true), (&self.new_start, false)]
+            .into_iter()
+            .any(
+                |(s, later)| match (holds(s), holds(&c.target.set(s, later))) {
+                    (Some(before), Some(after)) => before != after,
+                    _ => false,
+                },
+            )
+    }
+
+    /// Returns the changes that cause the condition `expr` of the rule `id`
+    /// to change.
+    ///
+    /// A change reaches the condition when it changes a fact or a stack entry
+    /// whose closure under the later standard meets the facts of the
+    /// condition, or decides on a rule whose enabled facts do. A change to
+    /// the planned adoption of the rule also reaches it. Of these, returns
+    /// the planned adoption and each change that decides the condition
+    /// alone. When none decides alone, as with a majority of three facts,
+    /// returns every change that reaches the condition.
     fn reaching(&self, expr: &Expr, id: &str) -> Vec<String> {
         let idents = expr.idents();
-        self.changes
+        let reach: Vec<&Change> = self
+            .changes
             .iter()
             .filter(|c| match &c.target {
-                Target::Fact(f) => self.reaches(BTreeSet::from([f.clone()]), &idents),
-                Target::Decision(rule) => self.reaches(self.graph.enabled_by(rule), &idents),
+                Target::Fact { id: f, .. } => self.reaches(BTreeSet::from([f.clone()]), &idents),
+                Target::Decision { rule, .. } => self.reaches(self.graph.enabled_by(rule), &idents),
                 Target::PlannedAdopt(rule) => rule == id,
                 Target::Other => false,
             })
-            .map(|c| c.text.clone())
-            .collect()
+            .collect();
+        let decide: Vec<&Change> = reach
+            .iter()
+            .copied()
+            .filter(|c| matches!(c.target, Target::PlannedAdopt(_)) || self.decides(expr, c))
+            .collect();
+        let named = if decide.is_empty() { reach } else { decide };
+        named.into_iter().map(|c| c.text.clone()).collect()
     }
 
-    /// Returns `RecordChanged` with the changes that reach the condition
-    /// `expr` of the rule `id`, or `Unknown` when none does.
+    /// Returns `RecordChanged` with the changes that cause the condition
+    /// `expr` of the rule `id` to change, or `Unknown` when none does.
     fn record_cause(&self, expr: &Expr, id: &str) -> Cause {
         let changes = self.reaching(expr, id);
         if changes.is_empty() {
@@ -372,11 +456,11 @@ fn cause_new(id: &str, old: &AuditData, new: &AuditData, ctx: &Context<'_>) -> C
     let Some(expr) = new.catalog.active.get(id).and_then(|c| parse(c).ok()) else {
         return Cause::Unknown;
     };
-    if expr
-        .idents()
-        .iter()
-        .any(|f| new.catalog.facts.contains(f) && !old.catalog.facts.contains(f))
-    {
+    if expr.idents().iter().any(|f| {
+        new.catalog.facts.contains(f)
+            && !old.catalog.facts.contains(f)
+            && new.resolved_facts.contains(f)
+    }) {
         return Cause::StandardChanged;
     }
     let Some(old_facts) = &ctx.old_facts else {
@@ -662,8 +746,9 @@ mod tests {
         a.record.facts.insert("has-flip".to_string(), false);
         let mut b = with_rule(base(), "MUST", Outcome::Pass, "has-new or has-flip");
         b.catalog.facts = vec!["has-new".to_string()];
+        b.record.facts.insert("has-new".to_string(), true);
         b.record.facts.insert("has-flip".to_string(), true);
-        b.resolved_facts = vec!["has-flip".to_string()];
+        b.resolved_facts = vec!["has-flip".to_string(), "has-new".to_string()];
         let c = cmp(&a, &b);
         assert_eq!(c.new[0].cause, Cause::StandardChanged);
     }
@@ -958,6 +1043,128 @@ mod tests {
         b.record.facts.insert("has-ui".to_string(), false);
         b.record.facts.insert("has-cli".to_string(), true);
         assert_eq!(cmp(&a, &b).new[0].cause, Cause::Unknown);
+    }
+
+    /// `has-cli` is true on both sides, so the condition needs only
+    /// `uses-ai-models`. `has-web-ui` also flips, and it implies `has-ui`,
+    /// which the condition names, but it changes nothing.
+    fn reaching_but_not_deciding() -> (AuditData, AuditData) {
+        const COND: &str = "uses-ai-models and (has-ui or has-cli)";
+        let graph = |mut d: AuditData| {
+            d.catalog
+                .active
+                .insert("USS-X-001".to_string(), COND.to_string());
+            d.catalog
+                .implies
+                .insert("has-web-ui".to_string(), vec!["has-ui".to_string()]);
+            d.record.facts.insert("has-cli".to_string(), true);
+            d
+        };
+        let mut a = graph(base());
+        a.record.facts.insert("uses-ai-models".to_string(), false);
+        a.record.facts.insert("has-web-ui".to_string(), false);
+        a.resolved_facts = vec!["has-cli".to_string()];
+        let mut b = graph(base());
+        b.rules.push(rule("USS-X-001", "MUST", Outcome::Pass, COND));
+        b.record.facts.insert("uses-ai-models".to_string(), true);
+        b.record.facts.insert("has-web-ui".to_string(), true);
+        b.resolved_facts = ["has-cli", "has-ui", "has-web-ui", "uses-ai-models"]
+            .map(String::from)
+            .to_vec();
+        (a, b)
+    }
+
+    #[test]
+    fn new_rule_names_only_the_changes_that_decide_it() {
+        let (a, b) = reaching_but_not_deciding();
+        assert_eq!(
+            cmp(&a, &b).new[0].cause,
+            changed(&["uses-ai-models: false → true"])
+        );
+    }
+
+    #[test]
+    fn removed_rule_names_only_the_changes_that_decide_it() {
+        let (a, b) = reaching_but_not_deciding();
+        assert_eq!(
+            cmp(&b, &a).removed[0].cause,
+            changed(&["uses-ai-models: true → false"])
+        );
+    }
+
+    #[test]
+    fn both_changes_that_a_conjunction_needs_are_named() {
+        const COND: &str = "has-a and has-b";
+        let mut a = base();
+        a.catalog
+            .active
+            .insert("USS-X-001".to_string(), COND.to_string());
+        a.record.facts.insert("has-a".to_string(), false);
+        a.record.facts.insert("has-b".to_string(), false);
+        let mut b = with_rule(base(), "MUST", Outcome::Pass, COND);
+        b.record.facts.insert("has-a".to_string(), true);
+        b.record.facts.insert("has-b".to_string(), true);
+        b.resolved_facts = vec!["has-a".to_string(), "has-b".to_string()];
+        assert_eq!(
+            cmp(&a, &b).new[0].cause,
+            changed(&["has-a: false → true", "has-b: false → true"])
+        );
+    }
+
+    /// A majority of three facts: no one change decides the rule alone, so
+    /// each change that reaches it is named.
+    #[test]
+    fn changes_that_decide_only_together_are_all_named() {
+        const COND: &str = "(has-a and has-b) or (has-b and has-c) or (has-a and has-c)";
+        let mut a = base();
+        a.catalog
+            .active
+            .insert("USS-X-001".to_string(), COND.to_string());
+        let mut b = with_rule(base(), "MUST", Outcome::Pass, COND);
+        for f in ["has-a", "has-b", "has-c"] {
+            a.record.facts.insert(f.to_string(), false);
+            b.record.facts.insert(f.to_string(), true);
+            b.resolved_facts.push(f.to_string());
+        }
+        assert_eq!(
+            cmp(&a, &b).new[0].cause,
+            changed(&[
+                "has-a: false → true",
+                "has-b: false → true",
+                "has-c: false → true"
+            ])
+        );
+    }
+
+    #[test]
+    fn stack_change_that_decides_the_rule_is_named() {
+        let mut a = base();
+        a.catalog
+            .active
+            .insert("USS-X-001".to_string(), "lang.go".to_string());
+        let mut b = with_rule(base(), "MUST", Outcome::Pass, "lang.go");
+        b.record.stack.languages = vec!["go".to_string()];
+        b.record.stack.tools = vec!["make".to_string()];
+        b.resolved_facts = vec!["lang.go".to_string(), "tool.make".to_string()];
+        assert_eq!(cmp(&a, &b).new[0].cause, changed(&["lang.go added"]));
+    }
+
+    #[test]
+    fn new_fact_that_is_false_does_not_claim_the_standard() {
+        let mut a = base();
+        a.catalog
+            .active
+            .insert("USS-X-001".to_string(), "has-flip".to_string());
+        a.record.facts.insert("has-flip".to_string(), false);
+        let mut b = with_rule(base(), "MUST", Outcome::Pass, "has-new or has-flip");
+        b.catalog.facts = vec!["has-new".to_string()];
+        b.record.facts.insert("has-new".to_string(), false);
+        b.record.facts.insert("has-flip".to_string(), true);
+        b.resolved_facts = vec!["has-flip".to_string()];
+        assert_eq!(
+            cmp(&a, &b).new[0].cause,
+            changed(&["has-flip: false → true"])
+        );
     }
 
     #[test]

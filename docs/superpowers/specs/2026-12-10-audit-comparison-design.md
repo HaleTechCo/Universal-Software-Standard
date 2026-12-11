@@ -84,14 +84,18 @@ For a **new** rule (it applies now, and did not apply before):
 
 1. If the old data file does not list the rule ID as an active rule of its
    version: **New in the standard.**
-2. Otherwise, evaluate the rule's condition, as the new data file holds it,
-   with the old record:
+2. If the old record planned the adoption of the rule, and the plan changed:
+   **The record changed**, with the plan.
+3. If the condition names a fact that is new in the standard, and the new
+   record has that fact true: **The standard changed when the rule
+   applies.** The old record cannot answer the fact.
+4. Otherwise, evaluate the rule's condition, as the new data file holds it,
+   with the old record. Resolve the old record's facts under the `Implies` and
+   `Enables` of the new data file:
    - true: **The standard changed when the rule applies.** The old project
      would get the rule under the new standard.
-   - false: **The record changed**, with the facts, decisions and planned
-     items that the condition names and that changed.
-   - a fact in the condition that the old record does not have: the fact is
-     new, so **the standard changed when the rule applies**.
+   - false: **The record changed**, with the changes that decide the
+     condition (below).
 
 For a **removed** rule (it applied before, and does not apply now):
 
@@ -99,9 +103,20 @@ For a **removed** rule (it applied before, and does not apply now):
    active rule: **Retired**, with `Retired in` and `Replaced by` when the
    running `uss` knows them.
 2. Otherwise, evaluate the rule's condition, as the new data file holds it,
-   with the old record:
+   with the old record, resolved as above:
    - false: **The standard changed when the rule applies.**
-   - true: **The record changed**, with what changed, as above.
+   - true: **The record changed**, with the changes that decide the
+     condition.
+
+A record change **reaches** the condition when the facts that it changes, or
+the facts that its decision enables, lead to a fact of the condition through
+`Implies` and `Enables`. A change to the planned adoption of the rule also
+reaches it. A change **decides** the condition when it alone changes whether
+the condition holds. That is, making it in the old record, or undoing it in
+the new record, changes the result. The cause names each change that decides
+the condition, and the planned adoption. When no change decides alone, as
+with a majority of three facts, the cause names each change that reaches the
+condition. When no change reaches it, the cause is **cause unknown**.
 
 When a condition cannot be evaluated from the data files, for example because
 a stored condition does not parse, the cause is **cause unknown**. (A file
