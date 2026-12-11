@@ -348,7 +348,8 @@ in `USS-SEC-013`.
     continue.
 18. Add each suppression in the checks of the project to `suppressions`, with
     `file`, `rule`, and `reason`. A suppression turns off or relaxes a check
-    for part of the code. It is a comment, an attribute, or a setting.
+    for part of the code or the documentation. It is a comment, an attribute,
+    or a setting.
 19. A file-level directive is a suppression. So is a setting that turns rules
     off for named paths. So is a path exclusion of generated code, vendored
     code or a known-bad fixture (conventions section 8).
@@ -582,7 +583,8 @@ templates and the `uss` tool.
   - The explanations of the standard, the ADRs, and the reference pages use
     the third person and the present tense.
   - Text that speaks to the reader uses the second person ("you"), as the
-    Google guide does. Such text is in the root documents, `docs/`,
+    Google guide does. Such text is in the root documents, `.github/` (the
+    templates of issues and pull requests), the guides under `docs/`,
     `templates/`, and `skills/`.
   - Rust doc comments use the third person (RFC 1574, USS-RUST-012). A summary
     that starts with a verb reads `Returns`, not `Return`. A doc comment that

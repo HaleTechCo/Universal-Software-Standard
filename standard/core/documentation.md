@@ -225,34 +225,35 @@ fact for a public repository.
   names. A project that names none fails. Read the guide with the supplement of
   the project, if there is one. Check that they settle the five points of the
   rule. The first point is the person and the mood for each group of text below,
-  or one setting for all of them. A guide that sets them by its own kinds of
-  text settles this point when its kinds cover each group. The other points are
-  the tense, the active voice, a maximum sentence length as a number of words,
-  and the glossary. The glossary names one term for each concept. It gives each
-  term one definition, either in the glossary itself or in one place that the
-  glossary links to. A point that the guide and the supplement do not settle
-  fails. Then take a sample of each group of text. The groups are the six items
-  of the documentation that USS-DOC-011 defines, in their order, and the doc
-  comments that a documentation tool reads. A file that fits two items belongs
-  to the first of them. The sample has at least ten sentences from each group,
-  or all of them when there are fewer. When a group has two or more files, the
-  sample takes sentences from at least two of them. Leave out steps, which
-  USS-DOC-007 judges. Check each sentence against the person, the mood, and the
-  maximum length that the guide sets for its group. Also check each sentence for
-  six faults. Fault 1 is a passive verb that hides who or what acts. Fault 2 is
-  a pronoun that could refer to two or more earlier nouns of its number in the
-  same sentence or the one before. Fault 3 is a verb in the future tense, such
-  as `will save`, for what the software does now. Fault 4 is a stack of more
-  than three nouns, such as "release build cache key prefix." Fault 5 is two
-  names for one concept, or a term of the project that the glossary does not
-  list. A term of the project is a word or a phrase that the project gives its
-  own meaning. Fault 6 is stacked negatives, such as "do not skip it unless it
-  is not present." Faults 1 and 3 are the only checks of the voice and the tense
-  in the sample. So a sentence does not fail only because it is passive or in
-  another tense. A sentence that breaks the person, the mood, or the length that
-  the guide sets fails the rule. So does a sentence that has a fault. For each
-  result, the evidence names the file and the lines of each part of the sample.
-  It also names the file and the line of each sentence that fails.
+  or one setting for all of them. A guide that sets the person and the mood by
+  its own kinds of text settles this point when its kinds cover each group. The
+  other points are the tense, the active voice, a maximum sentence length as a
+  number of words, and the glossary. The glossary names one term for each
+  concept. It gives each term one definition, either in the glossary itself or
+  in one place that the glossary links to. A point that the guide and the
+  supplement do not settle fails. Then take a sample of each group of text. The
+  groups are the six items of the documentation that USS-DOC-011 defines, in
+  their order, and the doc comments that a documentation tool reads. A file that
+  fits two items belongs to the first of them. The sample has at least ten
+  sentences from each group, or all of them when there are fewer. When a group
+  has two or more files, the sample takes sentences from at least two of them.
+  Leave out steps, which USS-DOC-007 judges. Check each sentence against the
+  person, the mood, and the maximum length that the guide sets for its group.
+  Also check each sentence for six faults. Fault 1 is a passive verb that hides
+  who or what acts. Fault 2 is a pronoun that could refer to two or more earlier
+  nouns of its number in the same sentence or the one before. Fault 3 is a verb
+  in the future tense, such as `will save`, for what the software does now.
+  Fault 4 is a stack of more than three nouns, such as "release build cache key
+  prefix." Fault 5 is two names for one concept, or a term of the project that
+  the glossary does not list. A term of the project is a word or a phrase that
+  the project gives its own meaning. Fault 6 is stacked negatives, such as "do
+  not skip it unless it is not present." Faults 1 and 3 are the only checks of
+  the voice and the tense in the sample. So a sentence does not fail only
+  because it is passive or in another tense. A sentence that breaks the person,
+  the mood, or the length that the guide sets fails the rule. So does a sentence
+  that has a fault. For each result, the evidence names the file and the lines
+  of each part of the sample. It also names the file and the line of each
+  sentence that fails.
 - **References:** none
 
 The documentation that USS-DOC-011 defines, and the doc comments, SHOULD
@@ -302,9 +303,9 @@ refer to two things, so the audit also reads a sample.
   reads its format. The evidence names each such format. Read the configuration
   of the linter. It holds each rejected name of the glossary of USS-DOC-010. It
   also holds each accepted term that the linter would otherwise flag, or would
-  require in another case. When the documentation or the package index of the
-  linter lists a package for the guide, the configuration runs that package. An
-  example is the Google package for Vale. When the project names no guide
+  require in another letter case. When the documentation or the package index of
+  the linter lists a package for the guide, the configuration runs that package.
+  An example is the Google package for Vale. When the project names no guide
   (USS-DOC-010), skip the checks of the glossary and the package. List each
   suppression of the linter. A suppression is an inline control that turns the
   linter or a rule off for part of a file. An example is a `<!-- vale off -->`
@@ -322,13 +323,13 @@ refer to two things, so the audit also reads a sample.
 CI SHOULD run a prose linter over the documentation and SHOULD fail the job on
 each error that the linter reports. The project can also fail the job on
 warnings. A prose linter is a tool that checks the wording of prose against
-style rules, such as Vale. A spelling checker alone is not a prose linter.
-The configuration of the linter SHOULD fit the style guide of USS-DOC-010. A
+style rules, such as Vale. A spelling checker alone is not a prose linter. The
+configuration of the linter SHOULD fit the style guide of USS-DOC-010. A
 configuration that fits knows the rejected names of the glossary. It also knows
 each accepted term that the linter would otherwise flag, or would require in
-another case. When the linter has a package for the guide, the configuration
-also runs that package. A project with its own guide does not have to write
-linter rules beyond the glossary.
+another letter case. When the linter has a package for the guide, the
+configuration also runs that package. A project with its own guide does not have
+to write linter rules beyond the glossary.
 
 For this rule, and for USS-DOC-010 and USS-QLT-010, the documentation is only
 the prose files of this list. A prose file is a file in a markup or text
