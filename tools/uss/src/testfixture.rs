@@ -223,7 +223,7 @@ select = [\"ALL\"]
 - `unused-ignore` reports an ignore that suppresses nothing.
 ";
 
-/// The mini-standard: registry, facts and eight rules in five files.
+/// The mini-standard: registry, facts, and eight rules in five files.
 pub(crate) fn standard() -> MemSource {
     let mut m = MemSource::default();
     for (path, text) in [

@@ -47,7 +47,7 @@ impl fmt::Display for Outcome {
 pub struct Entry {
     /// The outcome.
     pub result: Outcome,
-    /// Evidence, such as `file:line`, a config key or a CI job.
+    /// Evidence, such as `file:line`, a config key, or a CI job.
     #[serde(default)]
     pub evidence: String,
 }

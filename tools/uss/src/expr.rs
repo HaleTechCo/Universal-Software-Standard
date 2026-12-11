@@ -105,7 +105,7 @@ impl fmt::Display for Expr {
 /// # Errors
 ///
 /// Returns a message when the text is not a valid expression: empty input,
-/// a dangling operator, unbalanced parentheses, an invalid identifier or an
+/// a dangling operator, unbalanced parentheses, an invalid identifier, or an
 /// unknown stack kind.
 pub fn parse(s: &str) -> Result<Expr, String> {
     let tokens = tokenize(s);

@@ -2012,7 +2012,7 @@ mod tests {
     fn ci_template_is_hardened() {
         let text = include_str!("../../../../templates/ci/uss-release.yml");
         let doc: serde_json::Value = crate::yaml::from_slice(text.as_bytes()).unwrap();
-        // How serde-saphyr reads the key `on`: as the string "on".
+        // How serde-saphyr reads the key `on`: as the string `on`.
         assert_eq!(doc["on"]["push"]["tags"], serde_json::json!(["v*"]));
         assert!(doc["on"].get("release").is_none());
         assert_eq!(doc["permissions"], serde_json::json!({"contents": "read"}));

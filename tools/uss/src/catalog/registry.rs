@@ -1,4 +1,4 @@
-//! `standard/registry.yaml`: version, categories and stack IDs.
+//! `standard/registry.yaml`: version, categories, and stack IDs.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;

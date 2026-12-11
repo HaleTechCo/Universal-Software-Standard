@@ -155,7 +155,7 @@ fn scan(chars: &[char], mode: Mode) -> Vec<(Kind, String)> {
     lines
 }
 
-/// Takes the finished `line`, without its trailing spaces and tabs.
+/// Takes the finished `line` without its trailing spaces and tabs.
 fn end_line(line: &mut String) -> String {
     line.truncate(line.trim_end_matches([' ', '\t']).len());
     std::mem::take(line)
@@ -404,7 +404,7 @@ fn push_escaped(line: &mut String, c: char, mode: Mode) {
     }
 }
 
-/// Pushes `c`, with the rule of `mode` for `|`, tabs and line breaks.
+/// Pushes `c`, with the rule of `mode` for `|`, tabs, and line breaks.
 fn push_plain(line: &mut String, c: char, mode: Mode) {
     match (mode, c) {
         (Mode::Cell, '|') => line.push_str("\\|"),

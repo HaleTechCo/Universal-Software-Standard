@@ -1,4 +1,4 @@
-//! The catalog of the standard: registry, rules and related data.
+//! The catalog of the standard: registry, rules, and related data.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -91,7 +91,7 @@ impl Catalog {
 ///
 /// # Errors
 ///
-/// Returns every diagnostic found, sorted by file and line.
+/// Returns every diagnostic found. The list is sorted by file and line.
 pub fn load(src: &dyn Source) -> Result<Catalog, Vec<Diagnostic>> {
     let mut diags = Vec::new();
 
@@ -547,7 +547,7 @@ impl Catalog {
         }
     }
 
-    /// Adds to `set` every fact that a fact in it implies, directly or not.
+    /// Adds to `set` every fact that a fact in it implies, at any depth.
     fn close_implies(&self, set: &mut BTreeSet<String>) {
         let mut queue: Vec<String> = set.iter().cloned().collect();
         while let Some(id) = queue.pop() {
@@ -871,7 +871,7 @@ See USS-SEC-099.
 
     const LINT: &str = "standard/vendors/acme/lint.md";
 
-    /// The fixture profile with a prefix, a condition and one rule that
+    /// The fixture profile with a prefix, a condition, and one rule that
     /// refines `target`.
     fn profile_with_rule(target: &str) -> MemSource {
         let rule = format!(

@@ -83,7 +83,7 @@ pub struct ExportFact {
     pub implies: Vec<String>,
 }
 
-/// A rule, active or retired.
+/// A rule that is active or retired.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ExportRule {
@@ -91,7 +91,7 @@ pub struct ExportRule {
     pub id: String,
     /// The title.
     pub title: String,
-    /// The level (`MUST`, `MUST NOT`, ...); `null` when retired.
+    /// The level (`MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT`, or `MAY`); `null` when retired.
     pub level: Option<String>,
     /// The effective condition (file and rule combined); `null` when retired.
     pub applies_when: Option<String>,

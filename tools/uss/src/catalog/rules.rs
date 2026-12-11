@@ -93,7 +93,7 @@ impl FromStr for Level {
     }
 }
 
-/// Whether a rule file covers an area, a module or a vendor profile.
+/// Whether a rule file covers an area, a module, or a vendor profile.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FileKind {
     /// A core area file.
@@ -180,7 +180,7 @@ pub struct RuleFile {
     pub title: String,
     /// The prefix of the rule IDs in the file.
     pub prefix: String,
-    /// Area, module or profile.
+    /// Area, module, or profile.
     pub kind: FileKind,
     /// The file's `Applies when` text (`always` when absent).
     pub applies_when: String,
