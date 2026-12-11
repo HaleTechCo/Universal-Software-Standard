@@ -288,3 +288,33 @@ entities.
 with the content of a local file or of a URL, so a document from an attacker
 can read files or reach internal hosts. The settings above stop the parser
 from reading a DTD or resolving an external entity at all.
+
+### USS-JAVA-011: Word doc comments in the third person
+
+- **Level:** SHOULD
+- **Applies when:** always
+- **Category:** Accessibility & Usability
+- **Refines:** USS-DOC-010
+- **Verify:** Find the doc comment convention that the style guide of the
+  project names (USS-DOC-010). It is the Oracle guide `How to Write Doc
+  Comments for the Javadoc Tool`: a description is in the third person and
+  descriptive, such as `Gets the label.`, and not a command, such as `Get the
+  label.` A guide that names another convention fails. Take a sample of the
+  doc comments of public and protected items. The sample has at least ten
+  comments, or all of them when there are fewer. When two or more files hold
+  doc comments, it takes them from at least two files. Check that the
+  first sentence of each comment, or of each description for a method, is in
+  the third person. A sentence that is a command fails. No common linter
+  checks the mood, so the audit reads the sample. The evidence names the file
+  and the lines of each comment in the sample and of each one that fails.
+- **References:** Oracle, `How to Write Doc Comments for the Javadoc Tool` (read
+  2026-12-10, in a copy at checkstyle.org because oracle.com refused the
+  request), the section on the third person
+
+Each doc comment of a public or protected item SHOULD describe the item
+in the third person. The style guide of the project names the Oracle guide,
+and the code follows it everywhere.
+
+**Rationale:** The Oracle guide prefers `Gets the label.` to `Get the label.`.
+The `javadoc` tool copies the first sentence into the summary tables, so each
+summary then reads as a description of the item.

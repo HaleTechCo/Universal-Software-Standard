@@ -283,3 +283,31 @@ requirements allow for direct dependencies.
 with that version, and only a build with that version shows whether the claim
 holds. The flag resolves only direct dependencies to their minimum, so a
 transitive dependency with a wrong lower bound does not block the check.
+
+### USS-RUST-012: Word doc comments to RFC 1574
+
+- **Level:** SHOULD
+- **Applies when:** always
+- **Category:** Accessibility & Usability
+- **Refines:** USS-DOC-010
+- **Verify:** Find the doc comment convention that the style guide of the
+  project names (USS-DOC-010). It is RFC 1574: the summary line is in the
+  third person singular present, such as `Returns the path.` A guide that
+  names another convention fails. Take a sample of the `///` and `//!` doc
+  comments of public items. The sample has at least ten comments, or all of
+  them when there are fewer. When two or more files hold doc comments, it
+  takes them from at least two files. Check that the summary line of each
+  comment starts with a verb in the third person, such as `Returns` and not
+  `Return`. A summary line that does not fails. No common linter checks the
+  mood, so the audit reads the sample. The evidence names the file and the
+  lines of each comment in the sample and of each one that fails.
+- **References:** Rust RFC 1574, More API Documentation Conventions (read
+  2026-12-10), Summary sentence
+
+Each doc comment of a public item SHOULD follow RFC 1574. The style guide of
+the project names it, and the code follows it everywhere.
+
+**Rationale:** The RFC says that the summary line is in the third person
+singular present indicative form, and that this means `Returns` in place of
+`Return`. One mood in all summaries makes the pages of `cargo doc` read the
+same in each crate.

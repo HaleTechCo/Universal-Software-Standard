@@ -384,3 +384,38 @@ timeouts that its handlers allow, each to a value above zero.
 **Rationale:** A server with no timeouts keeps each slow or silent connection
 open, so a client that sends its request a byte at a time can use up the
 server's connections.
+
+### USS-GO-015: Word doc comments to the Go convention
+
+- **Level:** SHOULD
+- **Applies when:** always
+- **Category:** Accessibility & Usability
+- **Refines:** USS-DOC-010
+- **Verify:** Find the doc comment convention that the style guide of the
+  project names (USS-DOC-010). It is "Go Doc Comments"
+  (<https://go.dev/doc/comment>): a doc comment is a complete sentence that
+  starts with the name of the declared item, such as `Path returns the
+  path.` A guide that names another convention fails. Run `revive` with its
+  `exported` rule through the golangci-lint profile
+  (`standard/vendors/golangci/golangci-lint.md`), and expect no finding. The
+  rule checks the `Name ...` form of exported items only. It does not check
+  that the comment is a complete sentence, and it does not check packages or
+  items that are not exported. Then take a sample of the doc comments of exported
+  items. The sample has at least ten comments, or all of them when there are
+  fewer. When two or more files hold doc comments, it takes them from at
+  least two files. Check that each comment is a complete sentence that
+  starts with the name. A comment that is not fails. For a package comment,
+  the first sentence starts with `Package `. The evidence names the file and
+  the lines of each comment in the sample and of each one that fails.
+- **References:** Go Doc Comments (read 2026-12-10), the sections on
+  packages, types, and functions
+
+Each doc comment of an exported item SHOULD follow Go Doc Comments. The style
+guide of the project names this convention, and the code follows it
+everywhere.
+
+**Rationale:** The Go documentation says that doc comments for types start
+with complete sentences that name the declared symbol. It adds that an
+explicit subject makes the text easier to search. `go doc` and `pkg.go.dev` show these
+comments as they are, so a comment that starts with another word reads out of
+place.

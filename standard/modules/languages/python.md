@@ -400,3 +400,38 @@ so resolution ignores releases younger than that.
 **Rationale:** A relative age moves with the clock, so each new resolution
 keeps the delay. An absolute timestamp stops delaying anything once it is
 old.
+
+### USS-PY-017: Word docstrings to one convention
+
+- **Level:** SHOULD
+- **Applies when:** always
+- **Category:** Accessibility & Usability
+- **Refines:** USS-DOC-010
+- **Verify:** Find the docstring convention that the style guide of the
+  project names (USS-DOC-010). It is PEP 257 or the Google Python Style
+  Guide. A guide that names neither, or names both with no rule to pick one,
+  fails. Take a sample of the docstrings of public modules, classes,
+  functions, and methods. The sample has at least ten docstrings, or all of
+  them when there are fewer. When two or more files hold docstrings, it
+  takes them from at least two files. Check the summary line of each
+  docstring against the convention. For PEP 257, the summary line is a
+  command, such as `Return the path.` For the Google guide, the summary line
+  is a command or a description, such as `Returns the path.`, and the style
+  is the same within each file. A docstring that breaks the convention fails.
+  No linter in the baseline of the profiles checks this. The evidence names
+  the convention, and the file and the lines of each docstring in the sample
+  and of each one that fails.
+- **References:** PEP 257, Docstring Conventions (read 2026-12-10), One-line
+  Docstrings; Google Python Style Guide (read 2026-12-10), section 3.8.3 on
+  functions and methods
+
+The summary line of each docstring SHOULD follow one published convention:
+PEP 257 or the Google Python Style Guide. The style guide of the project
+names it, and the code follows it everywhere. Where the guide allows both,
+it picks one.
+
+**Rationale:** PEP 257 says the summary line gives the effect of the
+function or method as a command, not as a description. The Google guide
+accepts a description if each file keeps one style. A reader who knows which
+form to expect reads a summary faster. One named convention also settles a
+review comment on wording.
