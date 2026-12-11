@@ -191,10 +191,16 @@ version marks.
 The public API of `uss` is what a user can depend on. It has these parts:
 
 - the commands, the options and the exit codes on this page;
-- the JSON that `uss applicable --json` and `uss export --json` print;
+- the JSON that `uss applicable --json`, `uss export --json`, and
+  `uss diff --json` print;
 - the format of the record, which `schema/record.schema.json` defines;
 - the format of the audit results, which `schema/audit-results.schema.json`
-  defines.
+  defines;
+- the format of the data file, which `schema/audit-data.schema.json` defines.
+
+The data file and the JSON of `uss diff --json` each have a `format` key. Any
+change to the shape of either one increases its `format`. A newer `uss` reads
+each older format of the data file.
 
 The Rust library in `tools/uss` is not part of the public API. It is not
 published (`publish = false` in `Cargo.toml`). While the version is 0.x, a

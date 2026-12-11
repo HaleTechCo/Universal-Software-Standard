@@ -11,7 +11,7 @@ whose skills send the agent to `AGENTS.md`. ADR 0003 records this split.
 | Directory      | What it holds                                                      |
 | -------------- | ------------------------------------------------------------------ |
 | `standard/`    | The rules (Markdown), the registry (`registry.yaml`), the conventions, and the vendor profiles. |
-| `schema/`      | The JSON Schemas of the record and of the audit results.           |
+| `schema/`      | The JSON Schemas of the record, of the audit results, and of the audit data file. |
 | `templates/`   | The audit report template, the `AGENTS.md` snippet, and the CI workflow for adopters. |
 | `skills/`      | The two skills of the Claude plugin: `adopt` and `audit`.          |
 | `.claude-plugin/` | The plugin manifest and the marketplace file.                   |
@@ -51,6 +51,9 @@ another `Source`. The library never reads a path by itself.
 - `evaluate` calculates which rules apply, checks the record against the
   catalog and the project's files, and calculates scores and compliance.
 - `report` renders the Markdown audit report from an evaluation.
+- `compare` writes and reads the data file of an audit, compares two
+  audits, and renders the "Changes since the last audit" section. It works
+  from two data files, so it needs the catalog of neither audit.
 - `release` holds the check for `release-check` that needs no I/O: which
   changed paths break an audit's claim to describe the release commit.
 - `yaml` is the single place that calls the YAML crate (ADR 0002).
@@ -64,9 +67,14 @@ another `Source`. The library never reads a path by itself.
 2. It reads the record and checks it against the catalog.
 3. `evaluate` calculates the rules that apply. An agent audits them and writes
    a results file.
-4. `report` renders the report from the evaluation. `release-check` does the
-   same for each record in a repository, after it proves that the audits
-   are for the release commit.
+4. `compare` takes a snapshot of the evaluation, the data file. It compares
+   the snapshot with the data file of the previous audit in the record.
+5. `report` renders the report from the evaluation, with the comparison.
+   `uss report` writes the report and the data file next to it.
+   `release-check` does the same for each record in a repository, after it
+   proves that the audits are for the release commit, but it writes no data
+   file.
+6. `uss diff` compares two audits from their data files.
 
 ## Architecture decisions
 

@@ -985,7 +985,7 @@ self-contained. Use the term as this section writes it.
 | component | A part of a repository that the project releases on its own. It has its own record (section 11). "Component" also names a CI component and an SBOM component, which are not this term. |
 | contributor documentation | The documentation that tells people how to work on the project, such as `CONTRIBUTING.md` and `AGENTS.md`. |
 | copied text | Text from another source that the project changes only where the source marks a place for it (USS-DOC-011). |
-| data file | The file `.uss/audits/<date>.json` that `uss report` writes next to the report. `uss diff` reads it. See `uss show AGENTS.md`, `docs/cli.md`, and section 11. |
+| data file | The file `.uss/audits/<date>.json` that `uss report` writes next to the report. `uss diff` reads it. See `uss show AGENTS.md`, section 11, and `uss diff --help`. |
 | dated working record | A record of one piece of past work that names its date and that the project does not update (USS-DOC-011). |
 | developer | The person who owns the project. See `uss show AGENTS.md`. |
 | documentation | In USS-DOC-010, USS-DOC-011, and USS-QLT-010: the prose files that USS-DOC-011 lists. Other rules use the plain meaning of the word. For example, USS-DOC-005 accepts reference documentation that a tool generates from the code. |
