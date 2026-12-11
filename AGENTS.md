@@ -575,9 +575,22 @@ templates and the `uss` tool.
   - `fix(standard)` for a fix that changes only the prose of rules.
   - `docs` for documents outside the product.
   - `ci` and `build` for CI settings and build settings.
+- Follow the Google developer documentation style guide in American English.
+  Vale checks it. Run `cargo xtask check` for every check, or
+  `cargo xtask vale` for Vale alone (USS-DOC-010).
+- Write each group of text in one voice:
+  - Rule text uses the third person and the RFC 2119 keywords.
+  - Explanations and reference text use the third person and the present
+    tense.
+  - Rust doc comments use the third person (RFC 1574, USS-RUST-012). A summary
+    that starts with a verb reads `Returns`, not `Return`.
+  - Steps follow the next item.
 - Write steps in the ASD-STE100 style (USS-DOC-007). Use one instruction in
   each sentence, the imperative, and the active voice. Use at most 20 words in
   a sentence of a step, and 25 in other sentences.
+- Use at most 25 words in a sentence of any other text.
+- Use the terms of the glossary, which is section 14 "Terms" of
+  `standard/conventions.md`.
 - Use UTF-8 and LF line endings. Wrap prose at 80 columns.
 
 ### Definition of Done
