@@ -225,21 +225,22 @@ fact for a public repository.
   names. A project that names none fails. Read the guide with the supplement of
   the project, if there is one. Check that they settle the five points of the
   rule. The first point is the person and the mood for each group of text below,
-  or one setting for all of them. The other points are the tense, the active
-  voice, a maximum sentence length as a number of words, and the glossary. The
-  glossary names one term for each concept. It gives each term one definition,
-  either in the glossary itself or in one place that the glossary links to. A
-  point that the guide and the supplement do not settle fails. Then take a
-  sample of each group of text. The groups are the six items of the
-  documentation that USS-DOC-011 defines, in their order, and the doc comments
-  that a documentation tool reads. A file that fits two items belongs to the
-  first of them. The sample has at least ten sentences from each group, or all
-  of them when there are fewer. When a group has two or more files, the sample
-  takes sentences from at least two of them. Leave out steps, which USS-DOC-007
-  judges. Check each sentence against the person, the mood, and the maximum
-  length that the guide sets for its group. Also check each sentence for six
-  faults. Fault 1 is a passive verb that hides who or what acts. Fault 2 is a
-  pronoun that could refer to two or more earlier nouns of its number in the
+  or one setting for all of them. A guide that sets them by its own kinds of
+  text settles this point when its kinds cover each group. The other points are
+  the tense, the active voice, a maximum sentence length as a number of words,
+  and the glossary. The glossary names one term for each concept. It gives each
+  term one definition, either in the glossary itself or in one place that the
+  glossary links to. A point that the guide and the supplement do not settle
+  fails. Then take a sample of each group of text. The groups are the six items
+  of the documentation that USS-DOC-011 defines, in their order, and the doc
+  comments that a documentation tool reads. A file that fits two items belongs
+  to the first of them. The sample has at least ten sentences from each group,
+  or all of them when there are fewer. When a group has two or more files, the
+  sample takes sentences from at least two of them. Leave out steps, which
+  USS-DOC-007 judges. Check each sentence against the person, the mood, and the
+  maximum length that the guide sets for its group. Also check each sentence for
+  six faults. Fault 1 is a passive verb that hides who or what acts. Fault 2 is
+  a pronoun that could refer to two or more earlier nouns of its number in the
   same sentence or the one before. Fault 3 is a verb in the future tense, such
   as `will save`, for what the software does now. Fault 4 is a stack of more
   than three nouns, such as "release build cache key prefix." Fault 5 is two
@@ -248,9 +249,10 @@ fact for a public repository.
   own meaning. Fault 6 is stacked negatives, such as "do not skip it unless it
   is not present." Faults 1 and 3 are the only checks of the voice and the tense
   in the sample. So a sentence does not fail only because it is passive or in
-  another tense. A sentence that breaks the guide or has a fault fails the rule.
-  For each result, the evidence names the file and the lines of each part of the
-  sample. It also names the file and the line of each sentence that fails.
+  another tense. A sentence that breaks the person, the mood, or the length that
+  the guide sets fails the rule. So does a sentence that has a fault. For each
+  result, the evidence names the file and the lines of each part of the sample.
+  It also names the file and the line of each sentence that fails.
 - **References:** none
 
 The documentation that USS-DOC-011 defines, and the doc comments, SHOULD
@@ -298,52 +300,60 @@ refer to two things, so the audit also reads a sample.
   the files of the documentation that this rule defines. The linter checks each
   of them. A file that the linter does not check fails, unless no prose linter
   reads its format. The evidence names each such format. Read the configuration
-  of the linter. It holds each accepted term and each rejected name of the
-  glossary of USS-DOC-010. When the documentation or the package index of the
+  of the linter. It holds each rejected name of the glossary of USS-DOC-010. It
+  also holds each accepted term that the linter would otherwise flag, or would
+  require in another case. When the documentation or the package index of the
   linter lists a package for the guide, the configuration runs that package. An
   example is the Google package for Vale. When the project names no guide
   (USS-DOC-010), skip the checks of the glossary and the package. List each
   suppression of the linter. A suppression is an inline control that turns the
   linter or a rule off for part of a file. An example is a `<!-- vale off -->`
-  comment. A path setting that leaves files out is a suppression too, except
-  where USS-QLT-010 says otherwise. The check-integrity rules (USS-QLT-006 to
-  USS-QLT-015) judge the suppressions, not this rule. A setting for the whole
-  project is not a suppression. Examples are a rule level, a vocabulary, and an
-  ignore pattern for a token. USS-QLT-006 and USS-QLT-007 judge such a setting.
-  The USS profile for Vale is `standard/vendors/vale-cli/vale.md`.
+  comment. A path setting that excludes files (such as a negated glob or the
+  `IgnoredPaths` of Vale) is a suppression too, except where USS-QLT-010 says
+  otherwise. A list of the paths to check is not a suppression. The step above
+  that lists the files of the documentation judges it. The check-integrity rules
+  (USS-QLT-006 to USS-QLT-015) judge the suppressions, not this rule. A setting
+  for the whole project is not a suppression. Examples are a rule level, a
+  vocabulary, and an ignore pattern for a token. USS-QLT-006 and USS-QLT-007
+  judge such a setting. The USS profile for Vale is
+  `standard/vendors/vale-cli/vale.md`.
 - **References:** none
 
 CI SHOULD run a prose linter over the documentation and SHOULD fail the job on
 each error that the linter reports. The project can also fail the job on
 warnings. A prose linter is a tool that checks the wording of prose against
 style rules, such as Vale. A spelling checker alone is not a prose linter.
-The configuration of the linter SHOULD fit the style guide of USS-DOC-010: it
-knows the accepted terms and the rejected names of the glossary. When the
-linter has a package for the guide, the configuration also runs that package.
-A project with its own guide does not have to write linter rules beyond the
-glossary.
+The configuration of the linter SHOULD fit the style guide of USS-DOC-010. A
+configuration that fits knows the rejected names of the glossary. It also knows
+each accepted term that the linter would otherwise flag, or would require in
+another case. When the linter has a package for the guide, the configuration
+also runs that package. A project with its own guide does not have to write
+linter rules beyond the glossary.
 
 For this rule, and for USS-DOC-010 and USS-QLT-010, the documentation is only
 the prose files of this list. A prose file is a file in a markup or text
 format that people read, such as Markdown, AsciiDoc, reStructuredText, or
 plain text.
 
-1. The architecture decision records (ADRs) of USS-ARC-001, wherever they
-   are.
-2. The reference pages, wherever they are. A reference page describes
+1. The architecture decision records (ADRs) of USS-ARC-001, anywhere in the
+   repository.
+2. The reference pages, anywhere in the repository. A reference page describes
    settings, commands, or API items one by one, such as the pages of
    USS-DOC-003 and USS-DOC-005.
 3. Each prose file in the root of the repository, such as `README.md`,
    `CONTRIBUTING.md`, `SECURITY.md`, `GOVERNANCE.md`, `CHANGELOG.md`,
-   `NOTICE`, and the agent instruction files `AGENTS.md` and `CLAUDE.md`.
+   `NOTICE`, and the agent instruction files `AGENTS.md` and `CLAUDE.md`. Each
+   `README` prose file anywhere in the repository belongs here too.
 4. Each prose file under the directory of the repository host, such as
    `.github/` or `.gitlab/`. Examples are the templates of issues and pull
    requests.
 5. Each prose file that the project ships for people to read, such as
-   templates, skills, and man pages.
+   document templates, skills, and man pages. A view template that renders a
+   page of the user interface is not one. Its text is text of the user
+   interface, which is outside the documentation (see below).
 6. Each prose file under the documentation directory, such as `docs/`.
 
-Three kinds of text are outside the documentation, wherever they are:
+Three kinds of text are outside the documentation, anywhere in the repository:
 
 - Generated text: a tool writes it from a source in the repository, and
   nobody edits it by hand. Examples are the reports that `uss report` writes.
@@ -360,11 +370,13 @@ the user interface are not part of the documentation either.
 
 A suppression of the linter is an inline control that turns the linter or a
 rule off for part of a file. An example is a `<!-- vale off -->` comment. A
-path setting that leaves files out is a suppression too, except where
-USS-QLT-010 says otherwise. The check-integrity rules (USS-QLT-006 to
-USS-QLT-015) judge each one. A setting for the whole project, such as a rule
-level, a vocabulary, or an ignore pattern for a token, is not a suppression.
-USS-QLT-006 and USS-QLT-007 judge it.
+path setting that excludes files (such as a negated glob or the `IgnoredPaths`
+of Vale) is a suppression too, except where USS-QLT-010 says otherwise. A list
+of the paths to check is not a suppression: the linter still has to check each
+file of the documentation. The check-integrity rules (USS-QLT-006 to
+USS-QLT-015) judge each suppression. A setting for the whole project, such as a
+rule level, a vocabulary, or an ignore pattern for a token, is not a
+suppression. USS-QLT-006 and USS-QLT-007 judge it.
 
 **Rationale:** A linter reads each sentence of each change, and an audit
 reads only a sample (USS-DOC-010). So the guide and the glossary hold between

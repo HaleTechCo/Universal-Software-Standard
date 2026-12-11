@@ -300,20 +300,20 @@ from reading a DTD or resolving an external entity at all.
 - **Refines:** USS-DOC-010
 - **Verify:** Find the doc comment convention that the style guide of the
   project names (USS-DOC-010). It is the Oracle guide on how to write doc
-  comments for the `javadoc` tool: a description is in the third person and
-  descriptive, such as `Gets the label.`, and not a command, such as `Get the
-  label.` A project with no guide fails. A guide that names the convention of
-  the language names this one. A guide that names another convention fails.
-  Take a sample of the doc comments of public and protected items. The
-  sample has at least ten comments, or all of them when there are fewer.
-  When two or more files hold doc comments, it takes them from at least two
-  files. Check the first sentence of the main description of each comment.
+  comments for the `javadoc` tool. That guide asks for a description in the
+  descriptive third person, such as `Gets the label.`, and not a command, such
+  as `Get the label.` A project with no guide fails. A guide that names the
+  convention of the language names this one. A guide that names another
+  convention fails. Take a sample of the doc comments of public and protected
+  items. The sample has at least ten comments, or all of them when there are
+  fewer. When two or more files hold doc comments, it takes them from at least
+  two files. Check the first sentence of the main description of each comment.
   The text of the tags `@param` and `@return` is not part of the check. A
   sentence that is a command fails. A sentence that is a noun phrase passes,
-  because the guide lets a class, an interface, or a field description leave
-  out the subject. No common linter checks the mood, so the audit reads the
-  sample. The evidence names the file and the lines of each comment in the
-  sample and of each one that fails.
+  because the guide lets a class, an interface, or a field description leave out
+  the subject. No common linter checks the mood, so the audit reads the sample.
+  The evidence names the file and the lines of each comment in the sample and of
+  each one that fails.
 - **References:** Oracle, How to Write Doc Comments for the `javadoc` Tool
   (<https://www.oracle.com/technical-resources/articles/java/javadoc-tool.html>,
   which refused the request with status 403; read 2026-12-10 in the copy at

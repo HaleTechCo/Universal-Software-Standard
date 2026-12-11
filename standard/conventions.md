@@ -1014,7 +1014,7 @@ self-contained. Use the term as this section writes it.
 | roadmap rule | A rule that planned items bring in (section 5). |
 | rule | One requirement of the standard, with one level (sections 1 and 3). |
 | rule that applies | A rule whose `Applies when` expression is true for Now (section 5). `uss applicable` lists these rules. |
-| safety check | A check, a strict mode, or a hardening option of a toolchain that USS-SAF-001 makes binding. The MUST rules of a module that refine USS-SAF-001 name them (section 7, "Module rules"). |
+| safety check | A check, a strict mode, or a hardening option of a toolchain that USS-SAF-001 makes binding. Each module names the safety checks of its technology (section 7, "Module rules"). |
 | score | The share of the applicable rules of a category that pass (section 8). |
 | score line | The line after the compliance statement that gives the score of each category (section 8, "Statements"). |
 | stack identifier | A name that `standard/registry.yaml` lists for a language, a framework, a platform or a tool (section 5). |

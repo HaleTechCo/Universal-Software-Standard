@@ -397,8 +397,8 @@ server's connections.
   (<https://go.dev/doc/comment>). A project with no guide fails. A guide
   that names the convention of the language names this one. A guide that
   names another convention fails. Under that convention, the first sentence
-  of a doc comment is a complete sentence that names the declared item,
-  usually as its subject, such as `Path returns the path.` A type comment
+  of a doc comment is a complete sentence that names the declared item. The
+  item is usually the subject, such as `Path returns the path.` A type comment
   can start with an article, such as `A Reader serves content ...`. A comment
   on a group of constants or variables introduces the group. The comment of a
   command starts with the name of the program. Run `revive` with its

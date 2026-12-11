@@ -313,6 +313,6 @@ Each doc comment of a public item SHOULD follow RFC 1574. The style guide of
 the project names it, and the code follows it everywhere.
 
 **Rationale:** The RFC says that the summary line is in the third person
-singular present indicative form, and that this means `Returns` in place of
-`Return`. One mood in all summaries makes the pages of `cargo doc` read the
+singular present indicative form. It adds that this means `Returns` in place
+of `Return`. One mood in all summaries makes the pages of `cargo doc` read the
 same in each crate.
