@@ -91,7 +91,8 @@ pub struct ExportRule {
     pub id: String,
     /// The title.
     pub title: String,
-    /// The level (`MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT`, or `MAY`); `null` when retired.
+    /// The level (`MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT`, or `MAY`).
+    /// It is `null` when the rule is retired.
     pub level: Option<String>,
     /// The effective condition (file and rule combined); `null` when retired.
     pub applies_when: Option<String>,

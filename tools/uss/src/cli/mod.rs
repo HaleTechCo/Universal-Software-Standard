@@ -1375,7 +1375,7 @@ mod tests {
     fn release_check_changes_outside_uss() {
         let Some(repo) = new_repo() else { return };
         let a = first_commit(repo.path(), "");
-        write_file(repo.path(), "src/main.rs", "fn main() { /* changed */ }\n");
+        write_file(repo.path(), "src/main.rs", "fn main() { let _a = 1; }\n");
         audit_commit(repo.path(), &a, "");
         let (code, out, _err, report) = release_check(repo.path(), &[]);
         assert_eq!(code, 1, "stdout: {out}");
@@ -1449,7 +1449,7 @@ mod tests {
         let Some(repo) = new_repo() else { return };
         let a = first_commit(repo.path(), "");
         audit_commit(repo.path(), &a, "");
-        write_file(repo.path(), "src/main.rs", "fn main() { /* later */ }\n");
+        write_file(repo.path(), "src/main.rs", "fn main() { let _b = 1; }\n");
         commit_all(repo.path(), "later");
 
         let path = repo.path().to_str().unwrap().replace('\\', "/");
