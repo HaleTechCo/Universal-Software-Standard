@@ -195,23 +195,27 @@ enum Target {
 }
 
 impl Target {
-    /// Returns `s` with this change set as the later record has it, when
-    /// `later` is true, or as the earlier record has it.
-    fn set(&self, s: &Start, later: bool) -> Start {
-        let mut s = s.clone();
+    /// Returns whether the change moves a fact or an adoption into or out of
+    /// the record. A fact that goes from no answer to `false` does not move.
+    fn moves(&self) -> bool {
+        match self {
+            Self::Fact { old, new, .. } | Self::Decision { old, new, .. } => old != new,
+            Self::PlannedAdopt(_) | Self::Other => false,
+        }
+    }
+
+    /// Sets the fact or the adoption in `s` as the later record has it.
+    fn make(&self, s: &mut Start) {
         let (items, id, has) = match self {
-            Self::Fact { id, old, new } => (&mut s.facts, id, if later { new } else { old }),
-            Self::Decision { rule, old, new } => {
-                (&mut s.adopted, rule, if later { new } else { old })
-            }
-            Self::PlannedAdopt(_) | Self::Other => return s,
+            Self::Fact { id, new, .. } => (&mut s.facts, id, *new),
+            Self::Decision { rule, new, .. } => (&mut s.adopted, rule, *new),
+            Self::PlannedAdopt(_) | Self::Other => return,
         };
-        if *has {
+        if has {
             items.insert(id.clone());
         } else {
             items.remove(id);
         }
-        s
     }
 }
 
@@ -219,6 +223,10 @@ struct Change {
     target: Target,
     text: String,
 }
+
+/// The most changes that a cause tries in groups. With more, a cause names
+/// each change that reaches the condition.
+const MAX_GROUP: usize = 10;
 
 fn shown(v: Option<&bool>) -> String {
     v.map_or_else(|| "(none)".to_string(), ToString::to_string)
@@ -340,13 +348,16 @@ fn record_changes(old: &AuditData, new: &AuditData) -> Vec<Change> {
 struct Context<'a> {
     /// The implications of the later standard.
     graph: Graph<'a>,
-    /// What the earlier record starts from.
+    /// What the earlier record starts from, with the facts that are new in
+    /// the later standard answered as the later record answers them.
     old_start: Start,
-    /// What the later record starts from.
-    new_start: Start,
-    /// The facts of the earlier record under the later standard, or `None`
-    /// when they cannot be resolved.
+    /// The facts of the earlier record under the later standard, from
+    /// `old_start`, or `None` when they cannot be resolved.
     old_facts: Option<BTreeSet<String>>,
+    /// The facts of the later record, as its data file holds them.
+    new_facts: BTreeSet<String>,
+    /// The facts that the later standard has and the earlier one does not.
+    new_in_standard: BTreeSet<&'a str>,
     /// The rules that either record adopts.
     adopted: BTreeSet<String>,
     /// The changes in the record.
@@ -356,8 +367,22 @@ struct Context<'a> {
 impl<'a> Context<'a> {
     fn new(old: &'a AuditData, new: &'a AuditData) -> Self {
         let graph = Graph::new(&new.catalog);
-        let old_start = Start::of(&old.record);
+        let new_in_standard: BTreeSet<&str> = new
+            .catalog
+            .facts
+            .iter()
+            .filter(|f| !old.catalog.facts.contains(f))
+            .map(String::as_str)
+            .collect();
+        let mut old_start = Start::of(&old.record);
         let new_start = Start::of(&new.record);
+        old_start.facts.extend(
+            new_start
+                .facts
+                .iter()
+                .filter(|f| new_in_standard.contains(f.as_str()))
+                .cloned(),
+        );
         let old_facts = graph.resolve(&old_start);
         let adopted = old_start
             .adopted
@@ -367,8 +392,9 @@ impl<'a> Context<'a> {
         Self {
             graph,
             old_start,
-            new_start,
             old_facts,
+            new_facts: new.resolved_facts.iter().cloned().collect(),
+            new_in_standard,
             adopted,
             changes: record_changes(old, new),
         }
@@ -380,60 +406,95 @@ impl<'a> Context<'a> {
         !self.graph.closure(start, &self.adopted).is_disjoint(idents)
     }
 
-    /// Returns whether the change `c` alone decides the condition `expr`:
-    /// whether making it in the earlier record, or undoing it in the later
-    /// record, changes whether `expr` holds under the later standard.
-    fn decides(&self, expr: &Expr, c: &Change) -> bool {
-        let holds = |s: &Start| self.graph.resolve(s).map(|f| expr.eval(&f));
-        [(&self.old_start, true), (&self.new_start, false)]
-            .into_iter()
-            .any(
-                |(s, later)| match (holds(s), holds(&c.target.set(s, later))) {
-                    (Some(before), Some(after)) => before != after,
-                    _ => false,
-                },
-            )
+    /// Returns the changes that reach the condition `expr`, as indexes into
+    /// `changes`.
+    ///
+    /// A change reaches the condition when it moves a fact or a stack entry
+    /// whose closure under the later standard meets the facts of the
+    /// condition, or an adoption of a rule whose enabled facts do. A fact
+    /// that is new in the later standard does not count, because
+    /// `old_start` already answers it.
+    fn reach(&self, expr: &Expr) -> Vec<usize> {
+        let idents = expr.idents();
+        let reaches = |c: &Change| match &c.target {
+            Target::Fact { id, .. } => {
+                !self.new_in_standard.contains(id.as_str())
+                    && self.reaches(BTreeSet::from([id.clone()]), &idents)
+            }
+            Target::Decision { rule, .. } => self.reaches(self.graph.enabled_by(rule), &idents),
+            Target::PlannedAdopt(_) | Target::Other => false,
+        };
+        (0..self.changes.len())
+            .filter(|&i| self.changes[i].target.moves() && reaches(&self.changes[i]))
+            .collect()
     }
 
-    /// Returns the changes that cause the condition `expr` of the rule `id`
-    /// to change.
+    /// Returns the changes of `reach` that decide the condition `expr`.
     ///
-    /// A change reaches the condition when it changes a fact or a stack entry
-    /// whose closure under the later standard meets the facts of the
-    /// condition, or decides on a rule whose enabled facts do. A change to
-    /// the planned adoption of the rule also reaches it. Of these, returns
-    /// the planned adoption and each change that decides the condition
-    /// alone. When none decides alone, as with a majority of three facts,
-    /// returns every change that reaches the condition.
-    fn reaching(&self, expr: &Expr, id: &str) -> Vec<String> {
-        let idents = expr.idents();
-        let reach: Vec<&Change> = self
-            .changes
+    /// A group of changes decides the condition when making them together
+    /// in the earlier record gives the condition the value that it has in
+    /// the later record. Returns each change of a smallest such group: a
+    /// group that holds no smaller one. Returns none when the condition has
+    /// the same value in both records. Returns all of `reach` when no group
+    /// resolves, or when `reach` has more than `MAX_GROUP` changes.
+    fn deciding(&self, expr: &Expr, reach: &[usize]) -> BTreeSet<usize> {
+        let Some(before) = self.old_facts.as_ref().map(|f| expr.eval(f)) else {
+            return reach.iter().copied().collect();
+        };
+        let after = expr.eval(&self.new_facts);
+        if before == after {
+            return BTreeSet::new();
+        }
+        if reach.len() > MAX_GROUP {
+            return reach.iter().copied().collect();
+        }
+        let mut masks: Vec<u32> = (1..1u32 << reach.len()).collect();
+        masks.sort_by_key(|m| m.count_ones());
+        let mut smallest: Vec<u32> = Vec::new();
+        for mask in masks {
+            if smallest.iter().any(|g| mask & g == *g) {
+                continue;
+            }
+            let mut s = self.old_start.clone();
+            for (bit, &i) in reach.iter().enumerate() {
+                if mask & (1 << bit) != 0 {
+                    self.changes[i].target.make(&mut s);
+                }
+            }
+            if self.graph.resolve(&s).map(|f| expr.eval(&f)) == Some(after) {
+                smallest.push(mask);
+            }
+        }
+        if smallest.is_empty() {
+            return reach.iter().copied().collect();
+        }
+        let union = smallest.iter().fold(0, |a, g| a | g);
+        reach
             .iter()
-            .filter(|c| match &c.target {
-                Target::Fact { id: f, .. } => self.reaches(BTreeSet::from([f.clone()]), &idents),
-                Target::Decision { rule, .. } => self.reaches(self.graph.enabled_by(rule), &idents),
-                Target::PlannedAdopt(rule) => rule == id,
-                Target::Other => false,
-            })
-            .collect();
-        let decide: Vec<&Change> = reach
-            .iter()
-            .copied()
-            .filter(|c| matches!(c.target, Target::PlannedAdopt(_)) || self.decides(expr, c))
-            .collect();
-        let named = if decide.is_empty() { reach } else { decide };
-        named.into_iter().map(|c| c.text.clone()).collect()
+            .enumerate()
+            .filter(|(bit, _)| union & (1 << bit) != 0)
+            .map(|(_, &i)| i)
+            .collect()
     }
 
     /// Returns `RecordChanged` with the changes that cause the condition
-    /// `expr` of the rule `id` to change, or `Unknown` when none does.
+    /// `expr` of the rule `id` to change, or `Unknown` when none does: the
+    /// changes that decide the condition, and a change to the planned
+    /// adoption of the rule.
     fn record_cause(&self, expr: &Expr, id: &str) -> Cause {
-        let changes = self.reaching(expr, id);
-        if changes.is_empty() {
+        let mut named = self.deciding(expr, &self.reach(expr));
+        named.extend(
+            self.changes
+                .iter()
+                .position(|c| matches!(&c.target, Target::PlannedAdopt(r) if r == id)),
+        );
+        if named.is_empty() {
             Cause::Unknown
         } else {
-            Cause::RecordChanged { changes }
+            let changes = named.into_iter().map(|i| self.changes[i].text.clone());
+            Cause::RecordChanged {
+                changes: changes.collect(),
+            }
         }
     }
 }
@@ -456,13 +517,6 @@ fn cause_new(id: &str, old: &AuditData, new: &AuditData, ctx: &Context<'_>) -> C
     let Some(expr) = new.catalog.active.get(id).and_then(|c| parse(c).ok()) else {
         return Cause::Unknown;
     };
-    if expr.idents().iter().any(|f| {
-        new.catalog.facts.contains(f)
-            && !old.catalog.facts.contains(f)
-            && new.resolved_facts.contains(f)
-    }) {
-        return Cause::StandardChanged;
-    }
     let Some(old_facts) = &ctx.old_facts else {
         return Cause::Unknown;
     };
@@ -524,28 +578,34 @@ fn surplus(a: &[SuppressionData], b: &[SuppressionData]) -> Vec<SuppressionData>
 /// supplies the versions of a retired rule.
 ///
 /// The causes read the rule's condition in `new`, and the earlier record
-/// resolved under the later standard. The first row that matches gives the
-/// cause of a new rule:
+/// resolved under the later standard. The earlier record takes the later
+/// record's answers to the facts that are new in the later standard, because
+/// it cannot answer them. The first row that matches gives the cause of a new
+/// rule:
 ///
 /// 1. The earlier standard does not have the rule: `NewInStandard`.
 /// 2. The earlier record planned to adopt the rule, and that plan changed:
 ///    `RecordChanged`.
 /// 3. The condition does not parse: `Unknown`.
-/// 4. The condition names a fact that is new in the later standard:
-///    `StandardChanged`.
-/// 5. The facts of the earlier record do not resolve, because the condition
+/// 4. The facts of the earlier record do not resolve, because the condition
 ///    of a rule that it adopts does not parse: `Unknown`.
-/// 6. The condition holds for the earlier record: `StandardChanged`.
-/// 7. A record change reaches the condition: `RecordChanged`, with each such
-///    change.
-/// 8. Otherwise: `Unknown`.
+/// 5. The condition holds for the earlier record: `StandardChanged`.
+/// 6. A record change decides the condition, or the planned adoption of the
+///    rule changed: `RecordChanged`, with those changes.
+/// 7. Otherwise: `Unknown`.
 ///
 /// The cause of a removed rule is `Retired` when the later standard retired
-/// it or does not have it. Otherwise rows 3, 5, 7 and 8 apply, and row 6
-/// gives `StandardChanged` when the condition does not hold. A change reaches
-/// a condition when the facts that it changes, or that a changed decision
-/// enables, lead through the later standard's `Implies` and `Enables` to a
-/// fact that the condition names.
+/// it or does not have it. Otherwise rows 3, 4, 6 and 7 apply, and row 5
+/// gives `StandardChanged` when the condition does not hold.
+///
+/// A group of record changes decides a condition when making them together
+/// in the earlier record gives the condition its value in the later record.
+/// Row 6 names each change of a smallest such group, and none when the
+/// condition has the same value in both records. It tries only the changes
+/// that reach the condition: the facts that they change, or that a changed
+/// decision enables, lead through the later standard's `Implies` and
+/// `Enables` to a fact that the condition names. When no group resolves, or
+/// more than `MAX_GROUP` changes reach the condition, it names each of them.
 #[must_use]
 pub fn compare(old: &AuditData, new: &AuditData, catalog: &Catalog) -> Comparison {
     let (om, nm) = (by_id(&old.rules), by_id(&new.rules));
@@ -1045,38 +1105,55 @@ mod tests {
         assert_eq!(cmp(&a, &b).new[0].cause, Cause::Unknown);
     }
 
-    /// `has-cli` is true on both sides, so the condition needs only
-    /// `uses-ai-models`. `has-web-ui` also flips, and it implies `has-ui`,
-    /// which the condition names, but it changes nothing.
-    fn reaching_but_not_deciding() -> (AuditData, AuditData) {
-        const COND: &str = "uses-ai-models and (has-ui or has-cli)";
+    /// Sets the resolved facts of `d` from its record and its catalog.
+    fn resolve(d: &mut AuditData) {
+        let facts = Graph::new(&d.catalog).resolve(&Start::of(&d.record));
+        d.resolved_facts = facts.unwrap().into_iter().collect();
+    }
+
+    /// Returns two audits of `USS-X-001` with the condition
+    /// `<head> and (has-ui or has-cli)`. Only the later audit has the rule.
+    /// `has-cli` is true on both sides. `has-web-ui` implies `has-ui` and
+    /// flips to true, so it reaches the condition but does not decide it.
+    /// `edit` makes the later record meet `head`.
+    fn bystander(
+        head: &str,
+        edit: impl Fn(&mut AuditData, &mut AuditData),
+    ) -> (AuditData, AuditData) {
+        let cond = format!("{head} and (has-ui or has-cli)");
         let graph = |mut d: AuditData| {
             d.catalog
                 .active
-                .insert("USS-X-001".to_string(), COND.to_string());
+                .insert("USS-X-001".to_string(), cond.clone());
             d.catalog
                 .implies
                 .insert("has-web-ui".to_string(), vec!["has-ui".to_string()]);
             d.record.facts.insert("has-cli".to_string(), true);
             d
         };
-        let mut a = graph(base());
-        a.record.facts.insert("uses-ai-models".to_string(), false);
+        let (mut a, mut b) = (graph(base()), graph(base()));
         a.record.facts.insert("has-web-ui".to_string(), false);
-        a.resolved_facts = vec!["has-cli".to_string()];
-        let mut b = graph(base());
-        b.rules.push(rule("USS-X-001", "MUST", Outcome::Pass, COND));
-        b.record.facts.insert("uses-ai-models".to_string(), true);
         b.record.facts.insert("has-web-ui".to_string(), true);
-        b.resolved_facts = ["has-cli", "has-ui", "has-web-ui", "uses-ai-models"]
-            .map(String::from)
-            .to_vec();
+        edit(&mut a, &mut b);
+        b.rules
+            .push(rule("USS-X-001", "MUST", Outcome::Pass, &cond));
+        resolve(&mut a);
+        resolve(&mut b);
         (a, b)
+    }
+
+    /// Returns `bystander` with the head `uses-ai-models`, a fact that flips
+    /// to true.
+    fn ai_models() -> (AuditData, AuditData) {
+        bystander("uses-ai-models", |a, b| {
+            a.record.facts.insert("uses-ai-models".to_string(), false);
+            b.record.facts.insert("uses-ai-models".to_string(), true);
+        })
     }
 
     #[test]
     fn new_rule_names_only_the_changes_that_decide_it() {
-        let (a, b) = reaching_but_not_deciding();
+        let (a, b) = ai_models();
         assert_eq!(
             cmp(&a, &b).new[0].cause,
             changed(&["uses-ai-models: false → true"])
@@ -1085,10 +1162,199 @@ mod tests {
 
     #[test]
     fn removed_rule_names_only_the_changes_that_decide_it() {
-        let (a, b) = reaching_but_not_deciding();
+        let (a, b) = ai_models();
         assert_eq!(
             cmp(&b, &a).removed[0].cause,
             changed(&["uses-ai-models: true → false"])
+        );
+    }
+
+    #[test]
+    fn deciding_decision_is_named_beside_a_change_that_does_not_decide() {
+        let (a, b) = bystander("has-plugin", |a, b| {
+            may(a, "M", "always", &["has-plugin"]);
+            let m = may(b, "M", "always", &["has-plugin"]);
+            b.record.decisions.insert(m, true);
+        });
+        assert_eq!(
+            cmp(&a, &b).new[0].cause,
+            changed(&["USS-M-001 adopt: (none) → true"])
+        );
+        assert_eq!(
+            cmp(&b, &a).removed[0].cause,
+            changed(&["USS-M-001 adopt: true → (none)"])
+        );
+    }
+
+    #[test]
+    fn deciding_stack_entry_is_named_beside_a_change_that_does_not_decide() {
+        let (a, b) = bystander("lang.go", |_, b| {
+            b.record.stack.languages = vec!["go".to_string()];
+            b.record.stack.tools = vec!["make".to_string()];
+        });
+        assert_eq!(cmp(&a, &b).new[0].cause, changed(&["lang.go added"]));
+        assert_eq!(cmp(&b, &a).removed[0].cause, changed(&["lang.go removed"]));
+    }
+
+    #[test]
+    fn every_change_of_a_smallest_deciding_group_is_named() {
+        const COND: &str = "(has-a or has-b) and has-c";
+        let mut a = base();
+        a.catalog
+            .active
+            .insert("USS-X-001".to_string(), COND.to_string());
+        let mut b = with_rule(base(), "MUST", Outcome::Pass, COND);
+        for f in ["has-a", "has-b", "has-c"] {
+            a.record.facts.insert(f.to_string(), false);
+            b.record.facts.insert(f.to_string(), true);
+        }
+        resolve(&mut b);
+        assert_eq!(
+            cmp(&a, &b).new[0].cause,
+            changed(&[
+                "has-a: false → true",
+                "has-b: false → true",
+                "has-c: false → true"
+            ])
+        );
+    }
+
+    #[test]
+    fn too_many_changes_name_each_change_that_reaches() {
+        let facts: Vec<String> = (0..MAX_GROUP).map(|i| format!("has-f{i}")).collect();
+        let (a, b) = bystander(&facts.join(" and "), |a, b| {
+            for f in &facts {
+                a.record.facts.insert(f.clone(), false);
+                b.record.facts.insert(f.clone(), true);
+            }
+        });
+        let mut want: Vec<String> = facts.iter().map(|f| format!("{f}: false → true")).collect();
+        want.push("has-web-ui: false → true".to_string());
+        want.sort();
+        assert_eq!(
+            cmp(&a, &b).new[0].cause,
+            Cause::RecordChanged { changes: want }
+        );
+    }
+
+    /// The later record adopts a rule whose condition does not parse, so no
+    /// group resolves. The cause names each change that reaches the
+    /// condition, but not a fact that stays false or a fact that is new in
+    /// the standard.
+    #[test]
+    fn unresolved_groups_name_each_change_that_reaches() {
+        const COND: &str = "has-plugin and (has-new or has-e)";
+        let mut a = base();
+        a.catalog
+            .active
+            .insert("USS-X-001".to_string(), COND.to_string());
+        may(&mut a, "M", "and and", &["has-plugin"]);
+        let mut b = with_rule(base(), "MUST", Outcome::Pass, COND);
+        let m = may(&mut b, "M", "and and", &["has-plugin"]);
+        b.catalog.facts = vec!["has-new".to_string()];
+        b.record.decisions.insert(m, true);
+        b.record.facts.insert("has-new".to_string(), true);
+        b.record.facts.insert("has-e".to_string(), false);
+        b.resolved_facts = vec!["has-new".to_string(), "has-plugin".to_string()];
+        assert_eq!(
+            cmp(&a, &b).new[0].cause,
+            changed(&["USS-M-001 adopt: (none) → true"])
+        );
+    }
+
+    #[test]
+    fn new_fact_made_true_by_a_record_change_is_record_changed() {
+        let mut a = base();
+        a.catalog
+            .active
+            .insert("USS-X-001".to_string(), "has-ui".to_string());
+        a.record.facts.insert("has-flip".to_string(), false);
+        let mut b = with_rule(base(), "MUST", Outcome::Pass, "has-new");
+        b.catalog.facts = vec!["has-new".to_string()];
+        b.catalog
+            .implies
+            .insert("has-flip".to_string(), vec!["has-new".to_string()]);
+        b.record.facts.insert("has-new".to_string(), false);
+        b.record.facts.insert("has-flip".to_string(), true);
+        resolve(&mut b);
+        assert_eq!(
+            cmp(&a, &b).new[0].cause,
+            changed(&["has-flip: false → true"])
+        );
+    }
+
+    #[test]
+    fn removed_rule_for_a_new_fact_is_standard_changed() {
+        let mut a = with_rule(base(), "MUST", Outcome::Pass, "uses-x");
+        a.record.facts.insert("uses-x".to_string(), true);
+        resolve(&mut a);
+        let mut b = base();
+        b.catalog.active.insert(
+            "USS-X-001".to_string(),
+            "uses-x and not has-new".to_string(),
+        );
+        b.catalog.facts = vec!["has-new".to_string()];
+        b.record.facts.insert("uses-x".to_string(), true);
+        b.record.facts.insert("has-new".to_string(), true);
+        resolve(&mut b);
+        assert_eq!(cmp(&a, &b).removed[0].cause, Cause::StandardChanged);
+    }
+
+    /// Returns a `MAY` rule with the condition `cond` that the earlier record
+    /// adopts and the later record plans to adopt. Each side has the facts of
+    /// `facts` true when it lists them in `before` or `after`.
+    fn moved_to_plan(
+        cond: &str,
+        facts: &[&str],
+        before: &[&str],
+        after: &[&str],
+    ) -> (AuditData, AuditData) {
+        let mut a = with_rule(base(), "MAY", Outcome::Pass, cond);
+        a.record.decisions.insert("USS-X-001".to_string(), true);
+        let mut b = base();
+        b.catalog
+            .active
+            .insert("USS-X-001".to_string(), cond.to_string());
+        b.record.planned.adopt = vec!["USS-X-001".to_string()];
+        for f in facts {
+            a.record.facts.insert((*f).to_string(), before.contains(f));
+            b.record.facts.insert((*f).to_string(), after.contains(f));
+        }
+        resolve(&mut a);
+        resolve(&mut b);
+        (a, b)
+    }
+
+    #[test]
+    fn plan_alone_is_named_when_the_condition_keeps_its_value() {
+        let (a, b) = moved_to_plan(
+            "has-a or has-b",
+            &["has-a", "has-b"],
+            &["has-a"],
+            &["has-b"],
+        );
+        assert_eq!(
+            cmp(&a, &b).removed[0].cause,
+            changed(&["planned adopt USS-X-001 added"])
+        );
+    }
+
+    #[test]
+    fn plan_and_changes_that_decide_together_are_named() {
+        let (a, b) = moved_to_plan(
+            "(has-a and has-b) or (has-b and has-c) or (has-a and has-c)",
+            &["has-a", "has-b", "has-c"],
+            &["has-a", "has-b", "has-c"],
+            &[],
+        );
+        assert_eq!(
+            cmp(&a, &b).removed[0].cause,
+            changed(&[
+                "has-a: true → false",
+                "has-b: true → false",
+                "has-c: true → false",
+                "planned adopt USS-X-001 added"
+            ])
         );
     }
 
@@ -1134,19 +1400,6 @@ mod tests {
                 "has-c: false → true"
             ])
         );
-    }
-
-    #[test]
-    fn stack_change_that_decides_the_rule_is_named() {
-        let mut a = base();
-        a.catalog
-            .active
-            .insert("USS-X-001".to_string(), "lang.go".to_string());
-        let mut b = with_rule(base(), "MUST", Outcome::Pass, "lang.go");
-        b.record.stack.languages = vec!["go".to_string()];
-        b.record.stack.tools = vec!["make".to_string()];
-        b.resolved_facts = vec!["lang.go".to_string(), "tool.make".to_string()];
-        assert_eq!(cmp(&a, &b).new[0].cause, changed(&["lang.go added"]));
     }
 
     #[test]
