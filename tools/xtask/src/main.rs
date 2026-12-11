@@ -211,7 +211,9 @@ fn check() -> Result<(), String> {
             "check",
             ".uss/record.yaml",
         ],
-    )
+    )?;
+    println!("==> vale");
+    vale::check_prose(&root)
 }
 
 /// Runs Vale. The arguments before `--` go to Vale, and those after it are paths.

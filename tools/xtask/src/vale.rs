@@ -295,9 +295,53 @@ pub fn vale(root: &Path, args: &[String], paths: &[String]) -> Result<(i32, Stri
     ))
 }
 
+/// True when the prose check fails: Vale exited with a status other than 0,
+/// or printed a line.
+fn prose_failed(status: i32, output: &str) -> bool {
+    status != 0 || output.lines().any(|line| !line.trim().is_empty())
+}
+
+/// Checks the prose with Vale at the warning level and above. Fails on a
+/// nonzero exit status or on any output line, and prints the lines first.
+///
+/// Vale 3.30.0 exits with 1 only when it finds an error, and with 2 on a
+/// runtime error (`cmd/vale/main.go`, the `exit` closure near line 208:
+/// `hasErrors && !Flags.NoExit` gives 1). A run with only warnings exits with
+/// 0, so the output decides. Vale prints its W101 warning (no Rust grammar)
+/// on standard error, so standard output stays empty when the prose is clean.
+pub fn check_prose(root: &Path) -> Result<(), String> {
+    let args = ["--output=line", "--minAlertLevel=warning"].map(String::from);
+    let (status, output) = vale(root, &args, &[])?;
+    if prose_failed(status, &output) {
+        print!("{output}");
+        Err(format!(
+            "Vale found problems in the prose (exit status {status})."
+        ))
+    } else {
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{sha256_hex, vale_asset, verify_sha256};
+    use super::{prose_failed, sha256_hex, vale_asset, verify_sha256};
+
+    #[test]
+    fn prose_failed_judges_status_and_output() {
+        assert!(!prose_failed(0, ""));
+        assert!(!prose_failed(
+            0, "
+  
+"
+        ));
+        assert!(prose_failed(1, ""));
+        assert!(prose_failed(2, ""));
+        assert!(prose_failed(
+            0,
+            "a.md:1:1:Google.Will:Avoid using 'will'.
+"
+        ));
+    }
 
     #[test]
     fn vale_asset_covers_ci_systems() {

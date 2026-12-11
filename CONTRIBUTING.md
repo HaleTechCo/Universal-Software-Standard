@@ -15,7 +15,7 @@ project. Read [GOVERNANCE.md](GOVERNANCE.md) to learn who decides.
    `rust-toolchain.toml` pins.
 4. Run `git config core.hooksPath .githooks`. It turns on the pre-commit hook.
 5. Run `cargo xtask check`. The first run also installs cargo-deny under
-   `.tools`.
+   `.tools`. It also installs Vale and the Google style.
 
 The pre-commit hook runs `cargo fmt --all --check` and the `uss` lint.
 
