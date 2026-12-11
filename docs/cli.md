@@ -109,12 +109,61 @@ planned items, it also prints the roadmap line. The report then has a
 "Roadmap" section. It writes no report when the record or the results have
 problems.
 
+The command also writes a data file next to the report. The file name is the
+report path with `.md` replaced by `.json`, or with `.json` added when the
+path has no `.md`. The report has a "Changes since the last audit" section.
+The section compares the audit with the previous audit in the record, and it
+reads the data file of that audit. When that file is missing or unreadable,
+the section says so, and the report is still written.
+
+### `uss diff`
+
+Compare two audits. The form is `uss diff <OLD> <NEW>`. `OLD` and `NEW` are the
+paths of two results files, such as `.uss/audits/2026-11-25.yaml`. They have no
+default. The command prints the same section as the "Changes since the last
+audit" section of a report.
+
+| Option              | Default            | Effect                                  |
+| ------------------- | ------------------ | --------------------------------------- |
+| `--record <RECORD>` | `.uss/record.yaml` | The project record.                     |
+| `--json`            | Off                | Print the comparison as JSON, not text. |
+
+The command finds the data file of each audit through the entry of its results
+file in `audits` in the record. It reads the data file next to the report of
+that entry. When the record has no such entry, it reads the data file next to
+the default report path of the results file. The data file of `OLD` must
+exist.
+
+`NEW` has two sources:
+
+- The data file of `NEW`, when it exists.
+- A calculation, when the data file does not exist. The command calculates the
+  data as `uss report` does, but it writes no file. It does this only when the
+  results file pins the version of the standard that this `uss` carries and
+  `NEW` is the latest audit in the record.
+
+With `--json`, the object has these keys: `format`, `before`, `after`,
+`worse`, `better`, `level-changed`, `new`, `removed`, `record-changes`,
+`suppressions-added`, and `suppressions-removed`. `format` is the version of
+the shape of the object, and it is `1`. Each rule in `new` and `removed` has a
+`cause`. Its `kind` is `new-in-standard`, `standard-changed`,
+`record-changed` (with `changes`), `retired` (with `retired-in` and
+`replaced-by`), or `unknown`.
+
+Exit 0 when the comparison is made. Exit 1 when the data file of `OLD` is
+missing, when `NEW` has no data file and the command cannot calculate it, or
+when a data file cannot be read. Exit 1 also when the record does not load, or
+when the record check finds problems while the command calculates `NEW`. These
+problems print on standard output, as for `uss report`. Exit 2 for a usage
+error.
+
 ### `uss release-check`
 
 Check that the latest audit of each record is for the release commit, and
 write the reports. The commit that an audit names must be in the clone and an
 ancestor of `HEAD`. Only files under `.uss` may have changed since. The command
-runs `git`, so it needs a clone with full history.
+runs `git`, so it needs a clone with full history. Each report has the
+"Changes since the last audit" section.
 
 The command refuses a release when a record plans `publishes-releases` and no
 record has it true now. A release publishes, so answer the fact true in the
@@ -142,10 +191,16 @@ version marks.
 The public API of `uss` is what a user can depend on. It has these parts:
 
 - the commands, the options and the exit codes on this page;
-- the JSON that `uss applicable --json` and `uss export --json` print;
+- the JSON that `uss applicable --json`, `uss export --json`, and
+  `uss diff --json` print;
 - the format of the record, which `schema/record.schema.json` defines;
 - the format of the audit results, which `schema/audit-results.schema.json`
-  defines.
+  defines;
+- the format of the data file, which `schema/audit-data.schema.json` defines.
+
+The data file and the JSON of `uss diff --json` each have a `format` key. Any
+change to the shape of either one increases its `format`. A newer `uss` reads
+each older format of the data file.
 
 The Rust library in `tools/uss` is not part of the public API. It is not
 published (`publish = false` in `Cargo.toml`). While the version is 0.x, a

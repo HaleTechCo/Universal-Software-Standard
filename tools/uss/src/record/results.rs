@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use super::{LoadError, StandardRef, load};
 use crate::source::Source;
@@ -11,7 +11,7 @@ use crate::source::Source;
 const RESULTS_SCHEMA: &str = "schema/audit-results.schema.json";
 
 /// The outcome of one rule in an audit.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Outcome {
     /// The rule is met.

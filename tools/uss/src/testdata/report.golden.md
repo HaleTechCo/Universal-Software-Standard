@@ -4,6 +4,10 @@ Not compliant with USS 0.1.0 as of 2026-11-21: 1 documented MUST deviation, 1 SH
 
 **Audited commit:** `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` · **Date:** 2026-11-21 · **Auditor:** tester
 
+## Changes since the last audit
+
+This is the first audit in the record.
+
 ## Scores
 
 | Category | Score | Passed | Applicable |

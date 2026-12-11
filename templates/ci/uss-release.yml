@@ -9,7 +9,7 @@
 # To release, do these steps in this order. See "Release audit" in
 # `uss show AGENTS.md`.
 #   1. Audit the release commit.
-#   2. Commit the record, the results file and the report.
+#   2. Commit the record, the results file, the report, and the data file.
 #   3. Tag the commit.
 #   4. Push the tag on its own: `git push origin <tag>`.
 #   5. Wait for this job to pass.
