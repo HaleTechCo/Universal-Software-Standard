@@ -108,8 +108,8 @@ For a **removed** rule (it applied before, and does not apply now):
 
 A group of record changes **decides** the condition when making the changes
 together in the old record gives the condition the value that it has in the
-new record. The cause names each change of a smallest such group, which holds
-no smaller group that decides. For example, for `(has-a or has-b) and has-c`
+new record. The cause names each change of every smallest such group, which
+holds no smaller group that decides. For example, for `(has-a or has-b) and has-c`
 with all three facts made true, the smallest groups are `has-a, has-c` and
 `has-b, has-c`. The cause names all three changes. When the condition has the
 same value in both records, no change decides it. The cause also names a
@@ -119,7 +119,7 @@ The comparison tries only the changes that **reach** the condition. A change
 reaches it when the facts that it changes, or the facts that its decision
 enables, lead to a fact of the condition through `Implies` and `Enables`. A
 fact that goes from no answer to false changes nothing. When no group
-resolves, or more than ten changes reach the condition, the cause names each
+decides, or more than ten changes reach the condition, the cause names each
 change that reaches it. When the cause names no change, it is **cause
 unknown**.
 

@@ -433,10 +433,10 @@ impl<'a> Context<'a> {
     ///
     /// A group of changes decides the condition when making them together
     /// in the earlier record gives the condition the value that it has in
-    /// the later record. Returns each change of a smallest such group: a
-    /// group that holds no smaller one. Returns none when the condition has
-    /// the same value in both records. Returns all of `reach` when no group
-    /// resolves, or when `reach` has more than `MAX_GROUP` changes.
+    /// the later record. Returns each change of every smallest such group:
+    /// a group that holds no smaller one. Returns none when the condition
+    /// has the same value in both records. Returns all of `reach` when no
+    /// group decides, or when `reach` has more than `MAX_GROUP` changes.
     fn deciding(&self, expr: &Expr, reach: &[usize]) -> BTreeSet<usize> {
         let Some(before) = self.old_facts.as_ref().map(|f| expr.eval(f)) else {
             return reach.iter().copied().collect();
@@ -600,11 +600,11 @@ fn surplus(a: &[SuppressionData], b: &[SuppressionData]) -> Vec<SuppressionData>
 ///
 /// A group of record changes decides a condition when making them together
 /// in the earlier record gives the condition its value in the later record.
-/// Row 6 names each change of a smallest such group, and none when the
+/// Row 6 names each change of every smallest such group, and none when the
 /// condition has the same value in both records. It tries only the changes
 /// that reach the condition: the facts that they change, or that a changed
 /// decision enables, lead through the later standard's `Implies` and
-/// `Enables` to a fact that the condition names. When no group resolves, or
+/// `Enables` to a fact that the condition names. When no group decides, or
 /// more than `MAX_GROUP` changes reach the condition, it names each of them.
 #[must_use]
 pub fn compare(old: &AuditData, new: &AuditData, catalog: &Catalog) -> Comparison {
@@ -1091,6 +1091,8 @@ mod tests {
         assert_eq!(cmp(&b, &a).removed[0].cause, Cause::StandardChanged);
     }
 
+    /// The later data file holds `has-ui` true, but no record change
+    /// reaches it.
     #[test]
     fn new_rule_without_a_change_that_reaches_it_is_unknown() {
         let mut a = base();
@@ -1102,6 +1104,7 @@ mod tests {
         let mut b = with_rule(base(), "MUST", Outcome::Pass, "has-ui");
         b.record.facts.insert("has-ui".to_string(), false);
         b.record.facts.insert("has-cli".to_string(), true);
+        b.resolved_facts = vec!["has-cli".to_string(), "has-ui".to_string()];
         assert_eq!(cmp(&a, &b).new[0].cause, Cause::Unknown);
     }
 
