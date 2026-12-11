@@ -65,16 +65,18 @@ pub const VALE_PATHS: &[&str] = &[
 ];
 
 /// The paths that Vale leaves out. This is the only place that lists them.
-/// Each entry has a comment with its kind and its reason.
+/// Each entry has a comment with its kind and its reason. The globs start
+/// with `**/`, so absolute paths match too. A star in `\x2a` form keeps `/*`
+/// out of the string literal, where Vale would read it as a comment start.
 pub const VALE_EXCLUDE: &[&str] = &[
     // Dated working records: plans and specs keep the words of their day.
-    "docs/superpowers/**",
+    "**/docs/superpowers/\x2a*",
     // Generated text: `uss report` writes the audit files.
-    ".uss/audits/**",
+    "**/.uss/audits/\x2a*",
     // Generated text: the test data of `uss` holds output that tests compare.
-    "tools/uss/src/testdata/**",
+    "**/tools/uss/src/testdata/\x2a*",
     // Text copied word for word from the Contributor Covenant.
-    "CODE_OF_CONDUCT.md",
+    "**/CODE_OF_CONDUCT.md",
 ];
 
 /// The asset name and checksum of Vale for one system, or `None`.
@@ -199,8 +201,11 @@ pub fn install_vale(root: &Path) -> Result<PathBuf, String> {
         &archive,
         sha256,
     )?;
-    let partial = dir.with_extension("partial");
-    extract(&archive, &partial)?;
+    let partial = dir.with_file_name(format!("{VALE_VERSION}.partial"));
+    let extracted = extract(&archive, &partial);
+    // Nothing reuses the archive: the binary in `dir` is the cache.
+    let _ = std::fs::remove_file(&archive);
+    extracted?;
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::rename(&partial, &dir)
         .map_err(|error| format!("Cannot move {}: {error}", partial.display()))?;
@@ -269,6 +274,25 @@ pub fn install_google_style(root: &Path) -> Result<(), String> {
         .map_err(|error| format!("Cannot write {}: {error}", marker.display()))
 }
 
+/// The arguments of Vale: the pinned configuration and no global one, then
+/// `args`, the exclusions and the paths (`VALE_PATHS` when `paths` is empty).
+/// `--no-global` and `--config` keep the configuration and the styles of the
+/// user (`VALE_CONFIG_PATH`, `~/.vale.ini`) out of the check.
+fn vale_arguments(root: &Path, args: &[String], paths: &[String]) -> Vec<String> {
+    let mut all = vec![
+        "--no-global".to_string(),
+        format!("--config={}", root.join(".vale.ini").display()),
+    ];
+    all.extend(args.iter().cloned());
+    all.push(format!("--glob=!{{{}}}", VALE_EXCLUDE.join(",")));
+    if paths.is_empty() {
+        all.extend(VALE_PATHS.iter().map(ToString::to_string));
+    } else {
+        all.extend(paths.iter().cloned());
+    }
+    all
+}
+
 /// Installs both, then runs Vale with `.vale.ini` over `paths`, or over
 /// `VALE_PATHS` when `paths` is empty, minus `VALE_EXCLUDE`, with `args`
 /// before the paths. Returns Vale's exit status and its standard output.
@@ -278,13 +302,10 @@ pub fn vale(root: &Path, args: &[String], paths: &[String]) -> Result<(i32, Stri
     let mut command = Command::new(&binary);
     command
         .current_dir(root)
-        .args(args)
-        .arg(format!("--glob=!{{{}}}", VALE_EXCLUDE.join(",")));
-    if paths.is_empty() {
-        command.args(VALE_PATHS);
-    } else {
-        command.args(paths);
-    }
+        .env_remove("VALE_CONFIG_PATH")
+        .env_remove("VALE_STYLES_PATH")
+        .env_remove("VALE_GRAMMARS_PATH")
+        .args(vale_arguments(root, args, paths));
     let output = command
         .stderr(std::process::Stdio::inherit())
         .output()
@@ -306,7 +327,7 @@ fn prose_failed(status: i32, output: &str) -> bool {
 ///
 /// Vale 3.30.0 exits with 1 only when it finds an error, and with 2 on a
 /// document error (`cmd/vale/main.go`, the `exit` closure near line 208:
-/// `hasErrors && !Flags.NoExit` gives 1). A run with only warnings exits with
+/// `hasErrors` with no `NoExit` flag gives 1). A run with only warnings exits with
 /// 0, so the output decides. Vale prints its W101 warning (no Rust grammar)
 /// on standard error, so standard output stays empty when the prose is clean.
 pub fn check_prose(root: &Path) -> Result<(), String> {
@@ -324,7 +345,8 @@ pub fn check_prose(root: &Path) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{prose_failed, sha256_hex, vale_asset, verify_sha256};
+    use super::{prose_failed, sha256_hex, vale_arguments, vale_asset, verify_sha256};
+    use std::path::Path;
 
     #[test]
     fn prose_failed_judges_status_and_output() {
@@ -341,6 +363,19 @@ mod tests {
             "a.md:1:1:Google.Will:Avoid using 'will'.
 "
         ));
+    }
+
+    #[test]
+    fn vale_arguments_pin_the_configuration() {
+        let all = vale_arguments(Path::new("/r"), &["--output=line".to_string()], &[]);
+        assert_eq!(all[0], "--no-global");
+        assert!(all[1].starts_with("--config=") && all[1].ends_with(".vale.ini"));
+        assert_eq!(all[2], "--output=line");
+        assert!(all[3].starts_with("--glob=!{**/docs/superpowers"));
+        assert!(all.contains(&"README.md".to_string()));
+        let named = vale_arguments(Path::new("/r"), &[], &["x.md".to_string()]);
+        assert_eq!(named.last().map(String::as_str), Some("x.md"));
+        assert!(!named.contains(&"README.md".to_string()));
     }
 
     #[test]

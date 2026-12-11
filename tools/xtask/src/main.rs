@@ -225,11 +225,7 @@ fn run_vale(arguments: &[String]) -> ExitCode {
     match vale::vale(&workspace_root(), args, paths) {
         Ok((status, output)) => {
             print!("{output}");
-            if status == 0 {
-                ExitCode::SUCCESS
-            } else {
-                ExitCode::FAILURE
-            }
+            ExitCode::from(u8::try_from(status).unwrap_or(1))
         }
         Err(message) => {
             eprintln!("{message}");
