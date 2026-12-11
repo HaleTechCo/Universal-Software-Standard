@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/HaleTechCo/Universal-Software-Standard/schema/audit-data.schema.json",
+  "title": "USS audit data",
+  "description": "The snapshot of one evaluated audit, written next to its report: .uss/audits/<date>.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format", "standard-version", "date", "commit", "project", "statement",
+    "status", "scores", "rules", "catalog", "record", "resolved-facts", "suppressions"
+  ],
+  "properties": {
+    "format": { "const": 1 },
+    "standard-version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "project": { "type": "string" },
+    "statement": { "type": "string" },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compliant", "must-failures", "must-deviations", "should-failures",
+        "unverified", "missing-decisions"
+      ],
+      "properties": {
+        "compliant": { "type": "boolean" },
+        "must-failures": { "$ref": "#/$defs/count" },
+        "must-deviations": { "$ref": "#/$defs/count" },
+        "should-failures": { "$ref": "#/$defs/count" },
+        "unverified": { "$ref": "#/$defs/count" },
+        "missing-decisions": { "$ref": "#/$defs/count" }
+      }
+    },
+    "scores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "pass", "applicable", "percent"],
+        "properties": {
+          "category": { "type": "string" },
+          "pass": { "$ref": "#/$defs/count" },
+          "applicable": { "$ref": "#/$defs/count" },
+          "percent": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "level", "category", "outcome", "condition"],
+        "properties": {
+          "id": { "$ref": "#/$defs/ruleId" },
+          "title": { "type": "string" },
+          "level": { "enum": ["MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY"] },
+          "category": { "type": "string" },
+          "outcome": {
+            "enum": ["pass", "fail", "deviation", "declined", "unverified", "not-applicable"]
+          },
+          "condition": { "type": "string" }
+        }
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["active", "retired", "facts"],
+      "properties": {
+        "active": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^USS-[A-Z][A-Z0-9]{1,7}-\\d{3}$": { "type": "string" }
+          }
+        },
+        "retired": { "$ref": "#/$defs/ruleIds" },
+        "facts": { "$ref": "#/$defs/strings" }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stack", "facts", "decisions", "planned", "deviations"],
+      "properties": {
+        "stack": { "$ref": "#/$defs/stack" },
+        "facts": {
+          "type": "object",
+          "additionalProperties": { "type": "boolean" }
+        },
+        "decisions": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^USS-[A-Z][A-Z0-9]{1,7}-\\d{3}$": { "type": "boolean" }
+          }
+        },
+        "planned": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["facts", "stack", "adopt"],
+          "properties": {
+            "facts": { "$ref": "#/$defs/strings" },
+            "stack": { "$ref": "#/$defs/stack" },
+            "adopt": { "$ref": "#/$defs/ruleIds" }
+          }
+        },
+        "deviations": { "$ref": "#/$defs/ruleIds" }
+      }
+    },
+    "resolved-facts": { "$ref": "#/$defs/strings" },
+    "suppressions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "line", "rule", "reason"],
+        "properties": {
+          "file": { "type": "string" },
+          "line": { "type": ["integer", "null"], "minimum": 1 },
+          "rule": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "ruleId": { "type": "string", "pattern": "^USS-[A-Z][A-Z0-9]{1,7}-\\d{3}$" },
+    "ruleIds": { "type": "array", "items": { "$ref": "#/$defs/ruleId" } },
+    "strings": { "type": "array", "items": { "type": "string" } },
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["languages", "frameworks", "platforms", "tools"],
+      "properties": {
+        "languages": { "$ref": "#/$defs/strings" },
+        "frameworks": { "$ref": "#/$defs/strings" },
+        "platforms": { "$ref": "#/$defs/strings" },
+        "tools": { "$ref": "#/$defs/strings" }
+      }
+    }
+  }
+}

@@ -9,8 +9,8 @@ pub mod results;
 use std::collections::BTreeMap;
 use std::fmt;
 
-use serde::Deserialize;
 use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
 
 use crate::source::Source;
 use crate::{text, yaml};
@@ -36,7 +36,7 @@ pub struct Project {
 }
 
 /// The languages, frameworks, platforms, and tools a project uses.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case", default)]
 pub struct Stack {
     /// Programming languages.
@@ -174,7 +174,7 @@ pub fn parse_record(src: &dyn Source, path: &str, data: &[u8]) -> Result<Record,
 
 /// Parses `data`, validates it against the schema at `schema_path` in `src`,
 /// then converts it to `T`.
-fn load<T: DeserializeOwned>(
+pub(crate) fn load<T: DeserializeOwned>(
     src: &dyn Source,
     path: &str,
     data: &[u8],
