@@ -304,7 +304,7 @@ fn vale_arguments(root: &Path, args: &[String], paths: &[String]) -> Vec<String>
 /// The Markdown and Rust files in `git ls-files -z` output (NUL-separated).
 fn lintable_files(listing: &[u8]) -> Vec<String> {
     String::from_utf8_lossy(listing)
-        .split(' ')
+        .split_terminator('\0')
         .filter(|path| {
             Path::new(path)
                 .extension()
@@ -402,17 +402,12 @@ mod tests {
     #[test]
     fn prose_failed_judges_status_and_output() {
         assert!(!prose_failed(0, ""));
-        assert!(!prose_failed(
-            0, "
-  
-"
-        ));
+        assert!(!prose_failed(0, "\n  \n"));
         assert!(prose_failed(1, ""));
         assert!(prose_failed(2, ""));
         assert!(prose_failed(
             0,
-            "a.md:1:1:Google.Will:Avoid using 'will'.
-"
+            "a.md:1:1:Google.Will:Avoid using 'will'.\n"
         ));
     }
 
@@ -431,12 +426,13 @@ mod tests {
 
     #[test]
     fn lintable_files_splits_on_nul_and_keeps_prose_and_rust() {
-        let listing = b"README.md docs/a b.md tools/x.rs .github/ci.yml ";
+        let listing = b"README.md\0docs/a b.md\0tools/x.rs\0.github/ci.yml\0LICENSE\0";
         assert_eq!(
             lintable_files(listing),
             ["README.md", "docs/a b.md", "tools/x.rs"]
         );
         assert_eq!(lintable_files(b"").len(), 0);
+        assert_eq!(lintable_files(b"LICENSE\0").len(), 0);
     }
 
     #[test]
