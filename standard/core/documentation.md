@@ -5,16 +5,16 @@
 
 This area covers the documents that tell people what the software is, how it is
 built and how to use and configure it: the README, the architecture document,
-the configuration reference, the API reference, the troubleshooting guide, and
-the language of instructions. It also covers the description and the topics of
-the repository on its host. Its rules count toward Maintainability by default.
-The rule on instructions counts toward Accessibility & Usability, and the rules
-on the description and the topics count toward Contributability. Other areas
-hold the documents that they own: the Contributability (CTB) area holds the
-development setup and how to run the checks, the Release (REL) area holds the
-changelog and migration guides, the Distribution and install (DST) area holds
-the install, upgrade and uninstall steps, and the Security (SEC) area holds the
-security policy.
+the configuration reference, the API reference, the troubleshooting guide, the
+language of instructions, and the style of all documentation. It also covers
+the description and the topics of the repository on its host. Its rules count
+toward Maintainability by default. The rules on instructions and on style
+count toward Accessibility & Usability, and the rules on the description and
+the topics count toward Contributability. Other areas hold the documents that
+they own: the Contributability (CTB) area holds the development setup and how
+to run the checks, the Release (REL) area holds the changelog and migration
+guides, the Distribution and install (DST) area holds the install, upgrade and
+uninstall steps, and the Security (SEC) area holds the security policy.
 
 ### USS-DOC-001: Keep a README
 
@@ -215,3 +215,130 @@ that has it. The host's search also matches topics (for example GitHub's
 repository search). Topics add to the description of USS-DOC-008, so this is a
 MAY rule. The rule applies to free software (`is-foss`), because USS has no
 fact for a public repository.
+
+### USS-DOC-010: Write all documentation to a named style guide
+
+- **Level:** SHOULD
+- **Applies when:** always
+- **Category:** Accessibility & Usability
+- **Verify:** Find the writing style guide that the contributor documentation
+  names. A project that names none fails. Read the guide with the supplement
+  of the project, if there is one. Check that they settle the five points of
+  the rule: the person and the mood, the tense, the voice, the sentence
+  length, and the glossary. The person and the mood can be one setting for
+  all text, or one setting for each kind of text that the guide names. The
+  glossary names one term for each concept. It gives each term one
+  definition, in the glossary or in one place that the glossary links to. A
+  point that the guide and the supplement do not settle fails. Then take a
+  sample from the documentation that USS-DOC-011 defines, and from the doc
+  comments that a documentation tool reads. The sample has at least ten
+  sentences from each of these groups, or all of them when there are fewer.
+  The groups are the root documents, the documentation pages, the reference
+  pages, the contributor guides, the ADRs, the changelog, and the doc
+  comments. Leave out steps, which USS-DOC-007 judges. Check each sentence
+  against the guide: the person and the mood for its kind of text, the tense,
+  the voice, and the length. A sentence for which the guide sets no person
+  and mood fails. Also check each sentence for these six faults: (1) a passive
+  verb that hides who or what acts; (2) a pronoun that can refer to two
+  things; (3) a verb in the future tense for what the software does now; (4) a
+  stack of more than three nouns, such as "release build cache key prefix";
+  (5) two names for one concept, or a term of the project that the glossary
+  does not list; (6) stacked negatives, such as "do not skip it unless it is
+  not present." A sentence that breaks the guide or has a fault fails the
+  rule. The evidence gives the file and the line of each such sentence.
+- **References:** none
+
+The documentation that USS-DOC-011 defines, and the doc comments, SHOULD
+follow one writing style guide that the contributor documentation names. The
+guide can be an established one, such as the Google developer documentation
+style guide or the Microsoft Writing Style Guide, or the project's own. Alone
+or with a short supplement of the project, the guide settles these points:
+
+- the person and the mood for each kind of text;
+- the tense;
+- the use of the active voice;
+- a maximum sentence length;
+- a glossary, which names one term for each concept and gives each term one
+  definition.
+
+USS-DOC-007 still governs steps. The table shows one way to settle the person
+and the mood. It is only an example: USS picks no house style, and a guide can
+settle them in another way.
+
+| Kind of text | Person and mood |
+|---|---|
+| Steps | A command, in ASD-STE100 (USS-DOC-007) |
+| Tutorials | The second person ("you"), in the present tense |
+| Reference pages and doc comments | The convention of the language; otherwise, the third person, in the present tense |
+| Explanations | The third person, in the present tense |
+| Requirements | The third person, with the RFC 2119 keywords |
+| Commit messages | A command |
+
+**Rationale:** A sentence that a reader can read in two ways leads to a wrong
+action. A guide that settles these points once stops each author from
+settling them again, and the glossary keeps one name for each thing. USS adds
+the six faults of the Verify as a check list, so that two auditors judge a
+sample in the same way. A prose linter (USS-DOC-011) finds some of them, such
+as the future tense and a rejected name. It does not find a pronoun that can
+refer to two things, so the audit also reads a sample.
+
+### USS-DOC-011: Check prose in CI
+
+- **Level:** SHOULD
+- **Applies when:** always
+- **Category:** Accessibility & Usability
+- **Verify:** Read the CI configuration. A job runs a prose linter, such as
+  Vale, on each pull request and each push to the default branch. The job
+  fails when the linter reports an error, or any finding when the linter has
+  no levels. Run the linter over all the documentation, with the
+  configuration and the options of the job, at the audited commit. It exits
+  with status 0. List the files of the documentation that this rule defines.
+  The paths and the formats that the linter checks include each of them. A
+  file of the documentation that the linter skips fails. Read the
+  configuration of the linter. It holds each accepted term and each rejected
+  name of the glossary of USS-DOC-010. When the documentation or the package
+  index of the linter lists a package for the guide, the configuration runs
+  that package. An example is the Google package for Vale. When the project
+  names no guide (USS-DOC-010), skip the checks of the glossary and the
+  package. List each suppression: each place that turns the linter or a rule
+  off for part of the text, such as a `<!-- vale off -->` comment. The
+  check-integrity rules (USS-QLT-006 to USS-QLT-015) judge the
+  suppressions, not this rule.
+- **References:** none
+
+CI SHOULD run a prose linter over the documentation and SHOULD fail the job on
+each error that the linter reports. The project can also fail the job on
+warnings. The configuration of the linter SHOULD fit the style guide of
+USS-DOC-010: it knows the accepted terms and the rejected names of the
+glossary. When the linter has a package for the guide, the configuration also
+runs that package. A project with its own guide does not have to write linter
+rules beyond the glossary.
+
+For this rule, and for USS-DOC-010 and USS-QLT-010, the documentation is the
+text that the project maintains for its users and contributors:
+
+- the README and the other documents in the root of the repository;
+- the documentation pages and the reference pages;
+- the contributor guides;
+- the architecture decision records (ADRs);
+- the changelog.
+
+The comments in the code (the doc comments included), the commit messages,
+and the text of the user interface are not part of it. These three kinds of
+text are also outside the documentation:
+
+- generated text, such as the reports that `uss report` writes;
+- text copied word for word from another source, such as a code of conduct or
+  a license;
+- dated working records, other than ADRs, that nobody updates after the work
+  ends, such as plans, specs, and research notes.
+
+A comment such as `<!-- vale off -->`, or any other place that turns the
+linter or a rule off for part of the text, is a suppression. The
+check-integrity rules (USS-QLT-006 to USS-QLT-015) judge it.
+
+**Rationale:** A linter reads each sentence of each change, and an audit
+reads only a sample (USS-DOC-010). So the guide and the glossary hold between
+audits only when CI checks them. The project does not edit the three kinds of
+text outside the documentation. A tool writes the first, another source owns
+the second, and the third keeps the words of its day.

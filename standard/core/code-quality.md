@@ -233,6 +233,8 @@ right.
   reason, as USS-QLT-007 describes it. A path setting that covers only files
   that the repository does not hold (such as build output, installed
   dependencies or a virtual environment that Git ignores) is not a
+  suppression. A prose linter's path setting that leaves out only text outside
+  the documentation of USS-DOC-011, and names the kind and reason, is not a
   suppression. A default of the tool that the baseline of its USS profile
   keeps is not a suppression; a setting that widens it is. A suppression of
   every rule of a check fails, whether it covers a line, a file, or a path. The
@@ -250,7 +252,9 @@ code, vendored code and known-bad fixtures may be excluded from every rule of
 a check other than a secret scanner, with a reason. Generated code needs CI
 that shows it is current, and a known-bad fixture needs a test that shows each
 check still rejects it. Any other file or path suppression MUST NOT leave out
-its rules or its reason.
+its rules or its reason. A prose linter's path setting that leaves out only
+text outside the documentation of USS-DOC-011, and names the kind and reason,
+is not a suppression.
 
 **Rationale:** A blanket suppression also hides every problem that is added
 later to the lines it covers.
