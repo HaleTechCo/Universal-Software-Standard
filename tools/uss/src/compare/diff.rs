@@ -345,6 +345,8 @@ fn cause_new(
     if expr.eval(old_facts) {
         return Cause::StandardChanged;
     }
+    // With no relevant record change, only the standard's own implications can
+    // explain the difference, so the cause is shown as the standard, not guessed.
     record_cause(relevant(changes, &expr, id)).unwrap_or(Cause::StandardChanged)
 }
 
@@ -577,10 +579,12 @@ mod tests {
             .active
             .insert("USS-X-001".to_string(), "has-ui".to_string());
         a.record.facts.insert("has-cli".to_string(), true);
+        a.record.facts.insert("has-ui".to_string(), false);
         a.resolved_facts = vec!["has-cli".to_string()];
         let mut b = with_rule(base(), "MUST", Outcome::Pass, "has-ui or has-cli");
         b.record.facts.insert("has-cli".to_string(), true);
-        b.resolved_facts = vec!["has-cli".to_string()];
+        b.record.facts.insert("has-ui".to_string(), true);
+        b.resolved_facts = vec!["has-cli".to_string(), "has-ui".to_string()];
         let c = cmp(&a, &b);
         assert_eq!(c.new[0].cause, Cause::StandardChanged);
     }
@@ -591,9 +595,11 @@ mod tests {
         a.catalog
             .active
             .insert("USS-X-001".to_string(), "has-ui".to_string());
-        let mut b = with_rule(base(), "MUST", Outcome::Pass, "has-new");
+        a.record.facts.insert("has-flip".to_string(), false);
+        let mut b = with_rule(base(), "MUST", Outcome::Pass, "has-new or has-flip");
         b.catalog.facts = vec!["has-new".to_string()];
-        b.resolved_facts = vec!["has-new".to_string()];
+        b.record.facts.insert("has-flip".to_string(), true);
+        b.resolved_facts = vec!["has-flip".to_string()];
         let c = cmp(&a, &b);
         assert_eq!(c.new[0].cause, Cause::StandardChanged);
     }
@@ -729,6 +735,7 @@ mod tests {
     #[test]
     fn record_changes_list_in_order() {
         let mut a = base();
+        a.record.facts.insert("has-old".to_string(), true);
         a.record.facts.insert("has-web-ui".to_string(), false);
         a.record.stack.languages = vec!["rust".to_string()];
         a.record.planned.stack.languages = vec!["rust".to_string()];
@@ -736,6 +743,9 @@ mod tests {
         let mut b = base();
         b.record.facts.insert("has-web-ui".to_string(), true);
         b.record.stack.languages = vec!["go".to_string()];
+        b.record.stack.frameworks = vec!["react".to_string()];
+        b.record.stack.platforms = vec!["docker".to_string()];
+        b.record.stack.tools = vec!["make".to_string()];
         b.record.decisions.insert("USS-X-001".to_string(), true);
         b.record.planned.facts = vec!["has-ui".to_string()];
         b.record.planned.adopt = vec!["USS-X-003".to_string()];
@@ -743,8 +753,12 @@ mod tests {
         assert_eq!(
             cmp(&a, &b).record_changes,
             [
+                "has-old: true → (none)",
                 "has-web-ui: false → true",
+                "framework.react added",
                 "lang.go added",
+                "platform.docker added",
+                "tool.make added",
                 "lang.rust removed",
                 "USS-X-001 adopt: (none) → true",
                 "planned fact has-ui added",
