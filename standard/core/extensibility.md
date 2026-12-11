@@ -156,7 +156,7 @@ added.
 pays for a trial. Leftovers also keep data and code on the system that the user
 believed was gone.
 
-### USS-EXT-007: Ship an SDK, an example plugin and a test harness
+### USS-EXT-007: Ship an SDK, an example plugin, and a test harness
 
 - **Level:** SHOULD
 - **Applies when:** has-plugin-interface

@@ -104,7 +104,7 @@ what does not need it and report what is unavailable.
 **Rationale:** Users prefer a page without recommendations to no page. A
 service that says what it cannot do lets users and operators act on it.
 
-### USS-RES-004: Bound every queue, buffer and pool
+### USS-RES-004: Bound every queue, buffer, and pool
 
 - **Level:** MUST
 - **Applies when:** is-network-service

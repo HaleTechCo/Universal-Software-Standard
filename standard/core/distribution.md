@@ -176,7 +176,7 @@ the first time, instead of guessing from the command's help text.
 
 ## Install and upgrade
 
-### USS-DST-009: Document install, upgrade and uninstall
+### USS-DST-009: Document install, upgrade, and uninstall
 
 - **Level:** MUST
 - **Applies when:** always

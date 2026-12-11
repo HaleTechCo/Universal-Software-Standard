@@ -148,7 +148,7 @@ version, is the case of USS-SUP-001 and USS-SUP-005, not of this rule.
 dependencies can disappear or change version when that other package changes,
 and the project does not see it happen.
 
-### USS-DEP-005: Separate runtime, build and development dependencies
+### USS-DEP-005: Separate runtime, build, and development dependencies
 
 - **Level:** MUST
 - **Applies when:** always

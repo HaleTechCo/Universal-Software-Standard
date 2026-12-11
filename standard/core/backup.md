@@ -182,7 +182,7 @@ person is away. A schedule that fits the RPO is what keeps the RPO true.
   offline (such as detached media). Without access to the storage settings,
   the auditor records `unverified`.
 - **References:** CISA, Back Up Business Data (read 2026-11-24), the 3-2-1
-  rule; United States CERT, Data Backup Options (Ruggiero and Heckathorn, 2012),
+  rule; US-CERT, Data Backup Options (Ruggiero and Heckathorn, 2012),
   the 3-2-1 rule; CISA #StopRansomware Guide (2023-09); CIS Critical Security
   Controls v8.1, safeguard 11.4
 

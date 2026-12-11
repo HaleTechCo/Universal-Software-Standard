@@ -187,7 +187,7 @@ change of a prompt is a change of behavior that only a run can show. A suite
 that runs for each such change catches a regression while it is one commit
 large.
 
-### USS-AI-007: Limit cost, rate and tokens
+### USS-AI-007: Limit cost, rate, and tokens
 
 - **Level:** MUST
 - **Applies when:** uses-ai-models

@@ -153,7 +153,7 @@ user choose the provider, or run the service themselves.
 
 ## Databases
 
-### USS-IND-006: Support SQLite, PostgreSQL and MariaDB or MySQL
+### USS-IND-006: Support SQLite, PostgreSQL, and MariaDB or MySQL
 
 - **Level:** SHOULD
 - **Applies when:** uses-relational-database
