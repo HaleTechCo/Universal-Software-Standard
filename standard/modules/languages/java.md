@@ -6,16 +6,15 @@
 
 This module covers Java projects: the compiler's warnings, the checks that read
 the code for bug patterns, nullness and security flaws, the formatter, the
-pinned JDK and the language's two classic hazards, deserialization and XML
-parsers. Build, dependency and plugin rules are in the Maven module
+pinned JDK, and the language's two classic hazards: deserialization and XML
+parsers. Build, dependency, and plugin rules are in the Maven module
 (`standard/modules/tools/maven.md`). The module uses three vendor profiles:
 `standard/vendors/google/error-prone.md`, `standard/vendors/uber/nullaway.md`
-and `standard/vendors/spotbugs/spotbugs.md`. It names google-java-format
-without a profile, because a formatter has no rule set. USS-JAVA-001 is the
-Java safety check that USS-SAF-001 makes binding. In this module, a release is
-one exact JDK version (such as `25.0.1`), and a feature release is its Java
-number (such as `25`). The core rules that this module does not refine apply as
-written.
+and `standard/vendors/spotbugs/spotbugs.md`. It names google-java-format without
+a profile, because a formatter has no rule set. USS-JAVA-001 is the Java safety
+check that USS-SAF-001 makes binding. In this module, a release is one exact JDK
+version (such as `25.0.1`), and a feature release is its Java number (such as
+`25`). The core rules that this module does not refine apply as written.
 
 ## Checks
 
@@ -130,7 +129,7 @@ that a static security analysis exists to find.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** The project's Java code marks nullness with JSpecify annotations
-  (`org.jspecify.annotations`): `@NullMarked` on each module, package or class
+  (`org.jspecify.annotations`): `@NullMarked` on each module, package, or class
   of the project's own code, and `@Nullable` where a value can be null. The
   build runs NullAway as an Error Prone check, CI builds with it, and the build
   fails on a finding (NullAway at ERROR is a compile error). The compiler
@@ -197,8 +196,8 @@ check ends style arguments in review and keeps each diff to the change itself.
 The repository MUST pin the exact JDK distribution and release for development
 and CI.
 
-**Rationale:** JDK builds from different vendors, and updates of one vendor,
-differ in security fixes and in behavior. A build that takes the JDK that is
+**Rationale:** JDK builds from different vendors differ in security fixes and in
+behavior, as do updates of one vendor. A build that takes the JDK that is
 installed gives different results on different machines and changes with no
 change to the code.
 

@@ -20,7 +20,7 @@ The `tool` directive of `go.mod` tracks the tools that a project runs. The
 requirements of a tool "behave like any other requirements in your module
 graph" (Go documentation, Managing dependencies, read 2026-12-07). A tool in
 the main `go.mod` therefore joins the product's vulnerability scan, license
-check and SBOM. A separate `tools/go.mod` with its own `tool` directives keeps
+check, and SBOM. A separate `tools/go.mod` with its own `tool` directives keeps
 the tools out of them. A modfile with another name, such as `tools.mod`, gives
 the same split. Dependabot reads only files named `go.mod` (dependabot-core,
 `go_modules/lib/dependabot/go_modules/file_fetcher.rb`, read 2026-12-07).
@@ -32,7 +32,7 @@ module.
 
 ## Checks
 
-### USS-GO-001: Lint for correctness, style, imports and security
+### USS-GO-001: Lint for correctness, style, imports, and security
 
 - **Level:** MUST
 - **Applies when:** always
@@ -41,7 +41,7 @@ module.
 - **Verify:** The CI configuration runs a linter on all of the project's Go
   code (source and tests), and the job fails on any violation. The linter runs
   once for the default build, with no build tags, and once for each set of
-  build tags (`-tags`) that the project's build, test or release commands pass.
+  build tags (`-tags`) that the project's build, test, or release commands pass.
   A file that no run builds, because it needs another `GOOS` or `GOARCH` than
   the run's, is not judged by this check. A linter that reads one list of
   tags in each run (golangci-lint v2 reads `run.build-tags`) needs a run for
@@ -49,14 +49,14 @@ module.
   correctness (such as unchecked errors and the `go vet` analyzers), style,
   imports (grouping and order), and security (such as the gosec checks). The
   security group may leave out test files (`_test.go`) when the linter
-  configuration gives the reason; the correctness, style and imports groups
+  configuration gives the reason; the correctness, style, and imports groups
   still cover the tests. A run on the default branch reports no violation.
 - **References:** golangci-lint Docs, Linters (read 2026-11-24); golangci-lint
   reference configuration, `run.build-tags` (read 2026-12-07)
 
-CI MUST lint all Go code with zero violations against a rule set that covers
-correctness, style, imports and security, for the default build and for each
-set of build tags that the project passes. The security group may leave out
+CI MUST lint all Go code, for the default build and for each set of build tags
+that the project passes, with zero violations against a rule set that covers
+correctness, style, imports, and security. The security group may leave out
 test files, if the configuration gives the reason.
 
 **Rationale:** The four groups find different defects. A rule set that leaves
@@ -120,7 +120,7 @@ arguments in review and keeps each diff to the change itself.
   its default analyzers, and a finding fails the job (`go vet` exits with a
   non-zero status when it reports a problem). It runs once for the default
   build, with no build tags, and once for each set of build tags that the
-  project's build, test or release commands pass (`go vet` takes `-tags`).
+  project's build, test, or release commands pass (`go vet` takes `-tags`).
   A file that no run builds, because it needs another `GOOS` or `GOARCH` than
   the run's, is not judged by this check. Each Go module of the repository
   that holds packages needs its own run, because `./...` stops at a
@@ -361,7 +361,7 @@ deadline over a connection with a finite connect timeout.
 
 **Rationale:** `DefaultClient` and the helpers that use it have no timeout,
 and so has a `Client` whose `Timeout` is zero, so a server that stops
-answering holds the call, its goroutine and its connection for good.
+answering holds the call, its goroutine, and its connection for good.
 
 ### USS-GO-014: Set server timeouts
 
@@ -378,7 +378,7 @@ answering holds the call, its goroutine and its connection for good.
 - **References:** Go `net/http` package documentation (Go 1.27.4), Server;
   CWE-400
 
-Each `http.Server` MUST set `ReadHeaderTimeout`, and the read, write and idle
+Each `http.Server` MUST set `ReadHeaderTimeout`, and the read, write, and idle
 timeouts that its handlers allow, each to a value above zero.
 
 **Rationale:** A server with no timeouts keeps each slow or silent connection

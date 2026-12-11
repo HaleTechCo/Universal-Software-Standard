@@ -6,8 +6,8 @@
 - **Maintainer:** community
 - **Versions:** >=1.95.0, <2.0.0
 
-Oxlint is a linter for JavaScript and TypeScript, written in Rust and run by
-itself, with no ESLint. Its `jsx-a11y` plugin has the accessibility rules for
+Oxlint is a linter for JavaScript and TypeScript. It is written in Rust and runs
+by itself, with no ESLint. Its `jsx-a11y` plugin has the accessibility rules for
 JSX, under the names of the rules of eslint-plugin-jsx-a11y. The React module
 recommends it in USS-REACT-004 (eslint-plugin-jsx-a11y is not used: its latest
 release, 6.10.2, has a peer range that stops at ESLint 9). This profile covers

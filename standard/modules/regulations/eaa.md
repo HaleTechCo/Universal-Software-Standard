@@ -55,7 +55,7 @@ service, and for each member state where it is offered.
 | Explain how the service meets them | Art. 13(2); Annex V points 1–3 | USS-EAA-002, USS-ACC-005 | partial: the oral format of the information, keeping it for as long as the service is in operation, and the information on how the delivery process and its monitoring ensure compliance |
 | Accessible information and instructions | Annex I Section I point 1, Section II point (b) and Section III point (b) | USS-EAA-003 | partial: labeling on a product, packaging, the description of the user interface and of the interfaces with assistive devices, and information about a service's link to its products |
 | Support services | Annex I Section I point 3 and Section III point (d) | none | none: a qualified person sets up support services that give accessibility information |
-| Conformity, assessment and market surveillance | Arts. 7, 13(3)–(5), 14, 16–23 | none | none: a qualified person handles the conformity assessment, the EU declaration, the CE marking, the Article 14 assessment and the dealings with the authorities |
+| Conformity assessment and market surveillance | Arts. 7, 13(3)–(5), 14, 16–23 | none | none: a qualified person handles the conformity assessment, the EU declaration, the CE marking, the Article 14 assessment, and the dealings with the authorities |
 
 ## Requirements
 
@@ -64,7 +64,7 @@ service, and for each member state where it is offered.
 - **Level:** MUST
 - **Applies when:** has-ui
 - **Category:** Accessibility & Usability
-- **Verify:** Take the screens, pages, documents and dialogs that the user
+- **Verify:** Take the screens, pages, documents, and dialogs that the user
   documentation describes (the main workflows) and the screens that those
   workflows pass through. Take the version of EN 301 549 that the project
   uses (V4.1.1 or a later version). For each one, take the requirements of
@@ -89,7 +89,7 @@ Annex I requirements remain the legal test. EN 301 549 was drafted for them
 under the Commission's request M/587, so meeting it is the nearest technical
 route to those requirements. The rule names V4.1.1 because ETSI lists it as the
 latest version. USS-ACC-001 asks for WCAG 2.2 for the user interface; this rule
-asks for the wider scope of the standard, such as documents, software and
+asks for the wider scope of the standard, such as documents, software, and
 documentation.
 
 ### USS-EAA-002: Publish how the service meets the accessibility requirements

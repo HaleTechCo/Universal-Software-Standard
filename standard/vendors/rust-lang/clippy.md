@@ -8,7 +8,7 @@
 
 Clippy is the linter of the Rust toolchain. It runs with `cargo clippy`,
 together with the compiler's own lints, and ships with each Rust release, so
-its version is the Rust release's. A new release can rename, move or add a
+its version is the Rust release's. A new release can rename, move, or add a
 lint, so the range holds one release. The Rust module names it in
 USS-RUST-001. Put the baseline below in the lint tables of `Cargo.toml`: in
 `[workspace.lints.rust]` and `[workspace.lints.clippy]` of the workspace root,
@@ -16,8 +16,8 @@ with `[lints] workspace = true` in each member crate, or in `[lints.rust]` and
 `[lints.clippy]` of a single crate. The baseline sets the `missing_docs` lint
 for libraries only; a project that is not a library leaves that line out. The
 lints that the mappings name are those of Clippy 0.1.100 (Rust 1.100.0), from
-the Clippy lint list (rust-lang.github.io/rust-clippy, read 2026-11-24) and the
-rustc lint list. A finding at deny level makes `cargo clippy` exit with a
+the Clippy lint list (`rust-lang.github.io/rust-clippy`, read 2026-11-24) and
+the rustc lint list. A finding at deny level makes `cargo clippy` exit with a
 non-zero status (101 when Cargo fails the build). The `all` and `pedantic`
 groups are denied at priority -1 so that a lint set at the default priority
 overrides them.
@@ -54,8 +54,8 @@ unwrap_used = "deny"
 
 | Rule | Category | Tool rules or settings | Coverage | How to verify |
 |---|---|---|---|---|
-| USS-RUST-006 | Safety | `clippy::undocumented_unsafe_blocks` (an `unsafe` block or impl with no `// SAFETY:` comment) | partial: the lint finds a missing comment and does not judge what the comment says, and it skips blocks that come from external macros | Run `cargo clippy`; read each `SAFETY` comment for the reason. |
-| USS-SAF-003 | Safety | `clippy::undocumented_unsafe_blocks` | partial: the lint checks that a safety comment exists, not that it says why the code is sound, and it does not check that a block wraps only the operation that needs it | Run `cargo clippy`; read each `unsafe` use, its comment and its size. |
+| USS-RUST-006 | Safety | `clippy::undocumented_unsafe_blocks` (an `unsafe` block or `impl` with no `// SAFETY:` comment) | partial: the lint finds a missing comment and does not judge what the comment says, and it skips blocks that come from external macros | Run `cargo clippy`; read each `SAFETY` comment for the reason. |
+| USS-SAF-003 | Safety | `clippy::undocumented_unsafe_blocks` | partial: the lint checks that a safety comment exists, not that it says why the code is sound, and it does not check that a block wraps only the operation that needs it | Run `cargo clippy`; read each `unsafe` use, its comment, and its size. |
 | USS-CON-001 | Maintainability | `clippy::todo` (`todo!`), `clippy::unimplemented` (`unimplemented!`) | partial: the lints find the two macros only, so stub functions that return a constant, `TODO` markers and sample data returned as a result need a search | Run `cargo clippy`; search the production code for the other placeholders. |
 | USS-DOC-005 | Maintainability | `missing_docs` (a public item with no documentation), `clippy::missing_safety_doc` (a public `unsafe fn` with no `# Safety` section) | partial: the lints check that documentation exists, not what it says, and `missing_docs` needs the baseline line for libraries | Run `cargo clippy`; read the documentation of the public items. |
 | USS-QLT-001 | Maintainability | the lint tables of the baseline | partial: CI must run `cargo clippy` with warnings as errors and fail on any violation, and Clippy lints Rust only | Read the CI job; run `cargo clippy --all-targets --all-features` and expect exit status 0. |

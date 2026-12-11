@@ -103,7 +103,7 @@ writing policies of its own. The profile fixes the configuration that makes
   resource) has no schema in a Kubernetes release, so it can be skipped or
   validated against a schema that the project supplies. The job fails when the
   validator reports an invalid resource (kubeconform exits with status 1).
-- **References:** kubeconform 0.8.0, Readme, usage and exit status (read
+- **References:** kubeconform 0.8.0, README, usage and exit status (read
   2026-11-24)
 
 CI MUST validate the rendered manifests against the API schemas of each
@@ -124,7 +124,7 @@ the mistake in CI, and finds the API that a newer version has removed.
 - **Category:** Maintainability
 - **Refines:** USS-QLT-001
 - **Verify:** CI runs `helm lint --strict` with the path of each chart that the
-  project ships (Helm 4 requires the path), with or without further flags that
+  project ships (Helm 4 requires the path) with or without further flags that
   set values. The job fails when the command exits with a non-zero status: Helm
   exits with status 1 when it reports an error, and with `--strict` a warning
   counts as a failure. A chart for which no such command runs, or a command
@@ -185,7 +185,7 @@ turns the mistake into an error at `helm lint`, `helm template` and
 - **References:** Helm 4.3.1 documentation, `helm dependency` and `helm
   dependency build` (read 2026-11-24); Helm 4.3.2, source of the lock digest
   in `internal/resolver/resolver.go` and `pkg/downloader/manager.go` (read
-  2026-11-24); Masterminds/semver 3.5.0, Readme, range comparisons (read
+  2026-11-24); Masterminds/semver 3.5.0, README, range comparisons (read
   2026-11-24)
 
 The dependencies of a chart MUST have bounded version ranges, and `Chart.lock`
@@ -271,17 +271,17 @@ network plugin enforces it.
 - **Refines:** USS-OBS-006
 - **Verify:** Render each chart with its default values and take the manifests
   that the project publishes. Take each long-running workload in them that
-  runs the project's own software, such as a Deployment, a StatefulSet or a
+  runs the project's own software, such as a Deployment, a StatefulSet, or a
   DaemonSet. A Job or a CronJob runs a task and exits, so it is not judged
   here. The `terminationGracePeriodSeconds` of each workload (30 seconds when
   it is not set) is longer than the shutdown time limit that the documentation
   gives (USS-OBS-006), plus the time of any `preStop` hook. The grace period
   runs from the moment that the Pod is marked as terminating, and the kubelet
   runs the `preStop` hook inside it, so the hook uses part of the period
-  (Kubernetes documentation, Pod Lifecycle and Termination of Pods, read
+  (Kubernetes documentation, "Pod Lifecycle" and "Termination of Pods," read
   2026-12-07). A grace period that is not longer fails.
-- **References:** Kubernetes 1.37 documentation, Pod Lifecycle and Termination
-  of Pods (read 2026-12-07)
+- **References:** Kubernetes 1.37 documentation, "Pod Lifecycle" and
+  "Termination of Pods" (read 2026-12-07)
 
 Each long-running workload that runs the project's own software MUST have a
 termination grace period longer than the software's shutdown time limit and

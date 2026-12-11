@@ -108,3 +108,6 @@ Birsan
 (?i)mirrorable
 (?i)undoable
 (?i)matklad
+(?i)sbdchd
+(?i)unprotect
+devDependencies

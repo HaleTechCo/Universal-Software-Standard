@@ -10,7 +10,7 @@ This profile states how the settings of a project on GitLab.com meet rules of
 the standard. It describes settings, not a tool. The baseline lists each
 setting with the value that meets the rules, under the REST endpoint that reads
 it. Each mapping row gives the `glab api` command that reads the setting back.
-The settings, their tiers and their fields are those of GitLab Docs and of the
+The settings, their tiers, and their fields are those of GitLab Docs and of the
 GitLab REST and GraphQL API references, read 2026-11-28. Each GitLab Docs page
 names the tiers of its feature on its `Tier:` line. The profile covers
 GitLab.com only. GitLab Self-Managed and GitLab Dedicated add instance settings
@@ -19,20 +19,20 @@ policies and pipeline execution policies (Ultimate) are outside this profile
 too. A project that uses them judges the rules as the rules say.
 
 The baseline assumes a project on GitLab Free that a group owns. These features
-are Free: protected branches and tags, the merge check "Pipelines must
-succeed", group two-factor enforcement and the job token settings. Service
-Desk, push mirrors, topics, the package registry settings, and the SAST and
-pipeline secret detection templates are Free too. Required approvals and their
-settings are Premium. Secret push protection, dependency scanning, immutable
-container tags and the vulnerability report are Ultimate. Each baseline value
-and each row that needs Premium or Ultimate says so. The row names the free
-alternative when one exists. On every tier, the jobs of the GitLab security
-templates have `allow_failure: true`, so their findings block no merge. The
-block that USS-SEC-005, USS-SEC-028 and USS-DEP-007 need is a CI job that
-fails on a finding, together with "Pipelines must succeed". A project in a
-personal namespace has no group settings, so the `groups/<group>` part of the
-baseline does not apply to it. The rows of USS-SUP-017 and USS-SUP-019 say
-what holds then.
+are Free: protected branches and tags, the merge check `Pipelines must succeed`,
+group two-factor enforcement and the job token settings. Service Desk, push
+mirrors, topics, the package registry settings, and the SAST and pipeline secret
+detection templates are Free too. Required approvals and their settings are
+Premium. Secret push protection, dependency scanning, immutable container tags
+and the vulnerability report are Ultimate. Each baseline value and each row that
+needs Premium or Ultimate says so. The row names the free alternative when one
+exists. On every tier, the jobs of the GitLab security templates have
+`allow_failure: true`, so their findings block no merge. The block that
+USS-SEC-005, USS-SEC-028 and USS-DEP-007 need is a CI job that fails on a
+finding, together with `Pipelines must succeed`. A project in a personal
+namespace has no group settings, so the `groups/<group>` part of the baseline
+does not apply to it. The rows of USS-SUP-017 and USS-SUP-019 say what holds
+then.
 
 GitLab has no feature, at any tier, for USS-SUP-020, so it has no row. No
 setting makes GitLab refuse a CI component that is not pinned to a commit
@@ -46,7 +46,7 @@ Deviation. For USS-SUP-007, GitLab Free covers the default branch but not the
 release tags. A Maintainer can delete a protected release tag and create it
 again. Premium gives a route. On Free, the project needs a Standard Deviation
 for the release tags. A Standard Deviation from a MUST rule makes the project
-"not compliant". The two rows give the details.
+`not compliant`. The two rows give the details.
 
 Run each command in a clone of the project. `glab api` replaces `:fullpath`
 with the path of the project of the current directory. `<group>` is the
@@ -219,11 +219,11 @@ graphql group.packageSettings:
 | USS-SUP-018 | Safety | The protected default branch with "Allowed to push and merge" set to "No one" (`push_access_levels`: only `access_level` `0`, with no `user_id`, `group_id` or `deploy_key_id`, Free). No account or deploy key, a Maintainer or an Owner included, can then push to the default branch. A change reaches it only through a merge request, which "Allowed to merge" controls. When several entries match the default branch, the most permissive applies, so the baseline holds for each matching entry. | full | Run `glab api --paginate projects/:fullpath/protected_branches`. Read each entry that matches the default branch. Expect only `access_level` `0` in `push_access_levels`, or an empty list. Expect no `user_id`, `group_id` or `deploy_key_id` there. |
 | USS-SUP-019 | Safety | GitLab gives no default role to a new member: the person who invites chooses a role at each invitation (Free). Access requests are off (`request_access_enabled: false`, for the project and for the group). An approved access request gets the Developer role unless the approver chooses another. Developer can push to unprotected branches. On Premium, a group with SAML SSO has a "Default membership role" for the people who join through it. | partial: with access requests on, the auditor judges the Developer role that an approval gives by default as the rule says; on Premium, the auditor reads the "Default membership role" of a group with SAML SSO, under **Settings** > **SAML SSO**, and expects a role below Developer | Run `glab api projects/:fullpath` and read `request_access_enabled`. For a group, run `glab api "groups/<group>"` and read `request_access_enabled`. Where each is `false`, no access request gives a role. Where one is `true`, judge the Developer role that an approval gives by default as the rule says. On Premium, read the "Default membership role" of a group with SAML SSO, and expect a role below Developer. |
 | USS-BAK-013 | Reliability | A push mirror (`remote_mirrors`, Free) to a repository on another host. GitLab pushes each change to the mirror within five minutes. Unless `keep_divergent_refs` is `true`, it overwrites a ref that differs on the mirror. | partial: the auditor checks that the mirror is on a host that does not depend on GitLab, and compares the branches and tags of both; `only_protected_branches: true` leaves the other branches out | Run `glab api --paginate projects/:fullpath/remote_mirrors`. Expect an entry with `enabled` `true`, `only_protected_branches` `false` and `last_error` `null`. Run `git ls-remote` on the project and on the mirror, and compare the output. |
-| USS-CON-003 | Maintainability | The merge check "Pipelines must succeed", as for USS-SUP-008. | partial: the auditor matches the jobs of the merge request pipelines with the CI job of each condition of the Definition of Done that a tool can check | Read the settings and the pipeline jobs as for USS-SUP-008. Compare the jobs with the Definition of Done. |
-| USS-CTB-003 | Contributability | The merge check "Pipelines must succeed", as for USS-SUP-008. It names no job, so the rule compares the documented command with each CI job. | partial: the auditor compares each CI job of the merge request pipelines with the checks that the documented local command runs | Read the settings and the pipeline jobs as for USS-SUP-008. Compare the jobs with the checks of the documented command. |
+| USS-CON-003 | Maintainability | The merge check `Pipelines must succeed`, as for USS-SUP-008. | partial: the auditor matches the jobs of the merge request pipelines with the CI job of each condition of the Definition of Done that a tool can check | Read the settings and the pipeline jobs as for USS-SUP-008. Compare the jobs with the Definition of Done. |
+| USS-CTB-003 | Contributability | The merge check `Pipelines must succeed`, as for USS-SUP-008. It names no job, so the rule compares the documented command with each CI job. | partial: the auditor compares each CI job of the merge request pipelines with the checks that the documented local command runs | Read the settings and the pipeline jobs as for USS-SUP-008. Compare the jobs with the checks of the documented command. |
 | USS-CTB-012 | Contributability | CI/CD on (`builds_access_level: enabled`, Free). A merge request from a fork runs its pipeline in the fork, from the CI configuration of the fork, and the merge request shows it. No setting of the parent project holds or stops that pipeline. `ci_allow_fork_pipelines_to_run_in_parent_project` controls only the pipelines that a member runs in the parent. | partial: the auditor reads the CI configuration for the merge request pipelines that run the required checks; the pipeline runs on the runners that the fork can use | Run `glab api projects/:fullpath` and expect `builds_access_level` `enabled`. Read the CI configuration for the merge request pipeline and its jobs. |
 | USS-CTB-016 | Contributability | The members of the project with the Maintainer role (`access_level` `40`) or the Owner role (`50`), direct or inherited (`members/all`). Only an Owner can delete, transfer or archive the project, or change its visibility. | partial: the auditor judges whether a Maintainer has the admin access of the rule, because only an Owner has these powers; the auditor checks that two of them can publish a release, on GitLab and in each package registry that the project publishes to | Run `glab api --paginate projects/:fullpath/members/all`. Expect two people or more with `access_level` `50`. For each person with `40`, judge whether the Maintainer role gives the admin access of the rule. |
-| USS-DOC-008 | Contributability | The description of the project (`projects/:fullpath`: `description`, Free), and its visibility (`visibility`: `private`, `internal` or `public`, Free, from the Projects API "Retrieve a project", read 2026-12-06). | partial: no setting decides whether the text says what the software does, so the auditor reads it; a project that is not public passes, with its `visibility` as the evidence | Run `glab api projects/:fullpath` and read `visibility`; when it is `private` or `internal`, the rule passes. When it is `public`, expect a `description` that says what the software does. |
+| USS-DOC-008 | Contributability | The description of the project (`projects/:fullpath`: `description`, Free), and its visibility (`visibility`: `private`, `internal` or `public`, Free, from the Projects API "Retrieve a project," read 2026-12-06). | partial: no setting decides whether the text says what the software does, so the auditor reads it; a project that is not public passes, with its `visibility` as the evidence | Run `glab api projects/:fullpath` and read `visibility`; when it is `private` or `internal`, the rule passes. When it is `public`, expect a `description` that says what the software does. |
 | USS-DOC-009 | Contributability | The topics of the project (`projects/:fullpath`: `topics`, Free, a beta feature), and its visibility (`visibility`, as for USS-DOC-008). | partial: the auditor reads whether the topics classify the software; a project that is not public passes, with its `visibility` as the evidence | Run `glab api projects/:fullpath` and read `visibility`; when it is `private` or `internal`, the rule passes. When it is `public`, expect one or more `topics`. |
 
 ## Check-integrity guards

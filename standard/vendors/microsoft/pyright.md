@@ -17,7 +17,7 @@ pyright reads. CI runs `pyright --warnings` with no `--level error`. Then
 pyright exits with a non-zero status on a warning too, so a check at warning
 level fails the job. With `--level error`, a warning does not count, and the
 exit status stays 0 (`packages/pyright-internal/src/pyright.ts` lines 378-385,
-502-512, 1260-1273 and 1301-1336). The settings, comments and exit codes that
+502-512, 1260-1273 and 1301-1336). The settings, comments, and exit codes that
 the baseline and the mappings name are from the pyright 1.1.415 documentation
 and source (read 2026-12-08). Strict mode leaves eleven checks off. The
 baseline adds the two that match the mypy baseline: `reportUnreachable` and

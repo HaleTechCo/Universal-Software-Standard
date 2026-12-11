@@ -166,7 +166,7 @@ project is on. The profile fixes the rule set and the exit status that make
   is the result of a call to a vetted HTML sanitizer (a maintained library
   built to sanitize HTML, such as DOMPurify), and nothing is added to it after
   that call. A value that comes from a regular expression, an escape function
-  or a hand-written filter, from a Markdown or other converter with no
+  or a hand-written filter, from a converter (Markdown or another) with no
   sanitizer after it, from a file or a response, or from a template literal
   with an interpolated value, fails.
 - **References:** React documentation, Common components,
@@ -205,7 +205,7 @@ the author did not write.
 - **References:** React documentation, `StrictMode` (read 2026-11-24); Next.js
   documentation, `reactStrictMode` (read 2026-11-24)
 
-The application MUST render its root inside `<StrictMode>`, itself or through
+The application MUST render its root inside `<StrictMode>` itself or through
 the setting of the framework that creates the root.
 
 **Rationale:** `StrictMode` re-runs renders, effects and ref callbacks, and

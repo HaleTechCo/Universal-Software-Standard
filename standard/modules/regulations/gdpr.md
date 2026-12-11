@@ -35,7 +35,7 @@ qualified person confirms each row, and what is left, for the project.
 | Erasure | Art. 17 | USS-GDPR-003, USS-DAT-005 | partial: informing other controllers of the erasure (Art. 17(2)), and telling each recipient (Art. 19) |
 | Data protection by design and by default | Art. 25(1) and (2) | USS-PRV-002, USS-PRV-005, USS-SEC-002 | partial: the other measures of Art. 25(1), such as pseudonymization, and the limits on storage period and accessibility of Art. 25(2) |
 | Records of processing | Art. 30(1)–(4) | USS-GDPR-007, USS-PRV-001 | partial: the content of the record that the project assembles, and making it available to the supervisory authority on request |
-| Security of processing | Art. 32(1) | USS-SEC-022, USS-DAT-004 | partial: pseudonymization, resilience, restoring availability and regular testing of the measures |
+| Security of processing | Art. 32(1) | USS-SEC-022, USS-DAT-004 | partial: pseudonymization, resilience, restoring availability, and regular testing of the measures |
 | Breach notification | Arts. 33–34 | USS-GDPR-006 | partial: the content of the notification, the documentation of each breach, and the processor's notice to the controller |
 | Impact assessment | Art. 35 | none | none: a qualified person judges whether an assessment is needed and carries it out |
 | Transfers to third countries | Chapter V (Arts. 44–49) | none | none: a qualified person chooses the transfer mechanism |
@@ -47,9 +47,9 @@ qualified person confirms each row, and what is left, for the project.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** The software has an operation, a command or a documented
+- **Verify:** The software has an operation, a command, or a documented
   procedure that exports the personal data about one person. Run it on a test
-  person with data in each store (the primary database, the files and the
+  person with data in each store (the primary database, the files, and the
   search indexes) and compare the result with the stores: every item of
   personal data about that person is in the export, except data that would
   adversely affect the rights and freedoms of others. The export is in a
@@ -76,7 +76,7 @@ serves both rights, is USS's reading, for a qualified person to confirm.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** The software has an operation, a screen, a command or a
+- **Verify:** The software has an operation, a screen, a command, or a
   documented procedure that corrects, or completes, any item of personal data
   about one person. Run it on a test person for one item in each store that
   holds personal data: the item changes, and a later export or read shows the
@@ -100,7 +100,7 @@ the software can change what it stores.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** The software has an operation, a command or a documented
+- **Verify:** The software has an operation, a command, or a documented
   procedure that the operator can run and that erases all personal data about
   one person. Run it on a test person in a test instance, and then search each
   store that the software controls (the primary database, search indexes,
@@ -154,7 +154,7 @@ person to confirm.
   evidence. Otherwise, for each consent that the software asks for, compare the
   way to give it with the way to withdraw it: the person withdraws it in the
   same place or channel as they gave it, with no more steps than giving it
-  took, and with no extra requirement (such as a letter, a call or an account
+  took, and with no extra requirement (such as a letter, a call, or an account
   that giving it did not need). A consent that cannot be withdrawn by the
   person, or that takes more steps or another channel, fails.
 - **References:** Regulation (EU) 2016/679, Official Journal L 119, 4.5.2016,
@@ -164,7 +164,7 @@ When the software relies on consent, a person MUST be able to withdraw it at any
 time as easily as they gave it.
 
 **Rationale:** Article 7(3) says that it is as easy to withdraw as to give
-consent. The comparison of channel and steps is USS's reading of "as easy", for
+consent. The comparison of channel and steps is USS's reading of "as easy," for
 a qualified person to confirm.
 
 ## Operation

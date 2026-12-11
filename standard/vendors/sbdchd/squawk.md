@@ -7,7 +7,7 @@
 - **Versions:** >=2.74.0, <3.0.0
 
 Squawk is a linter for PostgreSQL migration files. It reads SQL without a
-database and reports statements that lose data, hold long locks or break
+database and reports statements that lose data, hold long locks, or break
 clients that are still running. The PostgreSQL module recommends it in
 USS-PG-002. Put the baseline below in `.squawk.toml` in the repository root
 (Squawk looks for that name from the current directory upwards, and `--config`
@@ -20,7 +20,7 @@ The baseline is Squawk's default rule set with no exclusions, and the PostgreSQL
 version set. Squawk has 27 opt-in rules that are off by default (26 rules and
 the alias `require-timeout-settings`), and the baseline turns on none of them:
 no opt-in rule tests a requirement of USS-DAT-002 or of a rule of the PostgreSQL
-module. The checks that ban dropping a column, a table, a schema or a database
+module. The checks that ban dropping a column, a table, a schema, or a database
 and truncating with `CASCADE` (`ban-drop-column`, `ban-drop-table`,
 `ban-drop-schema`, `ban-drop-database`, `ban-truncate-cascade`) are on by
 default, and so is `require-lock-timeout`. The opt-in rules are

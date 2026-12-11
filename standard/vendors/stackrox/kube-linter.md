@@ -6,7 +6,7 @@
 - **Maintainer:** community
 - **Versions:** >=0.8.3, <0.9.0
 
-kube-linter reads Kubernetes YAML files, Helm charts and Kustomize directories
+kube-linter reads Kubernetes YAML files, Helm charts, and Kustomize directories
 and reports objects that break its built-in checks, such as a container that
 runs as root, has no resource limits or has no probe. The Kubernetes module
 recommends it in USS-K8S-002. Put the baseline below in `.kube-linter.yaml` (or
@@ -20,7 +20,7 @@ directory by rendering the chart with its `values.yaml` through the Helm 3
 library that it embeds; a project that renders its charts with Helm 4 can lint
 the rendered output instead. The checks report on Deployments, StatefulSets,
 DaemonSets, ReplicaSets, Pods, Jobs, CronJobs and similar workloads (its
-`DeploymentLike` kind), on their pod specs, init containers and ephemeral
+`DeploymentLike` kind), on their pod specs, init containers, and ephemeral
 containers included unless a mapping says otherwise.
 
 The Restricted Pod Security Standard that USS-HRD-004 requires is not mapped as
@@ -31,7 +31,7 @@ sysctls (`unsafe-sysctls`), some host paths (`sensitive-host-mounts`,
 `writable-host-mount`), and, in part, privilege escalation
 (`privilege-escalation-container`) and the non-root user (`run-as-non-root`).
 It does not check the seccomp profile, the dropped capabilities (only NET_RAW,
-by `drop-net-raw-capability`), the volume types, AppArmor, SELinux, host ports
+by `drop-net-raw-capability`), the volume types, AppArmor, SELinux, host ports,
 or the Windows HostProcess setting. It has no built-in check for the
 service-account token mount of USS-HRD-008 and USS-K8S-007, or for the memory
 request that USS-HRD-005 requires. The rows below name each check that tests a
@@ -89,7 +89,7 @@ checks:
 | USS-HRD-005 | Safety | `unset-cpu-requirements` (reports a container whose CPU request is unset or 0), `unset-memory-requirements` (reports a container whose memory limit is unset or 0) | partial: no built-in check tests the memory request, which the rule also requires | Run `kube-linter lint` and expect no finding of these checks; read `resources.requests.memory` of each container. |
 | USS-HRD-007 | Safety | `non-isolated-pod` (reports a workload that no NetworkPolicy in its namespace selects) | partial: the check passes when any policy selects the pods, so it does not show that a default-deny policy exists, or judge the allow rules | Run `kube-linter lint` and expect no `non-isolated-pod` finding; read the policies for the default deny and for allow rules that are open to every source or destination. |
 | USS-K8S-001 | Safety | `host-network`, `host-pid`, `host-ipc`, `privileged-container`, `privilege-escalation-container`, `run-as-non-root`, `unsafe-proc-mount`, `unsafe-sysctls`, `sensitive-host-mounts`, `writable-host-mount` (the Restricted fields that the checks above cover), `unset-cpu-requirements`, `unset-memory-requirements` (resources), `no-liveness-probe`, `no-readiness-probe` (probes); `checks.addAllBuiltIn: true` | partial: CI must render every chart and manifest, run `kube-linter lint` on the result and fail on exit status 1, and the checks that kube-linter lacks (listed above) are judged by the hardening rules themselves | Read the CI job for the render and `kube-linter lint` steps; run `kube-linter lint` on the rendered manifests and expect exit status 0. |
-| USS-SEC-003 | Safety | `run-as-non-root` (reports a container with no effective non-root user: `runAsUser` above 0, or `runAsNonRoot` true without `runAsUser` 0), `privileged-container`, `privilege-escalation-container` (reports `allowPrivilegeEscalation` true, `privileged` true or an added `SYS_ADMIN`) | partial: the checks read Kubernetes workloads only, `privilege-escalation-container` reports an explicit true and not an unset field, and other run instructions and installers need their own check | Run `kube-linter lint` and expect no finding of these checks; read the container files, service definitions and installers. |
+| USS-SEC-003 | Safety | `run-as-non-root` (reports a container with no effective non-root user: `runAsUser` above 0, or `runAsNonRoot` true without `runAsUser` 0), `privileged-container`, `privilege-escalation-container` (reports `allowPrivilegeEscalation` true, `privileged` true or an added `SYS_ADMIN`) | partial: the checks read Kubernetes workloads only, `privilege-escalation-container` reports an explicit true and not an unset field, and other run instructions and installers need their own check | Run `kube-linter lint` and expect no finding of these checks; read the container files, service definitions, and installers. |
 | USS-SEC-004 | Safety | `env-var-secret` (reports an environment variable whose name contains "secret" and that has a literal value) | partial: the check sees only that name pattern in Kubernetes workloads, so a secret scan of the working tree and the history is still needed | Run `kube-linter lint` and expect no `env-var-secret` finding; run a secret scan of the working tree and the history. |
 | USS-SEC-007 | Safety | `wildcard-in-rules` (reports a Role or ClusterRole rule that uses a wildcard), `cluster-admin-role-binding` (reports a binding to cluster-admin), `access-to-secrets` (reports a RoleBinding or ClusterRoleBinding whose Role or ClusterRole, found among the linted objects, has rules with the verbs get, list, watch, create, delete or `*` on Secrets) | partial: the checks find wildcard, cluster-admin and Secret-access grants only, and a role that is not among the linted objects is not read, so the auditor judges whether each other permission, and each Secret grant that the software needs, is justified | Run `kube-linter lint` and expect no finding of these checks; read each Role, ClusterRole and binding against what the software calls. |
 | USS-HRD-006 | Reliability | `no-liveness-probe`, `no-readiness-probe` (report a non-init container with no `livenessProbe` or no `readinessProbe`) | partial: the checks also report the containers of Jobs, CronJobs and Pods that never restart, which the rule does not cover, so the auditor leaves those findings out | Run `kube-linter lint` and expect no finding of these checks on a long-running container. |

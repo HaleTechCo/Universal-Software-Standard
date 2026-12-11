@@ -48,7 +48,7 @@ qualified person confirms each row, and what is left, for the product.
 | SBOM | Annex I Part II(1) | USS-CRA-001, USS-SUP-013 | partial: identifying and documenting vulnerabilities and components beyond the SBOM |
 | Remediate without delay; separate security updates | Annex I Part II(2) | USS-DEP-008, USS-CRA-006 | partial: vulnerabilities outside dependencies, and the delay |
 | Tests and reviews | Annex I Part II(3) | USS-TST-001, USS-SEC-028 | partial: regular security reviews |
-| Disclose fixed vulnerabilities | Annex I Part II(4) | USS-SEC-031 | partial: the description, impact, severity and remediation information |
+| Disclose fixed vulnerabilities | Annex I Part II(4) | USS-SEC-031 | partial: the description, impact, severity, and remediation information |
 | Coordinated vulnerability disclosure | Annex I Part II(5)–(6) | USS-SEC-029, USS-SEC-030 | partial: enforcing the policy, and sharing information about third-party components |
 | Secure distribution of updates | Annex I Part II(7) | USS-SUP-014, USS-SEC-022 | partial: automatic distribution of security updates |
 | Free security updates with advisories | Annex I Part II(8) | USS-CRA-005, USS-SEC-031 | full |
@@ -161,7 +161,7 @@ undue delay and in any event within 72 hours of becoming aware of it and a
 final report within one month after the incident notification.
 
 **Rationale:** Article 14(5) calls an incident severe where it harms the
-availability, authenticity, integrity or confidentiality of sensitive or
+availability, authenticity, integrity, or confidentiality of sensitive or
 important data or functions, or has led or can lead to malicious code running
 in the product or in a user's systems.
 
@@ -174,16 +174,15 @@ in the product or in a user's systems.
 - **Category:** Safety
 - **Verify:** The product information (such as the README, the documentation,
   the download or store page, or the packaging) states the end date of the
-  support period, with at least the month and the year. A support period with
-  no end date, or an end date with no month, fails. The period from the date
-  the release under audit was placed on the market to the end date is at least
-  five years, or, where the project has documented an expected use time of less
-  than five years for the product, corresponds to that time. Any other period
-  fails.
+  support period with at least the month and the year. A support period with no
+  end date, or an end date with no month, fails. The period from the date the
+  release under audit was placed on the market to the end date is at least five
+  years, or, where the project has documented an expected use time of less than
+  five years for the product, corresponds to that time. Any other period fails.
 - **References:** Regulation (EU) 2024/2847, Official Journal L, 20.11.2024,
   Article 13(8) and (19) (read 2026-11-24)
 
-The product information MUST state the end date of the support period, with at
+The product information MUST state the end date of the support period with at
 least the month and the year, and the support period MUST be at least five
 years, counted from the date the release is placed on the market, unless the
 product is expected to be in use for less than five years, in which case it
@@ -204,7 +203,7 @@ release, which is its own reading for a qualified person to confirm.
   audit or in the last 12 months when there is none, the update was
   disseminated without delay, was free of charge to its users, and came with an
   advisory message that gives users the relevant information, including any
-  action they can take. An update behind a payment, a license upgrade or a
+  action they can take. An update behind a payment, a license upgrade, or a
   subscription tier fails, unless it belongs to a tailor-made product and the
   manufacturer and a business user agreed otherwise.
 - **References:** Regulation (EU) 2024/2847, Official Journal L, 20.11.2024,
@@ -258,7 +257,7 @@ Each security update that was made available to users during the support period
 MUST remain available after it was issued for at least 10 years or for the
 remainder of the support period, whichever is longer.
 
-**Rationale:** A user who falls behind can still install the fix, instead of
+**Rationale:** A user who falls behind can still install the fix instead of
 rebuilding it or running an exposed version.
 
 ### USS-CRA-008: Install security updates automatically by default

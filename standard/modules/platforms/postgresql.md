@@ -99,9 +99,9 @@ configuration that makes "no findings" mean the same in every project.
   (read 2026-11-24); Squawk 2.74.0, rule `require-lock-timeout` (read
   2026-11-24)
 
-Each migration MUST set `lock_timeout` to a finite value before its first
-statement that changes the schema, in the file or on the connection that runs
-it, so that it fails instead of blocking other queries.
+Each migration MUST set `lock_timeout` to a finite value, in the file or
+on the connection that runs it, before its first statement that changes the
+schema, so that it fails instead of blocking other queries.
 
 **Rationale:** A statement that changes a table waits for a lock, and every
 query that arrives after it waits behind it. With no `lock_timeout` the
@@ -116,17 +116,17 @@ USS-DAT-001 can be run again when the table is quiet.
 - **Category:** Safety
 - **Refines:** USS-SEC-022, USS-SEC-023
 - **Verify:** Take each place where the repository configures a connection to
-  a PostgreSQL server: a connection string or URI, a keyword and value
-  string, an `sslmode` parameter of a driver, the `PGSSLMODE` environment
-  variable, a service file. Each one sets `sslmode=verify-full`. A driver that
-  does not read libpq parameters has its own setting that makes it check the
-  certificate chain and the host name, and that setting is on. A connection
-  through a Unix-domain socket is not over a network and is not judged. A
-  connection over loopback TCP (`localhost`, `127.0.0.1` or `::1`) does not
-  leave the host, so it is the same and is not judged. A connection that only
-  test code makes (conventions section 8) is not judged. A connection over a
-  container network is judged, even on one host. An unset `sslmode` fails,
-  because libpq's default is `prefer`, and so does any other mode.
+  a PostgreSQL server: a connection string or URI, a keyword/value string, an
+  `sslmode` parameter of a driver, the `PGSSLMODE` environment variable, a
+  service file. Each one sets `sslmode=verify-full`. A driver that does not read
+  libpq parameters has its own setting that makes it check the certificate chain
+  and the host name, and that setting is on. A connection through a Unix-domain
+  socket is not over a network and is not judged. A connection over loopback TCP
+  (`localhost`, `127.0.0.1` or `::1`) does not leave the host, so it is the same
+  and is not judged. A connection that only test code makes (conventions section
+  8) is not judged. A connection over a container network is judged, even on one
+  host. An unset `sslmode` fails, because libpq's default is `prefer`, and so
+  does any other mode.
 - **References:** PostgreSQL 19 documentation, libpq: Database Connection
   Control Functions, `sslmode`, `sslrootcert` and `ssl_min_protocol_version`
   (read 2026-11-24); PostgreSQL 19 documentation, libpq: SSL Support (read

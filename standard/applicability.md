@@ -4,14 +4,14 @@ A fact is a yes or no statement about a project. Rules use facts in their `Appli
 
 An agent infers each fact from the code. Then it confirms the answer with the developer.
 
-A fact is true when the software at the audited commit does it. This includes its build, its CI and its documents. A project can decide on something that the code does not show yet. The record lists such an item in its `planned` block, and the developer confirms each planned item. The facts about how the software is offered have a fixed reading, which their Definitions give.
+A fact is true when the software at the audited commit does it. This includes its build, its CI, and its documents. A project can decide on something that the code does not show yet. The record lists such an item in its `planned` block, and the developer confirms each planned item. The facts about how the software is offered have a fixed reading, which their Definitions give.
 
 Some facts imply others. If a fact is yes, every fact it implies is also yes.
 
 ### has-ui
 
 - **Question:** Do people use it through a user interface?
-- **Definition:** Yes when people interact with it through any UI, such as a GUI, a web page or a terminal UI.
+- **Definition:** Yes when people interact with it through any UI, such as a GUI, a web page, or a terminal UI.
 
 ### has-web-ui
 
@@ -67,7 +67,7 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 ### exposes-web-api
 
 - **Question:** Does it accept HTTP-based requests from other software?
-- **Definition:** Yes when other programs can send it requests over HTTP or a protocol carried over HTTP, such as REST, GraphQL, gRPC or WebSocket. Endpoints only for operating it (such as health checks and metrics), and listeners bound only to the loopback interface (such as a command-line tool's sign-in callback), do not count.
+- **Definition:** Yes when other programs can send it requests over HTTP or a protocol carried over HTTP, such as REST, GraphQL, gRPC, or WebSocket. Endpoints only for operating it (such as health checks and metrics), and listeners bound only to the loopback interface (such as a command-line tool's sign-in callback), do not count.
 - **Implies:** exposes-network-api
 
 ### is-network-service
@@ -94,13 +94,13 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 ### handles-personal-data
 
 - **Question:** Does it handle personal data?
-- **Definition:** Yes when it collects, stores or processes information about an identified or identifiable person, such as a name, an email address, an account identifier or a location.
+- **Definition:** Yes when it collects, stores or processes information about an identified or identifiable person, such as a name, an email address, an account identifier, or a location.
 - **Implies:** handles-sensitive-data
 
 ### uses-secrets
 
 - **Question:** Does it need secrets to run?
-- **Definition:** Yes when it needs passwords, API keys, tokens, private keys or similar secrets at run time.
+- **Definition:** Yes when it needs passwords, API keys, tokens, private keys, or similar secrets at run time.
 
 ### high-assurance
 
@@ -142,7 +142,7 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 ### ships-container-image
 
 - **Question:** Does it publish a container image?
-- **Definition:** Yes when it publishes an OCI container image. It is true once the repository holds a build of the image with a step that publishes it, even before the first release. Such a build can use a Containerfile, a Dockerfile, or a ko, Jib or buildpacks configuration. If it publishes no image yet and the repository holds no such build, the fact is planned.
+- **Definition:** Yes when it publishes an OCI container image. It is true once the repository holds a build of the image with a step that publishes it, even before the first release. Such a build can use a Containerfile, a Dockerfile, or a ko, Jib, or buildpacks configuration. If it publishes no image yet and the repository holds no such build, the fact is planned.
 - **Implies:** uses-container-images, publishes-releases
 
 ### deploys-to-kubernetes
@@ -175,7 +175,7 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 ### publishes-releases
 
 - **Question:** Does it publish versioned releases?
-- **Definition:** Yes when the project publishes numbered versions of its software for others to install, run or build on, such as packages, binaries, container images, charts or tagged source releases. A service that only the project itself deploys does not count. It is true once the repository holds a release process, as a CI workflow or as written steps, even before the first release. If it publishes no release yet and the repository holds no release process, the fact is planned.
+- **Definition:** Yes when the project publishes numbered versions of its software for others to install, run or build on, such as packages, binaries, container images, charts, or tagged source releases. A service that only the project itself deploys does not count. It is true once the repository holds a release process, as a CI workflow or as written steps, even before the first release. If it publishes no release yet and the repository holds no release process, the fact is planned.
 
 ### has-dependencies
 

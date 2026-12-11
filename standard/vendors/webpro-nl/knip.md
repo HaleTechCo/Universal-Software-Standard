@@ -6,7 +6,7 @@
 - **Maintainer:** community
 - **Versions:** >=6.48.0, <7.0.0
 
-knip finds unused files, exports, dependencies and binaries in a JavaScript or
+knip finds unused files, exports, dependencies, and binaries in a JavaScript or
 TypeScript project, and the dependencies that the code uses and `package.json`
 does not list. It reads the project's entry files, follows the imports, and
 reads the configuration of other tools through its plugins. The TypeScript
@@ -79,7 +79,7 @@ over.
 | USS-DEP-005 | Safety | `dependencies` in a run with `--production` (a package in `dependencies` that production code does not use, such as one that only tests and tooling use) | partial: the baseline run alone does not decide the rule, so CI must also run `knip --production` with `!`-marked entry patterns, and a runtime package that is wrongly in `devDependencies` is not reported | Run `knip --production` and expect exit status 0; read the `devDependencies` list for runtime packages. |
 | USS-TS-012 | Safety | `dependencies` in a run with `--production` (a package in `dependencies` that production code does not use, such as one that only tests and tooling use) | partial: the baseline run alone does not decide the rule, so CI must also run `knip --production` with `!`-marked entry patterns, and a runtime package that is wrongly in `devDependencies` is not reported | Run `knip --production` and expect exit status 0; read the `devDependencies` list for runtime packages. |
 | USS-TS-013 | Safety | `unlisted` (a package that the code uses and `package.json` does not list) | partial: CI must run `knip` and fail on exit status 1, knip checks only the files that its `entry` and `project` settings reach, and in a workspace a dependency that only the root `package.json` lists is not reported unless `--strict` is on | Read the CI job and the `entry` and `project` settings; run `knip` and expect exit status 0. |
-| USS-DEP-013 | Maintainability | `dependencies` (a dependency, or a devDependency, that knip finds no reference to) | partial: a dependency that the program loads by name at run time (by reflection or a plugin lookup) looks unused to knip, and needs an ignore entry with its reason | Run `knip` and expect exit status 0; read each `ignoreDependencies` entry for its reason. |
+| USS-DEP-013 | Maintainability | `dependencies` (a dependency, or a `devDependency`, that knip finds no reference to) | partial: a dependency that the program loads by name at run time (by reflection or a plugin lookup) looks unused to knip, and needs an ignore entry with its reason | Run `knip` and expect exit status 0; read each `ignoreDependencies` entry for its reason. |
 | USS-QLT-004 | Maintainability | `files` (unused files), `exports` and `types` (unused exports and exported types), `enumMembers` and `namespaceMembers` (unused members) | partial: exports of entry files are not reported unless `includeEntryExports` is on, and unreachable code, unused local variables and commented-out code are not covered (the ESLint profile covers the first two) | Run `knip` and expect exit status 0; search for commented-out code. |
 
 ## Check-integrity guards

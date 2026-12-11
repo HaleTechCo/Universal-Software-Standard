@@ -5,7 +5,7 @@
 - **Applies when:** lang.python
 
 This module covers Python projects: the linter and type checker, the warnings
-of the test run, the Python version, and how the project declares, locks and
+of the test run, the Python version, and how the project declares, locks, and
 checks its dependencies. It uses five vendor profiles:
 `standard/vendors/astral-sh/ruff.md`, `standard/vendors/python/mypy.md`,
 `standard/vendors/microsoft/pyright.md`, `standard/vendors/osprey-oss/deptry.md`
@@ -19,7 +19,7 @@ language's code imports or that a manifest for that language declares
 
 ## Checks
 
-### USS-PY-001: Lint for correctness, style, imports and security
+### USS-PY-001: Lint for correctness, style, imports, and security
 
 - **Level:** MUST
 - **Applies when:** always
@@ -34,7 +34,7 @@ language's code imports or that a manifest for that language declares
 - **References:** Ruff Docs, Rules (read 2026-11-24)
 
 CI MUST lint all Python code with zero violations against a rule set that
-covers correctness, style, import order and security.
+covers correctness, style, import order, and security.
 
 **Rationale:** The four groups find different defects. A rule set that leaves
 one out lets that kind of defect through, however clean the report is.
@@ -89,12 +89,11 @@ CI MUST type-check all Python code in the type checker's strict mode.
 Generated code, vendored code and known-bad fixtures may be left out or
 relaxed, as USS-QLT-010 allows.
 
-**Rationale:** In strict mode, mypy and pyright both require annotations on
-the parameters of a function. mypy also requires an annotation for the return
-type. pyright infers the return type from the `return` statements, and reports
-it when the type is unknown. The checker then sees the type of every value
-that crosses a function boundary, and a mismatch is a build error and not a
-runtime failure.
+**Rationale:** mypy and pyright both require annotations on the parameters of a
+function in strict mode. mypy also requires an annotation for the return type.
+pyright infers the return type from the `return` statements, and reports it when
+the type is unknown. The checker then sees the type of every value that crosses
+a function boundary, and a mismatch is a build error and not a runtime failure.
 
 ### USS-PY-004: Type-check with mypy
 
@@ -272,7 +271,7 @@ matches `pyproject.toml`.
 - **References:** uv Docs, Locking and syncing (read 2026-11-24); uv Docs,
   Python versions (read 2026-11-24)
 
-The project SHOULD resolve, lock and install its dependencies and its Python
+The project SHOULD resolve, lock, and install its dependencies and its Python
 version with uv.
 
 **Rationale:** One tool covers the resolver, the lock file, the install
@@ -356,7 +355,7 @@ change to the project.
 The project SHOULD check its declared and imported dependencies with deptry,
 configured per its vendor profile (`standard/vendors/osprey-oss/deptry.md`).
 
-**Rationale:** One run reports undeclared, unused, transitive and misplaced
+**Rationale:** One run reports undeclared, unused, transitive, and misplaced
 dependencies, from the metadata that `pyproject.toml` already holds.
 
 ### USS-PY-015: Scan with OSV-Scanner
@@ -379,7 +378,7 @@ vendor profile (`standard/vendors/google/osv-scanner.md`).
 
 **Rationale:** OSV-Scanner reads the lock file, so it sees the transitive
 dependencies, and it reads the same vulnerability data for Python,
-TypeScript and Maven projects.
+TypeScript, and Maven projects.
 
 ### USS-PY-016: Hold back new releases with uv
 

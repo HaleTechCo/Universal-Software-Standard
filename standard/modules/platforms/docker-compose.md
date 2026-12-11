@@ -13,7 +13,7 @@ which carries no version number (read 2026-11-24), and against the Docker
 Engine documentation and source of the same date. The hardening rules
 (USS-COMPOSE-002 to USS-COMPOSE-005) and the shutdown rule (USS-COMPOSE-008)
 judge each service that a command in a document for users starts (the README,
-an install guide or a deployment guide). They judge it in each Compose profile
+an install guide, or a deployment guide). They judge it in each Compose profile
 that such a command turns on, whoever built its image, and also when the
 document offers it for evaluation or a trial. A Compose file that only the
 contributor guide names, for local development, is judged by USS-COMPOSE-001,
@@ -63,7 +63,7 @@ image, so the file starts the image that was reviewed.
 - **Category:** Safety
 - **Refines:** USS-HRD-002
 - **Verify:** Take each service that a command in a document for users (the
-  README, an install guide or a deployment guide) starts, in each Compose
+  README, an install guide, or a deployment guide) starts, in each Compose
   profile that such a command turns on, whoever built its image, also when the
   document offers it for evaluation or a trial. A file that only the
   contributor guide names, for local development, is not judged here. Each of
@@ -111,7 +111,7 @@ whether it is still needed.
 - **Category:** Safety
 - **Refines:** USS-HRD-003
 - **Verify:** Take each service that a command in a document for users (the
-  README, an install guide or a deployment guide) starts, in each Compose
+  README, an install guide, or a deployment guide) starts, in each Compose
   profile that such a command turns on, whoever built its image, also when the
   document offers it for evaluation or a trial. A file that only the
   contributor guide names, for local development, is not judged here. Each sets
@@ -139,7 +139,7 @@ that the service writes also tells operators what to back up.
 - **Category:** Reliability
 - **Refines:** USS-OBS-003
 - **Verify:** Take each service that a command in a document for users (the
-  README, an install guide or a deployment guide) starts, in each Compose
+  README, an install guide, or a deployment guide) starts, in each Compose
   profile that such a command turns on, whoever built its image, also when the
   document offers it for evaluation or a trial. A file that only the
   contributor guide names, for local development, is not judged here. A
@@ -171,7 +171,7 @@ shell in the image.
 - **Category:** Safety
 - **Refines:** USS-HRD-002
 - **Verify:** Take each service that a command in a document for users (the
-  README, an install guide or a deployment guide) starts, in each Compose
+  README, an install guide, or a deployment guide) starts, in each Compose
   profile that such a command turns on, whoever built its image, also when the
   document offers it for evaluation or a trial. A file that only the
   contributor guide names, for local development, is not judged here. In its
@@ -260,7 +260,7 @@ port a decision that a reviewer can see.
 - **Category:** Reliability
 - **Refines:** USS-OBS-006
 - **Verify:** Take each service that runs the project's own software and that
-  a command in a document for users (the README, an install guide or a
+  a command in a document for users (the README, an install guide, or a
   deployment guide) starts, in each Compose profile that such a command turns
   on, whoever built its image, also when the document offers it for evaluation
   or a trial. A file that only the contributor guide names, for local

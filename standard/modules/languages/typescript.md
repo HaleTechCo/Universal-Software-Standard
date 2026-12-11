@@ -7,7 +7,7 @@
 This module covers TypeScript and JavaScript projects: the linter, the
 formatter and the compiler's strict checks, JavaScript's strict mode, the
 pinned Node.js release and package manager, and how the project declares,
-locks and checks its dependencies. It uses three vendor profiles:
+locks, and checks its dependencies. It uses three vendor profiles:
 `standard/vendors/eslint/eslint.md`, `standard/vendors/webpro-nl/knip.md` and
 `standard/vendors/google/osv-scanner.md`. It names two tools without a
 profile: Prettier, which sets the format, and pnpm, which sets the package
@@ -21,7 +21,7 @@ language's code imports or that a manifest for that language declares
 
 ## Checks
 
-### USS-TS-001: Lint for correctness, style and imports
+### USS-TS-001: Lint for correctness, style, and imports
 
 - **Level:** MUST
 - **Applies when:** always
@@ -34,8 +34,8 @@ language's code imports or that a manifest for that language declares
   `--max-warnings 0`). The linter reads type information from the TypeScript
   compiler (for typescript-eslint, `parserOptions.projectService`). Its
   configuration enables rules in each of three groups: correctness (such as
-  unused variables, floating promises and unsafe uses of `any`), style, and
-  imports (such as duplicate imports, import order or consistent type
+  unused variables, floating promises, and unsafe uses of `any`), style, and
+  imports (such as duplicate imports, import order, or consistent type
   imports). Tool configuration files are linted too. A configuration file at the
   project root (such as `eslint.config.mjs`) may be linted through
   `allowDefaultProject`, with type information from a default project, or
@@ -44,11 +44,11 @@ language's code imports or that a manifest for that language declares
   or at install time is code, not a configuration file. A run on the default
   branch reports no violation.
 - **References:** ESLint 10.15.0 documentation, Command Line Interface
-  (exit codes); typescript-eslint 8.74.0 documentation, Shared configs and
-  Linting with type information
+  (exit codes); typescript-eslint 8.74.0 documentation, "Shared configs" and
+  "Linting with type information"
 
 CI MUST lint all TypeScript and JavaScript code with zero violations against a
-type-aware rule set that covers correctness, style and imports.
+type-aware rule set that covers correctness, style, and imports.
 
 **Rationale:** The three groups find different defects, and the rules that
 read types find the ones that syntax alone cannot show, such as a promise that
@@ -176,8 +176,8 @@ undeclared variable, into errors. ES modules are strict without a directive.
 - **References:** TypeScript 6.0 or later, TSConfig Reference, `checkJs`
   (read 2026-11-24); TypeScript 6.0 release notes (strict by default)
 
-CI SHOULD type-check JavaScript with the TypeScript compiler, with `checkJs`
-and `strict` on, from JSDoc types or declaration files.
+CI SHOULD type-check JavaScript from JSDoc types or declaration files with the
+TypeScript compiler, with `checkJs` and `strict` on.
 
 **Rationale:** The compiler reads JSDoc types, so a JavaScript project gets
 the same checks for null values and wrong argument types that a TypeScript
@@ -278,7 +278,7 @@ Each dependency MUST have a version range within one major version, such as
 not meet this rule.
 
 **Rationale:** A range with no upper bound accepts a new major version, and a
-URL, a branch or a tag can change what it serves, so the same manifest can
+URL, a branch, or a tag can change what it serves, so the same manifest can
 install different code with no change to the project.
 
 ### USS-TS-010: Install with a frozen lock file
@@ -298,7 +298,7 @@ install different code with no change to the project.
   mode off (such as `--no-frozen-lockfile`, `frozenLockfile: false` or
   `CI=false` for pnpm). A step that resolves versions afresh (such as
   `npm install`) fails.
-- **References:** npm Docs, npm ci (npm 11.20.0, read 2026-11-24); pnpm Docs,
+- **References:** npm Docs, `npm ci` (npm 11.20.0, read 2026-11-24); pnpm Docs,
   pnpm install, `--frozen-lockfile` (read 2026-11-24); Yarn Docs, yarn
   install, `--immutable` (read 2026-11-24); Bun Docs, bun install,
   `--frozen-lockfile` (read 2026-11-24)
@@ -338,7 +338,7 @@ happens to bring the package in.
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-005
-- **Verify:** Each package that only building, testing, linting or other
+- **Verify:** Each package that only building, testing, linting, or other
   tooling uses is in `devDependencies`, and `dependencies` holds only packages
   that the program needs at run time. A package of the first kind in
   `dependencies` fails.
@@ -391,7 +391,7 @@ change to the project.
 - **References:** knip 6.48.0 documentation, Configuration, Rules & Filters
   and CLI (read 2026-11-24)
 
-The project SHOULD check unused and undeclared dependencies, files and exports
+The project SHOULD check unused and undeclared dependencies, files, and exports
 with knip, configured per its vendor profile
 (`standard/vendors/webpro-nl/knip.md`).
 
@@ -471,4 +471,4 @@ vendor profile (`standard/vendors/google/osv-scanner.md`).
 
 **Rationale:** OSV-Scanner reads the lock file, so it sees the transitive
 dependencies, and it reads the same vulnerability data for Python,
-TypeScript and Maven projects.
+TypeScript, and Maven projects.

@@ -125,12 +125,12 @@ happens.
 - **Verify:** A CI step runs the tests that exercise the project's unsafe code
   under Miri (such as `cargo miri test`, which may select tests by name). A
   step that leaves out a test that exercises unsafe code fails.
-- **References:** Miri README (rust-lang/miri, read 2026-11-24)
+- **References:** Miri README (`rust-lang/miri`, read 2026-11-24)
 
 CI MUST run the tests that exercise unsafe code under Miri.
 
 **Rationale:** Miri runs a test in an interpreter that detects undefined
-behavior, such as an out-of-bounds access, a use after free or a misaligned
+behavior, such as an out-of-bounds access, a use after free, or a misaligned
 read, and the compiler cannot check that in unsafe code. Miri finds a problem
 only in an execution that a test runs, so the tests have to reach the unsafe
 code.
@@ -174,7 +174,7 @@ on, and a wrong reason is visible there.
 the components that CI uses.
 
 **Rationale:** Rustup reads the file, so every local build and CI run uses the
-same compiler, Clippy and rustfmt. A channel such as `stable` moves with each
+same compiler, Clippy, and rustfmt. A channel such as `stable` moves with each
 release and changes what the lints report without any change to the code.
 
 ## Dependencies
@@ -241,7 +241,7 @@ bound a range below the next major version.
 - **Category:** Safety
 - **Refines:** USS-DEP-001, USS-DEP-007, USS-LIC-003
 - **Verify:** CI runs `cargo deny check` (with no check named, it runs the
-  advisories, licenses, bans and sources checks), and the job fails when it
+  advisories, licenses, bans, and sources checks), and the job fails when it
   exits with a non-zero status (the status is a bit set of the checks that
   reported an error). The `deny.toml` that it reads (or the file named with
   `--config`) includes the baseline of the cargo-deny profile
@@ -252,13 +252,13 @@ bound a range below the next major version.
 - **References:** cargo-deny Book, the `check` command and the configuration
   pages (read 2026-11-24)
 
-The project SHOULD check advisories, licenses, bans and sources with
+The project SHOULD check advisories, licenses, bans, and sources with
 cargo-deny, configured per its vendor profile
 (`standard/vendors/embarkstudios/cargo-deny.md`).
 
 **Rationale:** One tool, with one configuration file, reads `Cargo.lock` and
 checks every dependency, direct and transitive, against the advisory database,
-a license policy, a ban list and a list of allowed sources.
+a license policy, a ban list, and a list of allowed sources.
 
 ### USS-RUST-011: Test the minimal versions
 
