@@ -79,7 +79,7 @@ pub struct Deviation {
 pub struct AuditRef {
     /// Audit date, `YYYY-MM-DD`.
     pub date: String,
-    /// Path of the audit results file.
+    /// Path of the results file.
     pub results: String,
     /// Path of the generated report.
     pub report: String,

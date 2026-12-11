@@ -85,7 +85,7 @@ enum Command {
         /// Where to write the report (default: RESULTS with `.yaml` replaced by `.md`).
         #[arg(long)]
         out: Option<PathBuf>,
-        /// The audit results file.
+        /// The results file.
         results: PathBuf,
     },
     /// Check that the latest audits are for the release commit, and write the reports.
@@ -379,7 +379,7 @@ fn default_report_path(results: &str) -> String {
     format!("{}.md", results.strip_suffix(".yaml").unwrap_or(results))
 }
 
-/// Reads and parses the audit results file at `path`.
+/// Reads and parses the results file at `path`.
 fn read_results(src: &dyn Source, path: &Path) -> Result<Results, String> {
     let name = path.to_string_lossy().replace('\\', "/");
     let data =
@@ -463,7 +463,7 @@ fn shown(path: &Path) -> String {
     path.to_string_lossy().replace('\\', "/")
 }
 
-/// Checks that the audit commit `sha` is in the clone and an ancestor of
+/// Checks that the audited commit `sha` is in the clone and an ancestor of
 /// `HEAD`, and that nothing outside `.uss/` changed since. Problems go to `problems`.
 fn check_commit(
     repo: &Path,
@@ -1019,7 +1019,7 @@ mod tests {
         assert_eq!(out, "uss check: ok\n");
     }
 
-    /// Writes an audit results file with `entries` into `dir`; returns its path.
+    /// Writes a results file with `entries` into `dir`; returns its path.
     fn write_results(dir: &Path, entries: &str) -> String {
         let path = dir.join("audit.yaml");
         let text = format!(
