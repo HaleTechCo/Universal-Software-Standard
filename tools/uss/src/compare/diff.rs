@@ -103,7 +103,11 @@ pub struct Dropped {
 
 /// The reason that a rule entered or left the audit.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(tag = "kind", rename_all = "kebab-case")]
+#[serde(
+    tag = "kind",
+    rename_all = "kebab-case",
+    rename_all_fields = "kebab-case"
+)]
 pub enum Cause {
     /// The standard added the rule.
     NewInStandard,
@@ -962,6 +966,28 @@ mod tests {
             cmp(&a, &b).removed[0].cause,
             changed(&["planned adopt USS-X-001 added"])
         );
+    }
+
+    #[test]
+    fn cause_json_is_kebab_case() {
+        let json = |c: Cause| serde_json::to_string(&c).unwrap();
+        assert_eq!(json(Cause::NewInStandard), r#"{"kind":"new-in-standard"}"#);
+        assert_eq!(
+            json(Cause::StandardChanged),
+            r#"{"kind":"standard-changed"}"#
+        );
+        assert_eq!(
+            json(changed(&["a"])),
+            r#"{"kind":"record-changed","changes":["a"]}"#
+        );
+        assert_eq!(
+            json(Cause::Retired {
+                retired_in: Some("0.2.0".to_string()),
+                replaced_by: Some("USS-A-001".to_string()),
+            }),
+            r#"{"kind":"retired","retired-in":"0.2.0","replaced-by":"USS-A-001"}"#
+        );
+        assert_eq!(json(Cause::Unknown), r#"{"kind":"unknown"}"#);
     }
 
     #[test]
