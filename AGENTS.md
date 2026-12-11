@@ -527,7 +527,10 @@ audit.
 14. If the project was not compliant before the upgrade, compare the old and
     the new audit. Run `uss diff --json <old results> <new results>`. Show the
     developer each rule in `worse`. Merge the branch when the developer
-    accepts the new report.
+    accepts the new audit.
+    - If `uss diff` reports no data file, compare the old and the new report
+      by hand.
+    - Show the developer each rule that passed before and fails now.
 
 ## Agent conduct
 

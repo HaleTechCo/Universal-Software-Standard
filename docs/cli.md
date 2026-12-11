@@ -142,6 +142,10 @@ exist.
   results file pins the version of the standard that this `uss` carries and
   `NEW` is the latest audit in the record.
 
+With `--json`, the object has these keys: `before`, `after`, `worse`,
+`better`, `level-changed`, `new`, `removed`, `record-changes`,
+`suppressions-added`, and `suppressions-removed`.
+
 Exit 0 when the comparison is made. Exit 1 when the data file of `OLD` is
 missing, when `NEW` has no data file and the command cannot calculate it, or
 when a data file cannot be read. Exit 1 also when the record does not load, or
