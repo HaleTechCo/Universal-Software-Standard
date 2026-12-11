@@ -107,6 +107,17 @@ remote-tracking branches are pruned. The `git reflog` entries are expired, and
   `disable-default-exclusions` and `exclude-functions`.
 - The body and the rationale of USS-PY-003 hold for mypy and pyright.
 
+## Done on 2026-12-10
+
+- Part 1 (PR #19): American English across the repository, and Vale in
+  `cargo xtask check` with the Google style.
+- Part 2 (branch `feat/writing-style-rules`): the rules USS-DOC-010 and
+  USS-DOC-011, the module rule USS-RUST-012 (Rust doc comments follow
+  RFC 1574), the Vale profile `standard/vendors/vale-cli/vale.md`, the glossary
+  as section 14 "Terms" of `standard/conventions.md`, and the scope of the
+  prose check. AGENTS.md "Conventions" names the guide and the voice of each
+  group of text. The doc comments under `tools/` use the third person.
+
 ## 1. Reminders
 
 - [ ] **A second admin (USS-CTB-016).** Invite the second person as owner of
@@ -272,3 +283,13 @@ fact at the version of its profile.
       `.github/scripts/`. pyright's `--skipunannotated` skips the bodies of
       functions with no annotations. Judge them in the USS-PY-003 rows of
       both profiles.
+- [ ] Install the Rust tree-sitter grammar for Vale (`Grammars = rust`, with
+      `vale sync` or a pinned `grammar-rust` download with a checksum). Vale
+      then reads Rust comments by syntax and stops warning W101. Until then,
+      Vale finds comments by their delimiters and can read `/*` in a string
+      literal as a comment.
+- [ ] USS-DOC-007 has the same gap as USS-DOC-010 had. Its Verify does not say
+      how to draw the sample, or that the evidence names the sampled
+      `file:line` ranges.
+- [ ] Vale's lists that it does not flag keep their comma style. A full pass
+      for serial commas across all lists is open.
