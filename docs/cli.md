@@ -109,6 +109,13 @@ planned items, it also prints the roadmap line. The report then has a
 "Roadmap" section. It writes no report when the record or the results have
 problems.
 
+The command also writes a data file next to the report. The file name is the
+report path with `.md` replaced by `.json`, or with `.json` added when the
+path has no `.md`. The report has a "Changes since the last audit" section.
+The section compares the audit with the previous audit in the record, and it
+reads the data file of that audit. When that file is missing or unreadable,
+the section says so, and the report is still written.
+
 ### `uss release-check`
 
 Check that the latest audit of each record is for the release commit, and

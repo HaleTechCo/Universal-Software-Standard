@@ -30,6 +30,7 @@ struct View {
     commit: String,
     date: String,
     auditor: String,
+    changes: String,
     scores: Vec<ScoreRow>,
     sections: Vec<Section>,
     deviations: Vec<DeviationRow>,
@@ -204,7 +205,7 @@ fn roadmap_view(ev: &Evaluation) -> Option<RoadmapView> {
     })
 }
 
-fn view(project: &str, ev: &Evaluation) -> View {
+fn view(project: &str, ev: &Evaluation, changes: &str) -> View {
     let sections = SECTIONS
         .iter()
         .filter_map(|&(outcome, heading)| {
@@ -240,6 +241,7 @@ fn view(project: &str, ev: &Evaluation) -> View {
         commit: ev.commit.clone(),
         date: ev.date.clone(),
         auditor: ev.auditor.clone(),
+        changes: changes.to_string(),
         scores: ev
             .scores
             .iter()
@@ -284,12 +286,18 @@ fn percent(value: Option<u32>) -> String {
 
 /// Renders the audit report for `project` from the template in `src`.
 ///
-/// The report is LF-only and ends with exactly one newline.
+/// The report is LF-only and ends with exactly one newline. `changes` is the
+/// section that lists the changes since the last audit, or an empty string.
 ///
 /// # Errors
 ///
 /// Returns a message when the template is missing or fails to render.
-pub fn render(src: &dyn Source, project: &str, ev: &Evaluation) -> Result<String, String> {
+pub fn render(
+    src: &dyn Source,
+    project: &str,
+    ev: &Evaluation,
+    changes: &str,
+) -> Result<String, String> {
     let bytes = src
         .read(TEMPLATE)
         .ok_or_else(|| format!("{TEMPLATE}: template not found"))?;
@@ -315,7 +323,7 @@ pub fn render(src: &dyn Source, project: &str, ev: &Evaluation) -> Result<String
 
     let rendered = env
         .get_template(TEMPLATE)
-        .and_then(|t| t.render(Serde(view(project, ev))))
+        .and_then(|t| t.render(Serde(view(project, ev, changes))))
         .map_err(|e| format!("{TEMPLATE}: {e:#}"))?;
     Ok(format!("{}\n", rendered.trim_end()))
 }
@@ -345,7 +353,13 @@ mod tests {
             reason: "legacy | account".to_string(),
         });
         let ev = evaluate(&c, &r, &res).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(
+            &Embedded,
+            "p",
+            &ev,
+            &crate::compare::section(&crate::compare::Previous::First),
+        )
+        .unwrap();
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(GOLDEN);
         if std::env::var("USS_UPDATE_GOLDEN").is_ok_and(|v| v == "1") {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -362,7 +376,7 @@ mod tests {
             "stack: { languages: [go, cobol], tools: [make] }\nfacts: {}\ndecisions: { USS-EXT-001: { adopt: false } }\n",
         );
         let ev = evaluate(&c, &r, &results(&[("USS-SEC-001", Outcome::Pass)])).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         let section = "## Stack without a module\n\nNo USS module covers these stack entries, so the audit applied the core rules to them directly: `lang.cobol`, `tool.make`.\n";
         assert!(text.contains(section), "{text}");
         let at = |heading: &str| text.find(heading).unwrap();
@@ -371,7 +385,7 @@ mod tests {
 
         let r = record("facts: {}\ndecisions: { USS-EXT-001: { adopt: false } }\n");
         let ev = evaluate(&c, &r, &results(&[("USS-SEC-001", Outcome::Pass)])).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         assert!(!text.contains("Stack without a module"), "{text}");
     }
 
@@ -389,7 +403,7 @@ mod tests {
             reason: "r".to_string(),
         });
         let ev = evaluate(&c, &r, &res).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         assert!(
             text.contains("| src/a.rs |  | lint\\|&lt;T&gt;&amp; | r |"),
             "{text}"
@@ -404,7 +418,7 @@ mod tests {
         res.results.get_mut("USS-SEC-001").unwrap().evidence =
             "a|b\nc returns Option<u32> & more".to_string();
         let ev = evaluate(&c, &r, &res).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         assert!(
             text.contains("| USS-SEC-001 | MUST | Safety | Validate input |"),
             "{text}"
@@ -432,7 +446,7 @@ mod tests {
         res.results.get_mut("USS-SEC-003").unwrap().evidence =
             "x \n \ny\n```\n\tcode\t\n```\n".to_string();
         let ev = evaluate(&c, &r, &res).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         assert!(text.contains("## Roadmap"), "{text}");
         assert!(!text.contains("<br>"), "{text}");
         for line in text.lines() {
@@ -450,7 +464,7 @@ mod tests {
         let mut res = results(&[("USS-SEC-001", Outcome::Fail)]);
         res.results.get_mut("USS-SEC-001").unwrap().evidence = "```\nx\n```".to_string();
         let ev = evaluate(&c, &r, &res).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         assert!(
             text.contains("Evidence:\n\n- **USS-SEC-001:**\n\n  ```text\n  x\n  ```\n\n##"),
             "{text}"
@@ -471,7 +485,7 @@ mod tests {
             "see\n```\nx\n```\nmore\n```sh\ny\n```".to_string();
         res.results.get_mut("USS-SEC-002").unwrap().evidence = "z\n```\nw\n```".to_string();
         let ev = evaluate(&c, &r, &res).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         let want = "- **USS-SEC-001:** see
 
   ```text
@@ -501,7 +515,7 @@ mod tests {
         let mut res = results(&[("USS-SEC-003", Outcome::Pass)]);
         res.results.get_mut("USS-SEC-003").unwrap().evidence = "```\nui\n```".to_string();
         let ev = evaluate(&c, &r, &res).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         assert!(
             text.contains("- **USS-SEC-003:**\n\n  ```text\n  ui\n  ```\n\n### "),
             "{text}"
@@ -517,7 +531,7 @@ mod tests {
         res.results.get_mut("USS-SEC-001").unwrap().evidence =
             "src/a.rs:1\nsrc/b.rs:2\nsrc/c.rs:3".to_string();
         let ev = evaluate(&c, &r, &res).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         assert!(
             text.contains("- **USS-SEC-001:** src/a.rs:1\\\n  src/b.rs:2\\\n  src/c.rs:3\n"),
             "{text}"
@@ -533,7 +547,7 @@ mod tests {
         let mut res = results(&[("USS-SEC-003", Outcome::Pass)]);
         res.results.get_mut("USS-SEC-003").unwrap().evidence = "seen in ui.rs".to_string();
         let ev = evaluate(&c, &r, &res).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         let block = |h: &str| {
             let rest = &text[text.find(h).unwrap() + h.len()..];
             &rest[..rest.find("\n#").unwrap_or(rest.len())]
@@ -563,7 +577,7 @@ decisions: { USS-EXT-001: { adopt: false } }
         res.results.get_mut("USS-EXT-001").unwrap().evidence = String::new();
         res.results.get_mut("USS-SEC-001").unwrap().evidence = "   ".to_string();
         let ev = evaluate(&c, &r, &res).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         assert!(text.lines().any(|l| l == "- **USS-EXT-001:**"), "{text}");
         assert!(text.lines().any(|l| l == "- **USS-SEC-001:**"), "{text}");
         for line in text.lines() {
@@ -587,7 +601,7 @@ decisions: { USS-EXT-001: { adopt: false } }
             ("USS-SEC-003", Outcome::Fail),
         ]);
         let ev = evaluate(&c, &r, &res).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         let at = |id: &str| text.find(&format!("| {id} |")).unwrap();
         assert!(at("USS-SEC-001") < at("USS-SEC-003"), "{text}");
         assert!(at("USS-SEC-003") < at("USS-SEC-002"), "{text}");
@@ -603,14 +617,14 @@ decisions: { USS-EXT-001: { adopt: false } }
         let c = catalog();
         let r = record(&format!("facts: {{ uses-database: true }}\n{DEVIATION}"));
         let ev = evaluate(&c, &r, &results(&[("USS-SEC-001", Outcome::Deviation)])).unwrap();
-        let lf = render(&Embedded, "p", &ev).unwrap();
+        let lf = render(&Embedded, "p", &ev, "").unwrap();
 
         let template = Embedded.read(TEMPLATE).unwrap();
         let template = String::from_utf8(template.into_owned()).unwrap();
         let crlf = format!("\u{feff}{}", template.replace('\n', "\r\n"));
         let mut src = MemSource::default();
         src.0.insert(TEMPLATE.to_string(), crlf.into_bytes());
-        let text = render(&src, "p", &ev).unwrap();
+        let text = render(&src, "p", &ev, "").unwrap();
         assert!(
             !text.contains('\r') && !text.contains('\u{feff}'),
             "{text:?}"
@@ -623,7 +637,7 @@ decisions: { USS-EXT-001: { adopt: false } }
         let c = catalog();
         let r = record("facts: {}\ndecisions: { USS-EXT-001: { adopt: false } }\n");
         let ev = evaluate(&c, &r, &results(&[])).unwrap();
-        let err = render(&MemSource::default(), "p", &ev).unwrap_err();
+        let err = render(&MemSource::default(), "p", &ev, "").unwrap_err();
         assert!(err.contains("templates/audit-report.md.j2"), "{err}");
     }
 
@@ -637,7 +651,7 @@ decisions: { USS-EXT-001: { adopt: false } }
 ",
         );
         let ev = evaluate(&c, &r, &results(&[])).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         assert!(
             text.contains(
                 "## Roadmap
@@ -683,7 +697,7 @@ decisions: { USS-EXT-001: { adopt: false } }
 ",
         );
         let ev = evaluate(&c, &r, &results(&[])).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         let heading = "### More than one planned item\n";
         let row = "| USS-CMB-001 | MUST | Safety | Check the UI's queries | to do |\n";
         assert!(text.contains(heading), "{text}");
@@ -705,7 +719,7 @@ decisions: { USS-EXT-001: { adopt: false } }
 ",
         );
         let ev = evaluate(&c, &r, &results(&[])).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         assert!(
             text.contains(
                 "### framework.vue
@@ -730,7 +744,7 @@ decisions: { USS-EXT-001: { adopt: false } }
 ",
         );
         let ev = evaluate(&c, &r, &results(&[])).unwrap();
-        let text = render(&Embedded, "p", &ev).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
         assert!(!text.contains("## Roadmap"), "{text}");
     }
 }

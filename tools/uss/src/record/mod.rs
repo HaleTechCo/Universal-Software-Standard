@@ -141,6 +141,18 @@ impl Record {
             .max_by(|(i, a), (j, b)| a.date.cmp(&b.date).then(i.cmp(j)))
             .map(|(_, a)| a)
     }
+
+    /// Returns the audit with the greatest date strictly before `date`. On a
+    /// tie, the later entry.
+    #[must_use]
+    pub fn previous_audit(&self, date: &str) -> Option<&AuditRef> {
+        self.audits
+            .iter()
+            .enumerate()
+            .filter(|(_, a)| a.date.as_str() < date)
+            .max_by(|(i, a), (j, b)| a.date.cmp(&b.date).then(i.cmp(j)))
+            .map(|(_, a)| a)
+    }
 }
 
 /// A file that could not be loaded, with every problem found in it.
@@ -458,5 +470,36 @@ mod tests {
         assert_eq!(r.latest_audit().unwrap().results, "c");
         r.audits.clear();
         assert!(r.latest_audit().is_none());
+    }
+
+    #[test]
+    fn previous_audit_skips_same_date() {
+        let audit = |date: &str, results: &str| AuditRef {
+            date: date.into(),
+            results: results.into(),
+            report: String::new(),
+        };
+        let mut r = parse_record(&Embedded, "r.yaml", RECORD.as_bytes()).unwrap();
+        r.audits = vec![
+            audit("2026-11-21", "a"),
+            audit("2026-12-01", "b"),
+            audit("2026-12-01", "c"),
+            audit("2026-12-05", "d"),
+        ];
+        assert_eq!(r.previous_audit("2026-12-05").unwrap().results, "c");
+        assert_eq!(r.previous_audit("2026-12-01").unwrap().results, "a");
+    }
+
+    #[test]
+    fn previous_audit_none_for_first() {
+        let mut r = parse_record(&Embedded, "r.yaml", RECORD.as_bytes()).unwrap();
+        r.audits.clear();
+        assert!(r.previous_audit("2026-12-01").is_none());
+        r.audits = vec![AuditRef {
+            date: "2026-12-01".into(),
+            results: "a".into(),
+            report: String::new(),
+        }];
+        assert!(r.previous_audit("2026-12-01").is_none());
     }
 }

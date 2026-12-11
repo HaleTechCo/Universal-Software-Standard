@@ -31,6 +31,9 @@ Evidence:
 
 **Audited commit:** `{{ commit }}` · **Date:** {{ date }} · **Auditor:** {{ auditor | cell }}
 
+{% if changes %}
+{{ changes }}
+{% endif %}
 {# Each block below ends with one blank line; render() trims the end. #}
 {% if scores %}
 ## Scores
