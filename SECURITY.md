@@ -6,10 +6,10 @@ Report a vulnerability privately. Do not open a public issue.
 
 1. Open the repository on GitHub:
    <https://github.com/HaleTechCo/Universal-Software-Standard>.
-2. Select the "Security" tab.
-3. Select "Report a vulnerability". This is GitHub private vulnerability
+2. Select the `Security` tab.
+3. Select `Report a vulnerability`. This is GitHub private vulnerability
    reporting.
-4. Describe the problem. Give the affected version, the steps to reproduce it
+4. Describe the problem. Give the affected version, the steps to reproduce it,
    and its effect.
 
 If the "Report a vulnerability" button is missing, the maintainers have not
@@ -40,5 +40,5 @@ the latest release. See "Upgrade" in the [README](README.md).
 
 ## Scope
 
-This policy covers the `uss` tool, the standard, the templates and the Claude
+This policy covers the `uss` tool, the standard, the templates, and the Claude
 plugin in this repository.

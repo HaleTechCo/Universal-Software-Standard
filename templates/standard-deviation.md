@@ -15,7 +15,7 @@ Write the ID and the title of the rule that the project does not follow.
 
 ## Level
 
-Write the level of the rule: MUST, MUST NOT, SHOULD or SHOULD NOT.
+Write the level of the rule: MUST, MUST NOT, SHOULD, or SHOULD NOT.
 
 ## USS version
 
@@ -23,7 +23,7 @@ Write the USS version that the project's record pins, for example 0.1.0.
 
 ## Scope
 
-Write exactly what the project does not follow, and where: which part of the rule, and which components, files or environments.
+Write exactly what the project does not follow, and where: which part of the rule, and which components, files, or environments.
 
 ## Reason
 
@@ -35,7 +35,7 @@ Write the risks that the deviation causes, and who or what they can affect.
 
 ## Compensating controls
 
-Write the measures that reduce those risks, or write "None".
+Write the measures that reduce those risks, or write `None`.
 
 ## Approval
 
@@ -50,4 +50,4 @@ Write the date of the next review of this deviation as YYYY-MM-DD.
 
 ## Remediation plan
 
-Write how and when the project will follow the rule, or write "None".
+Write how and when the project plans to follow the rule, or write `None`.

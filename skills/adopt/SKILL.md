@@ -8,7 +8,7 @@ argument-hint: "[project name]"
 Read `${CLAUDE_PLUGIN_ROOT}/AGENTS.md`.
 
 Follow the workflow "Adopt a new project" in `AGENTS.md`. Its first step is
-"Before every workflow". Ask each question as "Questions to the developer"
+"Before every workflow." Ask each question as "Questions to the developer"
 says.
 
 Arguments: $ARGUMENTS

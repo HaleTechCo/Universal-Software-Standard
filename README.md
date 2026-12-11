@@ -4,14 +4,14 @@ USS is an engineering standard for all software. Its rules use the RFC 2119
 levels (MUST, SHOULD, MAY). If a project follows every rule that applies to
 it, the project is as good as software can be made.
 
-The `uss` tool calculates which rules apply, the scores and compliance. An
+The `uss` tool calculates which rules apply, the scores, and compliance. An
 agent does the rest. It follows the workflows in [AGENTS.md](AGENTS.md).
 
 - **Adopt**: for a new project. The agent profiles the project, asks about
   each applicable SHOULD, SHOULD NOT and MAY rule, and records the answers.
   Then it builds to the result.
 - **Audit**: for an existing project. The agent scans the code, asks the same
-  questions, audits each applicable rule, writes a report and fixes the code.
+  questions, audits each applicable rule, writes a report, and fixes the code.
 
 Status: version 0.x, in development. No version is released yet. See the
 [design spec](docs/superpowers/specs/2026-11-21-universal-software-standard-design.md).
@@ -28,8 +28,9 @@ of `uss show AGENTS.md`:
 - `/uss:audit headless` audits with no person present.
 
 Without the plugin, say "follow the workflow in the output of
-`uss show AGENTS.md` to adopt USS" or "... to audit this project". The
-`AGENTS.md` of your project does not hold these workflows.
+`uss show AGENTS.md` to adopt USS" or "follow the workflow in the output of
+`uss show AGENTS.md` to audit this project." The `AGENTS.md` of your project
+does not hold these workflows.
 
 You can also run the tool. This command lists the rules that apply to a
 project:
@@ -43,7 +44,7 @@ See [docs/cli.md](docs/cli.md) for each command.
 ## Try USS before its first release
 
 Use these steps to try USS on one of your projects from a local checkout of
-this repository. They work on Windows, Linux and macOS.
+this repository. They work on Windows, Linux, and macOS.
 
 1. Install Rust with rustup from <https://rustup.rs>.
 2. In the USS checkout, install the tool:
@@ -151,12 +152,12 @@ audit history.
 
 ## Development
 
-See [AGENTS.md](AGENTS.md), "Work on this repository", and
+See "Work on this repository" in [AGENTS.md](AGENTS.md) and
 [CONTRIBUTING.md](CONTRIBUTING.md). Run `cargo xtask check` to do all checks.
 
 More documents:
 
-- [docs/cli.md](docs/cli.md): the commands, options and exit codes.
+- [docs/cli.md](docs/cli.md): the commands, options, and exit codes.
 - [docs/architecture.md](docs/architecture.md): how the tool is built.
 - [docs/dependencies.md](docs/dependencies.md): why each dependency exists.
 - [docs/troubleshooting.md](docs/troubleshooting.md): common problems.

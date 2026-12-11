@@ -26,5 +26,5 @@ is the version that `.uss/record.yaml` pins.
 - Do not reduce the scope of a task without telling the developer.
 - Report only results that you saw from commands that you ran. The result in
   CI decides whether a check passes.
-- Do not change files, settings or systems outside the task.
+- Do not change files, settings, or systems outside the task.
 - Do not turn off a check or skip a test to make it pass.

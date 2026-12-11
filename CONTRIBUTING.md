@@ -1,7 +1,7 @@
 # Contributing to USS
 
 Thank you for helping. This guide tells you how to set up, change the
-repository and get a change merged. The Universal Software Standard (USS) is
+repository, and get a change merged. The Universal Software Standard (USS) is
 a set of rules in `standard/`, with a tool, `uss`, in `tools/uss`.
 
 Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in every space of the

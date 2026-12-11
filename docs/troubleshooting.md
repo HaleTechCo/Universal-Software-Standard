@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Each entry gives a problem, its cause and its fix.
+Each entry gives a problem, its cause, and its fix.
 
 ## The record pins another version
 
@@ -45,7 +45,7 @@ The message is `record pins USS X; this uss carries USS Y`.
   1. Read the first problem. Fix it in the record or in the file that it
      names.
   2. Run `uss check .uss/record.yaml` again.
-  3. Repeat until the last line says "ok".
+  3. Repeat until the last line says `ok`.
 - If a file is not found, run the command from the project root, or give the
   path of the record.
 
