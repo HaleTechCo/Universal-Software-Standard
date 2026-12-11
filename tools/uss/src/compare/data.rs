@@ -1,4 +1,7 @@
 //! The data file of an audit: a snapshot of the evaluated audit.
+//!
+//! Any change to the shape of the data file bumps the format. A newer `uss`
+//! keeps the schema of each older format, so it can still read old files.
 
 use std::collections::BTreeMap;
 
@@ -12,8 +15,15 @@ use crate::source::Source;
 /// The version of the data file format that this build reads and writes.
 pub const DATA_FORMAT: u32 = 1;
 
-/// The path of the schema of the data file in a USS source.
-pub const DATA_SCHEMA: &str = "schema/audit-data.schema.json";
+/// Returns the path of the schema of data file `format` in a USS source, or
+/// `None` when this build does not read that format.
+#[must_use]
+pub fn data_schema(format: u32) -> Option<&'static str> {
+    match format {
+        1 => Some("schema/audit-data.schema.json"),
+        _ => None,
+    }
+}
 
 /// A snapshot of one evaluated audit.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -247,11 +257,15 @@ pub fn snapshot(c: &Catalog, r: &Record, ev: &Evaluation<'_>) -> AuditData {
 }
 
 /// Returns `d` as pretty JSON with LF line endings and one trailing newline.
-#[must_use]
-pub fn to_json(d: &AuditData) -> String {
-    let mut out = serde_json::to_string_pretty(d).unwrap_or_default();
-    out.push('\n');
-    out
+///
+/// # Errors
+///
+/// Returns the serialization error as text.
+pub fn to_json(d: &AuditData) -> Result<String, String> {
+    let mut out =
+        serde_json::to_string_pretty(d).map_err(|e| format!("cannot write the data file: {e}"))?;
+    out.push(char::from(10));
+    Ok(out)
 }
 
 /// Parses and validates a data file.
@@ -263,45 +277,65 @@ pub fn to_json(d: &AuditData) -> String {
 pub fn parse_data(src: &dyn Source, name: &str, bytes: &[u8]) -> Result<AuditData, String> {
     let value: serde_json::Value =
         serde_json::from_slice(bytes).map_err(|e| format!("{name}: not valid JSON: {e}"))?;
-    if let Some(format) = value.get("format")
-        && format.as_u64() != Some(u64::from(DATA_FORMAT))
-    {
+    let format = value.get("format").and_then(serde_json::Value::as_u64);
+    let Some(schema) = format
+        .and_then(|f| u32::try_from(f).ok())
+        .and_then(data_schema)
+    else {
+        let shown = value
+            .get("format")
+            .map_or_else(|| "missing".to_string(), ToString::to_string);
         return Err(format!(
-            "{name}: format {format} is not supported; this uss reads format {DATA_FORMAT}"
+            "{name}: format {shown} is not supported; this uss reads format {DATA_FORMAT}"
         ));
-    }
-    load(src, name, bytes, DATA_SCHEMA).map_err(|e| e.to_string())
+    };
+    load(src, name, bytes, schema).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::catalog;
+    use crate::catalog::Catalog;
     use crate::evaluate::evaluate;
     use crate::expr::parse;
+    use crate::record::{Record, Results, Suppression};
     use crate::source::Embedded;
-    use crate::testfixture::{catalog, record, results};
+    use crate::testfixture::{DEVIATION, catalog, record, results};
     use std::collections::BTreeSet;
 
-    fn sample() -> AuditData {
-        let c = catalog();
-        let r = record("facts: { uses-database: true }\n");
-        let res = results(&[
-            ("USS-SEC-001", Outcome::Pass),
+    const FIXTURE_RECORD: &str = "stack: { languages: [go] }
+facts: { uses-database: true }
+decisions: { USS-EXT-001: { adopt: true } }
+planned: { facts: [has-web-ui] }
+";
+
+    fn fixture() -> (Catalog, Record, Results) {
+        let r = record(&format!("{FIXTURE_RECORD}{DEVIATION}"));
+        let mut res = results(&[
+            ("USS-SEC-001", Outcome::Deviation),
             ("USS-SEC-002", Outcome::Fail),
         ]);
+        res.suppressions.push(Suppression {
+            file: "src/a.rs".to_string(),
+            line: Some(7),
+            rule: "E501".to_string(),
+            reason: "long line".to_string(),
+        });
+        (catalog(), r, res)
+    }
+
+    fn sample() -> AuditData {
+        let (c, r, res) = fixture();
         let e = evaluate(&c, &r, &res).unwrap();
-        snapshot(&c, &r, &e)
+        let mut d = snapshot(&c, &r, &e);
+        d.scores[0].percent = None;
+        d
     }
 
     #[test]
     fn snapshot_holds_rules_catalog_and_record() {
-        let c = catalog();
-        let r = record("facts: { uses-database: true }\n");
-        let res = results(&[
-            ("USS-SEC-001", Outcome::Pass),
-            ("USS-SEC-002", Outcome::Fail),
-        ]);
+        let (c, r, res) = fixture();
         let e = evaluate(&c, &r, &res).unwrap();
         let d = snapshot(&c, &r, &e);
         assert_eq!(d.rules.len(), e.rules.len());
@@ -323,8 +357,14 @@ mod tests {
         assert!(active.iter().all(|id| d.catalog.active.contains_key(*id)));
         assert_eq!(d.catalog.retired, ["USS-SEC-004"]);
         assert!(d.catalog.facts.contains(&"uses-database".to_string()));
-        let resolved: Vec<String> = resolve_facts(&c, &r).into_iter().collect();
-        assert_eq!(d.resolved_facts, resolved);
+        assert_eq!(
+            d.resolved_facts,
+            ["has-plugin-interface", "lang.go", "uses-database"]
+        );
+        assert_eq!(d.record.deviations, ["USS-SEC-001"]);
+        assert!(d.record.decisions["USS-EXT-001"]);
+        assert_eq!(d.record.planned.facts, ["has-web-ui"]);
+        assert_eq!(d.suppressions[0].line, Some(7));
         assert!(d.record.facts["uses-database"]);
         assert_eq!(d.project, "p");
         assert_eq!(d.format, DATA_FORMAT);
@@ -355,13 +395,13 @@ mod tests {
     #[test]
     fn json_round_trip() {
         let d = sample();
-        let back = parse_data(&Embedded, "x.json", to_json(&d).as_bytes()).unwrap();
+        let back = parse_data(&Embedded, "x.json", to_json(&d).unwrap().as_bytes()).unwrap();
         assert_eq!(back, d);
     }
 
     #[test]
     fn to_json_is_lf_with_one_trailing_newline() {
-        let j = to_json(&sample());
+        let j = to_json(&sample()).unwrap();
         assert!(!j.contains('\r'));
         assert!(j.ends_with("}\n"));
         assert!(!j.ends_with("\n\n"));
@@ -371,7 +411,7 @@ mod tests {
     fn parse_data_rejects_newer_format() {
         let mut d = sample();
         d.format = 2;
-        let err = parse_data(&Embedded, "x.json", to_json(&d).as_bytes()).unwrap_err();
+        let err = parse_data(&Embedded, "x.json", to_json(&d).unwrap().as_bytes()).unwrap_err();
         assert!(
             err.contains("format 2 is not supported; this uss reads format 1"),
             "{err}"
@@ -380,10 +420,15 @@ mod tests {
 
     #[test]
     fn parse_data_rejects_schema_violation() {
-        let j = to_json(&sample()).replacen("{\n", "{\n  \"bogus\": 1,\n", 1);
+        let j = to_json(&sample())
+            .unwrap()
+            .replacen("{\n", "{\n  \"bogus\": 1,\n", 1);
         let err = parse_data(&Embedded, "x.json", j.as_bytes()).unwrap_err();
+        assert!(err.contains("x.json: /: "), "{err}");
         assert!(err.contains("bogus"), "{err}");
-        let j = to_json(&sample()).replace("\"must-failures\": 0", "\"must-failures\": \"x\"");
+        let j = to_json(&sample())
+            .unwrap()
+            .replace("\"must-failures\": 0", "\"must-failures\": \"x\"");
         let err = parse_data(&Embedded, "x.json", j.as_bytes()).unwrap_err();
         assert!(err.contains("/status/must-failures"), "{err}");
     }

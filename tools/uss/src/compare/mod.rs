@@ -6,6 +6,6 @@
 mod data;
 
 pub use data::{
-    AuditData, CatalogData, DATA_FORMAT, DATA_SCHEMA, PlannedData, RecordData, RuleData, ScoreData,
-    StatusData, SuppressionData, parse_data, snapshot, to_json,
+    AuditData, CatalogData, DATA_FORMAT, PlannedData, RecordData, RuleData, ScoreData, StatusData,
+    SuppressionData, data_schema, parse_data, snapshot, to_json,
 };
