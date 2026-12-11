@@ -42,5 +42,5 @@ Compared with the audit of 2026-11-21 (USS 0.1.0, commit `abcdef0`).
 
 ### Suppressions (2)
 
-- Added: `src/db.go`, clippy::unwrap_used
+- Added: `src/db.go`, clippy::unwrap\_used
 - Removed: `src/old.go`, all

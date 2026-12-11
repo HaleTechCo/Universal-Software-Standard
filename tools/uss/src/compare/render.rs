@@ -4,7 +4,7 @@ use std::fmt::Write as _;
 
 use super::data::ScoreData;
 use super::diff::{Cause, Comparison, Moved};
-use crate::escape::cell;
+use crate::escape::{cell, text};
 
 /// What the report knows about the previous audit.
 // The lint fires only on 64-bit targets, where the comparison is large.
@@ -35,8 +35,8 @@ pub enum Previous {
     Found(Comparison),
 }
 
-/// Returns the section "Changes since the last audit", ending with one
-/// newline.
+/// Returns the section that lists the changes since the last audit, ending
+/// with one newline.
 #[must_use]
 pub fn section(previous: &Previous) -> String {
     let mut out = String::from("## Changes since the last audit\n\n");
@@ -51,7 +51,8 @@ pub fn section(previous: &Previous) -> String {
         Previous::Unreadable { path, reason } => {
             let _ = writeln!(
                 out,
-                "The data file of the previous audit (`{path}`) cannot be read: {reason}"
+                "The data file of the previous audit (`{path}`) cannot be read: {}",
+                text(reason)
             );
         }
         Previous::Found(c) => found(&mut out, c),
@@ -73,8 +74,8 @@ fn found(out: &mut String, c: &Comparison) {
     let _ = write!(
         out,
         "\n- Before: {}\n- After: {}\n- Scores: {}\n",
-        c.before.statement,
-        c.after.statement,
+        text(&c.before.statement),
+        text(&c.after.statement),
         scores(&c.before.scores, &c.after.scores)
     );
     moved(out, "Worse", &c.worse);
@@ -104,7 +105,7 @@ fn found(out: &mut String, c: &Comparison) {
     if !c.record_changes.is_empty() {
         group(out, "Record changes", c.record_changes.len());
         for r in &c.record_changes {
-            let _ = writeln!(out, "- {r}");
+            let _ = writeln!(out, "- {}", text(r));
         }
     }
     let n = c.suppressions_added.len() + c.suppressions_removed.len();
@@ -115,7 +116,7 @@ fn found(out: &mut String, c: &Comparison) {
             ("Removed", &c.suppressions_removed),
         ] {
             for s in list {
-                let _ = writeln!(out, "- {word}: `{}`, {}", s.file, s.rule);
+                let _ = writeln!(out, "- {word}: `{}`, {}", s.file, text(&s.rule));
             }
         }
     }
@@ -162,7 +163,7 @@ fn scores(before: &[ScoreData], after: &[ScoreData]) -> String {
         if old != a.percent {
             parts.push(format!(
                 "{} {} → {}",
-                a.category,
+                text(&a.category),
                 percent(old),
                 percent(a.percent)
             ));
@@ -191,11 +192,7 @@ fn cause(c: &Cause) -> String {
                 let _ = write!(s, " in {v}");
             }
             if let Some(r) = replaced_by {
-                let _ = write!(
-                    s,
-                    "{}replaced by {r}",
-                    if retired_in.is_some() { ", " } else { " " }
-                );
+                let _ = write!(s, ", replaced by {r}");
             }
             s
         }
@@ -374,7 +371,7 @@ mod tests {
         };
         assert_eq!(t(None, None), "Retired");
         assert_eq!(t(Some("0.2.0"), None), "Retired in 0.2.0");
-        assert_eq!(t(None, Some("USS-A-001")), "Retired replaced by USS-A-001");
+        assert_eq!(t(None, Some("USS-A-001")), "Retired, replaced by USS-A-001");
     }
 
     #[test]
