@@ -8,14 +8,14 @@ use super::facts::{Inputs, planned_stack_facts, resolve};
 use crate::catalog::{Catalog, Rule};
 use crate::record::Record;
 
-/// One planned item: a fact, a stack entry or an adopted rule.
+/// One planned item: a fact, a stack entry, or an adopted rule.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum PlannedItem {
-    /// An asked fact that will become true.
+    /// An asked fact that the project plans to make true.
     Fact(String),
     /// A stack fact, such as `framework.react`.
     Stack(String),
-    /// A MAY rule that the project will adopt.
+    /// A MAY rule that the project plans to adopt.
     Adopt(String),
 }
 

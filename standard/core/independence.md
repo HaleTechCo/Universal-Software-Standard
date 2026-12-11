@@ -28,7 +28,7 @@ what lets a deployment swap one service for another.
   vendor runs, except that it can load the assets that a feature loads from a
   CDN or another public host: it starts and does its main job as the guide
   describes. Search the code and the configuration for such connections (a
-  licence server, a phone-home call, a required sign-in to a hosted service):
+  license server, a phone-home call, a required sign-in to a hosted service):
   each is optional and off by default, or the guide names it as an optional
   integration. Only a connection that the software needs to start or to do its
   main job is judged here. An asset that a feature loads from a CDN or another
@@ -43,7 +43,7 @@ start or to do its main job. Assets that a feature loads from a CDN or another
 public host are USS-IND-003's.
 
 **Rationale:** A user who cannot run the software themselves depends on its
-maker for the service, the data and the price. A guide matters as much as the
+maker for the service, the data, and the price. A guide matters as much as the
 ability: software that only the maker knows how to run is not self-hostable.
 
 ### USS-IND-002: Do not cut down the self-hosted edition
@@ -74,7 +74,7 @@ into a lesser product, and pushes users toward the hosted one.
   feature that needs it by its nature, such as fetching a remote web page or
   sending email to an outside address, is not on the list). A required
   connection to a service that the project or a vendor runs, which the software
-  needs to start or to do its main job (such as a licence server or a
+  needs to start or to do its main job (such as a license server or a
   phone-home call), is judged by USS-IND-001, not here, so the test lets the
   software reach that service. An asset that a feature loads from a CDN or
   another public host is judged here only. Run the software in a test
@@ -96,7 +96,7 @@ A required connection to a service that the project or a vendor runs is
 USS-IND-001's.
 
 **Rationale:** Many sites restrict outbound traffic, or have none at all. A
-feature that quietly reaches out for a font, a script or an update check fails
+feature that quietly reaches out for a font, a script, or an update check fails
 there, often in a way that is hard to find.
 
 ## Open dependencies
@@ -110,9 +110,9 @@ there, often in a way that is hard to find.
   run its documented features (from the install guide, the dependency
   manifests, the container and deployment files, and the configuration). For
   each, find a FOSS option (a service or tool released under an OSI-approved
-  licence) that the documentation names or that the code supports through a
+  license) that the documentation names or that the code supports through a
   setting or an interface, and that gives the same feature. A proprietary
-  product, service or subscription that is not optional (the software does not
+  product, service, or subscription that is not optional (the software does not
   work, or a documented feature does not work, without it) and has no FOSS
   option fails. Proprietary services that are optional integrations pass.
 - **References:** none
@@ -132,7 +132,7 @@ stays independent when it can also point at a model that the user runs.
 - **Category:** Compatibility
 - **Verify:** List the external services that the software calls or deploys
   to (object storage, queues, identity, databases, metrics and tracing, and
-  similar), from the code, the deployment files and the configuration. For
+  similar), from the code, the deployment files, and the configuration. For
   each, find the interface that the software uses to reach it: an open or
   widely implemented protocol (such as an S3-compatible API, OpenID Connect,
   OpenTelemetry, SMTP or SQL), or an interface that is proprietary to one
@@ -144,16 +144,16 @@ stays independent when it can also point at a model that the user runs.
   2026-12-06)
 
 The software SHOULD NOT require one cloud provider's proprietary services; it
-uses open or widely implemented protocols, such as S3-compatible storage, OIDC
+uses open or widely implemented protocols, such as S3-compatible storage, OIDC,
 or OpenTelemetry.
 
 **Rationale:** A required service of one provider ties the software, and its
-users, to that provider's prices, regions and terms. A common protocol lets the
+users, to that provider's prices, regions, and terms. A common protocol lets the
 user choose the provider, or run the service themselves.
 
 ## Databases
 
-### USS-IND-006: Support SQLite, PostgreSQL and MariaDB or MySQL
+### USS-IND-006: Support SQLite, PostgreSQL, and MariaDB or MySQL
 
 - **Level:** SHOULD
 - **Applies when:** uses-relational-database
@@ -180,7 +180,7 @@ and why it cannot be had elsewhere.
 - **Level:** MUST
 - **Applies when:** uses-relational-database
 - **Category:** Compatibility
-- **Verify:** List the databases that the documentation, the release notes and
+- **Verify:** List the databases that the documentation, the release notes, and
   the configuration claim to support. Open the CI configuration: its test job
   runs the full test suite (the same suite that the project runs against its
   main database; USS-TST-001 has the tests in CI, and USS-TST-004 has the tests

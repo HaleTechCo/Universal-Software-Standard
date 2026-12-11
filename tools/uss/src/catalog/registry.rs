@@ -1,4 +1,4 @@
-//! `standard/registry.yaml`: version, categories and stack IDs.
+//! `standard/registry.yaml`: version, categories, and stack IDs.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
@@ -174,8 +174,8 @@ mod tests {
                 "unknown stack kind \"os\"",
             ),
             (
-                "version: 0.1.0\ncategories: []\nstack: {}\ncolour: red\n",
-                "colour",
+                "version: 0.1.0\ncategories: []\nstack: {}\ncolor: red\n",
+                "color",
             ),
             ("", "standard/registry.yaml"),
         ];

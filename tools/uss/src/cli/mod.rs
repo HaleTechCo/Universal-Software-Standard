@@ -1375,7 +1375,7 @@ mod tests {
     fn release_check_changes_outside_uss() {
         let Some(repo) = new_repo() else { return };
         let a = first_commit(repo.path(), "");
-        write_file(repo.path(), "src/main.rs", "fn main() { /* changed */ }\n");
+        write_file(repo.path(), "src/main.rs", "fn main() { let _a = 1; }\n");
         audit_commit(repo.path(), &a, "");
         let (code, out, _err, report) = release_check(repo.path(), &[]);
         assert_eq!(code, 1, "stdout: {out}");
@@ -1449,7 +1449,7 @@ mod tests {
         let Some(repo) = new_repo() else { return };
         let a = first_commit(repo.path(), "");
         audit_commit(repo.path(), &a, "");
-        write_file(repo.path(), "src/main.rs", "fn main() { /* later */ }\n");
+        write_file(repo.path(), "src/main.rs", "fn main() { let _b = 1; }\n");
         commit_all(repo.path(), "later");
 
         let path = repo.path().to_str().unwrap().replace('\\', "/");
@@ -1575,7 +1575,7 @@ mod tests {
         assert!(!out_file.exists());
     }
 
-    /// Pins existing behaviour: one problem line names every planning record.
+    /// Pins existing behavior: one problem line names every planning record.
     #[test]
     fn release_check_joins_the_paths_of_several_planning_records() {
         let Some(repo) = new_repo() else { return };
@@ -2012,7 +2012,7 @@ mod tests {
     fn ci_template_is_hardened() {
         let text = include_str!("../../../../templates/ci/uss-release.yml");
         let doc: serde_json::Value = crate::yaml::from_slice(text.as_bytes()).unwrap();
-        // How serde-saphyr reads the key `on`: as the string "on".
+        // How serde-saphyr reads the key `on`: as the string `on`.
         assert_eq!(doc["on"]["push"]["tags"], serde_json::json!(["v*"]));
         assert!(doc["on"].get("release").is_none());
         assert_eq!(doc["permissions"], serde_json::json!({"contents": "read"}));

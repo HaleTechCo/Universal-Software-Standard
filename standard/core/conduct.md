@@ -20,7 +20,7 @@ quality (QLT) area, and the tests are in the Testing area.
   or fixtures) for stubs and placeholders: functions that only return a
   constant or an empty value in place of a result, "not implemented"
   exceptions and branches, `TODO` or `FIXME` markers that stand for missing
-  behaviour, and mock or sample data returned as a real result. Each one that
+  behavior, and mock or sample data returned as a real result. Each one that
   a user can reach fails, unless the user documentation names the feature as
   unsupported.
 - **References:** none
@@ -41,8 +41,8 @@ names as unsupported tells the user the truth.
 - **Verify:** The repository holds a document (such as CONTRIBUTING.md, a
   pull request template or a development guide) that lists the conditions
   every change meets before it merges. The list is specific enough to decide
-  by looking at a change, such as "all CI checks pass" or "the changelog is
-  updated", and not only "the work is complete".
+  by looking at a change, such as `all CI checks pass` or `the changelog is
+  updated`, and not only `the work is complete`.
 - **References:** The Scrum Guide (November 2020), Commitment: Definition of
   Done; NIST SP 800-218 (SSDF 1.1) PO.4.1
 
@@ -73,4 +73,4 @@ required CI check, so CI, not a person's or an agent's report, decides
 whether a change is done.
 
 **Rationale:** A report that a change is done is a claim. A passing required
-check is evidence, and it holds for every author, human or agent.
+check is evidence, and it holds for every human or agent author.

@@ -186,14 +186,14 @@ fn uncovered_stack(c: &Catalog, r: &Record) -> Vec<String> {
 /// Evaluates `r` against `c` using the audit `res`.
 ///
 /// A `not-applicable` result for an active rule that does not apply to the
-/// record is accepted and ignored: it is in no outcome, count or score. An
+/// record is accepted and ignored: it is in no outcome, count, or score. An
 /// applicable `MAY` rule with `adopt: false` in the record and no result gets
 /// the outcome `declined` (evidence `declined in the record`). Any other
 /// applicable rule without a result is `unverified`.
 ///
 /// # Errors
 ///
-/// Returns every consistency problem between the results, the record and the
+/// Returns every consistency problem between the results, the record, and the
 /// catalog, as diagnostics on the results file.
 pub fn evaluate<'c>(
     c: &'c Catalog,

@@ -8,26 +8,26 @@ This module covers Directive (EU) 2019/882 of 17 April 2019 on the accessibility
 requirements for products and services (the European Accessibility Act),
 published in the Official Journal of the European Union on 7 June 2019 (L
 151/70). A directive binds through each member state's law: the member states
-had to adopt their laws by 28 June 2022 and apply them from 28 June 2025
+had to adopt their laws by June 28, 2022 and apply them from June 28, 2025
 (Article 31(1) and (2)), so the rules that bind a project are those of the
 member states where it offers its product or service. The Directive covers
-products placed on the market after 28 June 2025 and services provided to
-consumers after 28 June 2025 (Article 2(1) and (2)). A member state may apply
-the rules on answering the emergency number 112 as late as 28 June 2027
+products placed on the market after June 28, 2025, and services provided to
+consumers after June 28, 2025 (Article 2(1) and (2)). A member state may apply
+the rules on answering the emergency number 112 as late as June 28, 2027
 (Article 31(3)); that does not concern software. Three exclusions matter for
 software: a service provider may keep using products that it lawfully used
-before 28 June 2025 (USS reads "before that date" so) for similar services
-until 28 June 2030, and a service
-contract agreed before 28 June 2025 may continue without alteration until it
-expires, but not beyond 28 June 2030 (Article 32(1)); a microenterprise (fewer
+before June 28, 2025 (USS reads "before that date" so) for similar services
+until June 28, 2030, and a service
+contract agreed before June 28, 2025 may continue without alteration until it
+expires, but not beyond June 28, 2030 (Article 32(1)); a microenterprise (fewer
 than 10 persons, and an annual turnover or balance sheet total of at most EUR 2
 million) that provides services is exempt from the accessibility requirements
 for services (Article 4(5) and Article 3(23)); and the requirements apply only
 to the extent that they do not need a fundamental alteration of the product or
 service or impose a disproportionate burden, which the operator assesses and
 documents (Article 14). The Directive also leaves out pre-recorded time-based
-media and office file formats published before 28 June 2025, third-party
-content, and archives (Article 2(4)). Compliance with a harmonised standard
+media and office file formats published before June 28, 2025, third-party
+content, and archives (Article 2(4)). Compliance with a harmonized standard
 whose reference the Official Journal publishes gives a presumption of
 conformity (Article 15(1)). When this module was written, no reference to EN
 301 549 was found for this Directive (searched on 2026-11-24): EN 301 549
@@ -53,9 +53,9 @@ service, and for each member state where it is offered.
 |---|---|---|---|
 | Meet the accessibility requirements | Art. 4(1)–(3); Annex I Sections I–IV | USS-ACC-001, USS-EAA-001 | partial: the hardware, self-service terminal and packaging requirements, the requirements for specific services (Section IV), and the functional performance criteria (Section VII) |
 | Explain how the service meets them | Art. 13(2); Annex V points 1–3 | USS-EAA-002, USS-ACC-005 | partial: the oral format of the information, keeping it for as long as the service is in operation, and the information on how the delivery process and its monitoring ensure compliance |
-| Accessible information and instructions | Annex I Section I point 1, Section II point (b) and Section III point (b) | USS-EAA-003 | partial: labelling on a product, packaging, the description of the user interface and of the interfaces with assistive devices, and information about a service's link to its products |
+| Accessible information and instructions | Annex I Section I point 1, Section II point (b) and Section III point (b) | USS-EAA-003 | partial: labeling on a product, packaging, the description of the user interface and of the interfaces with assistive devices, and information about a service's link to its products |
 | Support services | Annex I Section I point 3 and Section III point (d) | none | none: a qualified person sets up support services that give accessibility information |
-| Conformity, assessment and market surveillance | Arts. 7, 13(3)–(5), 14, 16–23 | none | none: a qualified person handles the conformity assessment, the EU declaration, the CE marking, the Article 14 assessment and the dealings with the authorities |
+| Conformity, assessment, and market surveillance | Arts. 7, 13(3)–(5), 14, 16–23 | none | none: a qualified person handles the conformity assessment, the EU declaration, the CE marking, the Article 14 assessment, and the dealings with the authorities |
 
 ## Requirements
 
@@ -64,12 +64,12 @@ service, and for each member state where it is offered.
 - **Level:** MUST
 - **Applies when:** has-ui
 - **Category:** Accessibility & Usability
-- **Verify:** Take the screens, pages, documents and dialogs that the user
+- **Verify:** Take the screens, pages, documents, and dialogs that the user
   documentation describes (the main workflows) and the screens that those
   workflows pass through. Take the version of EN 301 549 that the project
   uses (V4.1.1 or a later version). For each one, take the requirements of
   that version that the standard says apply to its kind (web content,
-  documents or software) and check each one. A requirement that is not met,
+  documents, or software) and check each one. A requirement that is not met,
   and that the standard does not mark as not applicable to it, fails the rule,
   except a requirement that Article 14 lifts (a fundamental alteration, or a
   disproportionate burden). A version earlier than V4.1.1 fails.
@@ -82,14 +82,14 @@ later version, that apply to it, except to the extent that Article 14 of the
 Directive lifts them (a fundamental alteration, or a disproportionate burden).
 
 **Rationale:** Article 15 of the Directive presumes a product or service to be
-in conformity when it meets a harmonised standard whose reference the Official
+in conformity when it meets a harmonized standard whose reference the Official
 Journal publishes. No such reference to EN 301 549 was found for this
 Directive on 2026-11-24, so the presumption does not yet exist, and the
 Annex I requirements remain the legal test. EN 301 549 was drafted for them
 under the Commission's request M/587, so meeting it is the nearest technical
 route to those requirements. The rule names V4.1.1 because ETSI lists it as the
 latest version. USS-ACC-001 asks for WCAG 2.2 for the user interface; this rule
-asks for the wider scope of the standard, such as documents, software and
+asks for the wider scope of the standard, such as documents, software, and
 documentation.
 
 ### USS-EAA-002: Publish how the service meets the accessibility requirements

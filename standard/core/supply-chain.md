@@ -42,15 +42,15 @@ upgrade a reviewed change.
 - **Level:** MUST NOT
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** No build, setup or test script installs, upgrades or removes a
+- **Verify:** No build, setup or test script installs, upgrades, or removes a
   runtime, package manager or global package on the host it runs on. Look for
-  system package manager commands, global install flags and changes to system
+  system package manager commands, global install flags, and changes to system
   paths. An install into a container image that the build creates, or onto a CI
   runner that is discarded after the job, is not on the host.
 - **References:** none
 
-A build, setup or test script MUST NOT install, upgrade or remove a
-system-wide runtime, package manager or global package. System-wide means the
+A build, setup or test script MUST NOT install, upgrade, or remove a
+system-wide runtime, package manager, or global package. System-wide means the
 host the script runs on: an install into a container image that the build
 creates, or onto a CI runner that is discarded after the job, is not
 system-wide.
@@ -122,7 +122,7 @@ names one image, so the build gets the image that was reviewed.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** Each download in build scripts and CI configuration that does
-  not go through a package manager's lockfile (an installer, a script or a
+  not go through a package manager's lockfile (an installer, a script, or a
   binary) names a fixed version, and the file is checked against a checksum or
   signature before it is used. CI components and container images are left to
   USS-SUP-003 and USS-SUP-004. A tool that downloads files of its own during
@@ -147,7 +147,7 @@ build.
 - **Level:** MUST NOT
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** The versions of the runtimes, compilers, build tools and base
+- **Verify:** The versions of the runtimes, compilers, build tools, and base
   images that the project builds with or runs on (from the version files,
   Dockerfiles and CI configuration) all still receive security fixes from their
   supplier at the audit date, as the supplier's support policy or release
@@ -373,16 +373,16 @@ compromised build cannot forge provenance.
 - **Category:** Safety
 - **Verify:** Where the host can enforce two-factor authentication for an
   account with write access to the repository, a setting enforces it. Such a
-  setting belongs to the organisation or group that owns the repository (for
-  example the GitHub organisation setting "Require two-factor authentication
-  for everyone in your organization", or the GitLab group setting "All users
-  in this group must set up two-factor authentication"), to the server, or to
-  a required single sign-on provider. Without access to the settings, the
-  auditor records `unverified`. Some accounts are outside every such setting,
-  such as a collaborator on a repository that a personal account owns, or a
-  member added directly to a project in a GitLab group. For each of them, the
-  host or the account holder shows that two-factor authentication is on.
-  Without that evidence for an account, the auditor records `unverified`.
+  setting belongs to the organization or group that owns the repository (for
+  example the GitHub organization setting `Require two-factor authentication for
+  everyone in your organization`, or the GitLab group setting `All users in this
+  group must set up two-factor authentication`), to the server, or to a required
+  single sign-on provider. Without access to the settings, the auditor records
+  `unverified`. Some accounts are outside every such setting, such as a
+  collaborator on a repository that a personal account owns, or a member added
+  directly to a project in a GitLab group. For each of them, the host or the
+  account holder shows that two-factor authentication is on. Without that
+  evidence for an account, the auditor records `unverified`.
 - **References:** OpenSSF OSPS Baseline v2026.08.28 (OSPS-AC-01.01); GitHub
   Docs, Requiring two-factor authentication in your organization (read
   2026-11-28); GitLab Docs, Enforce two-factor authentication (read
@@ -406,21 +406,22 @@ off.
 - **Category:** Safety
 - **Verify:** The repository host's settings (for example a GitHub ruleset
   that requires a pull request before merging and has an empty bypass list,
-  or a GitLab protected branch whose "Allowed to push and merge" is "No one",
+  or a GitLab protected branch whose `Allowed to push and merge` is `No one`,
   read through the host's settings or API) block direct pushes to the default
-  branch for every account and deploy key, maintainers and administrators
-  included. Without access to the settings, the auditor records `unverified`.
+  branch for every account and deploy key, including maintainers and
+  administrators. Without access to the settings, the auditor records
+  `unverified`.
 - **References:** OpenSSF OSPS Baseline v2026.08.28 (OSPS-AC-03.01); GitHub
   Docs, Available rules for rulesets (read 2026-11-28), Require a pull request
   before merging; GitHub Docs, Creating rulesets for a repository (read
   2026-11-28), Granting bypass permissions for your branch or tag ruleset;
-  GitLab Docs, Protected branches (read 2026-11-28), Require merge requests
-  and Enable deploy key access
+  GitLab Docs, Protected branches (read 2026-11-28), "Require merge requests"
+  and "Enable deploy key access"
 
 Every change MUST reach the default branch through a pull or merge request.
-The host blocks direct pushes to the default branch for every account and
-deploy key, maintainers and administrators included. USS-SUP-008 sets the
-checks that the request passes before it merges.
+The host blocks direct pushes to the default branch for every account and deploy
+key, including maintainers and administrators. USS-SUP-008 sets the checks that
+the request passes before it merges.
 
 **Rationale:** A pull or merge request keeps a record of each change, and its
 checks and its review come before the change lands. A direct push skips all of
@@ -432,22 +433,22 @@ that account, so the block covers maintainers too.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** No default of the repository, or of the organisation or group
+- **Verify:** No default of the repository, or of the organization or group
   that owns it, gives a person more than read access to the repository (for
-  example, a GitHub organisation base permission of "Read" or "No permission"
-  passes, and "Write" fails). A role chosen at each invitation (for example in
+  example, a GitHub organization base permission of `Read` or `No permission`
+  passes, and `Write` fails). A role chosen at each invitation (for example in
   GitLab) is not a default. On some hosts, each collaborator on a repository
-  that a personal account owns gets write access, and only the owner can
-  invite one (for example GitHub). That access is the owner's choice at each
-  invitation, not a default. Without access to the settings, the auditor
-  records `unverified`.
+  that a personal account owns gets write access, and only the owner can invite
+  one (for example GitHub). That access is the owner's choice at each
+  invitation, not a default. Without access to the settings, the auditor records
+  `unverified`.
 - **References:** OpenSSF OSPS Baseline v2026.08.28 (OSPS-AC-02.01); GitHub
   Docs, Setting base permissions for an organization (read 2026-11-28); GitHub
   Docs, Permission levels for a personal account repository (read
   2026-11-28); GitLab Docs, Members of a project (read 2026-11-28), Add users
   to a project
 
-A person who is added to the repository, or to the organisation or group that
+A person who is added to the repository, or to the organization or group that
 owns it, MUST get at most read access to the repository, unless someone
 chooses a higher level for that person.
 
@@ -461,21 +462,21 @@ group without a decision about each person.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** The CI host's settings (for example the GitHub Actions policy
-  "Require actions to be pinned to a full-length commit SHA", set for the
-  repository or for the organisation that owns it, read through the host's
-  settings or API) make the host refuse to run a CI component that is not
-  pinned to a full commit SHA. A setting that covers only some kinds of
-  component passes, such as GitHub's, which leaves out reusable workflows.
-  Without access to the settings, the auditor records `unverified`.
+  `Require actions to be pinned to a full-length commit SHA`, set for the
+  repository or for the organization that owns it, read through the host's
+  settings or API) make the host refuse to run a CI component that is not pinned
+  to a full commit SHA. A setting that covers only some kinds of component
+  passes, such as GitHub's, which leaves out reusable workflows. Without access
+  to the settings, the auditor records `unverified`.
 - **References:** GitHub Docs, Managing GitHub Actions settings for a
   repository (read 2026-11-28), Managing GitHub Actions permissions for your
-  repository; GitHub Docs, Disabling or limiting GitHub Actions for your
-  organization (read 2026-11-28), Managing GitHub Actions permissions for your
-  organization
+  repository; GitHub Docs, Disabling or
+  limiting GitHub Actions for your organization (read 2026-11-28), Managing
+  GitHub Actions permissions for your organization
 
 The project MAY have its CI host refuse to run a CI component that is not
 pinned to a full commit SHA. USS-SUP-003 still requires the pins themselves,
-whether or not the host enforces them.
+regardless of whether the host enforces them.
 
 **Rationale:** The host then stops an unpinned component before it runs, not
 at the next audit. This is a MAY rule because only some hosts have such a

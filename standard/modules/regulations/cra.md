@@ -7,12 +7,12 @@
 This module covers Regulation (EU) 2024/2847 of 23 October 2024 (the Cyber
 Resilience Act), published in the Official Journal of the European Union on 20
 November 2024. Chapter IV (Articles 35 to 51, the notification of conformity
-assessment bodies) applies from 11 June 2026, Article 14 (the reporting
-obligations of manufacturers) applies from 11 September 2026, and the rest of
-the Regulation applies from 11 December 2027 (Article 71(2)). A product placed
-on the market before 11 December 2027 is subject to the Regulation only if it is
-substantially modified from that date, except that Article 14 applies to every
-such product (Article 69(2) and (3)). USS asks for this module's rules as soon
+assessment bodies) applies from June 11, 2026, Article 14 (the reporting
+obligations of manufacturers) applies from September 11, 2026, and the rest of
+the Regulation applies from December 11, 2027 (Article 71(2)). A product placed
+on the market before December 11, 2027 is subject to the Regulation only if it
+is substantially modified from that date, except that Article 14 applies to
+every such product (Article 69(2) and (3)). USS asks for this module's rules as soon
 as `sold-in-eu` is true, ahead of the dates from which the Regulation's
 obligations apply, so that a project is ready when they do. The article and
 annex references were read in the Official Journal text on 2026-11-24. The
@@ -36,10 +36,10 @@ qualified person confirms each row, and what is left, for the product.
 | No known exploitable vulnerabilities | Annex I Part I(2)(a) | USS-DEP-007, USS-DEP-008 | partial: the scan covers known vulnerabilities in dependencies, not in the product's own code |
 | Secure by default, with a reset | Annex I Part I(2)(b) | USS-SEC-002 | partial: reset to the original state |
 | Automatic security updates | Annex I Part I(2)(c) | USS-CRA-008 | partial: where automatic updates do not fit |
-| Access control | Annex I Part I(2)(d) | USS-SEC-015, USS-SEC-018 | partial: reporting on possible unauthorised access |
+| Access control | Annex I Part I(2)(d) | USS-SEC-015, USS-SEC-018 | partial: reporting on possible unauthorized access |
 | Confidentiality | Annex I Part I(2)(e) | USS-SEC-022, USS-DAT-004 | partial: data that is neither sensitive nor sent over a network |
 | Integrity | Annex I Part I(2)(f) | USS-SEC-009, USS-SUP-014 | partial: integrity of stored data and configuration, and reports on corruption |
-| Data minimisation | Annex I Part I(2)(g) | USS-PRV-002 | partial: data that is not personal |
+| Data minimization | Annex I Part I(2)(g) | USS-PRV-002 | partial: data that is not personal |
 | Availability and resilience | Annex I Part I(2)(h)–(i) | USS-RES-004 | partial: availability after an incident and the effect on other devices or networks |
 | Limited attack surface | Annex I Part I(2)(j) | USS-SEC-003 | partial: external interfaces |
 | Exploit mitigation | Annex I Part I(2)(k) | USS-SAF-001, USS-SAF-002 | partial: mitigation outside native code |
@@ -48,7 +48,7 @@ qualified person confirms each row, and what is left, for the product.
 | SBOM | Annex I Part II(1) | USS-CRA-001, USS-SUP-013 | partial: identifying and documenting vulnerabilities and components beyond the SBOM |
 | Remediate without delay; separate security updates | Annex I Part II(2) | USS-DEP-008, USS-CRA-006 | partial: vulnerabilities outside dependencies, and the delay |
 | Tests and reviews | Annex I Part II(3) | USS-TST-001, USS-SEC-028 | partial: regular security reviews |
-| Disclose fixed vulnerabilities | Annex I Part II(4) | USS-SEC-031 | partial: the description, impact, severity and remediation information |
+| Disclose fixed vulnerabilities | Annex I Part II(4) | USS-SEC-031 | partial: the description, impact, severity, and remediation information |
 | Coordinated vulnerability disclosure | Annex I Part II(5)–(6) | USS-SEC-029, USS-SEC-030 | partial: enforcing the policy, and sharing information about third-party components |
 | Secure distribution of updates | Annex I Part II(7) | USS-SUP-014, USS-SEC-022 | partial: automatic distribution of security updates |
 | Free security updates with advisories | Annex I Part II(8) | USS-CRA-005, USS-SEC-031 | full |
@@ -123,7 +123,7 @@ available.
 
 **Rationale:** The deadlines run from the moment the manufacturer becomes
 aware, so a team that has no procedure in place cannot meet them. The
-Regulation applies Article 14 from 11 September 2026.
+Regulation applies Article 14 from September 11, 2026.
 
 ### USS-CRA-003: Report severe incidents
 
@@ -161,7 +161,7 @@ undue delay and in any event within 72 hours of becoming aware of it and a
 final report within one month after the incident notification.
 
 **Rationale:** Article 14(5) calls an incident severe where it harms the
-availability, authenticity, integrity or confidentiality of sensitive or
+availability, authenticity, integrity, or confidentiality of sensitive or
 important data or functions, or has led or can lead to malicious code running
 in the product or in a user's systems.
 
@@ -173,18 +173,17 @@ in the product or in a user's systems.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** The product information (such as the README, the documentation,
-  the download or store page, or the packaging) states the end date of the
-  support period, with at least the month and the year. A support period with
-  no end date, or an end date with no month, fails. The period from the date
-  the release under audit was placed on the market to the end date is at least
-  five years, or, where the project has documented an expected use time of less
-  than five years for the product, corresponds to that time. Any other period
-  fails.
+  the download or store page, or the packaging) states, with at least the month
+  and the year, the end date of the support period. A support period with no end
+  date, or an end date with no month, fails. The period from the date the
+  release under audit was placed on the market to the end date is at least five
+  years, or, where the project has documented an expected use time of less than
+  five years for the product, corresponds to that time. Any other period fails.
 - **References:** Regulation (EU) 2024/2847, Official Journal L, 20.11.2024,
   Article 13(8) and (19) (read 2026-11-24)
 
-The product information MUST state the end date of the support period, with at
-least the month and the year, and the support period MUST be at least five
+The product information MUST state, with at least the month and the year, the
+end date of the support period, and the support period MUST be at least five
 years, counted from the date the release is placed on the market, unless the
 product is expected to be in use for less than five years, in which case it
 corresponds to the expected use time.
@@ -204,7 +203,7 @@ release, which is its own reading for a qualified person to confirm.
   audit or in the last 12 months when there is none, the update was
   disseminated without delay, was free of charge to its users, and came with an
   advisory message that gives users the relevant information, including any
-  action they can take. An update behind a payment, a licence upgrade or a
+  action they can take. An update behind a payment, a license upgrade, or a
   subscription tier fails, unless it belongs to a tailor-made product and the
   manufacturer and a business user agreed otherwise.
 - **References:** Regulation (EU) 2024/2847, Official Journal L, 20.11.2024,
@@ -258,7 +257,7 @@ Each security update that was made available to users during the support period
 MUST remain available after it was issued for at least 10 years or for the
 remainder of the support period, whichever is longer.
 
-**Rationale:** A user who falls behind can still install the fix, instead of
+**Rationale:** A user who falls behind can still install the fix instead of
 rebuilding it or running an exposed version.
 
 ### USS-CRA-008: Install security updates automatically by default

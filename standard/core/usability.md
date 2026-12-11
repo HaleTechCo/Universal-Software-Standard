@@ -30,9 +30,9 @@ requires, and that overlap is accepted.
   says what went wrong (in words that name the thing, such as the field, the
   file or the command, and not only a code), and it says what the user can do
   about it (a corrected input, a step to take, or where to find help). A
-  message with only a code or a generic text (such as "An error occurred"),
+  message with only a code or a generic text (such as `An error occurred`),
   or one that gives no next step, fails.
-- **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024), 3.3.1 Error
+- **References:** WCAG 2.2 (W3C Recommendation, December 12, 2024), 3.3.1 Error
   Identification and 3.3.3 Error Suggestion; Command Line Interface
   Guidelines (clig.dev, read 2026-11-24), Errors
 
@@ -41,7 +41,7 @@ do about it.
 
 **Rationale:** An error that says only that something failed leaves the user
 to guess, and they guess wrong or give up. The two parts are what let a person
-recover alone, without the support line or the source code.
+recover alone without the support line or the source code.
 
 ### USS-UX-002: Confirm or undo destructive actions
 
@@ -51,16 +51,16 @@ recover alone, without the support line or the source code.
 - **Verify:** List the actions that a user can start and that delete or
   overwrite user data (delete, empty, reset, overwrite on save or import,
   bulk change). For each, read the code and try it in a test instance. In a
-  UI, the action first asks for confirmation (a dialog that names what will be
-  lost), or an undo is available afterwards (an undo command, a recycle bin,
-  or a restore from history) and brings the data back. For a command-line
-  command, the command either asks for confirmation when it runs interactively,
-  or does the action only when an explicit option such as `--force` or `--yes`
-  is given. An action that destroys data at once, with no confirmation, no
-  option and no undo, fails.
-- **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024), 3.3.4 Error
+  UI, the action first asks for confirmation (a dialog that names what is lost),
+  or an undo is available afterwards (an undo command, a recycle bin, or a
+  restore from history) and brings the data back. For a command-line command,
+  the command either asks for confirmation when it runs interactively, or does
+  the action only when an explicit option such as `--force` or `--yes` is given.
+  An action that destroys data at once, with no confirmation, no option, and no
+  undo, fails.
+- **References:** WCAG 2.2 (W3C Recommendation, December 12, 2024), 3.3.4 Error
   Prevention (Legal, Financial, Data); Command Line Interface Guidelines
-  (clig.dev, read 2026-11-24), Arguments and flags
+  (clig.dev, read 2026-11-24), "Arguments and flags"
 
 An action that a user starts and that deletes or overwrites user data MUST ask
 for confirmation first or be undoable; a command-line option such as `--force`
@@ -102,18 +102,18 @@ later; the settings that do exist are documented (USS-DOC-003).
 - **Applies when:** has-ui
 - **Category:** Fairness
 - **Verify:** Walk through each flow in the UI where the user gives consent,
-  pays, signs up, changes a plan or cancels. Check for each of these: (1) a
+  pays, signs up, changes a plan, or cancels. Check for each of these: (1) a
   cost that the user first sees after the flow has started (every mandatory
   charge is shown at the first step that shows a price); (2) a choice to
-  decline worded to shame or blame the user (such as "No, I don't want to save
-  money"); (3) a consent or opt-in box that is ticked or on when the screen
-  opens; (4) a cancellation that takes more steps than the sign-up took, or
-  that needs a channel that the sign-up did not (such as a phone call when the
+  decline worded to shame or blame the user (such as `No, I don't want to save
+  money`); (3) a consent or opt-in box that is ticked or on when the screen
+  opens; (4) a cancellation that takes more steps than the sign-up took, or that
+  needs a channel that the sign-up did not (such as a phone call when the
   sign-up was online). For other designs that the EDPB guidelines and the FTC
   report list as deceptive (such as disguised ads, or a button to decline that
   is hidden), check the same flows. One such pattern fails the rule.
 - **References:** EDPB Guidelines 03/2022 on deceptive design patterns in
-  social media platform interfaces (Version 2.0, adopted 14 February 2023); FTC
+  social media platform interfaces (Version 2.0, adopted February 14, 2023); FTC
   staff report, Bringing Dark Patterns to Light (September 2022)
 
 The UI MUST NOT use deceptive design, such as hidden costs, confirmshaming,
@@ -131,12 +131,12 @@ is about honesty toward users.
 - **Applies when:** has-ui or has-cli
 - **Category:** Accessibility & Usability
 - **Verify:** Run the software on each platform that it supports, use it, and
-  list the files that it creates for configuration, data, cache and state
+  list the files that it creates for configuration, data, cache, and state
   (compare the user's home and profile folders before and after). Each is in the
   location that the platform's conventions name. On Linux, that is the directory
   of the matching XDG variable or its default: `XDG_CONFIG_HOME` (`~/.config`),
   `XDG_DATA_HOME` (`~/.local/share`), `XDG_CACHE_HOME` (`~/.cache`) and
-  `XDG_STATE_HOME` (`~/.local/state`), and the software honours the variable
+  `XDG_STATE_HOME` (`~/.local/state`), and the software honors the variable
   when it is set. On Windows, it is a Known Folder (such as the roaming or local
   application data folder) that the software gets from the system and does not
   build by hand. On macOS, it is the matching folder under `~/Library` (such as
@@ -148,7 +148,7 @@ is about honesty toward users.
   the program data Known Folder; on macOS, the matching folder under `/Library`.
   A file that the software creates directly in the home folder or in another
   place that the conventions do not name fails.
-- **References:** XDG Base Directory Specification 0.8 (8 May 2021); Windows
+- **References:** XDG Base Directory Specification 0.8 (May 8, 2021); Windows
   Known Folders (Microsoft Learn, read 2026-11-24); Apple, File System
   Programming Guide, File System Basics (updated 2018-04-09); Filesystem
   Hierarchy Standard 3.0 (freedesktop.org, read 2026-11-24), sections 3.7, 5.5
@@ -159,7 +159,7 @@ platform's conventions name (such as the XDG Base Directory Specification on
 Linux).
 
 **Rationale:** Users and tools know where to look to back up settings, clear a
-cache or move a profile. A file in the wrong place is lost in a move, and a
+cache, or move a profile. A file in the wrong place is lost in a move, and a
 cache among the data is backed up for nothing.
 
 ## Command-line interfaces
@@ -187,7 +187,7 @@ The command-line interface SHOULD follow the Command Line Interface
 Guidelines.
 
 **Rationale:** People carry their habits from one command line tool to the next.
-A tool that follows the common guidelines is learnt in minutes, and works with
+A tool that follows the common guidelines is learned in minutes, and works with
 scripts and pipes the way that they expect.
 
 ### USS-UX-007: Provide --help and --version
@@ -200,7 +200,7 @@ scripts and pipes the way that they expect.
   prints a version. A command that rejects either option, or fails to print,
   fails.
 - **References:** Command Line Interface Guidelines (clig.dev, read
-  2026-11-24), Help and Arguments and flags
+  2026-11-24), "Help" and "Arguments and flags"
 
 The command-line interface MUST support `--help` and `--version`.
 
@@ -249,25 +249,25 @@ format, such as JSON.
 improves, and scripts that parse it break. A machine format is a promise that
 scripts can rely on.
 
-### USS-UX-010: Honour NO_COLOR
+### USS-UX-010: Honor NO_COLOR
 
 - **Level:** MUST
 - **Applies when:** has-cli
 - **Category:** Accessibility & Usability
 - **Verify:** Run each command that prints, in a pseudo-terminal (so that the
-  software would use colour by default), first with `NO_COLOR` unset and then
+  software would use color by default), first with `NO_COLOR` unset and then
   with `NO_COLOR=1`. With it set, the output has no ANSI escape sequences that
-  set colour (for example, the sequences that set the foreground or
-  background colour). Colour in the output when `NO_COLOR` is set to a value
-  that is not empty fails. When it is unset or empty, colour is permitted.
+  set color (for example, the sequences that set the foreground or
+  background color). Color in the output when `NO_COLOR` is set to a value
+  that is not empty fails. When it is unset or empty, color is permitted.
 - **References:** NO_COLOR (no-color.org, read 2026-11-24)
 
-The interface MUST print no ANSI colour when the `NO_COLOR` environment
+The interface MUST print no ANSI color when the `NO_COLOR` environment
 variable is set to a value that is not empty.
 
-**Rationale:** Colour does not help every user: some cannot tell the colours
+**Rationale:** Color does not help every user: some cannot tell the colors
 apart, and some terminals and logs show the escape codes as clutter. One
-variable lets a person turn colour off for all their tools together.
+variable lets a person turn color off for all their tools together.
 
 ### USS-UX-011: Keep output and messages apart
 
@@ -302,39 +302,38 @@ it, they vanish into a file.
 - **Level:** MUST
 - **Applies when:** has-web-ui and handles-authentication
 - **Category:** Accessibility & Usability
-- **Verify:** Run each case in a test instance, in a browser. Use a page deep
-  in the software, with a query string and a fragment. The page needs sign-in,
-  and the test account may open it. (1) Signed out, open the deep page. The
-  software asks for sign-in. Sign in. The software shows the same address, with
-  its query string and fragment. (2) Sign in, then let the session expire while
-  another page is open. Then open the deep page. Sign in again. The software
-  shows the deep page, with its query string and fragment. If the software
-  sends the user to sign in from the open page at once, it shows that page
-  after sign-in. (3) Do cases 1 and 2 with each way to sign in that the
-  software offers. Examples are a password, an emailed link, a passkey and each
+- **Verify:** Run each case in a test instance, in a browser. Use a page that is
+  deep in the software and has a query string and a fragment. The page needs
+  sign-in, and the test account may open it. (1) Signed out, open the deep page.
+  The software asks for sign-in. Sign in. The software shows the same address
+  with its query string and fragment. (2) Sign in, then let the session expire
+  while another page is open. Then open the deep page. Sign in again. The
+  software shows the deep page with its query string and fragment. If the
+  software sends the user to sign in from the open page at once, it shows that
+  page after sign-in. (3) Do cases 1 and 2 with each way to sign in that the
+  software offers. Examples are a password, an emailed link, a passkey, and each
   external identity provider. Do them also with each second factor. (4) Find
   each way that the software takes a return target from a request. Examples are
-  a query parameter, a form field, a cookie and a header. For each way, give a
+  a query parameter, a form field, a cookie, and a header. For each way, give a
   target on another site that the allowlist does not hold. Give it in each form
   that a browser can read as another site. Examples of these forms are
   `https://example.invalid/`, `//example.invalid/`, `/\example.invalid/`,
   `https:example.invalid`, `https://<the software's host>@example.invalid/`,
-  `javascript:alert(1)` and the same forms with percent-encoded characters.
-  Sign in. The browser stays on the software's own pages. It shows the default
-  page, or a page that says the target is refused. Opening the sign-in page
-  with no target, and landing on the default page, passes. The mechanism that
-  holds the target does not matter. Examples are a query parameter, the server
-  session, a cookie, the `state` of an OpenID Connect sign-in and the
-  `RelayState` of a SAML sign-in. Each one passes if the result is right. Any
-  other result fails, and so does a browser that ends on a site that is not on
-  the allowlist after sign-in. A web UI that never asks people to sign in
-  passes.
+  `javascript:alert(1)` and the same forms with percent-encoded characters. Sign
+  in. The browser stays on the software's own pages. It shows the default page,
+  or a page that says the target is refused. Opening the sign-in page with no
+  target, and landing on the default page, passes. The mechanism that holds the
+  target does not matter. Examples are a query parameter, the server session, a
+  cookie, the `state` of an OpenID Connect sign-in and the `RelayState` of a
+  SAML sign-in. Each one passes if the result is right. Any other result fails,
+  and so does a browser that ends on a site that is not on the allowlist after
+  sign-in. A web UI that never asks people to sign in passes.
 - **References:** CWE-601; OWASP Unvalidated Redirects and Forwards Cheat
   Sheet (read 2026-12-10); OWASP ASVS 5.0.0, V3.7.2 (Level 2)
 
-After sign-in, the software MUST show the page that the user asked for, with its
-query string and fragment. It MUST return the user only to its own pages, or to
-a destination on an allowlist that the project keeps.
+After sign-in, the software MUST show the page that the user asked for,
+including its query string and fragment. It MUST return the user only to its own
+pages, or to a destination on an allowlist that the project keeps.
 
 **Rationale:** A user who opens a deep page and lands on the default page after
 sign-in must find the page again. Any mechanism can hold the target, so the

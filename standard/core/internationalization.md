@@ -3,7 +3,7 @@
 - **Prefix:** I18N
 - **Kind:** area
 
-This area covers how the software handles text, numbers and points in time for
+This area covers how the software handles text, numbers, and points in time for
 people in different languages and places. Its rules count toward Accessibility &
 Usability. The timestamps of audit records belong to the Audit logging area
 (USS-AUD-005), and the contract of an API to the APIs area (USS-API-001).
@@ -26,7 +26,7 @@ Reading a UI with assistive technology belongs to the Accessibility (ACC) area.
   through each entry point to each store and out again: it comes back
   identical. A store or exchange that uses another encoding, or a string that
   changes, fails.
-- **References:** The Unicode Standard, Version 18.0.0 (16 September 2026);
+- **References:** The Unicode Standard, Version 18.0.0 (September 16, 2026);
   RFC 3629 (November 2003)
 
 Text MUST be handled as Unicode, and encoded as UTF-8 where it is stored or
@@ -42,7 +42,7 @@ one encoding that every system reads.
 - **Level:** SHOULD
 - **Applies when:** has-ui or has-cli
 - **Category:** Accessibility & Usability
-- **Verify:** Find the resource files or message catalogues that hold the
+- **Verify:** Find the resource files or message catalogs that hold the
   text for users (such as gettext files, ICU message files, `.resx` files, or
   string tables). Search the code for text that a user sees: labels, buttons,
   messages, errors, help text, and the strings that the command line prints.
@@ -64,7 +64,7 @@ show at once which strings still lack a translation.
 - **Level:** SHOULD
 - **Applies when:** has-ui
 - **Category:** Accessibility & Usability
-- **Verify:** Find each place where the UI shows a number, a date, a time or a
+- **Verify:** Find each place where the UI shows a number, a date, a time, or a
   currency amount. Each is formatted by the platform's or a library's locale
   formatting (which takes the user's locale, such as from the system language
   or a user setting), and not by a format string that the code fixes. Then run
@@ -72,7 +72,7 @@ show at once which strings still lack a translation.
   and compare a screen that shows each kind of value: the group and decimal
   separators, the order of the date, and the currency position change with the
   locale. A value that is the same in both, or a hand-built format, fails.
-- **References:** Unicode CLDR, Version 49 (22 October 2026); W3C
+- **References:** Unicode CLDR, Version 49 (October 22, 2026); W3C
   Internationalization, Localization vs. Internationalization (read
   2026-11-24)
 
@@ -119,7 +119,7 @@ rules of the zone can change before it comes; so the zone is kept with it.
 - **Verify:** List the fields of the API's requests and responses that hold a
   point in time (from the code, and from the API's contract where it has one).
   Take a sample of responses from a test instance that holds each field: each
-  value parses as an RFC 3339 `date-time` (a date, `T`, a time and an offset
+  value parses as an RFC 3339 `date-time` (a date, `T`, a time, and an offset
   of `Z` or `+hh:mm` or `-hh:mm`) with a validator or a parser of that format.
   Send each request field a value in that format, and one that is not (such as
   `03/04/2026` or an epoch number): the first is accepted, and the second is
@@ -141,7 +141,7 @@ the instant exactly, and every common language reads it.
 - **Verify:** Adopting this rule means that the UI or the command line is
   available in at least two languages. The project lists its languages (in
   the documentation, or as the language files that it ships). The user can
-  use each one, by the system language or by a setting. For each listed
+  use each one, either by the system language or by a setting. For each listed
   language, open the screens of the main workflows, or run the documented
   commands: their text is in that language. A listed language that shows the
   text of another language there fails. A project that adopts the rule and

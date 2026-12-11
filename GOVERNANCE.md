@@ -15,7 +15,7 @@ role. `.github/CODEOWNERS` shows the current holder.
 ## How decisions are made
 
 1. Anyone may propose a change in an issue or a pull request.
-2. People discuss the proposal in public, in the issue or the pull request.
+2. People discuss the proposal in public on the issue or the pull request.
 3. The maintainer decides. The maintainer gives the reason when a proposal is
    declined.
 4. A decision about a rule follows `standard/conventions.md`. A change to a

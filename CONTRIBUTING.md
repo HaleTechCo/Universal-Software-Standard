@@ -1,7 +1,7 @@
 # Contributing to USS
 
 Thank you for helping. This guide tells you how to set up, change the
-repository and get a change merged. The Universal Software Standard (USS) is
+repository, and get a change merged. The Universal Software Standard (USS) is
 a set of rules in `standard/`, with a tool, `uss`, in `tools/uss`.
 
 Follow the [Code of Conduct](CODE_OF_CONDUCT.md) in every space of the
@@ -15,7 +15,7 @@ project. Read [GOVERNANCE.md](GOVERNANCE.md) to learn who decides.
    `rust-toolchain.toml` pins.
 4. Run `git config core.hooksPath .githooks`. It turns on the pre-commit hook.
 5. Run `cargo xtask check`. The first run also installs cargo-deny under
-   `.tools`.
+   `.tools`. The first run also installs Vale and the Google style.
 
 The pre-commit hook runs `cargo fmt --all --check` and the `uss` lint.
 
@@ -42,13 +42,18 @@ None is open at present (2026-11-25).
 - `cargo xtask check` sets up and runs every check that CI runs.
 - `cargo run --locked -p uss -- lint` checks the standard files.
 - `cargo test --locked -p uss` runs the tests of `uss`.
+- `cargo xtask vale` shows the findings of Vale.
+
+`cargo xtask check` also runs Vale on the prose. Vale checks the Markdown
+files and the comments of the `.rs` files under `tools/`.
 
 How long `cargo xtask check` takes, on Windows 11 (x86-64):
 
 - Warm run, with the build cache present: about 9 seconds.
 - Cold run, after `cargo clean`: about 140 seconds (2 minutes 17 seconds).
   The cargo-deny tool was already under `.tools`. Without it, the first run
-  also downloads and builds it.
+  also downloads and builds it. The first run also downloads Vale and the
+  Google style. These times predate the prose check.
 
 Each time comes from one run, measured with the `time` command of a POSIX
 shell. Other machines give other times. A run in CI takes longer, because it
@@ -113,8 +118,8 @@ points:
 3. Does it have more than one maintainer?
 4. Is the standard library enough instead?
 
-Give a reason for each point that the dependency fails. Check the licence too
-(USS-LIC-003). `cargo xtask check` runs cargo-deny for the licence check.
+Give a reason for each point that the dependency fails. Check the license too
+(USS-LIC-003). `cargo xtask check` runs cargo-deny for the license check.
 
 Dependabot opens pull requests for updates. It waits some days after a
 release before it does. The `cooldown` settings in `.github/dependabot.yml`
@@ -135,7 +140,7 @@ give the number of days.
 The maintainer names each outside contributor in the `CHANGELOG.md` entry of
 the release that holds the change.
 
-## Licence
+## License
 
-USS is under the MIT licence (see [LICENSE](LICENSE)). Your contribution is
-under the same licence. USS asks for no other agreement.
+USS is under the MIT license (see [LICENSE](LICENSE)). Your contribution is
+under the same license. USS asks for no other agreement.

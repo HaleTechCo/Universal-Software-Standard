@@ -7,7 +7,7 @@ against it, and `uss check` checks a project's record against it.
 
 ## 1. Keywords
 
-The key words "MUST", "MUST NOT", "SHOULD", "SHOULD NOT" and "MAY" in the
+The key words `MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT` and `MAY` in the
 standard, this document included, are to be interpreted as described in
 BCP 14 (RFC 2119 and RFC 8174) when, and only when, they appear in all
 capitals, as shown here. Written any other way, these words have their
@@ -80,8 +80,8 @@ and a leading UTF-8 byte order mark.
 ### Checking the standard
 
 `uss lint` loads every file of the standard and reports each problem it
-finds, with the file and line. When it finds none, it prints
-`uss lint: ok (<N> rules, <M> files)`, where `<M>` counts the area, module and
+finds with the file and line. When it finds none, it prints
+`uss lint: ok (<N> rules, <M> files)`, where `<M>` counts the area, module, and
 profile files.
 
 1. Go to the root of your USS checkout.
@@ -94,7 +94,7 @@ checkout at `<dir>` instead of the copy of the standard built into `uss`.
 
 ## 3. Rule format
 
-Each rule is a `###` heading, a field block and a body. The body holds the
+Each rule is a `###` heading, a field block, and a body. The body holds the
 normative text, then the rationale where the reason is not self-evident:
 
 ```markdown
@@ -117,7 +117,7 @@ SQL, so external input cannot change what a query does.
 ### Heading
 
 The heading is `### USS-<PREFIX>-<NNN>: <title>`: the rule ID (section 4), a
-colon, a space and a short title. In a rule file, every `###` heading MUST
+colon, a space, and a short title. In a rule file, every `###` heading MUST
 have this form, and the prefix in its ID MUST be the file's `Prefix`.
 
 ### Fields
@@ -186,11 +186,11 @@ the prefix of its module, such as `USS-GO-004`, `USS-PY-010` or
 
 Each rule ID that a standard file names outside a fenced code block MUST be a
 rule of the standard. `uss lint` checks `applicability.md` and every area,
-module and profile file.
+module, and profile file.
 
 To retire a rule:
 
-1. Keep its heading, with its ID and title.
+1. Keep its heading with its ID and title.
 2. Add `- **Status:** Retired` to its field block.
 3. Add `- **Retired in:** <version>`. Use the version of the standard that
    retires the rule.
@@ -292,10 +292,10 @@ Examples: `always`, `uses-database`, `has-web-ui or exposes-network-api`,
 
 ### File conditions
 
-The `Applies when` header of a rule file (section 2) is ANDed with the
+The `Applies when` header of a rule file (section 2) is joined by AND with the
 `Applies when` of each rule in the file. A module file uses it to name its
-technology, such as `lang.python`, so that its rules apply only to projects
-that use that technology. In that file, a rule with `Applies when: is-library`
+technology, such as `lang.python`, so that its rules apply only to projects that
+use that technology. In that file, a rule with `Applies when: is-library`
 applies when `lang.python and is-library` is true.
 
 ### Enables
@@ -340,7 +340,7 @@ The two views split the rules into two lists.
   roadmap rule.
 - A rule that is true for Now and false for Planned applies now.
 
-A planned item is one fact, one stack entry or one adopted rule. The group of
+A planned item is one fact, one stack entry, or one adopted rule. The group of
 an item holds each roadmap rule that passes one of these tests:
 
 1. Own rule: the item adopts the rule.
@@ -350,13 +350,13 @@ an item holds each roadmap rule that passes one of these tests:
    item.
 
 A rule can be in the group of two items. List a roadmap rule that is in no
-group under "More than one planned item". The totals count each rule once.
+group under `More than one planned item`. The totals count each rule once.
 
 ## 6. Score categories
 
 Each rule counts toward exactly one score category, which its `Category` field
-names. `standard/registry.yaml` lists the categories, each with an ID and a
-name, in this order. Reports show them in this order.
+names. `standard/registry.yaml` lists each category with an ID and a name, in
+this order. Reports show them in this order.
 
 | Category | ID | Measures |
 |---|---|---|
@@ -410,7 +410,7 @@ module points to it.
 - Use MUST or MUST NOT when the absence is a defect in every project the rule
   applies to, and any team of any size can meet the rule. Examples: safety
   flags, input validation, secrets handling, pinned dependencies, tests in CI,
-  a licence file.
+  a license file.
 - Use SHOULD or SHOULD NOT when the practice is valuable but legitimate
   reasons to skip it exist. Examples: an SBOM for an internal tool, signed
   artifacts, ARM64 builds, offline install.
@@ -469,13 +469,13 @@ An audit gives each applicable rule exactly one outcome:
 |---|---|---|
 | `pass` | The rule is met. | any rule |
 | `fail` | The rule is not met. | any rule |
-| `deviation` | The rule is not met, and the record lists a Standard Deviation for it (section 9). | MUST, MUST NOT, SHOULD and SHOULD NOT rules |
+| `deviation` | The rule is not met, and the record lists a Standard Deviation for it (section 9). | MUST, MUST NOT, SHOULD, and SHOULD NOT rules |
 | `declined` | The project chose not to adopt the rule. | MAY rules that the record declines (`adopt: false`) |
 | `unverified` | The auditor could not decide; a human has to confirm. | any rule |
 | `not-applicable` | The rule does not apply to the project. | active rules that neither apply now nor are on the roadmap |
 
 - A `pass`, `fail` or `deviation` result MUST give evidence, such as a
-  `file:line`, a configuration key or a CI job.
+  `file:line`, a configuration key, or a CI job.
 - An auditor that cannot decide a rule MUST record `unverified`. It MUST NOT
   guess.
 - A Verify can judge each item of a set, such as each budget, each signed
@@ -506,12 +506,12 @@ code, so that every rule judges it in the same way.
   ships runs it.
 - **Generated code** is code that a tool makes from a source in the
   repository, and that the repository also holds. Examples of the source are a
-  schema, a protobuf definition and SQL queries. The code is current when CI
+  schema, a protobuf definition, and SQL queries. The code is current when CI
   runs the generator and fails on any difference from the committed code.
 - **Vendored code** is as the Dependencies area defines it, in the intro of
   `standard/core/dependencies.md`.
 - A **known-bad fixture** is a file that exists only as input to a test that
-  proves a check rejects it. No build, deployment, document or command of the
+  proves a check rejects it. No build, deployment, document, or command of the
   project, other than that test, uses it, and the test names it.
 
 A rule that judges the project's own configuration, such as image pinning,
@@ -521,8 +521,8 @@ still judge it.
 
 ### Compliance
 
-Compliance answers "are all gaps justified?". It is pass or fail. It covers
-only the rules that apply now. A project is compliant when:
+Compliance answers the question "are all gaps justified?" It is pass or fail. It
+covers only the rules that apply now. A project is compliant when:
 
 - every applicable MUST and MUST NOT rule is `pass`;
 - every applicable SHOULD and SHOULD NOT rule is `pass` or `deviation`;
@@ -535,15 +535,15 @@ not affect compliance.
 
 ### Scores
 
-Scores answer "how much of the ideal is actually there?". They cover only the
-rules that apply now.
+Scores answer the question "how much of the ideal is actually there?" They cover
+only the rules that apply now.
 
 - The score of a category is floor(passed × 100 ÷ applicable): *applicable* is
   the number of applicable rules in the category, and *passed* is how many of
   them are `pass`. It is a whole percentage, rounded down.
 - A category with no applicable rules shows `n/a`.
-- Every rule has equal weight, so a score reads plainly as "share of the ideal
-  achieved".
+- Every rule has equal weight, so a score reads plainly as the share of the
+  ideal achieved.
 - `deviation`, `declined`, `fail` and `unverified` all score 0. A score
   measures what is there; compliance measures whether the gaps are justified.
   A declined plugin marketplace is why a project can be 100% Safety and 40%
@@ -631,7 +631,7 @@ A Standard Deviation records an approved decision not to follow a rule.
 - Each deviation MUST be listed in `deviations` in the record (section 11),
   with `rule`, `document`, `approved-by`, `date` and, when set, `review-by`.
   `document` MUST name a file that exists.
-- A deviation MUST be for a MUST, MUST NOT, SHOULD or SHOULD NOT rule that
+- A deviation MUST be for a MUST, MUST NOT, SHOULD, or SHOULD NOT rule that
   applies to the project now or is on the roadmap (section 11, `planned`). A
   MAY rule takes a decision instead.
 - A deviation for a roadmap rule does not count in compliance. It counts once
@@ -640,7 +640,7 @@ A Standard Deviation records an approved decision not to follow a rule.
 - `review-by` MUST NOT be earlier than `date`.
 
 A deviation from a SHOULD or SHOULD NOT rule keeps the project compliant. A
-MUST or MUST NOT rule can be deviated from too: organisations do what they
+MUST or MUST NOT rule can be deviated from too: organizations do what they
 have to, and the Standard Deviation records it honestly. But the project is
 then **not compliant**, and its statement reports the deviation as
 `N documented MUST deviations`. The word "compliant" keeps its meaning.
@@ -650,7 +650,7 @@ To record a deviation:
 1. Copy `templates/standard-deviation.md` into the project, for example to
    `docs/standard-deviations/USS-SEC-012.md`.
 2. Fill in every section of the copy.
-3. Get approval as your organisation's policy says.
+3. Get approval as your organization's policy says.
 4. Add the deviation to `deviations` in `.uss/record.yaml`.
 5. Run `uss check .uss/record.yaml`.
 6. In the next audit, record the rule's result as `deviation`, with the
@@ -662,18 +662,18 @@ The standard uses SemVer, applied to the standard as a document. Projects pin
 a version in their record, and upgrading is a deliberate act (just like pinned
 dependencies), so:
 
-- **MAJOR**: changes to the conventions, rule format, record format or
-  compliance definition; raising a rule's level; retiring rules en masse.
-- **MINOR**: new rules, areas, modules or facts.
-- **PATCH**: wording, references or verification text with no normative
+- **MAJOR**: changes to the conventions, rule format, record format, or
+  compliance definition; raising a rule's level; retiring rules in bulk.
+- **MINOR**: new rules, areas, modules, or facts.
+- **PATCH**: wording, references, or verification text with no normative
   change.
 
 Until the USS maintainers declare 1.0.0, releases are **0.x**: the rule
-format, record format and compliance definition may still change in a MINOR
+format, record format, and compliance definition may still change in a MINOR
 release. Release 1.0.0 does not have to include every planned module; modules
 added after 1.0.0 are MINOR releases.
 
-- `CHANGELOG.md` MUST list the added, changed and retired rule IDs of each
+- `CHANGELOG.md` MUST list the added, changed, and retired rule IDs of each
   release, so an agent upgrading a project's pinned version only asks about
   what changed.
 - Each release of the `uss` tool carries one version of the standard, and has
@@ -697,7 +697,7 @@ does not match the schema, including one with an unknown key. Start from
 | `stack` | when needed | `languages`, `frameworks`, `platforms` and `tools`: lists of stack identifiers (section 5), each without duplicates. |
 | `facts` | always | `<fact-id>: true` or `<fact-id>: false` for each asked fact (section 5). |
 | `decisions` | when needed | `<rule-id>: { adopt: true }` or `<rule-id>: { adopt: false }` for each applicable MAY rule. |
-| `planned` | when needed | `facts`, `stack` and `adopt`: what the project will build but has not built (section 5). |
+| `planned` | when needed | `facts`, `stack` and `adopt`: what the project plans to build but has not built (section 5). |
 | `deviations` | when needed | One entry for each Standard Deviation (section 9). |
 | `audits` | when needed | One entry for each audit: `date`, `results` (the results file) and `report` (the report file). |
 | `components` | when needed | The directories of child components (see "Components"). |
@@ -769,7 +769,7 @@ results, with the layout in `templates/audit-report.md.j2`. `uss report` and
 refuse a record that fails them. The report shows the compliance statement
 and the category scores first. Then it lists the stack entries that no module
 covers. Then it shows every applicable rule with its outcome and evidence,
-grouped by outcome in the order fail, unverified, deviation, declined and
+grouped by outcome in the order fail, unverified, deviation, declined, and
 pass. In each group, the rules are sorted by level, from MUST to MAY, then by
 ID. Then it lists the deviations and the suppressions. Scores and reports
 MUST NOT be computed or written by hand.
@@ -783,18 +783,18 @@ To record an audit:
 5. Correct each problem that it reports.
 6. Run `uss report .uss/audits/<date>.yaml`. It writes
    `.uss/audits/<date>.md`, then prints the statement and the score line.
-7. Commit the record, the results and the report together.
+7. Commit the record, the results, and the report together.
 
 ### Components
 
 A repository can hold several independently released units. Each one MUST
 have its own record. The repository's root `.uss/record.yaml` covers the
 repository-wide rules (such as CI, supply chain, `SECURITY.md` and the
-licence). It lists the directory of each component in `components`, such as
+license). It lists the directory of each component in `components`, such as
 `components: [libs/core, cli, web]`.
 
 - Each component directory MUST hold its own `.uss/record.yaml`, with its own
-  facts, stack, decisions, deviations and audits.
+  facts, stack, decisions, deviations, and audits.
 - A path in a component's record is relative to the component's directory.
 - A component path MUST NOT leave the project, and MUST NOT be the record's
   own directory.
@@ -827,16 +827,16 @@ the audits describe the release commit:
 
 A vendor profile states how one checking tool or repository host meets rules of
 the standard. A tool profile holds the configuration of a separate tool whose
-rule set sets a floor, such as a linter, a type checker or a scanner. A host
+rule set sets a floor, such as a linter, a type checker, or a scanner. A host
 profile holds the settings of a repository host, such as GitHub or GitLab. The
 modules name the tool and its profile. Neither side restates the other's
 content. No module names a host profile. AGENTS.md names it.
 
 A profile is in `standard/vendors/<vendor>/<product>.md`: exactly one
 directory below `standard/vendors/`. `<vendor>` is the lowercase name of the
-organisation that owns the tool's source repository. For a host, it is the
-lowercase name of the organisation that runs the host, such as `github` or
-`gitlab`. A profile is labelled `community` (written by USS contributors until
+organization that owns the tool's source repository. For a host, it is the
+lowercase name of the organization that runs the host, such as `github` or
+`gitlab`. A profile is labeled `community` (written by USS contributors until
 the vendor takes it over) or `vendor`. The vendor's maintainers own a
 vendor-maintained profile through CODEOWNERS. Profiles ship with USS releases,
 and adding one is a MINOR release (section 10).
@@ -868,7 +868,7 @@ The profile has these `##` sections, and no other:
    output of `gh api` or `glab api`.
 2. `## Mappings`: one table, below.
 3. `## Check-integrity guards`: the tool's own settings that make it report a
-   disabled check, a blanket suppression or a suppression that no longer
+   disabled check, a blanket suppression, or a suppression that no longer
    suppresses anything. A profile MUST list them when the tool has any.
    For a host, they are the settings that stop a rule from being switched off
    quietly, such as an active ruleset with an empty bypass list.
@@ -909,7 +909,7 @@ A configuration includes the baseline of a profile when both of these hold:
 
 A baseline rule that the configuration turns off for the whole project is
 judged by USS-QLT-007 and USS-QLT-008. It does not also fail a rule that says
-"includes the baseline", and USS-QLT-006 does not judge it again.
+"includes the baseline," and USS-QLT-006 does not judge it again.
 
 A project that runs a tool with the baseline of its profile can mark the
 rules that the profile maps with `full` as `pass`, and give the profile and the
@@ -918,9 +918,9 @@ still checks what the profile says is left. The profile does not change what a
 rule requires.
 
 `uss lint` checks the format of each profile, that every rule ID in it is a
-rule of the standard, and that each mapped rule is active, in its category,
-mapped once and in order. USS maintainers review each profile, and each change
-to one, for the accuracy of its claims.
+rule of the standard, and that each mapped rule is active, is in its category,
+and is mapped once and in order. USS maintainers review each profile, and each
+change to one, for the accuracy of its claims.
 
 ## 13. Regulation modules
 

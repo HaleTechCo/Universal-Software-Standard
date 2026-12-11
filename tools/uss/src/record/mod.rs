@@ -35,7 +35,7 @@ pub struct Project {
     pub name: String,
 }
 
-/// The languages, frameworks, platforms and tools a project uses.
+/// The languages, frameworks, platforms, and tools a project uses.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case", default)]
 pub struct Stack {
@@ -89,11 +89,11 @@ pub struct AuditRef {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case", default)]
 pub struct Planned {
-    /// Asked fact IDs that will become true.
+    /// Asked fact IDs that the project plans to make true.
     pub facts: Vec<String>,
-    /// Stack entries that will be added.
+    /// Stack entries that the project plans to add.
     pub stack: Stack,
-    /// MAY rule IDs that the project will adopt.
+    /// MAY rule IDs that the project plans to adopt.
     pub adopt: Vec<String>,
 }
 
@@ -257,7 +257,7 @@ mod tests {
     #[test]
     fn record_schema_errors() {
         let cases = [
-            ("colour: red\n", "", "colour"),
+            ("color: red\n", "", "color"),
             (
                 "  requires-fips: false\n",
                 "  has-ui: \"yes\"\n",

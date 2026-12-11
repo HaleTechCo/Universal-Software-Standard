@@ -14,8 +14,8 @@ itself belong to the Usability (UX) area.
 
 The pages that the software serves count, including a page that a third-party
 component builds, such as an API reference viewer that the project ships. Such
-a page is under the author's control. WCAG 2.2 section 5.4 ("Statement of
-Partial Conformance - Third Party Content", read 2026-12-07) allows a statement
+a page is under the author's control. WCAG 2.2 section 5.4 (read 2026-12-07,
+"Statement of Partial Conformance - Third Party Content") allows a statement
 of partial conformance only for content that the author does not control. Such
 a statement says that the page does not conform.
 
@@ -24,7 +24,7 @@ a statement says that the page does not conform.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Accessibility & Usability
-- **Verify:** Take the screens, pages and dialogs that the user documentation
+- **Verify:** Take the screens, pages, and dialogs that the user documentation
   describes (the main workflows) and the screens that those workflows pass
   through. A page that a third-party component builds and that the software
   serves is under the author's control, so it counts (WCAG 2.2 section 5.4
@@ -35,14 +35,14 @@ a statement says that the page does not conform.
   criteria as WCAG2ICT applies them to non-web software. A criterion that a
   screen does not meet, and that is not marked as not applicable to it (for
   example, a criterion for video on a screen with no video), fails the rule.
-- **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024); WCAG2ICT
-  (W3C Group Note, 11 December 2025)
+- **References:** WCAG 2.2 (W3C Recommendation, December 12, 2024); WCAG2ICT
+  (W3C Group Note, December 11, 2025)
 
 Every user interface MUST meet WCAG 2.2 at Level AA; a UI that is not web
 content MUST meet it as WCAG2ICT applies it.
 
 **Rationale:** Level AA is the level that laws and procurement rules name most
-often, and the criteria are free, tested and common to the whole industry. A
+often, and the criteria are free, tested, and common to the whole industry. A
 UI that people cannot perceive, operate or understand shuts them out of the
 software. WCAG2ICT is the W3C's own reading of the criteria for software that
 is not a web page, so the rule does not leave native and terminal UIs outside.
@@ -67,27 +67,27 @@ is not a web page, so the rule does not leave native and terminal UIs outside.
   the job fail and so fails the build (the job sets no mode that reports without
   failing). In a test branch, add an image with no text alternative to a page:
   the job fails. A page that the checker does not run on, or a job that does not
-  fail on a violation, fails. The checker runs on each page in each colour
+  fail on a violation, fails. The checker runs on each page in each color
   theme that the UI offers (such as light and dark), set the way a user sets it
-  (a setting of the UI, or the browser's colour-scheme preference). A UI with
+  (a setting of the UI, or the browser's color-scheme preference). A UI with
   one theme needs one run. A result that the checker could not decide (axe-core
-  lists it as "incomplete", also called "needs review") is resolved by a
+  lists it as `incomplete`, also called `needs review`) is resolved by a
   person, or it fails the job. A person resolves it in a recorded decision,
   such as an exclusion that names the node and the rule of the result, and
   gives a reason, or a reviewed list of accepted results. A job that ignores
   such results, or counts them as a pass, fails.
-- **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024); axe-core
+- **References:** WCAG 2.2 (W3C Recommendation, December 12, 2024); axe-core
   (as an example of a checker, read 2026-11-24); axe-core API documentation,
-  "incomplete" results (read 2026-12-07)
+  `incomplete` results (read 2026-12-07)
 
 CI MUST run an automated accessibility checker (such as axe-core) on the UI's
-pages in each colour theme that the UI offers, a violation MUST fail the
+pages in each color theme that the UI offers, a violation MUST fail the
 build, and a result that the checker could not decide MUST be resolved by a
 person or fail the job.
 
 **Rationale:** An automated checker finds only a part of the problems that
 WCAG describes, but it finds that part at once, on every change, at the cost
-of a few seconds. A colour theme changes the contrast of every element, so a
+of a few seconds. A color theme changes the contrast of every element, so a
 page that passes in one theme can fail in another. A result that the checker
 could not decide is neither a pass nor a fail, and the job needs a person to
 settle it. The manual tests of the next rule cover the rest. Two more checks
@@ -114,9 +114,9 @@ its rules is the idea of USS-QLT-015.
   records exist for every release in the period. A workflow with no record for a
   release or span, a record with no date, or a record of only one of the two
   methods fails.
-- **References:** WCAG 2.2 (W3C Recommendation, 12 December 2024)
+- **References:** WCAG 2.2 (W3C Recommendation, December 12, 2024)
 
-The main workflows MUST be tested by hand, with a keyboard only and with a
+The main workflows MUST be tested by hand, with a keyboard only, and with a
 screen reader, at least once per release or once a quarter, and the dated
 results MUST be recorded.
 
@@ -151,11 +151,10 @@ sets no schedule for testing.
 When the system asks for reduced motion, the UI MUST turn off animation that
 is not essential.
 
-**Rationale:** For people with vestibular disorders, moving and scrolling
-effects can cause dizziness and nausea. The setting is the way in which they
-tell software about it. WCAG 2.2 asks for this at Level AAA (2.3.3), above the
-level of the first rule of this area, so this rule makes it a requirement by
-itself.
+**Rationale:** Moving and scrolling effects can cause dizziness and nausea for
+people with vestibular disorders. The setting is the way in which they tell
+software about it. WCAG 2.2 asks for this at Level AAA (2.3.3), above the level
+of the first rule of this area, so this rule makes it a requirement by itself.
 
 ### USS-ACC-005: Publish an accessibility statement
 

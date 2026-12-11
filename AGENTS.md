@@ -1,20 +1,20 @@
 # Universal Software Standard (USS) for agents
 
 USS is an engineering standard for all software. Its rules use the RFC 2119
-levels, and the `uss` tool calculates which rules apply, the scores and
+levels, and the `uss` tool calculates which rules apply, the scores, and
 compliance. This file is for two readers:
 
 - An agent that applies USS to a project reads "Use USS on a project" and
-  "Agent conduct".
+  "Agent conduct."
 - An agent that changes USS itself reads "Agent conduct" and "Work on this
-  repository".
+  repository."
 
 ## Use USS on a project
 
 These workflows apply USS to one project. They use these terms:
 
 - The **record** is the file `.uss/record.yaml` in the project root. It holds
-  the stack, facts, decisions, approved Standard Deviations and audits of the
+  the stack, facts, decisions, approved Standard Deviations, and audits of the
   project.
 - A **Standard Deviation** is a document that gives the reason why the
   project does not follow a rule. The record lists each approved one in
@@ -93,7 +93,7 @@ These workflows apply USS to one project. They use these terms:
    the order of their IDs, so the rules of each area are together. If the
    record plans items, also read the roadmap rules with
    `uss applicable --roadmap --full .uss/record.yaml`.
-10. Do not calculate applicability, scores or compliance yourself. Only `uss`
+10. Do not calculate applicability, scores, or compliance yourself. Only `uss`
     calculates them. If you cannot install `uss`, stop. Tell the developer
     why.
 
@@ -103,7 +103,7 @@ Ask questions in batches, not one at a time. A batch is the table of facts,
 or the rules of one area. The area is the prefix in the rule ID, such as `SEC`
 in `USS-SEC-013`.
 
-1. Ask about the facts in one table. Give each fact, its question, your answer
+1. Ask about the facts in one table. Give each fact, its question, your answer,
    and the evidence for that answer. The developer confirms or corrects the
    table in one reply.
 2. Ask about the SHOULD and SHOULD NOT rules, one area at a time. Recommend
@@ -125,28 +125,28 @@ in `USS-SEC-013`.
    `uss show templates/standard-deviation.md`.
 7. Do not write the approver in the Standard Deviation or `approved-by` in
    the record. The developer gets the approval under the policy of their
-   organisation.
+   organization.
 8. After the approval, the developer adds the Standard Deviation to
    `deviations` in the record. Until then, the rule has no Standard Deviation.
 9. If the developer wants a Standard Deviation from a MUST or MUST NOT rule,
    write it in the same way. Tell the developer that it makes the project
-   "not compliant".
+   "not compliant."
 
 ### Adopt a new project
 
-1. Do the steps in "Before every workflow".
-2. Do the steps in "Start the record", below.
+1. Do the steps in "Before every workflow."
+2. Do the steps in "Start the record," below.
 3. Add the output of `uss show templates/AGENTS.snippet.md` to `AGENTS.md` in
    the project root. If the project has a `CLAUDE.md` and no `AGENTS.md`, add
    it to `CLAUDE.md`.
    - If you create `AGENTS.md`, write in it the commands of the project to
-     set up, build, test and check. Also write the conventions of the project.
-   - Exclude `.uss/audits/` from each formatter, spell checker and linter
+     set up, build, test, and check. Also write the conventions of the project.
+   - Exclude `.uss/audits/` from each formatter, spell checker, and linter
      that rewrites files.
 4. If the project publishes releases on GitHub, copy the output of
    `uss show templates/ci/uss-release.yml` to
    `.github/workflows/uss-release.yml`. Follow the comments in the file.
-5. Commit the record, the draft Standard Deviations and the files that you
+5. Commit the record, the draft Standard Deviations, and the files that you
    changed.
 6. Read the rules that apply with `uss applicable --full .uss/record.yaml`.
    Build the project to these rules.
@@ -154,8 +154,8 @@ in `USS-SEC-013`.
    `uss applicable --roadmap --full .uss/record.yaml`. Build each planned
    item to these rules.
 8. Meet every MUST and MUST NOT rule. Only a Standard Deviation excuses one,
-   and the project is then "not compliant".
-9. To get a report, do the steps in "Audit an existing project".
+   and the project is then "not compliant."
+9. To get a report, do the steps in "Audit an existing project."
 
 #### Start the record
 
@@ -174,13 +174,13 @@ in `USS-SEC-013`.
    - The developer confirms each planned item.
 6. The `false` values of the template are placeholders, not answers. Do not
    add or remove a fact.
-7. Remove the comment "Answer this. false is not a default." from each fact
+7. Remove the comment `Answer this. false is not a default.` from each fact
    that you answer. Keep the other comments.
 8. Ask the developer to confirm the facts, as "Questions to the developer"
    says. If a definition fits the project in two ways, give both readings.
    The developer chooses.
 9. Run `uss applicable .uss/record.yaml`.
-10. Ask about the SHOULD, SHOULD NOT and MAY rules that apply.
+10. Ask about the SHOULD, SHOULD NOT, and MAY rules that apply.
 11. Write each adopted or declined MAY rule in `decisions`, as
     `<RULE-ID>: { adopt: true }` or `<RULE-ID>: { adopt: false }`. Write a
     planned MAY rule in `planned.adopt`, with no entry in `decisions`. Write
@@ -194,9 +194,9 @@ in `USS-SEC-013`.
 
 ### Audit an existing project
 
-1. Do the steps in "Before every workflow".
+1. Do the steps in "Before every workflow."
 2. Scan the project. Find its languages, frameworks, build tools, CI,
-   containers, UI, databases, authentication, network use, releases and
+   containers, UI, databases, authentication, network use, releases, and
    documents. Write down the obvious findings.
 3. Run `git status --porcelain --untracked-files=all`. If it lists a file
    outside `.uss/`, ask the developer to commit it. Do not continue until
@@ -206,11 +206,11 @@ in `USS-SEC-013`.
 5. If you found a stopped audit, run `git diff --name-only <commit> HEAD`.
    Use its audited commit as `<commit>`.
 6. If that command lists only files under `.uss/`, continue the stopped
-   audit. Go to "Judge each rule".
+   audit. Go to "Judge each rule."
 7. If it lists another file, the stopped audit is out of date. Delete its
    results file. Then do the next step.
-8. If the project has no record, do the steps in "Start the record", under
-   "Adopt a new project".
+8. If the project has no record, do the steps in "Start the record," under
+   "Adopt a new project."
 9. If the project has a record, compare its `facts` and its `planned` items
    with the scan. Ask the developer about each fact that the scan does not
    agree with. If the code already does a planned item, ask the developer.
@@ -220,8 +220,7 @@ in `USS-SEC-013`.
     new rules only. If a planned item changes, run
     `uss applicable --roadmap .uss/record.yaml`. Ask about the new rules only.
 11. Look for the USS snippet in `AGENTS.md` and `CLAUDE.md` in the project
-    root. The snippet starts with the heading "Universal Software Standard
-    (USS)".
+    root. The heading "Universal Software Standard (USS)" starts the snippet.
 12. If the project has no USS snippet, add it as "Adopt a new project" says.
     In that case, also offer the CI template if the project publishes
     releases on GitHub. With no person present, do not add the snippet.
@@ -229,11 +228,11 @@ in `USS-SEC-013`.
 13. If the developer accepts the CI template, add it as "Adopt a new project"
     says. With no person present, do not offer it.
 14. If the project already had the USS snippet, check each formatter, spell
-    checker and linter that rewrites files. Make sure that each one excludes
+    checker, and linter that rewrites files. Make sure that each one excludes
     `.uss/audits/`. Add each exclusion that is missing. With no person
     present, do not add an exclusion. Report each one that is missing.
 15. Commit the files that you changed or added in this workflow. These can be
-    the record, the draft Standard Deviations, the snippet, the CI template
+    the record, the draft Standard Deviations, the snippet, the CI template,
     and the exclusions.
 16. If you started or changed the record, read the rules that apply with
     `uss applicable --full .uss/record.yaml`.
@@ -292,7 +291,7 @@ in `USS-SEC-013`.
 5. Give evidence for each `pass`, `fail` and `deviation` result. Name a
    `file:line`, a configuration key, a CI job, or a command and its output.
    For `deviation`, name the Standard Deviation.
-6. For a search, give the full command, with its revision and its paths. Give
+6. For a search, give the full command with its revision and its paths. Give
    its matches. If you leave out matches, say which and why.
    - The revision of a search is the audited commit.
    - If the audited commit moves before the audit ends, run again each
@@ -343,13 +342,13 @@ in `USS-SEC-013`.
     - If a Verify needs an earlier release, write `pass` until one exists.
     - A rule can require an output that only a release makes. For such an
       output, judge the release process at the audited commit. Examples are
-      an SBOM, signatures, provenance and a notices file. If the process
+      an SBOM, signatures, provenance, and a notices file. If the process
       makes the output, write `pass`. If it does not, write `fail`.
 17. Save the results file after each area, so that a stopped audit can
     continue.
 18. Add each suppression in the checks of the project to `suppressions`, with
-    `file`, `rule` and `reason`. A suppression turns off or relaxes a check
-    for part of the code. It is a comment, an attribute or a setting.
+    `file`, `rule`, and `reason`. A suppression turns off or relaxes a check
+    for part of the code. It is a comment, an attribute, or a setting.
 19. A file-level directive is a suppression. So is a setting that turns rules
     off for named paths. So is a path exclusion of generated code, vendored
     code or a known-bad fixture (conventions section 8).
@@ -360,18 +359,18 @@ in `USS-SEC-013`.
       dependencies and a virtual environment that Git ignores.
     - A default of a tool is not a suppression when the baseline of its
       profile (conventions section 12) keeps it.
-20. Add `line` when you know it. It is the line of the comment, the attribute
+20. Add `line` when you know it. It is the line of the comment, the attribute,
     or the setting.
 21. Write the rule of the check as `rule`, such as `clippy::unwrap_used`. Do
     not write a USS rule ID. For a suppression of every rule, write `all`.
 22. If the project gives no reason for a suppression, write
-    "no reason given".
+    `no reason given`.
 23. Add each finding of a secret scan or a static analysis that the
     repository host dismissed to `suppressions`. USS-SEC-005 and USS-SEC-028
     count such a finding as a suppression. Write its path as `file`, or its
     URL when it has no path. Add its line as `line` when the host gives one.
     Write its query or its secret type as `rule`. Write its dismissal comment
-    as `reason`, or "no reason given" when it has none.
+    as `reason`, or `no reason given` when it has none.
 
 #### Finish the audit
 
@@ -391,8 +390,8 @@ in `USS-SEC-013`.
 6. `uss report` writes the report, then prints the compliance statement and
    the scores. If the record plans items, it also prints the roadmap line.
    Do not edit the report.
-7. Commit the record, the results file and the report together. Show the
-   statement, the scores and the roadmap line to the developer.
+7. Commit the record, the results file, and the report together. Show the
+   statement, the scores, and the roadmap line to the developer.
 
 #### Fix the project
 
@@ -409,7 +408,7 @@ in `USS-SEC-013`.
 6. Audit again each rule that you fixed, and each rule whose evidence the
    fixes changed. Correct each `file:line` that a fix moved.
 7. Run `uss report .uss/audits/<date>.yaml` again. Commit the record, the
-   results file and the report together.
+   results file, and the report together.
 
 ### Projects with several released units
 
@@ -417,7 +416,7 @@ A repository can hold units that the project releases separately. Each unit
 has its own record (conventions section 11, "Components").
 
 1. Write a record for each unit at `<unit>/.uss/record.yaml`, with its own
-   stack, facts, decisions, Standard Deviations and audits.
+   stack, facts, decisions, Standard Deviations, and audits.
 2. Write the paths in the record of a unit relative to the directory of the
    unit.
 3. Pin the same USS version in every record.
@@ -429,14 +428,14 @@ has its own record (conventions section 11, "Components").
    the record of each unit.
 
 The root record covers the rules for the whole repository, such as CI, the
-supply chain, `SECURITY.md` and the licence. The repository is compliant when
+supply chain, `SECURITY.md` and the license. The repository is compliant when
 the root record and the record of each unit are compliant. `uss release-check`
 examines the latest audit of every record.
 
 ### Release audit
 
 Each release needs an audit of the release commit, and its report goes with
-the release. Do the audit as in "Audit an existing project", with these
+the release. Do the audit as in "Audit an existing project," with these
 differences:
 
 1. If the project has a record and the scan agrees with every fact in it, ask
@@ -445,7 +444,7 @@ differences:
    `uss release-check` refuses a release when a record plans it and no record
    has it true.
 3. To release from your computer, audit the commit to release. Commit the
-   record, the results file and the report.
+   record, the results file, and the report.
 4. Run `uss release-check`. It examines the latest audit of each record. It
    writes the reports to `uss-report.md`.
 5. Delete `uss-report.md` after you read it. Do not commit it.
@@ -466,14 +465,14 @@ compliant.
 audit:
 
 1. Ask nothing.
-2. Do not change `facts`, `planned`, `decisions` or `deviations` in the
+2. Do not change `facts`, `planned`, `decisions`, or `deviations` in the
    record.
 3. If `uss check` reports a problem that needs such a change, stop. Report
    the problem.
 4. Write each open question as an `unverified` result on each rule that
    applies and depends on it. Write the question as the evidence.
 5. If no rule that applies depends on an open question, write `unverified`
-   on USS-REL-011, "Audit each release". Write the question as the evidence.
+   on USS-REL-011, "Audit each release." Write the question as the evidence.
    The audit is not complete until a person answers the question.
 6. If USS-REL-011 does not apply to the record, stop. Report the question.
 7. Change no file outside `.uss/`, so that the audited commit stays the
@@ -481,7 +480,7 @@ audit:
    `.uss/audits/` (steps 12 and 14 of "Audit an existing project"). Report
    each one that is missing.
 
-Each `unverified` result makes the report say "Not compliant", until a
+Each `unverified` result makes the report say `Not compliant`, until a
 person answers its question.
 
 ### Upgrade the pinned version
@@ -489,7 +488,7 @@ person answers its question.
 Do the upgrade with these steps. They use "Audit an existing project" for the
 audit.
 
-1. Do the steps in "Before every workflow". Use the new version as the USS
+1. Do the steps in "Before every workflow." Use the new version as the USS
    version.
 2. Read `uss show CHANGELOG.md`. List the rule IDs that each version after the
    old one added, changed or retired, up to the new version.
@@ -512,7 +511,7 @@ audit.
 9. Ask questions only about the added and changed rules that apply.
 10. Run `uss check .uss/record.yaml`. Correct each problem that it reports.
 11. Commit the records and the files that you changed.
-12. Do the steps in "Audit an existing project". Skip "Before every workflow",
+12. Do the steps in "Audit an existing project." Skip "Before every workflow,"
     because you did it at the start. Audit every rule that applies.
 13. Merge the branch when the project is compliant with the new version.
 14. If the project was not compliant before the upgrade, compare the old and
@@ -528,7 +527,7 @@ them, because they leave nothing in the repository to examine.
 - Do not reduce the scope of a task without telling the developer.
 - Report only results that you saw from commands that you ran. The result in
   CI decides whether a check passes.
-- Do not change files, settings or systems outside the task.
+- Do not change files, settings, or systems outside the task.
 - Do not turn off a check or skip a test to make it pass.
 
 ## Work on this repository
@@ -544,11 +543,12 @@ templates and the `uss` tool.
    `rust-toolchain.toml` pins.
 4. Run `git config core.hooksPath .githooks`. It turns on the pre-commit hook.
 5. Run `cargo xtask check`. The first run also installs cargo-deny under
-   `.tools`.
+   `.tools`. The first run also installs Vale and the Google style.
 
 ### Commands
 
 - `cargo xtask check` sets up and runs every check that CI runs.
+- `cargo xtask vale` checks the prose with Vale and shows each finding.
 - `cargo build --locked` builds the workspace.
 - `cargo test --locked -p uss` runs the tests of `uss`.
 - `cargo run --locked -p uss -- lint` checks the standard files.
@@ -571,7 +571,7 @@ templates and the `uss` tool.
   - `docs` for documents outside the product.
   - `ci` and `build` for CI settings and build settings.
 - Write steps in the ASD-STE100 style (USS-DOC-007). Use one instruction in
-  each sentence, the imperative and the active voice. Use at most 20 words in
+  each sentence, the imperative, and the active voice. Use at most 20 words in
   a sentence of a step, and 25 in other sentences.
 - Use UTF-8 and LF line endings. Wrap prose at 80 columns.
 
@@ -580,7 +580,7 @@ templates and the `uss` tool.
 A change is done when all of these are true:
 
 - `cargo xtask check` passes.
-- Each change in behaviour has tests.
+- Each change in behavior has tests.
 - When a command or an option changes, each document that names it changes in
   the same commit.
 - You read the source of each reference that you added or changed.

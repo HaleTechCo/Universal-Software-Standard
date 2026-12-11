@@ -13,7 +13,7 @@ project's own releases (USS-REL-001), the Supply chain (SUP) area holds the
 signing and build provenance of the project's own artifacts (USS-SUP-014,
 USS-SUP-015 and USS-SUP-016), the Dependencies (DEP) area holds the scanning
 of the project's own dependencies (USS-DEP-007), and the Licensing (LIC) area
-holds the project's own licence (USS-LIC-001). The rules here apply those
+holds the project's own license (USS-LIC-001). The rules here apply those
 ideas to plugins.
 
 ## Plugin interface
@@ -57,7 +57,7 @@ follow apply once the interface exists.
   defines it, raises the MAJOR version; while MAJOR is 0, anything may change
   (SemVer item 4), so no change fails. A contract with no version, no stated
   guarantees, or an incompatible change under a lower increment fails.
-- **References:** Semantic Versioning 2.0.0, items 1 to 4 and 8
+- **References:** Semantic Versioning 2.0.0, items 1 to 4, and 8
 
 The plugin contract MUST be documented and versioned under Semantic
 Versioning, with stated compatibility guarantees.
@@ -75,14 +75,14 @@ software (USS-REL-001), because the two change at different rates.
 - **Verify:** Find the manifest format in the plugin documentation and the
   code that reads it. The format has fields for the plugin's identity, its
   version, the versions of the host that it works with, the permissions that
-  it requests and its licence. Open the example plugin, or a plugin from the
+  it requests, and its license. Open the example plugin, or a plugin from the
   test suite: its manifest fills each field. A format that lacks a field, or
   a plugin whose manifest leaves one empty, fails.
 - **References:** Visual Studio Code, Extension Manifest (read 2026-11-24), as
   an example of such a manifest
 
 Each plugin MUST carry a manifest that states its identity, its version, the
-host versions it works with, the permissions it requests and its licence.
+host versions it works with, the permissions it requests, and its license.
 
 **Rationale:** The host and its users decide what to load from the manifest,
 before any plugin code runs. Without the permissions and the compatible host
@@ -95,7 +95,7 @@ versions, they decide blind.
 - **Category:** Safety
 - **Verify:** Read the code that loads a plugin. It reads the permissions in
   the plugin's manifest, and it grants the plugin only those that the user or
-  operator has approved, by an explicit step such as a prompt, a setting or a
+  operator has approved, by an explicit step such as a prompt, a setting, or a
   policy file. Test with a plugin that calls an operation that its manifest
   does not request (such as reading a file or opening a connection): the host
   refuses it. Test with a plugin whose requested permission the user declined:
@@ -139,7 +139,7 @@ when the plugin is wrong or hostile; a convention that plugins behave does not.
 - **Applies when:** has-plugin-interface
 - **Category:** Features
 - **Verify:** Find the commands or screens through which a user installs,
-  enables, disables, upgrades and uninstalls a plugin. Run each against a test
+  enables, disables, upgrades, and uninstalls a plugin. Run each against a test
   plugin. Disabling stops the plugin from running without removing it.
   Upgrading replaces its code and keeps its settings. After uninstalling,
   compare the installation with a snapshot taken before the plugin was
@@ -148,7 +148,7 @@ when the plugin is wrong or hostile; a convention that plugins behave does not.
   that is missing, or that leaves something behind, fails.
 - **References:** none
 
-Plugins MUST be installable, enableable, disableable, upgradeable and
+Plugins MUST be installable, enableable, disableable, upgradeable, and
 uninstallable, and uninstalling a plugin MUST remove everything that the plugin
 added.
 
@@ -156,7 +156,7 @@ added.
 pays for a trial. Leftovers also keep data and code on the system that the user
 believed was gone.
 
-### USS-EXT-007: Ship an SDK, an example plugin and a test harness
+### USS-EXT-007: Ship an SDK, an example plugin, and a test harness
 
 - **Level:** SHOULD
 - **Applies when:** has-plugin-interface
@@ -169,7 +169,7 @@ believed was gone.
   missing part, or an example that does not build or run, fails.
 - **References:** none
 
-The project SHOULD ship an SDK, a working example plugin and a test harness for
+The project SHOULD ship an SDK, a working example plugin, and a test harness for
 plugin authors.
 
 **Rationale:** The contract is easier to follow than to read. An example that
@@ -210,12 +210,12 @@ lists, which is why the rules that follow apply once it exists.
   installer code. Each plugin package in the index carries a signature, and
   the process verifies the publisher's identity before the first package of a
   publisher is listed (by the documented method, such as a domain check or an
-  identity check). The host checks the signature, against a key that it
-  trusts, before it installs or upgrades a plugin. In a test instance, install
-  a package with a changed byte, and a package that is signed by a key that
-  does not belong to its publisher: the host refuses both. A package without
-  a signature, a publisher without a check, or an installer that skips the
-  signature check fails.
+  identity check). The host checks the signature against a key that it trusts
+  before it installs or upgrades a plugin. In a test instance, install a package
+  with a changed byte, and a package that is signed by a key that does not
+  belong to its publisher: the host refuses both. A package without a signature,
+  a publisher without a check, or an installer that skips the signature check
+  fails.
 - **References:** The Update Framework Specification 1.0.37 (read 2026-11-24),
   section 2.1 (Roles and PKI) and section 5 (Detailed client workflow)
 
@@ -278,7 +278,7 @@ dependencies (USS-DEP-007) does not cover the plugins that others upload.
 - **Level:** MUST
 - **Applies when:** has-plugin-marketplace
 - **Category:** Features
-- **Verify:** Find the marketplace's index (a file, an API or a database
+- **Verify:** Find the marketplace's index (a file, an API, or a database
   schema). It lists each plugin with each of its versions, and each version
   records the plugin's dependencies on other plugins and the host versions that
   it works with. Request an index entry for a plugin that depends on another:
@@ -293,7 +293,7 @@ dependencies between them.
 
 **Rationale:** Users and hosts need to know which versions exist and which of
 them work together. An index that records only the latest version cannot
-support upgrades, rollbacks or revocation of a single version.
+support upgrades, rollbacks, or revocation of a single version.
 
 ### USS-EXT-013: Deliver plugin updates
 
@@ -338,24 +338,24 @@ revokes keys and delegations, not single target files, so a marketplace that
 uses it still needs its own signal for a version; revoking a publisher's key
 is guidance, not this rule's test.
 
-### USS-EXT-015: Show each plugin's licence
+### USS-EXT-015: Show each plugin's license
 
 - **Level:** MUST
 - **Applies when:** has-plugin-marketplace
 - **Category:** Features
 - **Verify:** Open the marketplace's listing for a sample of five plugins (or
-  all, when there are fewer), in its user interface or API. Each listing shows
-  the plugin's licence as an SPDX licence expression (such as `MIT` or
-  `Apache-2.0 OR MIT`). A listing with no licence, one that is free text, or
-  one whose identifiers are not on the SPDX License List (or are not
-  `LicenseRef-` identifiers that the expression defines) fails.
+  all, when there are fewer) in its user interface or API. Each listing shows
+  the plugin's license as an SPDX license expression (such as `MIT` or
+  `Apache-2.0 OR MIT`). A listing with no license, one that is free text, or one
+  whose identifiers are not on the SPDX License List (or are not `LicenseRef-`
+  identifiers that the expression defines) fails.
 - **References:** SPDX License List 3.29.0
 
-Each listing MUST show the plugin's licence as an SPDX licence expression.
+Each listing MUST show the plugin's license as an SPDX license expression.
 
 **Rationale:** Users and their lawyers decide whether they can use a plugin
-from its licence, and a machine-readable expression lets tools check it. The
-project's own licence is declared under USS-LIC-001.
+from its license, and a machine-readable expression lets tools check it. The
+project's own license is declared under USS-LIC-001.
 
 ### USS-EXT-016: Offer search
 
@@ -391,6 +391,6 @@ cannot browse cannot compare plugins before choosing one.
 The marketplace SHOULD be self-hostable or mirrorable, for use without
 internet access.
 
-**Rationale:** Organisations with no outbound access still need plugins. The
+**Rationale:** Organizations with no outbound access still need plugins. The
 offline install of the software itself is in USS-DST-013; this rule is for the
 plugins.

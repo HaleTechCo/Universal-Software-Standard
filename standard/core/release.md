@@ -4,7 +4,7 @@
 - **Kind:** area
 - **Applies when:** publishes-releases
 
-This area covers how the project numbers, tags, supports and describes its
+This area covers how the project numbers, tags, supports, and describes its
 releases, how it handles breaking changes, and how each release is audited. It
 also covers how a published release is kept from change, and the process that
 builds and publishes it. Its rules count toward Maintainability by default;
@@ -37,7 +37,7 @@ advisories (USS-SEC-031).
   release with only added backward-compatible features raises MINOR, and a
   release with only backward-compatible fixes raises PATCH. A release that does
   not follow this fails.
-- **References:** Semantic Versioning 2.0.0, items 1, 4, 6, 7 and 8
+- **References:** Semantic Versioning 2.0.0, items 1, 4, 6, 7, and 8
 
 Releases MUST follow Semantic Versioning 2.0.0, and the documentation MUST
 define the public API, including any command-line interface, configuration and
@@ -172,10 +172,10 @@ cannot be avoided, the rules that follow limit the cost.
 - **Category:** Compatibility
 - **Verify:** Take each release since the last audit, or the last 12 months when
   there is none, that has a breaking change (an entry marked breaking in the
-  changelog, or a raised MAJOR). A migration guide comes with it, linked from
-  the release notes or the changelog. It starts from the previous major version,
-  and gives a step for each breaking change that the changelog lists. A breaking
-  release without such a guide fails.
+  changelog, or a raised MAJOR). A migration guide comes with it and is linked
+  from the release notes or the changelog. It starts from the previous major
+  version, and gives a step for each breaking change that the changelog lists. A
+  breaking release without such a guide fails.
 - **References:** none
 
 Each release with a breaking change MUST come with a migration guide that says
@@ -273,7 +273,7 @@ edited to look better.
 - **Category:** Safety
 - **Verify:** List each channel where the project publishes the files of a
   release. Such a channel can be the release page of the repository host, a
-  package registry, a container registry or a download site. Take each
+  package registry, a container registry, or a download site. Take each
   release since the last audit, or the last 12 months when there is none.
   Each channel refuses to change or replace a published file, and to point a
   published version at other content. The version of a release is its Git
@@ -285,17 +285,17 @@ edited to look better.
   published file. For example, a wheel with a build tag, next to the
   published wheel, counts. Other added files, such as a signature of a
   published file, do not count. A setting of the channel can make it refuse.
-  For example, GitHub has the repository setting "Enable release
-  immutability" and an organisation policy that turns it on. Some hosts apply
-  such a setting only to the releases published after it was turned on. For
-  example, GitHub marks each release that the setting covers "Immutable", and
-  earlier releases stay open to change. The policy of a registry can also make
-  it refuse. For example, npm, Maven Central and the Go module proxy, with its
-  checksum database, refuse by policy. A protected tag alone does not pass
-  where the files of a release can still change. For example, the GitLab
-  Release links API can change the URL of a release's link. A channel that
-  lets a published file or version change fails. Without access to the
-  settings, the auditor records `unverified`.
+  For example, GitHub has the repository setting `Enable release immutability`
+  and an organization policy that turns it on. Some hosts apply such a setting
+  only to the releases published after it was turned on. For example, GitHub
+  marks each release that the setting covers `Immutable`, and earlier releases
+  stay open to change. The policy of a registry can also make it refuse. For
+  example, npm, Maven Central and the Go module proxy, with its checksum
+  database, refuse by policy. A protected tag alone does not pass where the
+  files of a release can still change. For example, the GitLab Release links API
+  can change the URL of a release's link. A channel that lets a published file
+  or version change fails. Without access to the settings, the auditor records
+  `unverified`.
 - **References:** GitHub Docs, Immutable releases (read 2026-11-28); GitHub
   Docs, Preventing changes to your releases (read 2026-11-28); GitLab Docs,
   Release links API (read 2026-11-28), Update a release link; npm Docs, npm
@@ -331,10 +331,9 @@ choose a channel that refuses such changes.
 - **Applies when:** always
 - **Category:** Maintainability
 - **Verify:** The repository holds the process that builds and publishes a
-  release, as a CI workflow or as written steps. The process makes each
-  artifact that the documentation says a release offers. A repository with
-  no such process, or a process that leaves out one of those artifacts,
-  fails.
+  release, either as a CI workflow or as written steps. The process makes each
+  artifact that the documentation says a release offers. A repository with no
+  such process, or a process that leaves out one of those artifacts, fails.
 - **References:** none
 
 A project that publishes releases MUST keep the process that builds and

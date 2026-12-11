@@ -10,9 +10,9 @@ whose skills send the agent to `AGENTS.md`. ADR 0003 records this split.
 
 | Directory      | What it holds                                                      |
 | -------------- | ------------------------------------------------------------------ |
-| `standard/`    | The rules (Markdown), the registry (`registry.yaml`), the conventions and the vendor profiles. |
+| `standard/`    | The rules (Markdown), the registry (`registry.yaml`), the conventions, and the vendor profiles. |
 | `schema/`      | The JSON Schemas of the record and of the audit results.           |
-| `templates/`   | The audit report template, the `AGENTS.md` snippet and the CI workflow for adopters. |
+| `templates/`   | The audit report template, the `AGENTS.md` snippet, and the CI workflow for adopters. |
 | `skills/`      | The two skills of the Claude plugin: `adopt` and `audit`.          |
 | `.claude-plugin/` | The plugin manifest and the marketplace file.                   |
 | `tools/uss/`   | The `uss` library and command (a Rust crate).                      |
@@ -43,7 +43,7 @@ another `Source`. The library never reads a path by itself.
 
 ## Library modules
 
-- `catalog` loads the registry, the rule files and the vendor profiles. It
+- `catalog` loads the registry, the rule files, and the vendor profiles. It
   checks them (`uss lint`) and exports the catalog (`uss export`).
 - `expr` parses and evaluates the `Applies when` expressions.
 - `record` parses and checks the project record and the audit results against
@@ -54,7 +54,7 @@ another `Source`. The library never reads a path by itself.
 - `release` holds the check for `release-check` that needs no I/O: which
   changed paths break an audit's claim to describe the release commit.
 - `yaml` is the single place that calls the YAML crate (ADR 0002).
-- `text` normalises input text: it removes a byte order mark and turns CRLF
+- `text` normalizes input text: it removes a byte order mark and turns CRLF
   into LF.
 - `source` gives access to the embedded or checked-out standard.
 

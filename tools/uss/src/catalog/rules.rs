@@ -93,7 +93,7 @@ impl FromStr for Level {
     }
 }
 
-/// Whether a rule file covers an area, a module or a vendor profile.
+/// Whether a rule file covers an area, a module, or a vendor profile.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FileKind {
     /// A core area file.
@@ -180,7 +180,7 @@ pub struct RuleFile {
     pub title: String,
     /// The prefix of the rule IDs in the file.
     pub prefix: String,
-    /// Area, module or profile.
+    /// Area, module, or profile.
     pub kind: FileKind,
     /// The file's `Applies when` text (`always` when absent).
     pub applies_when: String,
@@ -580,8 +580,8 @@ mod tests {
                 "does not use the file's prefix",
             ),
             (
-                rule("area", &format!("{FIELDS}- **Colour:** red\n"), ok),
-                "unknown field \"Colour\"",
+                rule("area", &format!("{FIELDS}- **Color:** red\n"), ok),
+                "unknown field \"Color\"",
             ),
             (
                 rule("area", &FIELDS.replace("- **Level:** MUST\n", ""), ok),
@@ -693,19 +693,17 @@ mod tests {
     fn rule_file_diagnostic_lines() {
         let (_, text) = run(&rule(
             "area",
-            &format!("{FIELDS}- **Colour:** red\n"),
+            &format!("{FIELDS}- **Color:** red\n"),
             "It MUST.",
         ));
         assert!(text.contains("sec.md:13: unknown field"), "{text}");
         let (_, text) = run(&rule("area", FIELDS, ""));
         assert!(text.contains("sec.md:6: empty rule body"), "{text}");
-        let (_, text) = run(&VALID.replace(
-            "- **Kind:** area\n",
-            "- **Kind:** area\n- **Colour:** red\n",
-        ));
+        let (_, text) =
+            run(&VALID.replace("- **Kind:** area\n", "- **Kind:** area\n- **Color:** red\n"));
         assert_eq!(
             text,
-            "standard/core/sec.md:5: unknown header field \"Colour\""
+            "standard/core/sec.md:5: unknown header field \"Color\""
         );
     }
 

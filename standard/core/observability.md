@@ -4,7 +4,7 @@
 - **Kind:** area
 
 This area covers what the software lets its operators see and control while it
-runs: logs, health, metrics, traces and the way it stops. Its rules count
+runs: logs, health, metrics, traces, and the way it stops. Its rules count
 toward Reliability. The Privacy (PRV) area holds keeping sensitive data out of
 logs and telemetry (USS-PRV-004), and the Deployment hardening (HRD) area
 holds the probes in Kubernetes manifests; the health rule here is about the
@@ -16,10 +16,10 @@ service's own endpoints.
 - **Applies when:** is-network-service or operates-service
 - **Category:** Reliability
 - **Verify:** Run the software, or read its logging set-up and its tests, and
-  take a sample of log lines (at least 20, from start-up, a request and an
+  take a sample of log lines (at least 20, from start-up, a request, and an
   error). Each line is a record that a parser reads without a custom pattern
   (such as JSON, or key-value pairs with fixed keys), and has a timestamp, a
-  level and a message. A line of free text without those three fields fails.
+  level, and a message. A line of free text without those three fields fails.
   For the project's own deployment, the sample comes from its production log
   output, when the auditor has access. The lines that libraries write are log
   records too, so they reach the structured log (an example is an HTTP
@@ -29,7 +29,7 @@ service's own endpoints.
   (Timestamp, SeverityText, Body)
 
 Each log record MUST be structured (such as JSON), with at least a timestamp, a
-level and a message.
+level, and a message.
 
 **Rationale:** Operators search and count logs with tools, and a tool reads
 fields better than prose. A timestamp and a level are the least that every
@@ -82,15 +82,15 @@ turns a slow database into a restart storm.
 - **Verify:** The service has an endpoint, or an exporter, for metrics in a
   standard format (such as OpenTelemetry, or the Prometheus or OpenMetrics
   exposition format). Query it on a test instance after some requests, one of
-  them failing: it gives a count or rate of requests, a count or rate of
-  errors, a latency measure (such as a histogram) and a measure of saturation
-  (such as queue length, pool use, memory or CPU use). A set that lacks one of
-  the four fails.
+  them failing: it gives a count or rate of requests, a count or rate of errors,
+  a latency measure (such as a histogram), and a measure of saturation (such as
+  queue length, pool use, memory or CPU use). A set that lacks one of the four
+  fails.
 - **References:** Google SRE Book (2016), chapter 6, the four golden signals;
-  Prometheus, Exposition formats (read 2026-11-24), the text format and
-  OpenMetrics
+  Prometheus, Exposition formats (read 2026-11-24), "the text format" and
+  "OpenMetrics"
 
-The service SHOULD expose metrics for its request rate, errors, latency and
+The service SHOULD expose metrics for its request rate, errors, latency, and
 saturation in a standard format (such as OpenTelemetry or the Prometheus
 exposition format).
 
@@ -137,8 +137,8 @@ identifier.
   it finished cleanly. A process that is killed at once, or never exits, fails.
   Then take each place that starts the software as a long-running service
   under a platform that stops it. The platform can be a container engine, an
-  orchestrator or a service manager. A document for users is the README, an
-  install guide or a deployment guide. Such a place is each deployment file
+  orchestrator, or a service manager. A document for users is the README, an
+  install guide, or a deployment guide. Such a place is each deployment file
   and each command that such a document gives or names. Examples are a
   Compose file, a Kubernetes manifest, a systemd unit and a `docker run`
   command. It is also each manifest or chart that the project publishes, and
@@ -166,13 +166,13 @@ identifier.
   systemd-system.conf (`DefaultTimeoutStopSec=`) and the build option
   `default-timeout-sec` in `meson_options.txt`
 
-On a termination signal, the service MUST stop taking new work, finish or hand
-off its work in progress within a time limit, and then exit. A deployment file
-or a command for users can start the software as a long-running service under
-a platform that stops it. So can a file of the project's own production
+On a termination signal, the service MUST stop taking new work, finish its work
+in progress or hand it off within a time limit, and then exit. A deployment file
+or a command for users can start the software as a long-running service under a
+platform that stops it. So can a file of the project's own production
 deployment. The stop grace period that each such file or command gives MUST be
-longer than that time limit. A systemd unit MUST set that period itself,
-because its default depends on the host.
+longer than that time limit. A systemd unit MUST set that period itself, because
+its default depends on the host.
 
 **Rationale:** A service is stopped at each deployment and each scaling step. An
 abrupt stop drops the requests in flight, and a stop that waits forever

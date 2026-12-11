@@ -5,7 +5,7 @@
 - **Applies when:** publishes-releases
 
 This area covers the ways in which the software reaches its users and stays
-current: the install methods it offers, how it installs, upgrades and rolls
+current: the install methods it offers, how it installs, upgrades, and rolls
 back, and what comes with each release artifact. Its rules count toward
 Compatibility by default; the install methods count toward Features. The
 Release (REL) area holds versions, changelogs and migration guides, the
@@ -42,11 +42,11 @@ them upgrades and removal without extra work.
 - **Category:** Features
 - **Verify:** Adoption means that the release has self-contained binaries or
   archives. It is adopted when the documentation lists the supported
-  platforms, and the release holds, for each, a binary or an archive that
-  runs after it is unpacked, with no install step and no language runtime or
-  library to install first (except those of the operating system). Unpack one
-  on a clean machine: it runs. A supported platform without one fails once the
-  MAY is adopted.
+  platforms, and the release holds, for each, a binary or
+  an archive that runs after it is unpacked with no install step and no language
+  runtime or library to install first (except those of the operating system).
+  Unpack one on a clean machine: it runs. A supported platform without one fails
+  once the MAY is adopted.
 - **References:** none
 
 The software MAY be released as self-contained binaries or archives for each
@@ -91,8 +91,8 @@ and it carries the software's dependencies with it.
 The software MAY be released with a Compose file that runs it and the services
 it needs.
 
-**Rationale:** One file turns a long list of set-up steps into one command, for
-a trial or a small deployment.
+**Rationale:** One file turns a long list of set-up steps into one command for a
+trial or a small deployment.
 
 ### USS-DST-005: Offer a Helm chart
 
@@ -176,15 +176,15 @@ the first time, instead of guessing from the command's help text.
 
 ## Install and upgrade
 
-### USS-DST-009: Document install, upgrade and uninstall
+### USS-DST-009: Document install, upgrade, and uninstall
 
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Compatibility
 - **Verify:** List the install methods that the release offers (each kind of
-  package, binary or archive, image, Compose file, chart or extension in the
+  package, binary or archive, image, Compose file, chart, or extension in the
   latest release). For each, the documentation has steps to install, steps to
-  upgrade and steps to uninstall. A method that lacks one of the three fails.
+  upgrade, and steps to uninstall. A method that lacks one of the three fails.
 - **References:** none
 
 For each install method offered, the documentation MUST give the steps to
@@ -203,18 +203,18 @@ data and services behind.
   configuration and data. Install the latest release over it, as the
   documentation says, with no uninstall first. The installation detects the
   existing one and upgrades it: the version is the new one, and it runs from the
-  existing installation, not from a second copy or a fresh set of files. The
+  existing installation and not from a second copy or a fresh set of files. The
   existing data is still where it was: the upgrade did not delete it, move it
-  aside or replace it with fresh data. An upgrade that needs an uninstall first,
-  that sets up a second installation next to the first, or that deletes, moves
-  aside or replaces the existing data fails. Whether the configuration is kept
-  is judged by USS-DST-011, and the changes that a data migration makes to the
-  data by USS-DAT-002, not here.
+  aside, or replace it with fresh data. An upgrade that needs an uninstall
+  first, that sets up a second installation next to the first, or that deletes,
+  moves aside, or replaces the existing data fails. Whether the configuration is
+  kept is judged by USS-DST-011, and the changes that a data migration makes to
+  the data by USS-DAT-002, not here.
 - **References:** none
 
 Installing a new version over an existing install MUST detect it and upgrade it
 in place, with no uninstall first, and MUST keep the existing data where it is,
-not deleted, moved aside or replaced. Keeping its configuration is USS-DST-011,
+not deleted, moved aside, or replaced. Keeping its configuration is USS-DST-011,
 and the changes that a data migration makes to the data are USS-DAT-002's.
 
 **Rationale:** Users upgrade often. An upgrade that asks them to remove the
@@ -298,7 +298,7 @@ Each release artifact that is specific to a processor architecture SHOULD be
 built for both x86-64 and ARM64 on each operating system that the release
 covers.
 
-**Rationale:** ARM64 is common in laptops, servers and cloud instances. A
+**Rationale:** ARM64 is common in laptops, servers, and cloud instances. A
 release without it leaves those users to build the software themselves.
 
 ## Release artifacts
@@ -329,7 +329,7 @@ Signing itself is USS-SUP-014; this rule makes the signature usable.
 - **Level:** SHOULD
 - **Applies when:** ships-container-image
 - **Category:** Compatibility
-- **Verify:** List each chart, manifest and Compose file that the project
+- **Verify:** List each chart, manifest, and Compose file that the project
   publishes (in the repository for users to use, or in a release or a chart
   repository), the default values of a chart included. Each reference in them
   to an image that the project builds and publishes to a registry includes its

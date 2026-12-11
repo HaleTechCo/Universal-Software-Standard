@@ -23,7 +23,7 @@ Supply chain (SUP) area holds the protection of CI.
   dev container definition, that sets up a complete development environment.
   Run it in a fresh clone, on a clean machine or in a container: afterwards
   the build and the tests run with no other step. A clean machine, for this
-  rule, has the operating system, Git, a container runtime and one bootstrap
+  rule, has the operating system, Git, a container runtime, and one bootstrap
   tool that the guide names (such as rustup, mise or a dev container CLI). The
   one command then installs every compiler and runtime at its pinned version. A
   guide that lists several manual steps in place of one command fails.
@@ -108,8 +108,8 @@ review or CI.
 - **Category:** Contributability
 - **Verify:** The contributing guide states how long the one-command checks
   (USS-CTB-003) take, and on what (a named machine class, or the CI job).
-  Compare with a run on the same kind of machine, warm or cold as the guide
-  states: run the command, or read the duration of the matching CI job, on
+  Compare with a run on the same kind of machine, either warm or cold as the
+  guide states: run the command, or read the duration of the matching CI job, on
   the default branch. The time is not more than 25% above the stated time.
   Without a run or a CI record, the auditor records `unverified` for the
   second part.
@@ -139,10 +139,10 @@ one, says nothing about the checks.
   Done that USS-CON-002 holds is enough). A guide that omits one of these four
   fails.
 - **References:** OpenSSF Best Practices Badge criteria (read 2026-11-24),
-  contribution and contribution_requirements
+  `contribution` and `contribution_requirements`
 
 A `CONTRIBUTING.md` MUST cover the setup, the workflow for a change, how to
-run the checks and what makes a change acceptable.
+run the checks, and what makes a change acceptable.
 
 **Rationale:** A contributor who has to guess the process sends changes that
 the project cannot accept, and both sides lose time.
@@ -162,7 +162,7 @@ An `AGENTS.md` SHOULD give coding agents the exact setup, build, test and
 check commands and the project's conventions.
 
 **Rationale:** An agent reads files and runs commands, and it cannot ask what
-the team means by "run the usual checks". A file that holds the exact
+the team means by "run the usual checks." A file that holds the exact
 commands lets it work as a new contributor would after reading the guide.
 
 ## External contributions
@@ -178,12 +178,12 @@ commands lets it work as a new contributor would after reading the guide.
   placeholder. A copy of the Contributor Covenant whose reporting section
   still holds its placeholder text fails.
 - **References:** Contributor Covenant 3.0; OpenSSF Best Practices Badge
-  criteria (read 2026-11-24), code_of_conduct
+  criteria (read 2026-11-24), `code_of_conduct`
 
 The repository MUST have a code of conduct, such as the Contributor Covenant,
 that says how to report a problem.
 
-**Rationale:** Contributors from outside the team need to know what behaviour
+**Rationale:** Contributors from outside the team need to know what behavior
 to expect and whom to tell when it fails.
 
 ### USS-CTB-009: Use DCO sign-off, not a CLA
@@ -193,14 +193,14 @@ to expect and whom to tell when it fails.
 - **Category:** Contributability
 - **Verify:** The contributing guide asks for a `Signed-off-by` line under the
   Developer Certificate of Origin. A CI job or a repository app checks that each
-  commit of a pull request has one. The project asks for no contributor licence
+  commit of a pull request has one. The project asks for no contributor license
   agreement (CLA). The commits since the last audit, or the last 12 months when
   there is none, that came from outside the team have the line.
 - **References:** Developer Certificate of Origin 1.1; OpenSSF OSPS Baseline
   v2026.08.28 (OSPS-LE-01.01)
 
 Contributors SHOULD certify their right to contribute by Developer
-Certificate of Origin sign-off, which CI checks, and no contributor licence
+Certificate of Origin sign-off, which CI checks, and no contributor license
 agreement SHOULD be required.
 
 **Rationale:** A sign-off is a line in the commit, so it costs a contributor
@@ -218,7 +218,7 @@ work.
 - **References:** GitHub Docs, About issue and pull request templates (read
   2026-11-24)
 
-The repository SHOULD have templates for bug reports, feature requests and
+The repository SHOULD have templates for bug reports, feature requests, and
 pull requests.
 
 **Rationale:** A template asks for the facts that a maintainer needs, so a
@@ -287,7 +287,7 @@ being read. A stated time lets them wait, or ask.
   equivalent such as `CODEOWNERS` with names) that lists the current
   maintainers by name.
 - **References:** OpenSSF Best Practices Badge criteria (read 2026-11-24),
-  governance and roles_responsibilities
+  `governance` and `roles_responsibilities`
 
 A `GOVERNANCE.md` SHOULD say how decisions are made and how people become
 maintainers, and a `MAINTAINERS` file SHOULD list the current maintainers.
@@ -326,14 +326,14 @@ and it brings them back.
   `has-multiple-maintainers`. Without access to these settings, the auditor
   records `unverified`.
 - **References:** OpenSSF Best Practices Badge criteria (read 2026-11-24),
-  access_continuity and bus_factor; CHAOSS, Contributor Absence Factor, the
+  `access_continuity` and `bus_factor`; CHAOSS, Contributor Absence Factor, the
   metric formerly named Bus Factor (read 2026-11-24)
 
 At least two people SHOULD have admin access to the repository and be able to
 publish a release.
 
-**Rationale:** If the only person with access leaves, falls ill or loses
-their account, nobody can fix, release or hand over the project.
+**Rationale:** If the only person with access leaves, falls ill, or loses
+their account, nobody can fix, release, or hand over the project.
 
 ### USS-CTB-017: Document a succession plan
 
@@ -343,9 +343,9 @@ their account, nobody can fix, release or hand over the project.
 - **Verify:** A file in the repository (such as `GOVERNANCE.md` or a section of
   the contributing guide) says who takes the project over if its maintainers
   leave, or how the project is archived and its users told. It names a
-  person, a role or an organisation, not only "the community".
+  person, a role or an organization, not only `the community`.
 - **References:** OpenSSF Best Practices Badge criteria (read 2026-11-24),
-  access_continuity
+  `access_continuity`
 
 A documented plan SHOULD say who takes the project over, or how it is
 archived and its users told, if its maintainers leave.

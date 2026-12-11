@@ -23,7 +23,7 @@ pub struct Walk {
     /// The root record first, then each component depth first, in `components` order.
     pub records: Vec<Found>,
     /// A component path that leaves the project or is the record's own
-    /// directory, a component record that is missing, invalid or pins another
+    /// directory, a component record that is missing, invalid, or pins another
     /// version. Each is on the record that lists the component.
     pub problems: Vec<Diagnostic>,
 }

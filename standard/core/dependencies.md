@@ -6,7 +6,7 @@
 
 This area covers the third-party code that a project declares, resolves,
 checks and updates: packages from registries, libraries from other
-repositories and vendored code. The project's own packages (workspace
+repositories, and vendored code. The project's own packages (workspace
 members, and path dependencies inside the repository) are not dependencies for
 this area. Its rules count toward Safety by default. The environments of
 pre-commit hooks belong to USS-SUP-003, not to this area.
@@ -19,8 +19,8 @@ The rules of this area use these terms:
   records the exact version of every direct and transitive dependency that the
   manifest resolves to. Where an ecosystem keeps the integrity hashes in a
   separate verification file (such as Gradle's
-  `gradle/verification-metadata.xml`), the lockfile and that file together
-  count as the lockfile in this area.
+  `gradle/verification-metadata.xml`), that file and the lockfile together count
+  as the lockfile in this area.
 - Vendored code is third-party source or binaries that the repository holds
   and builds or ships.
 
@@ -53,7 +53,7 @@ the Supply chain area.
   Compatible release; Apache Maven Enforcer, Version Ranges (read 2026-11-23)
 
 Every dependency in every manifest MUST be limited to a bounded range no wider
-than one major version (a "soft pin"), and never `*`, `latest`, a branch or an
+than one major version (a "soft pin"), and never `*`, `latest`, a branch, or an
 unbounded `>=`. Examples of such a range are `1.2` in Cargo, `^1.2.0` in npm,
 `~=1.2` in Python and `[1.2,2.0)` in Maven. A peer dependency range may admit
 several major versions, such as `^18 || ^19`, if it has an upper bound.
@@ -102,17 +102,17 @@ that the code installed is the code that was resolved.
 - **Category:** Safety
 - **Verify:** In the build scripts and CI configuration, every step that
   installs or builds with dependencies uses the lockfile as it stands, and CI
-  fails when the lockfile is out of date with the manifest, in that step or in
-  a separate check (such as a job that regenerates the lockfile and fails on a
-  difference). Examples of such commands are `cargo build --locked`, `npm ci`,
-  `uv sync --locked`, `pip install --require-hashes -r requirements.txt`, and
-  Maven run with trusted checksums and `failIfMissing` set. A step that
+  fails when the lockfile is out of date with the manifest, either in that step
+  or in a separate check (such as a job that regenerates the lockfile and fails
+  on a difference). Examples of such commands are `cargo build --locked`, `npm
+  ci`, `uv sync --locked`, `pip install --require-hashes -r requirements.txt`,
+  and Maven run with trusted checksums and `failIfMissing` set. A step that
   resolves versions afresh (such as `npm install`, or a build that may rewrite
   the lockfile) is a failure.
 - **References:** The Cargo Book, cargo build (read 2026-11-23), --locked
-  option; npm Docs v10, npm ci (read 2026-11-23); uv Docs, Locking and syncing
-  (read 2026-11-23); pip documentation v26.3, Secure installs; Apache Maven
-  Resolver 2.0.26, Expected Checksums
+  option; npm Docs v10, `npm ci` (read 2026-11-23); uv Docs, "Locking and
+  syncing" (read 2026-11-23); pip documentation v26.3, Secure installs; Apache
+  Maven Resolver 2.0.26, Expected Checksums
 
 Builds and CI MUST install strictly from the lockfile, and CI MUST fail when
 the lockfile is out of date with the manifest. Examples of commands that do
@@ -126,7 +126,7 @@ versions, so the lockfile no longer describes what was built and tested.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** Each package that the code, tests and build files import or
+- **Verify:** Each package that the code, tests, and build files import or
   call is declared in the manifest. A package that is used and appears only in
   the lockfile or in the manifest of another package is a failure. Tools such
   as deptry, knip, Maven `dependency:analyze` (the "used undeclared" group) or
@@ -140,7 +140,7 @@ versions, so the lockfile no longer describes what was built and tested.
 
 Every package that the code uses directly MUST be declared as a direct
 dependency, and never reached through another package's dependencies. A
-package is used directly when the project's code, tests or build files import
+package is used directly when the project's code, tests, or build files import
 or call it. A tool that the build or CI installs outside a manifest, at any
 version, is the case of USS-SUP-001 and USS-SUP-005, not of this rule.
 
@@ -148,7 +148,7 @@ version, is the case of USS-SUP-001 and USS-SUP-005, not of this rule.
 dependencies can disappear or change version when that other package changes,
 and the project does not see it happen.
 
-### USS-DEP-005: Separate runtime, build and development dependencies
+### USS-DEP-005: Separate runtime, build, and development dependencies
 
 - **Level:** MUST
 - **Applies when:** always
@@ -157,7 +157,7 @@ and the project does not see it happen.
   declares the runtime dependencies in a group apart from the build and
   development dependencies (for example npm `dependencies` and
   `devDependencies`, Maven scopes, or Python dependency groups (PEP 735)), and
-  no dependency that only building, testing, linting or other tooling uses is
+  no dependency that only building, testing, linting, or other tooling uses is
   in the runtime group. Where the ecosystem has a single dependency list (such
   as Go modules), the shipped artifacts contain only runtime code.
 - **References:** none
@@ -169,7 +169,7 @@ groups (PEP 735)), so that shipped artifacts carry only runtime dependencies.
 An ecosystem with a single dependency list, such as Go modules, meets this
 rule when its shipped artifacts contain only runtime code. A runtime
 dependency is one that the program needs while it runs; a build or
-development dependency is one that only building, testing, linting or other
+development dependency is one that only building, testing, linting, or other
 tooling uses.
 
 **Rationale:** Each extra package in a shipped artifact is more code to
@@ -183,8 +183,8 @@ attack and to keep updated, and it brings its own vulnerabilities.
 - **Verify:** No dependency in the lockfile is at a version whose release
   line is end-of-life at the audit date. A dependency fails only on evidence
   of end-of-life: an end-of-life date from its supplier that has passed, a
-  deprecation or archive notice for the package or its release line, or a
-  registry or scanner flag that marks it as end-of-life or unmaintained. A
+  deprecation notice or an archive notice for the package or its release line,
+  or a registry or scanner flag that marks it as end-of-life or unmaintained. A
   deprecation or archive notice that also says that the supplier still ships
   security fixes for the release line is not such evidence. The absence of a
   published support policy is not such evidence, so on its own it leads to
@@ -196,8 +196,8 @@ attack and to keep updated, and it brings its own vulnerabilities.
 A project MUST NOT use a dependency at an end-of-life version. A version is
 end-of-life when evidence shows that its release line (the major or minor
 series, as the supplier defines it) no longer receives security fixes: an
-end-of-life date from the supplier that has passed, a deprecation or archive
-notice, or a registry or scanner flag that marks it as end-of-life or
+end-of-life date from the supplier that has passed, a deprecation notice or
+an archive notice, or a registry or scanner flag that marks it as end-of-life or
 unmaintained. A notice that says that the supplier still ships security fixes
 for the release line does not make it end-of-life.
 
@@ -318,13 +318,13 @@ attack.
 - **Verify:** For each directory or file of third-party code in the
   repository, a machine-readable record that the scanner of USS-DEP-007 reads
   (such as a manifest entry, or a component in an SPDX or CycloneDX file in the
-  repository) names its source, its upstream version and its licence. Where
+  repository) names its source, its upstream version, and its license. Where
   the project has an update tool (USS-DEP-014), that tool reads the record
   too. A record that only people read, such as a note in a README, is a
   failure.
 - **References:** SPDX 3.0.1; CycloneDX 1.7
 
-The source, upstream version and licence of each piece of vendored code MUST
+The source, upstream version and license of each piece of vendored code MUST
 be recorded in a form that vulnerability scanners and update tools read.
 
 **Rationale:** Vendored code has no package manager to track its version. A
@@ -346,8 +346,8 @@ USS-DEP-008, and into the updates of USS-DEP-014.
   recorded in a comment in the manifest or in a dependency list.
 - **References:** none
 
-The purpose of each direct dependency SHOULD be recorded, in the manifest or a
-dependency list, when it is added.
+The purpose of each direct dependency SHOULD be recorded in the manifest or a
+dependency list when it is added.
 
 **Rationale:** A later reader can only judge whether a dependency is still
 needed, or can be replaced, if its purpose is written down.
@@ -373,7 +373,7 @@ recorded in the change that adds it. The check covers whether the dependency
 is maintained, whether it is deprecated or archived, whether it has more than
 one maintainer, and whether the standard library is enough instead. A
 dependency that fails a point can still be added when the record gives the
-reason. Licence compatibility is a Licensing (LIC) rule (USS-LIC-003).
+reason. License compatibility is a Licensing (LIC) rule (USS-LIC-003).
 
 **Rationale:** A dependency that nobody maintains, or that one person
 maintains, is a risk that the project takes on with every release it ships.
@@ -388,7 +388,7 @@ maintains, is a risk that the project takes on with every release it ships.
   `go mod tidy` report unused ones, but each sees only part of the use, and
   Maven's default analysis works on bytecode and misses reflection, so a clean
   report is partial evidence. The auditor checks each reported dependency in
-  the code, build files and configuration.
+  the code, build files, and configuration.
 - **References:** deptry README (read 2026-11-23); Knip, Unused dependencies
   (read 2026-11-23); Apache Maven Dependency Plugin 3.11.0, dependency:analyze
   (read 2026-11-23); Go Modules Reference (read 2026-11-23), go mod tidy

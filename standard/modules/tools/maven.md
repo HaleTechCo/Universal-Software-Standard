@@ -5,12 +5,12 @@
 - **Applies when:** tool.maven
 
 This module covers projects that build with Apache Maven: the pinned Maven, the
-plugins and the repositories, and how the project declares, locks and checks
+plugins and the repositories, and how the project declares, locks, and checks
 its dependencies. Maven is the module's subject, so the module names plugin
 goals and configuration elements directly; the compiler and the language are
 in the Java module (`standard/modules/languages/java.md`). It uses one vendor
 profile: `standard/vendors/google/osv-scanner.md`. It names four tools without
-a profile. The Maven Wrapper, the Maven Enforcer plugin and the Maven
+a profile. The Maven Wrapper, the Maven Enforcer plugin, and the Maven
 Dependency plugin are Maven's own, so their settings are part of the Maven
 configuration that is this module's subject, and the module states them
 itself; the maven-lockfile plugin has no rule set. The rules were checked
@@ -236,7 +236,7 @@ CI MUST run `dependency:analyze` with `failOnWarning` on.
 **Rationale:** The analysis reads the compiled classes. It reports a
 dependency that the code uses and no POM declares, which only works while
 another dependency happens to bring it in, and a declared dependency that
-nothing uses, which adds code to build, scan and update. It reads bytecode, so
+nothing uses, which adds code to build, scan, and update. It reads bytecode, so
 a dependency that the program loads by reflection can show as unused. A
 project that keeps a dependency that the analysis reports as unused (because
 it deviates from USS-DEP-013, or because the program loads the dependency by
@@ -290,6 +290,6 @@ The project SHOULD scan its resolved dependencies with OSV-Scanner, configured
 per its vendor profile (`standard/vendors/google/osv-scanner.md`).
 
 **Rationale:** OSV-Scanner resolves the transitive dependencies of a
-`pom.xml` and reads the same vulnerability data for Python, TypeScript and
+`pom.xml` and reads the same vulnerability data for Python, TypeScript, and
 Maven projects. It does not yet include test dependencies in the dependency
 graph that it computes for a `pom.xml`.

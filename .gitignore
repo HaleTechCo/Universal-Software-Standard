@@ -1,5 +1,6 @@
 /target
 /.tools
+/.vale/styles/Google/
 uss-report.md
 
 # The maintainer's local notes

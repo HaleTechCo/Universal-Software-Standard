@@ -146,7 +146,7 @@ encryption on only when the software or its documentation gives a way to do it.
 Each production data store MUST have a documented recovery point objective
 (RPO) and recovery time objective (RTO).
 
-**Rationale:** The objectives decide the schedule, the storage and the cost of
+**Rationale:** The objectives decide the schedule, the storage, and the cost of
 the backups, and they say when a restore has taken too long.
 
 ### USS-BAK-006: Back up on a schedule
@@ -182,8 +182,8 @@ person is away. A schedule that fits the RPO is what keeps the RPO true.
   offline (such as detached media). Without access to the storage settings,
   the auditor records `unverified`.
 - **References:** CISA, Back Up Business Data (read 2026-11-24), the 3-2-1
-  rule; US-CERT, Data Backup Options (Ruggiero and Heckathorn, 2012), the
-  3-2-1 rule; CISA #StopRansomware Guide (2023-09); CIS Critical Security
+  rule; US-CERT, Data Backup Options (Ruggiero and Heckathorn, 2012),
+  the 3-2-1 rule; CISA #StopRansomware Guide (2023-09); CIS Critical Security
   Controls v8.1, safeguard 11.4
 
 Backups MUST follow the 3-2-1 rule (three copies, counting the production
@@ -192,8 +192,8 @@ offline.
 
 **Rationale:** Attackers who reach production look for the backups and delete or
 encrypt them. A copy that nobody can change, wherever the attacker is, leaves a
-way back. The production data counts as one of the three copies, as the
-US-CERT paper on backup options says: "1 primary and 2 backups".
+way back. The production data counts as one of the three copies, as the US-CERT
+paper on backup options says: "1 primary and 2 backups."
 
 ### USS-BAK-008: Encrypt backups
 
@@ -201,8 +201,8 @@ US-CERT paper on backup options says: "1 primary and 2 backups".
 - **Applies when:** operates-service and stores-persistent-data
 - **Category:** Safety
 - **Verify:** The backup configuration turns on encryption for each copy
-  (USS-BAK-007), by the backup tool or by the storage layer. Take one backup
-  file from storage: it cannot be read without a key (opening it gives no
+  (USS-BAK-007), either by the backup tool or by the storage layer. Take one
+  backup file from storage: it cannot be read without a key (opening it gives no
   plain data). Without access to the storage settings, the auditor records
   `unverified`.
 - **References:** CISA #StopRansomware Guide (2023-09); CIS Critical Security
