@@ -627,8 +627,8 @@ A Standard Deviation records an approved decision not to follow a rule.
   level, the USS version, the scope (what exactly is not followed), the
   reason, the risks and impact, the compensating controls, the approval
   (approver and date), the review-by date, and the remediation plan, if any.
-- The approval follows the policy of the organization. USS sets no approval
-  process.
+- The approval follows the policy of the project's organization. USS sets no
+  approval process.
 - Each deviation MUST be listed in `deviations` in the record (section 11),
   with `rule`, `document`, `approved-by`, `date` and, when set, `review-by`.
   `document` MUST name a file that exists.
@@ -789,8 +789,8 @@ To record an audit:
 
 ### Components
 
-A repository can hold several independently released units. Each one MUST
-have its own record. The repository's root `.uss/record.yaml` covers the
+A repository can hold several components, which the project releases
+independently. Each one MUST have its own record. The repository's root `.uss/record.yaml` covers the
 repository-wide rules (such as CI, supply chain, `SECURITY.md` and the
 license). It lists the directory of each component in `components`, such as
 `components: [libs/core, cli, web]`.
@@ -832,7 +832,9 @@ the standard. A tool profile holds the configuration of a separate tool whose
 rule set sets a floor, such as a linter, a type checker, or a scanner. A host
 profile holds the settings of a repository host, such as GitHub or GitLab. The
 modules name the tool and its profile. Neither side restates the other's
-content. No module names a host profile. AGENTS.md names it.
+content. A core rule can also name the profile of a tool that no module
+covers, as USS-DOC-011 names the Vale profile. No module names a host profile.
+AGENTS.md names it.
 
 A profile is in `standard/vendors/<vendor>/<product>.md`: exactly one
 directory below `standard/vendors/`. `<vendor>` is the lowercase name of the
@@ -962,7 +964,8 @@ The obligations table has this header, exactly:
 ## 14. Terms
 
 This section is an index of the terms of the standard. Each entry gives a
-definition or names the place that defines the term. A term with "see
+definition or names the place that defines the term. Where an entry names such
+a place, the definition in that place governs. A term with "see
 `uss show AGENTS.md`" is defined in the workflows of AGENTS.md, which stay
 self-contained. Use the term as this section writes it.
 
@@ -972,44 +975,52 @@ self-contained. Use the term as this section writes it.
 | audit | An examination of a project at one commit against the rules that apply now. It writes a results file and a report. It may also judge roadmap rules (section 8, "Roadmap"). |
 | audited commit | The commit that an audit examines. See `uss show AGENTS.md`. The `commit` key of the results file holds its SHA (section 11). |
 | auditor | The person or agent that runs an audit. The `auditor` key of the results file names it (section 11). |
-| baseline | The configuration of a tool that its vendor profile holds, ready to copy (section 12). |
+| baseline | The minimum configuration of a check. USS-QLT-006 sets it, in this order: the baseline configuration of the check's vendor profile (section 12); with no profile, the rule set that the module of the project's language names; with neither, the tool's own recommended set. |
 | category | One of the score categories. Each rule counts toward one (section 6). |
-| check | A tool or a test that accepts or rejects the code or the settings of a project. Examples are a linter, a compiler, a type checker, a scanner, and a test. |
+| check | A tool or a test that accepts or rejects the code, the settings, or the documentation of a project. Examples are a linter, a prose linter, a compiler, a type checker, a scanner, and a test. |
 | check integrity | The rules that keep a check honest: USS-QLT-006 to USS-QLT-015 (section 7 and the intro of `standard/core/code-quality.md`). |
+| compliance statement | The sentence that says whether a project is compliant with one USS version on one date (section 8, "Statements"). `uss report` prints it. |
 | compliant | A project is compliant when it meets the four conditions of "Compliance" in section 8. |
-| component | A part of a repository that the project releases on its own. It has its own record (section 11). "Unit" is the plain word for the same part. "Component" also names a CI component and an SBOM component, which are not this term. |
+| component | A part of a repository that the project releases on its own. It has its own record (section 11). "Component" also names a CI component and an SBOM component, which are not this term. |
 | contributor documentation | The documentation that tells people how to work on the project, such as `CONTRIBUTING.md` and `AGENTS.md`. |
 | copied text | Text from another source that the project changes only where the source marks a place for it (USS-DOC-011). |
 | dated working record | A record of one piece of past work that names its date and that the project does not update (USS-DOC-011). |
 | developer | The person who owns the project. See `uss show AGENTS.md`. |
-| documentation | The prose files that USS-DOC-011 lists. |
+| documentation | In USS-DOC-010, USS-DOC-011, and USS-QLT-010: the prose files that USS-DOC-011 lists. Other rules use the plain meaning of the word. For example, USS-DOC-005 accepts reference documentation that a tool generates from the code. |
 | evidence | The proof that an audit gives for a result, such as a `file:line` (section 8). |
 | fact | A yes-or-no statement about a project (section 5). `standard/applicability.md` lists the facts. |
 | generated code | Code that a tool makes from a source in the repository (section 8). |
 | generated text | Text that a tool writes from a source in the repository, and that nobody edits by hand (USS-DOC-011). |
 | known-bad fixture | A file that exists only as input to a test that proves a check rejects it (section 8). |
 | level | One of the five keywords of a rule: `MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT` or `MAY` (sections 1 and 7). |
-| lockfile | A file that records the exact version of each dependency (intro of `standard/core/dependencies.md`). Write `lockfile`, not `lock file`. |
+| lockfile | A file that records the exact version of each dependency (intro of `standard/core/dependencies.md`). |
 | manifest | A file that declares the dependencies of a project (intro of `standard/core/dependencies.md`). It is not the record. |
 | mapping | A row of the table that a vendor profile holds. It ties one rule to the settings of the tool (section 12). |
-| module | A file under `standard/modules/` that holds the rules for one technology (section 2). |
+| module | A file under `standard/modules/` that holds the rules for one technology, such as a language or a tool (section 2), or for one regulation (a regulation module, section 13). |
 | Now and Planned | The two views in which `uss` resolves the facts (section 5, "Resolving facts"). |
+| obligations table | The table of a regulation module that maps each obligation of the law to the rules (section 13). |
 | outcome | The value of a result: `pass`, `fail`, `deviation`, `declined`, `unverified` or `not-applicable` (section 8). The result is the entry in the results file that holds it. |
 | planned item | One fact, one stack entry or one adopted rule that the record lists in `planned` (section 5). |
+| prose file | A file in a markup or text format that people read, such as Markdown or plain text (USS-DOC-011). |
 | prose linter | A tool that checks the wording of prose against style rules, such as Vale (USS-DOC-011). |
 | record | The file `.uss/record.yaml` of a project. See `uss show AGENTS.md`, and section 11 for its format. |
 | regulation module | A module file under `standard/modules/regulations/` (section 13). |
+| release audit | The audit of the commit to release (section 11, "Release audits"). See `uss show AGENTS.md`. |
 | release process | The CI workflow or the documented steps that build and publish a release. See `uss show AGENTS.md`. |
 | releases page | The page that lists the USS releases. See `uss show AGENTS.md`. |
 | report | The file `.uss/audits/<date>.md` that `uss report` writes from a results file. See `uss show AGENTS.md`, and section 11. |
 | results file | The file `.uss/audits/<date>.yaml` that holds the results and the evidence of one audit. See `uss show AGENTS.md`, and section 11. |
+| roadmap line | The line after the score line that counts the roadmap rules by their status (section 8, "Statements"). |
 | roadmap rule | A rule that planned items bring in (section 5). |
 | rule | One requirement of the standard, with one level (sections 1 and 3). |
 | rule that applies | A rule whose `Applies when` expression is true for Now (section 5). `uss applicable` lists these rules. |
+| safety check | A check, a strict mode, or a hardening option of a toolchain that USS-SAF-001 makes binding. The MUST rules of a module that refine USS-SAF-001 name them (section 7, "Module rules"). |
 | score | The share of the applicable rules of a category that pass (section 8). |
+| score line | The line after the compliance statement that gives the score of each category (section 8, "Statements"). |
 | stack identifier | A name that `standard/registry.yaml` lists for a language, a framework, a platform or a tool (section 5). |
-| Standard Deviation | The approved document that records why a project does not follow a rule (section 9). |
-| suppression | A comment, an attribute or a setting that turns off or relaxes a check for part of the code. USS-QLT-010 and USS-DOC-011 say what counts for each kind of check. |
+| Standard Deviation | The approved document that records why a project does not follow a rule (section 9). The short form "deviation" names it too. The outcome `deviation` is not this term. |
+| stopped audit | An audit that did not finish: a results file that has no report, or that `git status` lists. See `uss show AGENTS.md`. |
+| suppression | A comment, an attribute, or a setting that turns off or relaxes a check for part of the code or of the documentation. USS-QLT-010 and USS-DOC-011 say what counts for each kind of check. |
 | test code | Code that only tests run (section 8). |
 | tool rule | A rule at the level `SHOULD` that names the best tool for an outcome (section 7, "Module rules"). |
 | vendor profile | A file under `standard/vendors/` that states how one checking tool or repository host meets the rules (section 12). |
