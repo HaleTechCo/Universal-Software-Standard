@@ -299,8 +299,8 @@ install different code with no change to the project.
   `CI=false` for pnpm). A step that resolves versions afresh (such as
   `npm install`) fails.
 - **References:** npm Docs, `npm ci` (npm 11.20.0, read 2026-11-24); pnpm Docs,
-  `pnpm install`, `--frozen-lockfile` (read 2026-11-24); Yarn Docs, yarn
-  install, `--immutable` (read 2026-11-24); Bun Docs, bun install,
+  `pnpm install`, `--frozen-lockfile` (read 2026-11-24); Yarn Docs,
+  `yarn install`, `--immutable` (read 2026-11-24); Bun Docs, `bun install`,
   `--frozen-lockfile` (read 2026-11-24)
 
 The package manager's lock file MUST be committed, and CI MUST install in the
@@ -416,7 +416,7 @@ nothing reaches.
   have no such setting in effect fails.
 - **References:** pnpm Docs, Settings: Build settings (read 2026-11-24); pnpm
   11.0 release notes (read 2026-11-24); npm Docs, config: `ignore-scripts`
-  (npm 11.20.0, read 2026-11-24); Bun Docs, bun install (read 2026-11-24)
+  (npm 11.20.0, read 2026-11-24); Bun Docs, `bun install` (read 2026-11-24)
 
 An install SHOULD NOT run the lifecycle scripts of dependencies, except those
 of packages on an allow list (such as pnpm's `allowBuilds`).
@@ -441,7 +441,7 @@ build step, and review stays on those.
   `259200`).
 - **References:** pnpm Docs, Settings: Dependency resolution,
   `minimumReleaseAge` (read 2026-11-24); npm Docs, config: `min-release-age`
-  (npm 11.20.0, read 2026-11-24); Bun Docs, bun install (read 2026-11-24)
+  (npm 11.20.0, read 2026-11-24); Bun Docs, `bun install` (read 2026-11-24)
 
 The package manager's minimum release age (such as pnpm `minimumReleaseAge`)
 SHOULD be at least three days.

@@ -6,7 +6,7 @@
 
 This module covers Regulation (EU) 2016/679 of 27 April 2016, the General Data
 Protection Regulation, published in the Official Journal of the European Union
-on 4 May 2016 (L 119/1). It applies from 25 May 2018 (Article 99(2)). The
+on 4 May 2016 (L 119/1). It applies from May 25, 2018 (Article 99(2)). The
 Regulation binds the controller, who decides why and how personal data is
 processed, and the processor, who processes it for the controller. Who is the
 controller of a given processing is for a qualified person to judge. For

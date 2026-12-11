@@ -187,7 +187,7 @@ The command-line interface SHOULD follow the Command Line Interface
 Guidelines.
 
 **Rationale:** People carry their habits from one command line tool to the next.
-A tool that follows the common guidelines is learnt in minutes, and works with
+A tool that follows the common guidelines is learned in minutes, and works with
 scripts and pipes the way that they expect.
 
 ### USS-UX-007: Provide --help and --version

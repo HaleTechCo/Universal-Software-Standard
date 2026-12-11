@@ -697,7 +697,7 @@ does.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** A static application security testing (SAST) tool analyses each
+- **Verify:** A static application security testing (SAST) tool analyzes each
   pull request and each push to the default branch. It runs in CI, or the
   repository host runs it from its settings. A finding blocks the merge of
   the pull request, through a failing CI check that USS-SUP-008 requires, or

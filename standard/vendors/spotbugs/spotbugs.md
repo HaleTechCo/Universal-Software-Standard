@@ -23,7 +23,7 @@ bug-pattern list and metadata), read 2026-11-24. `effort` takes `Min`,
 the build with an error when SpotBugs reports a finding or an error, so Maven
 exits with a non-zero status; it tolerates findings only when
 `maxAllowedViolations` is above 0, and it counts only findings at or above
-`failThreshold` when that is set. The plugin analyses the test classes only
+`failThreshold` when that is set. The plugin analyzes the test classes only
 when `includeTests` is `true` (its default is `false`), so the baseline sets
 it, as USS-JAVA-002 asks for test code to be checked. A suppression is
 `@SuppressFBWarnings` with the bug pattern in `value` and the reason in

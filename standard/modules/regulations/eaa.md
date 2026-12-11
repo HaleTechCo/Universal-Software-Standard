@@ -8,25 +8,25 @@ This module covers Directive (EU) 2019/882 of 17 April 2019 on the accessibility
 requirements for products and services (the European Accessibility Act),
 published in the Official Journal of the European Union on 7 June 2019 (L
 151/70). A directive binds through each member state's law: the member states
-had to adopt their laws by 28 June 2022 and apply them from 28 June 2025
+had to adopt their laws by June 28, 2022 and apply them from June 28, 2025
 (Article 31(1) and (2)), so the rules that bind a project are those of the
 member states where it offers its product or service. The Directive covers
-products placed on the market after 28 June 2025 and services provided to
-consumers after 28 June 2025 (Article 2(1) and (2)). A member state may apply
-the rules on answering the emergency number 112 as late as 28 June 2027
+products placed on the market after June 28, 2025, and services provided to
+consumers after June 28, 2025 (Article 2(1) and (2)). A member state may apply
+the rules on answering the emergency number 112 as late as June 28, 2027
 (Article 31(3)); that does not concern software. Three exclusions matter for
 software: a service provider may keep using products that it lawfully used
-before 28 June 2025 (USS reads "before that date" so) for similar services
-until 28 June 2030, and a service
-contract agreed before 28 June 2025 may continue without alteration until it
-expires, but not beyond 28 June 2030 (Article 32(1)); a microenterprise (fewer
+before June 28, 2025 (USS reads "before that date" so) for similar services
+until June 28, 2030, and a service
+contract agreed before June 28, 2025 may continue without alteration until it
+expires, but not beyond June 28, 2030 (Article 32(1)); a microenterprise (fewer
 than 10 persons, and an annual turnover or balance sheet total of at most EUR 2
 million) that provides services is exempt from the accessibility requirements
 for services (Article 4(5) and Article 3(23)); and the requirements apply only
 to the extent that they do not need a fundamental alteration of the product or
 service or impose a disproportionate burden, which the operator assesses and
 documents (Article 14). The Directive also leaves out pre-recorded time-based
-media and office file formats published before 28 June 2025, third-party
+media and office file formats published before June 28, 2025, third-party
 content, and archives (Article 2(4)). Compliance with a harmonized standard
 whose reference the Official Journal publishes gives a presumption of
 conformity (Article 15(1)). When this module was written, no reference to EN

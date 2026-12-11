@@ -7,12 +7,12 @@
 This module covers Regulation (EU) 2024/2847 of 23 October 2024 (the Cyber
 Resilience Act), published in the Official Journal of the European Union on 20
 November 2024. Chapter IV (Articles 35 to 51, the notification of conformity
-assessment bodies) applies from 11 June 2026, Article 14 (the reporting
-obligations of manufacturers) applies from 11 September 2026, and the rest of
-the Regulation applies from 11 December 2027 (Article 71(2)). A product placed
-on the market before 11 December 2027 is subject to the Regulation only if it is
-substantially modified from that date, except that Article 14 applies to every
-such product (Article 69(2) and (3)). USS asks for this module's rules as soon
+assessment bodies) applies from June 11, 2026, Article 14 (the reporting
+obligations of manufacturers) applies from September 11, 2026, and the rest of
+the Regulation applies from December 11, 2027 (Article 71(2)). A product placed
+on the market before December 11, 2027 is subject to the Regulation only if it
+is substantially modified from that date, except that Article 14 applies to
+every such product (Article 69(2) and (3)). USS asks for this module's rules as soon
 as `sold-in-eu` is true, ahead of the dates from which the Regulation's
 obligations apply, so that a project is ready when they do. The article and
 annex references were read in the Official Journal text on 2026-11-24. The
@@ -123,7 +123,7 @@ available.
 
 **Rationale:** The deadlines run from the moment the manufacturer becomes
 aware, so a team that has no procedure in place cannot meet them. The
-Regulation applies Article 14 from 11 September 2026.
+Regulation applies Article 14 from September 11, 2026.
 
 ### USS-CRA-003: Report severe incidents
 
