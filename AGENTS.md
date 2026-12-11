@@ -543,7 +543,7 @@ templates and the `uss` tool.
    `rust-toolchain.toml` pins.
 4. Run `git config core.hooksPath .githooks`. It turns on the pre-commit hook.
 5. Run `cargo xtask check`. The first run also installs cargo-deny under
-   `.tools`. It also installs Vale and the Google style.
+   `.tools`. The first run also installs Vale and the Google style.
 
 ### Commands
 

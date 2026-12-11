@@ -20,11 +20,23 @@ exact versions.
 
 ## `tools/xtask`
 
-`tools/xtask` has no dependencies. It uses only the Rust standard library, so
-`cargo xtask check` builds fast and has nothing to audit.
+| Dependency | Kind   | Purpose and reason                                                  |
+| ---------- | ------ | ------------------------------------------------------------------- |
+| `sha2`     | Normal | Checks the SHA-256 of each Vale and Google style download. The Rust standard library has no hash function. |
 
 ## Tools that `cargo xtask check` downloads
 
 `cargo xtask check` installs `cargo-deny` under `.tools`. It is a build tool,
 not a dependency of the code. The version is the constant
 `CARGO_DENY_VERSION` in `tools/xtask/src/main.rs`.
+
+`cargo xtask check` also installs Vale and the Google style for Vale. Vale
+checks the prose. The Google style is the rule set that Vale applies. Both are
+build tools, not dependencies of the code.
+
+- Vale installs under `.tools/vale/`. Its version is the constant
+  `VALE_VERSION` in `tools/xtask/src/vale.rs`.
+- The Google style installs under `.vale/styles/Google/`. Its version is the
+  constant `GOOGLE_STYLE_VERSION` in `tools/xtask/src/vale.rs`.
+- Each download is checked against a SHA-256 that the same file pins. A
+  mismatch stops the check, and no partial install stays.

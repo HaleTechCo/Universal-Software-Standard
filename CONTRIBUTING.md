@@ -15,7 +15,7 @@ project. Read [GOVERNANCE.md](GOVERNANCE.md) to learn who decides.
    `rust-toolchain.toml` pins.
 4. Run `git config core.hooksPath .githooks`. It turns on the pre-commit hook.
 5. Run `cargo xtask check`. The first run also installs cargo-deny under
-   `.tools`. It also installs Vale and the Google style.
+   `.tools`. The first run also installs Vale and the Google style.
 
 The pre-commit hook runs `cargo fmt --all --check` and the `uss` lint.
 
@@ -48,7 +48,8 @@ How long `cargo xtask check` takes, on Windows 11 (x86-64):
 - Warm run, with the build cache present: about 9 seconds.
 - Cold run, after `cargo clean`: about 140 seconds (2 minutes 17 seconds).
   The cargo-deny tool was already under `.tools`. Without it, the first run
-  also downloads and builds it.
+  also downloads and builds it. The first run also downloads Vale and the
+  Google style. These times may not include the prose check.
 
 Each time comes from one run, measured with the `time` command of a POSIX
 shell. Other machines give other times. A run in CI takes longer, because it
@@ -94,6 +95,10 @@ answer:
 
 Make the change to the record in the same pull request. The maintainer
 confirms the answer or the decision in the review.
+
+`cargo xtask check` also runs Vale on the prose. Vale checks the Markdown
+files and the comments of the `.rs` files under `tools/`. Run
+`cargo xtask vale` to see the findings.
 
 ## Vendor profiles
 

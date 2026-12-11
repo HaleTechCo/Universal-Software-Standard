@@ -305,7 +305,7 @@ fn prose_failed(status: i32, output: &str) -> bool {
 /// nonzero exit status or on any output line, and prints the lines first.
 ///
 /// Vale 3.30.0 exits with 1 only when it finds an error, and with 2 on a
-/// runtime error (`cmd/vale/main.go`, the `exit` closure near line 208:
+/// document error (`cmd/vale/main.go`, the `exit` closure near line 208:
 /// `hasErrors && !Flags.NoExit` gives 1). A run with only warnings exits with
 /// 0, so the output decides. Vale prints its W101 warning (no Rust grammar)
 /// on standard error, so standard output stays empty when the prose is clean.
