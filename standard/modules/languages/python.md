@@ -231,28 +231,28 @@ version, such as `~=1.2` or `>=1.2,<2`.
 major version can change what the project builds with no change to the
 project.
 
-### USS-PY-010: Install from a hashed lock file
+### USS-PY-010: Install from a hashed lockfile
 
 - **Level:** MUST
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-002, USS-DEP-003
-- **Verify:** The repository holds a lock file (such as `uv.lock`, or a
+- **Verify:** The repository holds a lockfile (such as `uv.lock`, or a
   PEP 751 `pylock.toml`) that records a hash for the files of each package
   that it resolves. CI and the build scripts install from it with a command
-  that fails when the lock file is out of date with `pyproject.toml` (such
+  that fails when the lockfile is out of date with `pyproject.toml` (such
   as `uv sync --locked`). A step that resolves versions afresh, or that uses
-  the lock file without checking that it is current (such as `--frozen`),
+  the lockfile without checking that it is current (such as `--frozen`),
   fails.
 - **References:** PEP 751; uv Docs, Locking and syncing (read 2026-11-24);
   uv Docs, Resolution (2026-11-05)
 
-CI and builds MUST install from a committed lock file with hashes (such as
+CI and builds MUST install from a committed lockfile with hashes (such as
 `uv.lock`, or a PEP 751 `pylock.toml`), with a command that fails when the
-lock file is out of date (such as `uv sync --locked`).
+lockfile is out of date (such as `uv sync --locked`).
 
 **Rationale:** The hashes show that the code that is installed is the code
-that was resolved, and the failing command shows that the lock file still
+that was resolved, and the failing command shows that the lockfile still
 matches `pyproject.toml`.
 
 ### USS-PY-011: Manage dependencies with uv
@@ -273,8 +273,8 @@ matches `pyproject.toml`.
 The project SHOULD resolve, lock, and install its dependencies and its Python
 version with uv.
 
-**Rationale:** One tool covers the resolver, the lock file, the install
-command that checks the lock file and the Python version, so the project
+**Rationale:** One tool covers the resolver, the lockfile, the install
+command that checks the lockfile and the Python version, so the project
 needs no glue between them.
 
 ### USS-PY-012: Keep development dependencies out of the runtime set
@@ -363,7 +363,7 @@ dependencies, from the metadata that `pyproject.toml` already holds.
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-007
-- **Verify:** CI runs OSV-Scanner over the project's lock file (`uv.lock` or
+- **Verify:** CI runs OSV-Scanner over the project's lockfile (`uv.lock` or
   `pylock.toml`) with a configuration that includes the baseline of the
   OSV-Scanner profile (`standard/vendors/google/osv-scanner.md`), and the
   job fails on a finding. A project that uses another tool fails this rule (it
@@ -372,10 +372,10 @@ dependencies, from the metadata that `pyproject.toml` already holds.
 - **References:** OSV-Scanner Docs, Supported Artifacts and Manifests (read
   2026-11-24)
 
-The project SHOULD scan its lock file with OSV-Scanner, configured per its
+The project SHOULD scan its lockfile with OSV-Scanner, configured per its
 vendor profile (`standard/vendors/google/osv-scanner.md`).
 
-**Rationale:** OSV-Scanner reads the lock file, so it sees the transitive
+**Rationale:** OSV-Scanner reads the lockfile, so it sees the transitive
 dependencies, and it reads the same vulnerability data for Python,
 TypeScript, and Maven projects.
 

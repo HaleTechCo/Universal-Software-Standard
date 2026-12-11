@@ -182,33 +182,33 @@ wants in `dependencyManagement`.
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-002, USS-DEP-003
-- **Verify:** A lock file of the maven-lockfile plugin (`lockfile.json`, or the
+- **Verify:** A lockfile of the maven-lockfile plugin (`lockfile.json`, or the
   name that `lockfileName` sets; one per module) is committed. It records a
   checksum for each artifact of the dependency tree, transitive ones
   included, and an entry with an empty `checksum` fails. The plugin's
   `includeMavenPlugins` is not `false` (its default is `true`), so the plugins
   are recorded too. A CI step runs the `validate` goal
   (`io.github.chains-project:maven-lockfile:validate`), which ends the build
-  with an error when a dependency differs from the lock file, and the job
+  with an error when a dependency differs from the lockfile, and the job
   fails when Maven exits with a non-zero status (`--fail-never` hides a
   failure, so the job does not use it). None of `allowValidationFailure`,
   `allowPomValidationFailure`, `allowMavenPluginValidationFailure`,
   `allowBomValidationFailure`, `allowParentPomValidationFailure` and
   `allowMavenExtensionsValidationFailure` is `true`, and `skip` is not `true`.
-  A lock file generated with `reduced` set holds the artifacts that remain after
+  A lockfile generated with `reduced` set holds the artifacts that remain after
   conflict resolution and passes. Another tool that records the checksum of
   each resolved artifact and fails the build on a difference meets the rule.
 - **References:** maven-lockfile 5.19.0, README (read 2026-11-24);
   maven-lockfile 5.19.0, `ValidateMojo` source (read 2026-11-24); Apache Maven
   3.10.2, Command-Line Options (read 2026-11-24)
 
-A committed lock file MUST record the checksum of every resolved artifact,
+A committed lockfile MUST record the checksum of every resolved artifact,
 transitive ones included, and CI MUST fail when the resolved set differs from
 it.
 
 **Rationale:** A POM names versions, not files, so two builds of the same
 version can fetch different bytes if a repository or a mirror serves them. The
-lock file fixes the checksum of each artifact, and the check turns a difference
+lockfile fixes the checksum of each artifact, and the check turns a difference
 into a failed build before the code runs.
 
 ### USS-MVN-007: Check undeclared and unused dependencies

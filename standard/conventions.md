@@ -790,10 +790,10 @@ To record an audit:
 ### Components
 
 A repository can hold several components, which the project releases
-independently. Each one MUST have its own record. The repository's root `.uss/record.yaml` covers the
-repository-wide rules (such as CI, supply chain, `SECURITY.md` and the
-license). It lists the directory of each component in `components`, such as
-`components: [libs/core, cli, web]`.
+independently. Each one MUST have its own record. The repository's root
+`.uss/record.yaml` covers the repository-wide rules (such as CI, supply chain,
+`SECURITY.md` and the license). It lists the directory of each component in
+`components`, such as `components: [libs/core, cli, web]`.
 
 - Each component directory MUST hold its own `.uss/record.yaml`, with its own
   facts, stack, decisions, deviations, and audits.
@@ -993,7 +993,7 @@ self-contained. Use the term as this section writes it.
 | generated text | Text that a tool writes from a source in the repository, and that nobody edits by hand (USS-DOC-011). |
 | known-bad fixture | A file that exists only as input to a test that proves a check rejects it (section 8). |
 | level | One of the five keywords of a rule: `MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT` or `MAY` (sections 1 and 7). |
-| lockfile | A file that records the exact version of each dependency (intro of `standard/core/dependencies.md`). |
+| lockfile | A file that records the exact version of each dependency (intro of `standard/core/dependencies.md`). Write `lockfile`, not `lock file`. |
 | manifest | A file that declares the dependencies of a project (intro of `standard/core/dependencies.md`). It is not the record. |
 | mapping | A row of the table that a vendor profile holds. It ties one rule to the settings of the tool (section 12). |
 | module | A file under `standard/modules/` that holds the rules for one technology, such as a language or a tool (section 2), or for one regulation (a regulation module, section 13). |

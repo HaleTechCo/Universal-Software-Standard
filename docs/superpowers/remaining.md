@@ -112,12 +112,13 @@ remote-tracking branches are pruned. The `git reflog` entries are expired, and
 - Part 1 (PR #19): American English across the repository, and Vale in
   `cargo xtask check` with the Google style.
 - Part 2 (branch `feat/writing-style-rules`): the rules USS-DOC-010 and
-  USS-DOC-011, and the module rules on doc comments: USS-RUST-012 (RFC 1574),
-  USS-PY-017 (PEP 257 or the Google Python Style Guide), USS-GO-015 (Go Doc
-  Comments), and USS-JAVA-011 (the Oracle guide for `javadoc`). The
-  golangci-lint profile has a row for USS-GO-015. Part 2 also added the Vale
-  profile `standard/vendors/vale-cli/vale.md`, the glossary as section 14
-  "Terms" of `standard/conventions.md`, and the scope of the prose check.
+  USS-DOC-011. It also added the module rules on doc comments: USS-RUST-012
+  (RFC 1574), USS-PY-017 (PEP 257 or the Google Python Style Guide),
+  USS-GO-015 (Go Doc Comments), and USS-JAVA-011 (the Oracle guide for
+  `javadoc`). The golangci-lint profile has a row for USS-GO-015. Part 2 also
+  added the Vale profile `standard/vendors/vale-cli/vale.md`. It added the
+  glossary as section 14 "Terms" of `standard/conventions.md`. It also added
+  the scope of the prose check.
   AGENTS.md "Conventions" names the guide and the voice of each group of text.
   The doc comments under `tools/` use the third person.
 
@@ -162,7 +163,6 @@ remote-tracking branches are pruned. The `git reflog` entries are expired, and
 | USS-SUP-009 and stale approvals | The rule needs an approval from someone other than the author, not an approval of the latest commits. Both host profiles recommend more (`require_last_push_approval`, `reset_approvals_on_push`). Decide whether the rule requires the approval of the latest commits. | — |
 | Release audit through a pull request | USS-SUP-018 makes every change go through a pull request. A squash merge gives the audited commit a new SHA, but the audit and fix steps of AGENTS.md assume direct commits to the default branch. Decide how a release audit goes through a pull request, and change "Release audit" and "Fix the project" to match. | — |
 | Rule meaning and `Applies when` | Conventions section 4 says that a change to a rule's meaning needs a new ID. It does not say whether a rule's `Applies when`, or a fact's `Implies`, is part of the meaning. Before the first release, conditions changed under the same ID (for example, fae23e9 widened USS-I18N-006). After the release, an auditor and a maintainer can read it two ways. Two readings: (a) `Applies when` and `Implies` are part of a rule's meaning, so a change needs a new ID; (b) they are not, so a change can keep the ID with a CHANGELOG entry. Recommendation: decide which reading. Source: the review of `docs/superpowers/specs/2026-12-10-audit-comparison-design.md`. | — |
-| The rejected names of the glossary | The glossary rejects no name yet, so the Vale file `reject.txt` is empty. The standard writes both "lockfile" (59 times) and "lock file" (34 times); the glossary defines `lockfile` and no longer rejects "lock file" until you decide. Decide the reject list and the name, then rename the other uses. Source: the final review of the writing style work. | — |
 | `has-web-ui` and loopback callbacks | The definition of `has-web-ui` (standard/applicability.md:19) does not exclude the sign-in callback of a command-line tool on the loopback interface, as the `exposes-web-api` definition does. Decide whether to exclude it. USS-UX-012 applies through this fact. Source: the final review of USS-UX-012. | — |
 
 ## 4. The release plan for 0.1.0

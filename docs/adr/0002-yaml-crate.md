@@ -56,7 +56,7 @@ the 3.0 release candidate) and `Cargo.lock` records the exact version.
 
 ### Consequences
 
-* The crate is young, so `cargo deny` and the lock file stay the guard against
+* The crate is young, so `cargo deny` and the lockfile stay the guard against
   surprises. It has had a 2.x release line only since 2026-10-13.
 * `uss::yaml::from_slice` strips a UTF-8 BOM and converts CRLF to LF before it
   calls the crate, so the choice of crate does not change how input is read.
