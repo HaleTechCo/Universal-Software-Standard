@@ -310,6 +310,7 @@ refer to two things, so the audit also reads a sample.
   USS-QLT-015) judge the suppressions, not this rule. A setting for the whole
   project is not a suppression. Examples are a rule level, a vocabulary, and an
   ignore pattern for a token. USS-QLT-006 and USS-QLT-007 judge such a setting.
+  The USS profile for Vale is `standard/vendors/vale-cli/vale.md`.
 - **References:** none
 
 CI SHOULD run a prose linter over the documentation and SHOULD fail the job on
