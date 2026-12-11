@@ -415,27 +415,27 @@ in `USS-SEC-013`.
 7. Run `uss report .uss/audits/<date>.yaml` again. Commit the record, the
    results file, and the report together.
 
-### Projects with several released units
+### Projects with several released components
 
-A repository can hold units that the project releases separately. Each unit
-has its own record (conventions section 11, "Components").
+A repository can hold components that the project releases separately. Each
+component has its own record (conventions section 11, "Components").
 
-1. Write a record for each unit at `<unit>/.uss/record.yaml`, with its own
-   stack, facts, decisions, Standard Deviations, and audits.
-2. Write the paths in the record of a unit relative to the directory of the
-   unit.
+1. Write a record for each component at `<component>/.uss/record.yaml`, with
+   its own stack, facts, decisions, Standard Deviations, and audits.
+2. Write the paths in the record of a component relative to the directory of
+   the component.
 3. Pin the same USS version in every record.
-4. In the root record, list the directory of each unit in `components`, such
-   as `components: [libs/core, cli]`.
+4. In the root record, list the directory of each component in `components`,
+   such as `components: [libs/core, cli]`.
 5. Adopt or audit each record on its own. Run the workflow from the directory
-   of the unit.
+   of the component.
 6. Run `uss check .uss/record.yaml` from the repository root. It also checks
-   the record of each unit.
+   the record of each component.
 
 The root record covers the rules for the whole repository, such as CI, the
 supply chain, `SECURITY.md` and the license. The repository is compliant when
-the root record and the record of each unit are compliant. `uss release-check`
-examines the latest audit of every record.
+the root record and the record of each component are compliant.
+`uss release-check` examines the latest audit of every record.
 
 ### Release audit
 
@@ -575,26 +575,27 @@ templates and the `uss` tool.
   - `fix(standard)` for a fix that changes only the prose of rules.
   - `docs` for documents outside the product.
   - `ci` and `build` for CI settings and build settings.
-- Follow the Google developer documentation style guide in American English.
-  Vale checks it. Run `cargo xtask check` for every check, or
-  `cargo xtask vale` for Vale alone (USS-DOC-010).
+- Follow the Google developer documentation style guide in American English
+  (USS-DOC-010). Vale checks it in `cargo xtask check` (USS-DOC-011).
 - Write each group of text in one voice:
   - Rule text uses the third person and the RFC 2119 keywords.
-  - Explanations and reference text use the third person and the present
-    tense.
+  - The explanations of the standard, the ADRs, and the reference pages use
+    the third person and the present tense.
+  - Text that speaks to the reader uses the second person ("you"), as the
+    Google guide does. Such text is in the root documents, `docs/`,
+    `templates/`, and `skills/`.
   - Rust doc comments use the third person (RFC 1574, USS-RUST-012). A summary
     that starts with a verb reads `Returns`, not `Return`. A doc comment that
     clap turns into `uss --help` text is UI text. It uses the imperative, as
     `docs/cli.md` does.
-  - Steps use the imperative and the active voice, in the ASD-STE100 style.
-    The next item gives the rules.
-  - The files under `templates/` and `skills/` follow the same groups. Their
-    steps use the imperative. Their other text uses the third person and the
-    present tense.
+  - Steps follow the next item.
 - Write steps in the ASD-STE100 style (USS-DOC-007). Use one instruction in
   each sentence, the imperative, and the active voice. Use at most 20 words in
   a sentence of a step. Use at most 25 words in a sentence of any other text,
   such as an explanation or reference text.
+- Apply the word limits only to sentences of prose. A `Verify` value is prose.
+  Table cells, code, quotations, and source lists (such as `References`) have
+  no limit.
 - Use the terms of the glossary, which is section 14 "Terms" of
   `standard/conventions.md`.
 - Use UTF-8 and LF line endings. Wrap prose at 80 columns.
