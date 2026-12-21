@@ -1,7 +1,9 @@
 # Standard Deviation: USS-<PREFIX>-<NNN>
 
 <!--
-Copy this file once for each deviation, for example to
+A deviation from a MUST or MUST NOT rule needs this document. A SHOULD or
+SHOULD NOT rule needs only a reason in .uss/record.yaml, or this document.
+Copy this file once for each such deviation, for example to
 docs/standard-deviations/USS-<PREFIX>-<NNN>.md. Replace each instruction
 with your text. Then add the deviation to `deviations` in .uss/record.yaml,
 with the same rule, approver, date and review-by date. A deviation from a

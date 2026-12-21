@@ -135,9 +135,12 @@ decisions:
   USS-I18N-006: { adopt: false }
   USS-SUP-020: { adopt: true }
 
-# One entry for every approved Standard Deviation, each written from
+# One entry for every rule that the project does not follow. A MUST or
+# MUST NOT rule needs document and approved-by. A SHOULD or SHOULD NOT rule
+# needs a reason, a document, or both. Write each document from
 # templates/standard-deviation.md. Form:
 #   - rule: USS-<PREFIX>-<NNN>
+#     reason: "<one line>"
 #     document: docs/standard-deviations/USS-<PREFIX>-<NNN>.md
 #     approved-by: "<name and role>"
 #     date: YYYY-MM-DD

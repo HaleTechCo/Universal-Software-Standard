@@ -93,6 +93,10 @@ Check the record against the standard and the project's files. The form is
 number of problems. Exit 1 when it finds a problem. The record must pin the
 version of the standard that this `uss` carries.
 
+A deviation needs more for a MUST or MUST NOT rule than for a SHOULD rule.
+Section 9 of the conventions says what each level needs, and `uss check`
+checks it.
+
 ### `uss report`
 
 Write the Markdown audit report for a results file. The form is

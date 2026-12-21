@@ -136,7 +136,7 @@ that a static security analysis exists to find.
   fails on a finding (NullAway at ERROR is a compile error). The compiler
   arguments include the baseline of the NullAway profile
   (`standard/vendors/uber/nullaway.md`). A project that uses another tool
-  fails this rule (it records a Standard Deviation) and meets the outcome rule
+  fails this rule (it records a deviation) and meets the outcome rule
   through that tool, configured to at least the baseline that USS-QLT-006
   sets.
 - **References:** JSpecify 1.0.1, User Guide (read 2026-11-24); NullAway 0.14.4,

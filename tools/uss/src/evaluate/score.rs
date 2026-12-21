@@ -59,7 +59,7 @@ pub enum RoadmapStatus {
     ToDo,
     /// A `MAY` rule with no decision.
     ToDecide,
-    /// The audit says `deviation`, or the record lists a Standard Deviation
+    /// The audit says `deviation`, or the record lists a deviation
     /// and the rule has no result.
     Deviation,
     /// The record declines the `MAY` rule.
@@ -101,7 +101,7 @@ pub struct RoadmapCounts {
     pub to_do: usize,
     /// Rules to decide.
     pub to_decide: usize,
-    /// Rules with a Standard Deviation.
+    /// Rules with a deviation.
     pub deviations: usize,
     /// Rules declined.
     pub declined: usize,

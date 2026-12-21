@@ -49,9 +49,9 @@ Evidence:
 
 ## Standard Deviations
 
-| Rule | Document | Approved by | Date | Review by |
+| Rule | Document or reason | Approved by | Date | Review by |
 | --- | --- | --- | --- | --- |
-| USS-SEC-001 | d.md | a | 2026-11-01 |  |
+| USS-SEC-001 | d.md: a \| b | a | 2026-11-01 |  |
 
 ## Suppressions
 

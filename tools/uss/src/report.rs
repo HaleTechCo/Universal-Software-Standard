@@ -103,7 +103,7 @@ struct RoadmapRow {
 #[derive(Serialize)]
 struct DeviationRow {
     rule: String,
-    document: String,
+    basis: String,
     approved_by: String,
     date: String,
     review_by: String,
@@ -258,8 +258,14 @@ fn view(project: &str, ev: &Evaluation, changes: &str) -> View {
             .iter()
             .map(|d| DeviationRow {
                 rule: d.rule.clone(),
-                document: d.document.clone(),
-                approved_by: d.approved_by.clone(),
+                basis: match (&d.document, &d.reason) {
+                    (Some(document), Some(reason)) => format!("{document}: {reason}"),
+                    (document, reason) => document
+                        .clone()
+                        .or_else(|| reason.clone())
+                        .unwrap_or_default(),
+                },
+                approved_by: d.approved_by.clone().unwrap_or_default(),
                 date: d.date.clone(),
                 review_by: d.review_by.clone().unwrap_or_default(),
             })
@@ -341,7 +347,8 @@ mod tests {
     #[test]
     fn render_golden() {
         let c = catalog();
-        let r = record(&format!("facts: {{ uses-database: true }}\n{DEVIATION}"));
+        let deviation = DEVIATION.replace("document: d.md", "document: d.md, reason: 'a | b'");
+        let r = record(&format!("facts: {{ uses-database: true }}\n{deviation}"));
         let mut res = results(&[
             ("USS-SEC-001", Outcome::Deviation),
             ("USS-SEC-002", Outcome::Fail),
@@ -406,6 +413,21 @@ mod tests {
         let text = render(&Embedded, "p", &ev, "").unwrap();
         assert!(
             text.contains("| src/a.rs |  | lint\\|&lt;T&gt;&amp; | r |"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn render_shows_a_reason_without_an_approver() {
+        let c = catalog();
+        let r = record(
+            "facts: { uses-database: true }\ndeviations:\n  \
+             - { rule: USS-SEC-002, reason: Not needed., date: 2026-11-01 }\n",
+        );
+        let ev = evaluate(&c, &r, &results(&[("USS-SEC-002", Outcome::Deviation)])).unwrap();
+        let text = render(&Embedded, "p", &ev, "").unwrap();
+        assert!(
+            text.contains("| USS-SEC-002 | Not needed. |  | 2026-11-01 |  |"),
             "{text}"
         );
     }

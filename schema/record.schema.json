@@ -63,10 +63,11 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["rule", "document", "approved-by", "date"],
+        "required": ["rule", "date"],
         "properties": {
           "rule": { "$ref": "#/$defs/ruleId" },
           "document": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$" },
           "approved-by": { "type": "string", "minLength": 1 },
           "date": { "$ref": "#/$defs/date" },
           "review-by": { "$ref": "#/$defs/date" }

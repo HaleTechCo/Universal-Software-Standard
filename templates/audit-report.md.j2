@@ -120,10 +120,10 @@ No USS module covers these stack entries, so the audit applied the core rules to
 {% if deviations %}
 ## Standard Deviations
 
-| Rule | Document | Approved by | Date | Review by |
+| Rule | Document or reason | Approved by | Date | Review by |
 | --- | --- | --- | --- | --- |
 {% for d in deviations %}
-| {{ d.rule }} | {{ d.document | cell }} | {{ d.approved_by | cell }} | {{ d.date }} | {{ d.review_by }} |
+| {{ d.rule }} | {{ d.basis | cell }} | {{ d.approved_by | cell }} | {{ d.date }} | {{ d.review_by }} |
 {% endfor %}
 
 {% endif %}

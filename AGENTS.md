@@ -14,11 +14,11 @@ compliance. This file is for two readers:
 These workflows apply USS to one project. They use these terms:
 
 - The **record** is the file `.uss/record.yaml` in the project root. It holds
-  the stack, facts, decisions, approved Standard Deviations, and audits of the
-  project.
-- A **Standard Deviation** is a document that gives the reason why the
-  project does not follow a rule. The record lists each approved one in
-  `deviations`.
+  the stack, facts, decisions, deviations, and audits of the project.
+- A **deviation** is an entry in `deviations` in the record. It says that the
+  project does not follow a rule.
+- A **Standard Deviation** is the document of a deviation. It gives the reason
+  why the project does not follow the rule. A MUST or MUST NOT rule needs one.
 - A **results file** is `.uss/audits/<date>.yaml`. It holds the result and the
   evidence for each rule in one audit.
 - The **audited commit** is the commit that an audit examines. The key
@@ -122,17 +122,21 @@ in `USS-SEC-013`.
    if the project meets the rule now.
 5. For each SHOULD or SHOULD NOT rule that the developer declines, ask for the
    reason.
-6. Write a draft Standard Deviation with that reason at
-   `docs/standard-deviations/<RULE-ID>.md`. Start from
-   `uss show templates/standard-deviation.md`.
-7. Do not write the approver in the Standard Deviation or `approved-by` in
-   the record. The developer gets the approval under the policy of their
-   organization.
-8. After the approval, the developer adds the Standard Deviation to
-   `deviations` in the record. Until then, the rule has no Standard Deviation.
-9. If the developer wants a Standard Deviation from a MUST or MUST NOT rule,
-   write it in the same way. Tell the developer that it makes the project
-   "not compliant."
+6. Add an entry to `deviations` in the record, with `rule`, `reason` and
+   `date`. Write the reason that the developer gave, on one line.
+7. Never invent a reason. With no reason from the developer, add no entry.
+8. If the developer wants to deviate from a MUST or MUST NOT rule, write a
+   draft Standard Deviation. Tell the developer that the deviation makes the
+   project "not compliant."
+9. If the developer asks for a document for a SHOULD or SHOULD NOT rule, write
+   a draft Standard Deviation too.
+10. Write each draft at `docs/standard-deviations/<RULE-ID>.md`. Start from
+    `uss show templates/standard-deviation.md`.
+11. Do not write the approver in the Standard Deviation or `approved-by` in
+    the record. The developer gets the approval under the policy of their
+    organization.
+12. After the approval of a MUST or MUST NOT deviation, the developer adds it
+    to `deviations`. Until then, the rule has no deviation.
 
 ### Adopt a new project
 
@@ -281,9 +285,9 @@ in `USS-SEC-013`.
 3. Give each rule one result:
    - `pass`: the project meets the rule.
    - `fail`: the project does not meet the rule, and the record lists no
-     Standard Deviation for it.
+     deviation for it.
    - `deviation`: the project does not meet the rule, and the record lists a
-     Standard Deviation for it.
+     deviation for it.
    - `declined`: the record declines the MAY rule (`adopt: false`).
    - `unverified`: you cannot decide. Do not guess. Write the reason as the
      evidence.
@@ -292,7 +296,8 @@ in `USS-SEC-013`.
    `unverified`. Otherwise, write `pass`.
 5. Give evidence for each `pass`, `fail` and `deviation` result. Name a
    `file:line`, a configuration key, a CI job, or a command and its output.
-   For `deviation`, name the Standard Deviation.
+   For `deviation`, name the Standard Deviation, or give the reason in the
+   record.
 6. For a search, give the full command with its revision and its paths. Give
    its matches. If you leave out matches, say which and why.
    - The revision of a search is the audited commit.
@@ -426,7 +431,7 @@ A repository can hold components that the project releases separately. Each
 component has its own record (conventions section 11, "Components").
 
 1. Write a record for each component at `<component>/.uss/record.yaml`, with
-   its own stack, facts, decisions, Standard Deviations, and audits.
+   its own stack, facts, decisions, deviations, and audits.
 2. Write the paths in the record of a component relative to the directory of
    the component.
 3. Pin the same USS version in every record.

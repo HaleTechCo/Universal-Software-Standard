@@ -126,35 +126,7 @@ fn check_own(c: &Catalog, r: &Record, project: &dyn ProjectFiles, out: &mut Vec<
         }
     }
 
-    let mut seen = BTreeSet::new();
-    for d in &r.deviations {
-        let id = d.rule.as_str();
-        if c.rule(id).is_none() {
-            add(format!("deviation for unknown rule {id}"));
-        } else if level(id) == Some(Level::May) {
-            add(format!(
-                "deviation for {id}, a MAY rule; MAY rules take decisions, not deviations"
-            ));
-        } else if !applies(id) {
-            add(format!("deviation for {id}, which does not apply"));
-        } else if !seen.insert(id) {
-            add(format!("more than one deviation for {id}"));
-        }
-        if leaves_project(&d.document) {
-            add(format!(
-                "deviation document \"{}\" leaves the project",
-                d.document
-            ));
-        } else if !project.exists(&normalise(&d.document)) {
-            add(format!("deviation document \"{}\" not found", d.document));
-        }
-        if d.review_by
-            .as_deref()
-            .is_some_and(|review| review < d.date.as_str())
-        {
-            add(format!("review-by is before date for {id}"));
-        }
-    }
+    check_deviations(c, r, &applies, project, &mut add);
 
     check_planned(c, r, &facts, &mut add);
 
@@ -169,6 +141,64 @@ fn check_own(c: &Catalog, r: &Record, project: &dyn ProjectFiles, out: &mut Vec<
         }
         if leaves_project(&a.report) {
             add(format!("audit report \"{}\" leaves the project", a.report));
+        }
+    }
+}
+
+/// Checks the `deviations` of `r`. `applies` says whether a rule applies now
+/// or on the roadmap.
+fn check_deviations(
+    c: &Catalog,
+    r: &Record,
+    applies: &dyn Fn(&str) -> bool,
+    project: &dyn ProjectFiles,
+    add: &mut dyn FnMut(String),
+) {
+    let level = |id: &str| c.rule(id).and_then(|rule| rule.active()).map(|a| a.level);
+    let mut seen = BTreeSet::new();
+    for d in &r.deviations {
+        let id = d.rule.as_str();
+        if c.rule(id).is_none() {
+            add(format!("deviation for unknown rule {id}"));
+        } else if level(id) == Some(Level::May) {
+            add(format!(
+                "deviation for {id}, a MAY rule; MAY rules take decisions, not deviations"
+            ));
+        } else if !applies(id) {
+            add(format!("deviation for {id}, which does not apply"));
+        } else if !seen.insert(id) {
+            add(format!("more than one deviation for {id}"));
+        }
+        match level(id) {
+            Some(l @ (Level::Must | Level::MustNot)) => {
+                if d.document.is_none() {
+                    add(format!("deviation for {id}, a {l} rule, needs a document"));
+                }
+                if d.approved_by.is_none() {
+                    add(format!("deviation for {id}, a {l} rule, needs approved-by"));
+                }
+            }
+            Some(Level::Should | Level::ShouldNot)
+                if d.document.is_none() && d.reason.is_none() =>
+            {
+                add(format!("deviation for {id} needs a reason or a document"));
+            }
+            _ => {}
+        }
+        if let Some(document) = &d.document {
+            if leaves_project(document) {
+                add(format!(
+                    "deviation document \"{document}\" leaves the project"
+                ));
+            } else if !project.exists(&normalise(document)) {
+                add(format!("deviation document \"{document}\" not found"));
+            }
+        }
+        if d.review_by
+            .as_deref()
+            .is_some_and(|review| review < d.date.as_str())
+        {
+            add(format!("review-by is before date for {id}"));
         }
     }
 }
@@ -283,6 +313,77 @@ mod tests {
 
     fn valid_body() -> String {
         format!("{FACTS}{DECISIONS}{DEVIATION}")
+    }
+
+    /// Returns the messages for a record whose one deviation is `entry`.
+    fn deviation_messages(entry: &str) -> Vec<String> {
+        let body = format!(
+            "facts: {{ has-ui: true, has-web-ui: false, uses-database: true }}\n{DECISIONS}\
+             deviations:\n  - {{ {entry}, date: 2026-01-01 }}\n"
+        );
+        messages(&catalog(), &record(&body), &project(&[(DOC, "doc")]))
+    }
+
+    #[test]
+    fn must_deviation_needs_document() {
+        assert_eq!(
+            deviation_messages("rule: USS-SEC-001, approved-by: z"),
+            ["deviation for USS-SEC-001, a MUST rule, needs a document"]
+        );
+    }
+
+    #[test]
+    fn must_deviation_needs_approval() {
+        assert_eq!(
+            deviation_messages(&format!("rule: USS-SEC-001, document: {DOC}")),
+            ["deviation for USS-SEC-001, a MUST rule, needs approved-by"]
+        );
+    }
+
+    #[test]
+    fn must_deviation_with_only_a_reason_needs_both() {
+        assert_eq!(
+            deviation_messages("rule: USS-SEC-001, reason: r"),
+            [
+                "deviation for USS-SEC-001, a MUST rule, needs a document",
+                "deviation for USS-SEC-001, a MUST rule, needs approved-by",
+            ]
+        );
+    }
+
+    #[test]
+    fn must_not_deviation_names_its_level() {
+        assert_eq!(
+            deviation_messages("rule: USS-SEC-003, reason: r"),
+            [
+                "deviation for USS-SEC-003, a MUST NOT rule, needs a document",
+                "deviation for USS-SEC-003, a MUST NOT rule, needs approved-by",
+            ]
+        );
+    }
+
+    #[test]
+    fn should_deviation_needs_reason_or_document() {
+        assert_eq!(
+            deviation_messages("rule: USS-SEC-002"),
+            ["deviation for USS-SEC-002 needs a reason or a document"]
+        );
+    }
+
+    #[test]
+    fn should_deviation_with_reason_is_valid() {
+        assert_eq!(
+            deviation_messages("rule: USS-SEC-002, reason: r"),
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn deviation_for_retired_rule() {
+        assert_eq!(
+            deviation_messages("rule: USS-SEC-004, reason: r"),
+            ["deviation for USS-SEC-004, which does not apply"]
+        );
     }
 
     #[test]
@@ -688,7 +789,12 @@ planned: {{ facts: [uses-database] }}
     fn check_backslash_path() {
         let body = valid_body().replace(DOC, "docs\\deviations\\USS-SEC-002.md");
         let r = record(&body);
-        assert!(r.deviations[0].document.contains('\\'));
+        assert!(
+            r.deviations[0]
+                .document
+                .as_deref()
+                .is_some_and(|d| d.contains('\\'))
+        );
         let found = check_record(&Embedded, &catalog(), &r, &project(&[(DOC, "doc")]));
         assert_eq!(found, Vec::<Diagnostic>::new());
     }

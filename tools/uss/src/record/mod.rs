@@ -57,17 +57,21 @@ pub struct Decision {
     pub adopt: bool,
 }
 
-/// An approved deviation from a rule.
+/// A deviation from a rule. The rule's level decides which of the optional
+/// keys [`check_record`](crate::evaluate::check_record) requires.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub struct Deviation {
-    /// The rule ID.
+    /// The rule deviated from.
     pub rule: String,
-    /// Path of the deviation document, relative to the project root.
-    pub document: String,
+    /// Path of the Standard Deviation document.
+    pub document: Option<String>,
+    /// Why the project does not follow the rule, on one line.
+    pub reason: Option<String>,
     /// Who approved the deviation.
-    pub approved_by: String,
-    /// Approval date, `YYYY-MM-DD`.
+    pub approved_by: Option<String>,
+    /// Approval date, `YYYY-MM-DD`, or the date of the decision when nobody
+    /// approved it.
     pub date: String,
     /// Date the deviation is due for review, `YYYY-MM-DD`.
     pub review_by: Option<String>,
@@ -117,7 +121,7 @@ pub struct Record {
     /// What the project has decided to build but has not built yet.
     #[serde(default)]
     pub planned: Planned,
-    /// Approved deviations.
+    /// Deviations from rules.
     #[serde(default)]
     pub deviations: Vec<Deviation>,
     /// Recorded audits.
@@ -250,12 +254,24 @@ mod tests {
         assert!(!r.decisions["USS-EXT-001"].adopt);
         assert_eq!(r.deviations.len(), 1);
         assert_eq!(r.deviations[0].rule, "USS-SUP-009");
-        assert_eq!(r.deviations[0].approved_by, "Jane Doe, CTO");
+        assert_eq!(
+            r.deviations[0].approved_by.as_deref(),
+            Some("Jane Doe, CTO")
+        );
         assert_eq!(r.deviations[0].date, "2026-11-21");
         assert_eq!(r.deviations[0].review_by.as_deref(), Some("2027-05-21"));
         assert_eq!(r.audits[0].results, ".uss/audits/2026-11-21.yaml");
         assert_eq!(r.components, ["libs/core", "cli"]);
         assert_eq!(r.path, ".uss/record.yaml");
+    }
+
+    #[test]
+    fn record_without_approver_parses() {
+        let line = "    approved-by: \"Jane Doe, CTO\"\n";
+        assert!(RECORD.contains(line));
+        let text = RECORD.replace(line, "");
+        let r = parse_record(&Embedded, "r.yaml", text.as_bytes()).unwrap();
+        assert_eq!(r.deviations[0].approved_by, None);
     }
 
     #[test]
@@ -277,7 +293,6 @@ mod tests {
                 "/facts/has-ui",
             ),
             ("USS-EXT-001:", "SEC-1:", "/decisions"),
-            ("    approved-by: \"Jane Doe, CTO\"\n", "", "/deviations/0"),
             (
                 "    date: 2026-11-21\n    review-by",
                 "    date: 21/11/2026\n    review-by",
@@ -303,6 +318,30 @@ mod tests {
                 "{want}: {err}"
             );
             assert!(err.problems.iter().all(|p| !p.contains('\n')), "{err}");
+        }
+    }
+
+    #[test]
+    fn deviation_with_only_a_reason() {
+        let text = "standard: { version: 1.0.0 }\nproject: { name: p }\nfacts: {}\n\
+            deviations:\n  - { rule: USS-SEC-002, reason: Not needed., date: 2026-12-21 }\n";
+        let r = parse_record(&Embedded, "r.yaml", text.as_bytes()).unwrap();
+        assert_eq!(r.deviations[0].reason.as_deref(), Some("Not needed."));
+        assert_eq!(r.deviations[0].document, None);
+        assert_eq!(r.deviations[0].approved_by, None);
+    }
+
+    #[test]
+    fn deviation_reason_is_one_visible_line() {
+        for reason in ["\" \"", "\"a\\nb\""] {
+            let err = record_err(&format!(
+                "standard: {{ version: 1.0.0 }}\nproject: {{ name: p }}\nfacts: {{}}\n\
+                 deviations:\n  - {{ rule: USS-SEC-002, reason: {reason}, date: 2026-12-21 }}\n"
+            ));
+            assert!(
+                err.problems.iter().any(|p| p.starts_with("/deviations/0")),
+                "{reason}: {err}"
+            );
         }
     }
 

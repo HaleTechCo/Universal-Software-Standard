@@ -172,8 +172,8 @@ The software SHOULD support SQLite, PostgreSQL, and MariaDB or MySQL.
 **Rationale:** Users run the database that they already know and operate.
 Software for one database only forces them to run a second one. A project that
 depends on one database's distinctive features, such as PostGIS, JSONB operators
-or LISTEN/NOTIFY, records a Standard Deviation; the deviation states the feature
-and why it cannot be had elsewhere.
+or LISTEN/NOTIFY, records a deviation. Its reason names the feature and says
+why it cannot be had elsewhere.
 
 ### USS-IND-007: Test every supported database in CI
 

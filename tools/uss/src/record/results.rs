@@ -18,7 +18,7 @@ pub enum Outcome {
     Pass,
     /// The rule is not met.
     Fail,
-    /// The rule is not met, under an approved deviation.
+    /// The rule is not met, and the record lists a deviation for it.
     Deviation,
     /// An optional rule the project decided not to adopt.
     Declined,
