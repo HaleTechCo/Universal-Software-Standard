@@ -5,10 +5,10 @@ A deviation from a MUST or MUST NOT rule needs this document. A SHOULD or
 SHOULD NOT rule needs only a reason in .uss/record.yaml, or this document.
 Copy this file once for each such deviation, for example to
 docs/standard-deviations/USS-<PREFIX>-<NNN>.md. Replace each instruction
-with your text. Then add the deviation to `deviations` in .uss/record.yaml,
-with the same rule, approver, date and review-by date. A deviation from a
-MUST or MUST NOT rule makes the project not compliant. See section 9 of
-standard/conventions.md.
+with your text. List the deviation in `deviations` in .uss/record.yaml, with
+this file as `document`. Use the same rule, date and review-by date, and the
+same approver, if any. A deviation from a MUST or MUST NOT rule makes the
+project not compliant. See section 9 of standard/conventions.md.
 -->
 
 ## Rule
@@ -41,7 +41,8 @@ Write the measures that reduce those risks, or write `None`.
 
 ## Approval
 
-Follow your organization's approval policy.
+Follow your organization's approval policy. A SHOULD or SHOULD NOT rule needs
+no approval in USS. With no approval, write `None` here.
 
 - **Approver:** Write the name and role of the person who approved the deviation.
 - **Date:** Write the approval date as YYYY-MM-DD.

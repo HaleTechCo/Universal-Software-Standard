@@ -623,7 +623,7 @@ Roadmap: 41 rules for 5 planned items: 9 done, 30 to do, 2 to decide.
 ## 9. Standard Deviations
 
 A deviation records a decision not to follow a rule. It is one entry in
-`deviations` in the record (section 11). A Standard Deviation is the approved
+`deviations` in the record (section 11). A Standard Deviation is the
 document of a deviation. The level of the rule sets what the entry needs:
 
 | Level | The entry MUST have | The entry MAY also have |
@@ -636,7 +636,8 @@ document of a deviation. The level of the rule sets what the entry needs:
   `templates/standard-deviation.md`. The document states the rule ID and
   level, the USS version, the scope (what exactly is not followed), the
   reason, the risks and impact, the compensating controls, the approval
-  (approver and date), the review-by date, and the remediation plan, if any.
+  (approver and date), if any, the review-by date, and the remediation plan,
+  if any.
 - The approval follows the policy of the project's organization. USS sets no
   approval process.
 - A deviation MUST be for a MUST, MUST NOT, SHOULD, or SHOULD NOT rule that
@@ -655,7 +656,8 @@ then **not compliant**, and its statement reports the deviation as
 
 To record a deviation from a SHOULD or SHOULD NOT rule:
 
-1. Add an entry to `deviations` in `.uss/record.yaml`, with the reason.
+1. Add an entry to `deviations` in `.uss/record.yaml`, with the reason, the
+   document, or both.
 2. Run `uss check .uss/record.yaml`.
 3. In the next audit, record the rule's result as `deviation`, with the
    reason or the document as evidence.
@@ -1035,7 +1037,7 @@ self-contained. Use the term as this section writes it.
 | score | The share of the counted rules of a category that pass (section 8). |
 | score line | The line after the compliance statement that gives the score of each category (section 8, "Statements"). |
 | stack identifier | A name that `standard/registry.yaml` lists for a language, a framework, a platform or a tool (section 5). |
-| Standard Deviation | The approved document of a deviation. It records why a project does not follow a rule (section 9). |
+| Standard Deviation | The document of a deviation. It records why a project does not follow a rule (section 9). |
 | stopped audit | An audit that did not finish: a results file that has no report, or that `git status` lists. See `uss show AGENTS.md`. |
 | suppression | A comment, an attribute, or a setting that turns off or relaxes a check for part of the code or of the documentation. USS-QLT-010 and USS-DOC-011 say what counts for each kind of check. |
 | test code | Code that only tests run (section 8). |

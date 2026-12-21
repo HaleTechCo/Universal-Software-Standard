@@ -129,11 +129,11 @@ in `USS-SEC-013`.
    draft Standard Deviation. Tell the developer that the deviation makes the
    project "not compliant."
 9. If the developer asks for a document for a SHOULD or SHOULD NOT rule, write
-   a draft Standard Deviation too.
+   a draft Standard Deviation too. Add its path to the entry as `document`.
 10. Write each draft at `docs/standard-deviations/<RULE-ID>.md`. Start from
     `uss show templates/standard-deviation.md`.
 11. Do not write the approver in the Standard Deviation or `approved-by` in
-    the record. The developer gets the approval under the policy of their
+    the record. The developer gets any approval under the policy of their
     organization.
 12. After the approval of a MUST or MUST NOT deviation, the developer adds it
     to `deviations`. Until then, the rule has no deviation.
