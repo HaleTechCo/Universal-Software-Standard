@@ -41,11 +41,12 @@ pub struct Status {
 pub struct Score {
     /// The category's display name.
     pub category: String,
-    /// Applicable rules that passed.
+    /// Counted rules that passed.
     pub pass: usize,
-    /// Applicable rules.
+    /// Counted rules: the applicable rules that are not declined.
     pub applicable: usize,
-    /// `pass * 100 / applicable`, rounded down. `None` when nothing applies.
+    /// `pass * 100 / applicable`, rounded down. `None` when no rule is
+    /// counted.
     pub percent: Option<u32>,
 }
 
@@ -303,7 +304,7 @@ fn scores(c: &Catalog, outcomes: &[RuleOutcome<'_>]) -> Vec<Score> {
                     .iter()
                     .filter(|o| o.rule.active().is_some_and(|a| a.category == cat.name))
             };
-            let applicable = in_cat().count();
+            let applicable = in_cat().filter(|o| o.outcome != Outcome::Declined).count();
             let pass = in_cat().filter(|o| o.outcome == Outcome::Pass).count();
             let percent = (pass * 100)
                 .checked_div(applicable)
@@ -507,7 +508,22 @@ mod tests {
         ]);
         let e = evaluate(&c, &r, &res).unwrap();
         assert_eq!(e.statement(), "Compliant with USS 0.1.0 as of 2026-11-21.");
-        assert_eq!(e.score_line(), "Safety 100%, Features 0%.");
+        assert_eq!(e.score_line(), "Safety 100%, Features n/a.");
+    }
+
+    #[test]
+    fn declined_rule_is_not_counted() {
+        let c = catalog();
+        let r = record(&format!("facts: {{}}\n{DECLINE_EXT}"));
+        let res = results(&[
+            ("USS-SEC-001", Outcome::Pass),
+            ("USS-EXT-001", Outcome::Declined),
+        ]);
+        let e = evaluate(&c, &r, &res).unwrap();
+        assert_eq!(e.scores[1].category, "Features");
+        assert_eq!(e.scores[1].applicable, 0);
+        assert_eq!(e.scores[1].percent, None);
+        assert_eq!(e.score_line(), "Safety 100%, Features n/a.");
     }
 
     #[test]
@@ -569,7 +585,7 @@ mod tests {
         let r = record(&format!("facts: {{}}\n{DECLINE_EXT}"));
         let e = evaluate(&c, &r, &results(&[])).unwrap();
         assert_eq!(e.scores[2].percent, None);
-        assert_eq!(e.score_line(), "Safety 0%, Features 0%, Fairness n/a.");
+        assert_eq!(e.score_line(), "Safety 0%, Features n/a, Fairness n/a.");
         assert_eq!(
             e.statement(),
             "Not compliant with USS 0.1.0 as of 2026-11-21: 1 unverified rule."
@@ -588,7 +604,7 @@ mod tests {
         let e = evaluate(&c, &r, &res).unwrap();
         assert!(e.rules.iter().all(|o| o.rule.id != "USS-SEC-002"));
         assert_eq!(e.statement(), "Compliant with USS 0.1.0 as of 2026-11-21.");
-        assert_eq!(e.score_line(), "Safety 100%, Features 0%.");
+        assert_eq!(e.score_line(), "Safety 100%, Features n/a.");
     }
 
     #[test]

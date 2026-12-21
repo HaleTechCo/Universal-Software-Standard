@@ -81,11 +81,11 @@ pub struct StatusData {
 pub struct ScoreData {
     /// The category name.
     pub category: String,
-    /// Applicable rules that passed.
+    /// Counted rules that passed.
     pub pass: usize,
-    /// Applicable rules.
+    /// Counted rules: the applicable rules that are not declined.
     pub applicable: usize,
-    /// The percentage, or `None` when nothing applies.
+    /// The percentage, or `None` when no rule is counted.
     pub percent: Option<u32>,
 }
 

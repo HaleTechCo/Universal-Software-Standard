@@ -414,8 +414,8 @@ module points to it.
 - Use SHOULD or SHOULD NOT when the practice is valuable but legitimate
   reasons to skip it exist. Examples: an SBOM for an internal tool, signed
   artifacts, ARM64 builds, offline install.
-- Use MAY for optional capabilities. MAY rules count toward scores
-  (section 8).
+- Use MAY for optional capabilities. A MAY rule that the record does not
+  decline counts toward the scores (section 8).
 - Keep small projects light through applicability. A level MUST NOT be
   weakened for that purpose.
 - Scale the levels of an external standard with facts, not tiers. For OWASP
@@ -538,24 +538,26 @@ not affect compliance.
 Scores answer the question "how much of the ideal is actually there?" They cover
 only the rules that apply now.
 
-- The score of a category is floor(passed × 100 ÷ applicable): *applicable* is
-  the number of applicable rules in the category, and *passed* is how many of
-  them are `pass`. It is a whole percentage, rounded down.
-- A category with no applicable rules shows `n/a`.
+- The score of a category is floor(passed × 100 ÷ counted): *counted* is the
+  number of applicable rules in the category that are not `declined`, and
+  *passed* is how many of them are `pass`. It is a whole percentage, rounded
+  down.
+- A category with no counted rules shows `n/a`. This includes a category where
+  every applicable rule is `declined`.
 - Every rule has equal weight, so a score reads plainly as the share of the
   ideal achieved.
-- `deviation`, `declined`, `fail` and `unverified` all score 0. A score
-  measures what is there; compliance measures whether the gaps are justified.
-  A declined plugin marketplace is why a project can be 100% Safety and 40%
-  Features.
+- `deviation`, `fail` and `unverified` all score 0. A score measures what is
+  there; compliance measures whether the gaps are justified.
+- A `declined` rule is in no score. A project that declines a plugin
+  marketplace does not lower its Features score.
 - The rules that an adopted MAY rule switches on (section 5) count from then
   on.
 - There is no overall score: one number would hide exactly the differences
   that the categories exist to show.
 
 A project is **as perfect as it can be** when it is compliant, with 100% in
-every category that has applicable rules. This means zero deviations and
-every applicable MAY rule adopted.
+each category that has a score. This means zero deviations. It does not have
+to adopt every MAY rule.
 
 ### Roadmap
 
@@ -1017,7 +1019,7 @@ self-contained. Use the term as this section writes it.
 | rule | One requirement of the standard, with one level (sections 1 and 3). |
 | rule that applies | A rule whose `Applies when` expression is true for Now (section 5). `uss applicable` lists these rules. |
 | safety check | A check, a strict mode, or a hardening option of a toolchain that USS-SAF-001 makes binding. Each module names the safety checks of its technology (section 7, "Module rules"). |
-| score | The share of the applicable rules of a category that pass (section 8). |
+| score | The share of the counted rules of a category that pass (section 8). |
 | score line | The line after the compliance statement that gives the score of each category (section 8, "Statements"). |
 | stack identifier | A name that `standard/registry.yaml` lists for a language, a framework, a platform or a tool (section 5). |
 | Standard Deviation | The approved document that records why a project does not follow a rule (section 9). The short form "deviation" names it too. The outcome `deviation` is not this term. |

@@ -1284,7 +1284,10 @@ mod tests {
             run_capture(&["--standard-root", std_arg, "report", "--record", &rec, &res]);
         assert_eq!(code, 0, "stderr: {err}");
         assert!(out.starts_with("Compliant with USS 0.1.0"), "stdout: {out}");
-        assert!(out.ends_with("Safety 50%, Features 0%.\n"), "stdout: {out}");
+        assert!(
+            out.ends_with("Safety 50%, Features n/a.\n"),
+            "stdout: {out}"
+        );
         let report = std::fs::read_to_string(proj.path().join("audit.md")).unwrap();
         assert!(report.starts_with("# USS audit report: p\n"), "{report}");
         assert!(report.contains("| USS-SEC-002 | SHOULD |"), "{report}");

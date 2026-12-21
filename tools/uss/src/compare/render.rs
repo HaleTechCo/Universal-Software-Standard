@@ -397,6 +397,15 @@ mod tests {
     }
 
     #[test]
+    fn changes_score_to_na() {
+        let mut c = empty();
+        c.before.scores = vec![score("Features", Some(0))];
+        c.after.scores = vec![score("Features", None)];
+        let s = section(&Previous::Found(c));
+        assert!(s.contains("Features 0% → n/a"), "{s}");
+    }
+
+    #[test]
     fn section_full() {
         let text = section(&Previous::Found(full()));
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(GOLDEN);

@@ -38,7 +38,7 @@ Evidence:
 {% if scores %}
 ## Scores
 
-| Category | Score | Passed | Applicable |
+| Category | Score | Passed | Counted |
 | --- | --- | --- | --- |
 {% for s in scores %}
 | {{ s.category | cell }} | {{ s.percent | percent }} | {{ s.pass }} | {{ s.applicable }} |

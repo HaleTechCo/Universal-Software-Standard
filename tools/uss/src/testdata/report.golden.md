@@ -10,7 +10,7 @@ This is the first audit in the record.
 
 ## Scores
 
-| Category | Score | Passed | Applicable |
+| Category | Score | Passed | Counted |
 | --- | --- | --- | --- |
 | Safety | 0% | 0 | 2 |
 | Features | 0% | 0 | 1 |

@@ -109,6 +109,9 @@ planned items, it also prints the roadmap line. The report then has a
 "Roadmap" section. It writes no report when the record or the results have
 problems.
 
+A score counts the rules that apply and are not `declined`. A category with no
+such rule shows `n/a`.
+
 The command also writes a data file next to the report. The file name is the
 report path with `.md` replaced by `.json`, or with `.json` added when the
 path has no `.md`. The report has a "Changes since the last audit" section.
