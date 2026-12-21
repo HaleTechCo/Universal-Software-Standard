@@ -1,5 +1,6 @@
 //! Command-line interface: argument parsing and command dispatch.
 
+use std::collections::BTreeSet;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
@@ -13,7 +14,7 @@ use crate::evaluate::{
 };
 use crate::record::{AuditRef, Record, Results, parse_results};
 use crate::release::only_uss_changes;
-use crate::report::render;
+use crate::report::{Audience, render};
 use crate::source::{Embedded, Source, uss_files, uss_path};
 
 mod files;
@@ -107,7 +108,7 @@ enum Command {
         /// The results file of the newer audit.
         new: PathBuf,
     },
-    /// Check that the latest audits are for the release commit, and write the reports.
+    /// Check that the latest audits are for the release commit, and write public reports.
     ReleaseCheck {
         /// The project record.
         #[arg(long, default_value = ".uss/record.yaml")]
@@ -406,16 +407,18 @@ fn data_path(report: &str) -> String {
 
 /// Returns the "changes since the last audit" section for `current`. It reads
 /// the data file of the previous audit in the record. A problem with that file
-/// becomes a line in the section.
+/// becomes a line in the section. The section leaves out the rules in
+/// `withheld`.
 fn previous_section(
     src: &dyn Source,
     catalog: &Catalog,
     record_path: &Path,
     record: &Record,
     current: &AuditData,
+    withheld: &BTreeSet<String>,
 ) -> String {
     let Some(entry) = record.previous_audit(&current.date) else {
-        return section(&Previous::First);
+        return section(&Previous::First, withheld);
     };
     let path = data_path(&entry.report);
     let file = project_root(record_path).join(normalise(&path));
@@ -436,7 +439,7 @@ fn previous_section(
             }
         },
     };
-    section(&previous)
+    section(&previous, withheld)
 }
 
 /// Reads and parses the results file at `path`.
@@ -486,8 +489,14 @@ fn run_report(
         }
     };
     let data = snapshot(&catalog, &record, &evaluation);
-    let changes = previous_section(src, &catalog, record_path, &record, &data);
-    let report = match render(src, &record.project.name, &evaluation, &changes) {
+    let changes = previous_section(src, &catalog, record_path, &record, &data, &BTreeSet::new());
+    let report = match render(
+        src,
+        &record.project.name,
+        &evaluation,
+        &changes,
+        Audience::Project,
+    ) {
         Ok(report) => report,
         Err(e) => {
             let _ = writeln!(err, "{e}");
@@ -670,7 +679,7 @@ fn run_diff(
             }
         }
     } else {
-        section(&Previous::Found(comparison))
+        section(&Previous::Found(comparison), &BTreeSet::new())
     };
     write!(out, "{text}").map_or(EXIT_USAGE, |()| 0)
 }
@@ -757,15 +766,24 @@ fn audit_record(
             return Ok(None);
         }
     };
+    // The release report is public, so it does not show where an open flaw is.
+    let withheld = evaluation.open_safety_failures();
     let changes = previous_section(
         src,
         catalog,
         path,
         record,
         &snapshot(catalog, record, &evaluation),
+        &withheld,
     );
     Ok(Some(Audited {
-        report: render(src, &record.project.name, &evaluation, &changes)?,
+        report: render(
+            src,
+            &record.project.name,
+            &evaluation,
+            &changes,
+            Audience::Public,
+        )?,
         statement: evaluation.statement(),
         compliant: evaluation.status.compliant,
     }))
@@ -2048,6 +2066,68 @@ results:
         let (code, out, err, _report) = release_check(dir.path(), &[]);
         assert_eq!(code, 1, "stdout: {out}");
         assert!(err.contains("git"), "stderr: {err}");
+    }
+
+    #[test]
+    fn release_check_withholds_everywhere() {
+        const FAIL: &str = "{ USS-SEC-001: { result: fail, evidence: src/flaw.rs:7 } }";
+        const ENTRIES: &str = "audits:\n  - { date: 2026-11-01, results: .uss/audits/old.yaml, report: .uss/audits/old.md }\n  - { date: 2026-11-21, results: .uss/audits/a.yaml, report: .uss/audits/a.md }\n";
+        let Some(repo) = new_repo() else { return };
+        write_file(repo.path(), "svc/.uss/record.yaml", RECORD_HEAD);
+        let a = first_commit(repo.path(), "components: [svc]\n");
+        let units = [("", "components: [svc]\n"), ("svc/", "")];
+        for (dir, extra) in units {
+            let record = format!("{RECORD_HEAD}{extra}{ENTRIES}");
+            write_file(repo.path(), &format!("{dir}.uss/record.yaml"), &record);
+            let old = audit_yaml(&a, PASS).replace("2026-11-21", "2026-11-01");
+            write_file(repo.path(), &format!("{dir}.uss/audits/old.yaml"), &old);
+            let new = audit_yaml(&a, FAIL);
+            write_file(repo.path(), &format!("{dir}.uss/audits/a.yaml"), &new);
+        }
+        let standard = fixture_root();
+        for (dir, _) in units {
+            let unit = repo.path().join(dir).join(".uss");
+            let record = unit.join("record.yaml");
+            for name in ["old", "a"] {
+                let results = unit.join("audits").join(format!("{name}.yaml"));
+                let (code, out, err) = run_capture(&[
+                    "--standard-root",
+                    standard.path().to_str().unwrap(),
+                    "report",
+                    "--record",
+                    record.to_str().unwrap(),
+                    results.to_str().unwrap(),
+                ]);
+                assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+            }
+        }
+        commit_all(repo.path(), "audit");
+        let (code, out, err, report) = release_check(repo.path(), &[]);
+        assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+        let text = std::fs::read_to_string(report).unwrap();
+        for hidden in ["USS-SEC-001", "Validate input", "src/flaw.rs"] {
+            assert!(!text.contains(hidden), "{hidden}\n{text}");
+            assert!(!out.contains(hidden), "{hidden}\n{out}");
+            assert!(!err.contains(hidden), "{hidden}\n{err}");
+        }
+        assert_eq!(
+            text.matches("1 change of withheld Safety rules is left out.")
+                .count(),
+            2,
+            "{text}"
+        );
+        assert_eq!(
+            text.matches("withholds 1 failed Safety rule until it is fixed.")
+                .count(),
+            2,
+            "{text}"
+        );
+        for (dir, _) in units {
+            let full = repo.path().join(dir).join(".uss/audits/a.md");
+            let full = std::fs::read_to_string(full).unwrap();
+            assert!(full.contains("| USS-SEC-001 |"), "{full}");
+            assert!(full.contains("src/flaw.rs:7"), "{full}");
+        }
     }
 
     #[test]

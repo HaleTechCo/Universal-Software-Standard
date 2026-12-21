@@ -779,6 +779,15 @@ results:
     evidence: src/db/query.go:42
 ```
 
+When people outside the project can read the repository, the results file and
+the full report are public too. In that case, the following apply to each
+`fail` of a rule in the category Safety:
+
+- The evidence MUST say only `Withheld: reported privately`, followed by the ID
+  of the private report when there is one.
+- The auditor MUST give the place and the method to the developer in private.
+- After the fix, the evidence MUST be written in full again.
+
 ### The report
 
 `uss report` writes the report (section 14) `.uss/audits/<date>.md` from the
@@ -838,6 +847,10 @@ the audits describe the release commit:
 - It generates each report again, writes them all to one file
   (`uss-report.md` by default), and prints each compliance statement. With
   `--require-compliant`, it fails when any record is not compliant.
+- That file is for the public. It leaves out the ID, the title, and the
+  evidence of each failed Safety rule, also in the changes since the last
+  audit, and gives a count. A Safety roadmap rule that is to do keeps its row
+  without its evidence. The compliance statement and the scores do not change.
 - The audited commit MUST be in the clone, so a CI job that runs
   `uss release-check` MUST fetch the full history. With `actions/checkout`,
   set `fetch-depth: 0`.

@@ -298,6 +298,12 @@ in `USS-SEC-013`.
    `file:line`, a configuration key, a CI job, or a command and its output.
    For `deviation`, name the Standard Deviation, or give the reason in the
    record.
+   - If outsiders can read the repository, treat each Safety `fail` as follows.
+     These points replace step 6 and the rest of this step.
+   - Write only `Withheld: reported privately` as the evidence.
+   - If a private report exists, add its ID after that text.
+   - Give the developer the place and the method in private.
+   - After the fix, write the evidence in full.
 6. For a search, give the full command with its revision and its paths. Give
    its matches. If you leave out matches, say which and why.
    - The revision of a search is the audited commit.
@@ -461,7 +467,8 @@ differences:
 3. To release from your computer, audit the commit to release. Commit the
    record, the results file, the report, and the data file.
 4. Run `uss release-check`. It examines the latest audit of each record. It
-   writes the reports to `uss-report.md`.
+   writes the reports to `uss-report.md`. These reports are public, so they
+   leave out each failed Safety rule.
 5. Delete `uss-report.md` after you read it. Do not commit it.
 6. Put the release tag on the commit that holds the results.
 

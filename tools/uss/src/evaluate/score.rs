@@ -8,6 +8,9 @@ use crate::record::{Deviation, Outcome, Record, Results, Suppression};
 
 use super::{PlannedItem, RoadmapRule, applicable, planned_items, roadmap};
 
+/// The category that holds the rules about safety and security.
+pub(crate) const SAFETY: &str = "Safety";
+
 /// The outcome of one applicable rule.
 #[derive(Debug, Clone)]
 pub struct RuleOutcome<'c> {
@@ -418,6 +421,17 @@ fn count(n: usize, singular: &str, plural: &str) -> String {
 }
 
 impl Evaluation<'_> {
+    /// Returns the IDs of the Safety rules with the outcome `fail`.
+    #[must_use]
+    pub fn open_safety_failures(&self) -> BTreeSet<String> {
+        self.rules
+            .iter()
+            .filter(|o| o.outcome == Outcome::Fail)
+            .filter(|o| o.rule.active().is_some_and(|a| a.category == SAFETY))
+            .map(|o| o.rule.id.clone())
+            .collect()
+    }
+
     /// The one-sentence compliance statement.
     #[must_use]
     pub fn statement(&self) -> String {

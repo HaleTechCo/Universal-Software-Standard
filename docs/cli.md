@@ -108,6 +108,9 @@ Write the Markdown audit report for a results file. The form is
 | `--record <RECORD>` | `.uss/record.yaml`                       | The project record.        |
 | `--out <OUT>`       | `RESULTS` with `.yaml` replaced by `.md` | Where to write the report. |
 
+The report is the full report for the project. It shows every rule, the
+failed Safety rules too.
+
 It prints the compliance statement and the score line. When the record has
 planned items, it also prints the roadmap line. The report then has a
 "Roadmap" section. It writes no report when the record or the results have
@@ -128,7 +131,7 @@ the section says so, and the report is still written.
 Compare two audits. The form is `uss diff <OLD> <NEW>`. `OLD` and `NEW` are the
 paths of two results files, such as `.uss/audits/2026-11-25.yaml`. They have no
 default. The command prints the same section as the "Changes since the last
-audit" section of a report.
+audit" section of a report from `uss report`. It leaves out no rule.
 
 | Option              | Default            | Effect                                  |
 | ------------------- | ------------------ | --------------------------------------- |
@@ -175,6 +178,14 @@ runs `git`, so it needs a clone with full history. Each report has the
 The command refuses a release when a record plans `publishes-releases` and no
 record has it true now. A release publishes, so answer the fact true in the
 record that releases.
+
+The reports that it writes are for the public, so they withhold open Safety
+failures. Each report leaves out the ID, the title, and the evidence of each
+Safety rule with the result `fail`, and gives a count. The "Changes since the
+last audit" section leaves out the changes that name these rules, and gives a
+count. A Safety roadmap rule that is to do keeps its row without its evidence.
+A report withholds only the failures of its own record. The compliance
+statement and the scores do not change. For the full report, run `uss report`.
 
 | Option                | Default            | Effect                                      |
 | --------------------- | ------------------ | ------------------------------------------- |

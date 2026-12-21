@@ -14,6 +14,7 @@ pub use components::{Found, Walk, walk};
 pub use facts::{applicable, resolve_facts, resolve_planned_facts};
 pub use project::{MemProject, ProjectFiles, SubProject, project_root};
 pub use roadmap::{PlannedItem, RoadmapRule, planned_items, roadmap};
+pub(crate) use score::SAFETY;
 pub use score::{
     Evaluation, RoadmapCounts, RoadmapOutcome, RoadmapStatus, RuleOutcome, Score, Status, evaluate,
     roadmap_sentence,

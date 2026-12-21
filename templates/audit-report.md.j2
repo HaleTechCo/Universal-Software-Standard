@@ -101,9 +101,13 @@ This item brings in no rule.
 No USS module covers these stack entries, so the audit applied the core rules to them directly: {% for id in uncovered_stack %}`{{ id }}`{% if not loop.last %}, {% endif %}{% endfor %}.
 
 {% endif %}
-{% if sections %}
+{% if sections or withheld %}
 ## Results
 
+{% if withheld %}
+{{ withheld }}
+
+{% endif %}
 {% for section in sections %}
 ### {{ section.heading }}
 
