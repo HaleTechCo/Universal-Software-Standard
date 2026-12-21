@@ -162,8 +162,10 @@ fn found(out: &mut String, c: &Comparison, withheld: &BTreeSet<String>) {
     }
 }
 
-/// Returns true when `line` names a rule in `withheld`.
+/// Returns true when `line` names a rule in `withheld`, in any case. A heading
+/// link holds the ID in lowercase.
 pub(crate) fn names_withheld(line: &str, withheld: &BTreeSet<String>) -> bool {
+    let line = line.to_ascii_uppercase();
     withheld.iter().any(|id| line.contains(id.as_str()))
 }
 

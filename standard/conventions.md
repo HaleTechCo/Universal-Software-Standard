@@ -784,14 +784,19 @@ the full report are public too. In that case, the following apply to each
 `fail` of a rule in the category Safety:
 
 - The evidence MUST say only `Withheld: reported privately`, followed by the ID
-  of the private report when there is one.
+  of the private report when there is one. In YAML, the value needs quotes:
+  `evidence: 'Withheld: reported privately'`.
 - The auditor MUST give the place and the method to the developer in private.
 - After the fix, the evidence MUST be written in full again.
 
-In that case, no other evidence, reason, or suppression gives the place of a
-withheld failure. A dismissed finding that has no reason is such a place. In
-`suppressions`, the auditor writes `Withheld: reported privately` as its `file`,
-without `line`. The auditor gives the place to the developer in private.
+In that case, other evidence, reasons, and suppressions MUST NOT give the place
+of a withheld failure. Some suppressions give that place, such as a dismissed
+finding or a secret-scanner ignore entry with no reason. For each one:
+
+- The auditor MUST write `file: 'Withheld: reported privately'` and no `line`,
+  in place of the path and the line.
+- A `reason` that gives the place MUST read `'Withheld: reported privately'`.
+- The auditor MUST give the place to the developer in private.
 
 ### The report
 

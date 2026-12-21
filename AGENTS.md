@@ -300,15 +300,20 @@ in `USS-SEC-013`.
    record.
    - If outsiders can read the repository, treat each Safety `fail` as follows.
      These points replace step 6 and the rest of this step.
-   - Write only `Withheld: reported privately` as the evidence.
-   - If a private report exists, add its ID after that text.
+   - Write only `evidence: 'Withheld: reported privately'`. Keep the quotes.
+   - If a private report exists, add its ID after that text, inside the quotes.
    - Give the developer the place and the method in private.
    - After the fix, write the evidence in full.
    - Do not give the place of a withheld failure in any other evidence or
      reason.
-   - Do not give that place in a suppression.
-   - A dismissed finding that has no reason is such a place.
-   - For it, write `Withheld: reported privately` as `file`, without `line`.
+   - Some suppressions give that place. An example is one that makes a Safety
+     rule fail because it has no reason.
+   - Such a suppression can be in a project file or a dismissed finding.
+   - For each one, write `file: 'Withheld: reported privately'` and no `line`.
+   - Write its `rule` as steps 21 and 23 say.
+   - Write its `reason` as steps 22 and 23 say.
+   - If that reason gives the place, write `'Withheld: reported privately'` as
+     `reason`.
    - Give the developer that place in private.
 6. For a search, give the full command with its revision and its paths. Give
    its matches. If you leave out matches, say which and why.
@@ -369,6 +374,9 @@ in `USS-SEC-013`.
     `file`, `rule`, and `reason`. A suppression turns off or relaxes a check
     for part of the code or the documentation. It is a comment, an attribute,
     or a setting.
+    - One exception applies to steps 18 to 23. If outsiders can read the
+      repository, a suppression can give the place of a withheld failure.
+    - For that suppression, step 5 decides `file`, `line`, and `reason`.
 19. A file-level directive is a suppression. So is a setting that turns rules
     off for named paths. So is a path exclusion of generated code, vendored
     code or a known-bad fixture (conventions section 8).
@@ -396,6 +404,9 @@ in `USS-SEC-013`.
     URL when it has no path. Add its line as `line` when the host gives one.
     Write its query or its secret type as `rule`. Write its dismissal comment
     as `reason`, or `no reason given` when it has none.
+    - If outsiders can read the repository, a finding can give the place of a
+      withheld failure.
+    - For that finding, step 5 decides `file`, `line`, and `reason`.
 
 #### Finish the audit
 

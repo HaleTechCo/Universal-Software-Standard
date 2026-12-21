@@ -579,6 +579,25 @@ mod tests {
     }
 
     #[test]
+    fn public_report_replaces_a_heading_link_to_a_withheld_rule() {
+        let c = catalog();
+        let r = record("facts: {}\ndecisions: { USS-EXT-001: { adopt: true } }\n");
+        let mut res = results(&[
+            ("USS-SEC-001", Outcome::Fail),
+            ("USS-EXT-001", Outcome::Pass),
+        ]);
+        res.results.get_mut("USS-EXT-001").unwrap().evidence =
+            "security.md#uss-sec-001-validate-input".to_string();
+        let ev = evaluate(&c, &r, &res).unwrap();
+        let public = render(&Embedded, "p", &ev, "", Audience::Public).unwrap();
+        assert!(!public.contains("uss-sec-001"), "{public}");
+        assert!(
+            public.contains(&format!("- **USS-EXT-001:** {REPLACED}")),
+            "{public}"
+        );
+    }
+
+    #[test]
     fn public_report_counts_suppressions() {
         let c = catalog();
         let r = record("facts: { has-ui: true }\ndecisions: { USS-EXT-001: { adopt: false } }\n");
