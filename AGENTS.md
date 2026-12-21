@@ -304,6 +304,12 @@ in `USS-SEC-013`.
    - If a private report exists, add its ID after that text.
    - Give the developer the place and the method in private.
    - After the fix, write the evidence in full.
+   - Do not give the place of a withheld failure in any other evidence or
+     reason.
+   - Do not give that place in a suppression.
+   - A dismissed finding that has no reason is such a place.
+   - For it, write `Withheld: reported privately` as `file`, without `line`.
+   - Give the developer that place in private.
 6. For a search, give the full command with its revision and its paths. Give
    its matches. If you leave out matches, say which and why.
    - The revision of a search is the audited commit.
@@ -468,7 +474,8 @@ differences:
    record, the results file, the report, and the data file.
 4. Run `uss release-check`. It examines the latest audit of each record. It
    writes the reports to `uss-report.md`. These reports are public, so they
-   leave out each failed Safety rule.
+   leave out each failed Safety rule. While one is left out, they only count
+   the suppressions.
 5. Delete `uss-report.md` after you read it. Do not commit it.
 6. Put the release tag on the commit that holds the results.
 

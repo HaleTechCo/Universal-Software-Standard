@@ -187,6 +187,15 @@ count. A Safety roadmap rule that is to do keeps its row without its evidence.
 A report withholds only the failures of its own record. The compliance
 statement and the scores do not change. For the full report, run `uss report`.
 
+While a report withholds a rule, one line gives the number of suppressions, and
+no row lists them. The changes since the last audit count suppression changes in
+the same way. Evidence, a document, or a reason that names a withheld rule reads
+`Withheld: this text names a withheld rule.`
+
+This protection has limits. Other text can give the place of a flaw without its
+rule ID. A reader with the record or an earlier report can find the withheld IDs
+by elimination.
+
 | Option                | Default            | Effect                                      |
 | --------------------- | ------------------ | ------------------------------------------- |
 | `--record <RECORD>`   | `.uss/record.yaml` | The project record.                         |

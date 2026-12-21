@@ -788,6 +788,11 @@ the full report are public too. In that case, the following apply to each
 - The auditor MUST give the place and the method to the developer in private.
 - After the fix, the evidence MUST be written in full again.
 
+In that case, no other evidence, reason, or suppression gives the place of a
+withheld failure. A dismissed finding that has no reason is such a place. In
+`suppressions`, the auditor writes `Withheld: reported privately` as its `file`,
+without `line`. The auditor gives the place to the developer in private.
+
 ### The report
 
 `uss report` writes the report (section 14) `.uss/audits/<date>.md` from the
@@ -848,9 +853,15 @@ the audits describe the release commit:
   (`uss-report.md` by default), and prints each compliance statement. With
   `--require-compliant`, it fails when any record is not compliant.
 - That file is for the public. It leaves out the ID, the title, and the
-  evidence of each failed Safety rule, also in the changes since the last
-  audit, and gives a count. A Safety roadmap rule that is to do keeps its row
-  without its evidence. The compliance statement and the scores do not change.
+  evidence of each failed Safety rule, and gives a count. The changes since the
+  last audit also leave these rules out.
+- While it leaves out a rule, it counts the suppressions and does not list them.
+  It replaces evidence, a document, or a reason that names such a rule.
+- A Safety roadmap rule that is to do keeps its row without its evidence. The
+  compliance statement and the scores do not change.
+- This protection has limits. Other text can give the place of a flaw without
+  its rule ID. A reader with the record or an earlier report can find the
+  withheld IDs by elimination.
 - The audited commit MUST be in the clone, so a CI job that runs
   `uss release-check` MUST fetch the full history. With `actions/checkout`,
   set `fetch-depth: 0`.

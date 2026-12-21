@@ -2070,18 +2070,23 @@ results:
 
     #[test]
     fn release_check_withholds_everywhere() {
-        const FAIL: &str = "{ USS-SEC-001: { result: fail, evidence: src/flaw.rs:7 } }";
+        const FAIL: &str = "{ USS-SEC-001: { result: fail, evidence: src/flaw.rs:7 }, USS-EXT-001: { result: pass, evidence: 'USS-SEC-001 at the parser' } }";
         const ENTRIES: &str = "audits:\n  - { date: 2026-11-01, results: .uss/audits/old.yaml, report: .uss/audits/old.md }\n  - { date: 2026-11-21, results: .uss/audits/a.yaml, report: .uss/audits/a.md }\n";
         let Some(repo) = new_repo() else { return };
         write_file(repo.path(), "svc/.uss/record.yaml", RECORD_HEAD);
         let a = first_commit(repo.path(), "components: [svc]\n");
         let units = [("", "components: [svc]\n"), ("svc/", "")];
         for (dir, extra) in units {
-            let record = format!("{RECORD_HEAD}{extra}{ENTRIES}");
+            // USS-EXT-001 passes, with evidence that names the failed rule.
+            let head = RECORD_HEAD.replace("adopt: false", "adopt: true");
+            let record = format!("{head}{extra}{ENTRIES}");
             write_file(repo.path(), &format!("{dir}.uss/record.yaml"), &record);
             let old = audit_yaml(&a, PASS).replace("2026-11-21", "2026-11-01");
             write_file(repo.path(), &format!("{dir}.uss/audits/old.yaml"), &old);
-            let new = audit_yaml(&a, FAIL);
+            let new = format!(
+                "{}suppressions:\n  - {{ file: src/dismissed.rs, line: 9, rule: secret-x, reason: no reason given }}\n",
+                audit_yaml(&a, FAIL)
+            );
             write_file(repo.path(), &format!("{dir}.uss/audits/a.yaml"), &new);
         }
         let standard = fixture_root();
@@ -2105,7 +2110,15 @@ results:
         let (code, out, err, report) = release_check(repo.path(), &[]);
         assert_eq!(code, 0, "stdout: {out} stderr: {err}");
         let text = std::fs::read_to_string(report).unwrap();
-        for hidden in ["USS-SEC-001", "Validate input", "src/flaw.rs"] {
+        let hidden = [
+            "USS-SEC-001",
+            "Validate input",
+            "src/flaw.rs",
+            "at the parser",
+            "src/dismissed.rs",
+            "secret-x",
+        ];
+        for hidden in hidden {
             assert!(!text.contains(hidden), "{hidden}\n{text}");
             assert!(!out.contains(hidden), "{hidden}\n{out}");
             assert!(!err.contains(hidden), "{hidden}\n{err}");
@@ -2122,11 +2135,19 @@ results:
             2,
             "{text}"
         );
+        for line in [
+            "leaves out 1 suppression until the failed Safety rule is fixed.",
+            "leaves out 1 suppression change until the failed Safety rule is fixed.",
+        ] {
+            assert_eq!(text.matches(line).count(), 2, "{line}\n{text}");
+        }
         for (dir, _) in units {
             let full = repo.path().join(dir).join(".uss/audits/a.md");
             let full = std::fs::read_to_string(full).unwrap();
             assert!(full.contains("| USS-SEC-001 |"), "{full}");
             assert!(full.contains("src/flaw.rs:7"), "{full}");
+            assert!(full.contains("at the parser"), "{full}");
+            assert!(full.contains("| src/dismissed.rs | 9 |"), "{full}");
         }
     }
 

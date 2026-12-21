@@ -7,6 +7,7 @@ use minijinja::{AutoEscape, Environment};
 use serde::Serialize;
 
 use crate::catalog::Level;
+use crate::compare::{names_withheld, suppressions_left_out};
 use crate::evaluate::{Evaluation, PlannedItem, RoadmapOutcome, RoadmapStatus, SAFETY};
 use crate::record::Outcome;
 use crate::source::Source;
@@ -48,6 +49,8 @@ struct View {
     sections: Vec<Section>,
     deviations: Vec<DeviationRow>,
     suppressions: Vec<SuppressionRow>,
+    /// The line that stands for the suppression rows, or empty.
+    suppressions_withheld: String,
     uncovered_stack: Vec<String>,
     roadmap: Option<RoadmapView>,
 }
@@ -141,8 +144,21 @@ fn level_rank(level: Level) -> u8 {
     }
 }
 
+/// Returns `text`, or a notice in its place when it names a withheld rule.
+fn public_text<'a>(text: &'a str, withheld: &BTreeSet<String>) -> &'a str {
+    if names_withheld(text, withheld) {
+        "Withheld: this text names a withheld rule."
+    } else {
+        text
+    }
+}
+
 /// Builds the rows of `outcomes`, sorted by level rank, then ID.
-fn roadmap_rows(outcomes: &[&RoadmapOutcome<'_>], audience: Audience) -> Vec<RoadmapRow> {
+fn roadmap_rows(
+    outcomes: &[&RoadmapOutcome<'_>],
+    audience: Audience,
+    withheld: &BTreeSet<String>,
+) -> Vec<RoadmapRow> {
     let mut rows: Vec<(u8, RoadmapRow)> = outcomes
         .iter()
         .filter_map(|o| {
@@ -154,7 +170,7 @@ fn roadmap_rows(outcomes: &[&RoadmapOutcome<'_>], audience: Audience) -> Vec<Roa
             {
                 ""
             } else {
-                o.evidence.as_str()
+                public_text(&o.evidence, withheld)
             };
             Some((
                 level_rank(active.level),
@@ -175,7 +191,11 @@ fn roadmap_rows(outcomes: &[&RoadmapOutcome<'_>], audience: Audience) -> Vec<Roa
 }
 
 /// Builds the roadmap section, or `None` when nothing is planned.
-fn roadmap_view(ev: &Evaluation, audience: Audience) -> Option<RoadmapView> {
+fn roadmap_view(
+    ev: &Evaluation,
+    audience: Audience,
+    withheld: &BTreeSet<String>,
+) -> Option<RoadmapView> {
     let line = ev.roadmap_line()?;
     let categories = ev
         .scores
@@ -213,7 +233,7 @@ fn roadmap_view(ev: &Evaluation, audience: Audience) -> Option<RoadmapView> {
                 .collect();
             RoadmapItem {
                 heading,
-                rows: roadmap_rows(&mine, audience),
+                rows: roadmap_rows(&mine, audience, withheld),
             }
         })
         .collect();
@@ -223,7 +243,7 @@ fn roadmap_view(ev: &Evaluation, audience: Audience) -> Option<RoadmapView> {
         line,
         categories,
         items,
-        shared: roadmap_rows(&shared, audience),
+        shared: roadmap_rows(&shared, audience, withheld),
     })
 }
 
@@ -251,6 +271,7 @@ fn view(project: &str, ev: &Evaluation, changes: &str, audience: Audience) -> Vi
                 .filter(|o| o.outcome == outcome && !withheld.contains(&o.rule.id))
                 .filter_map(|o| {
                     let active = o.rule.active()?;
+                    let evidence = public_text(&o.evidence, &withheld);
                     Some((
                         level_rank(active.level),
                         RuleRow {
@@ -258,8 +279,8 @@ fn view(project: &str, ev: &Evaluation, changes: &str, audience: Audience) -> Vi
                             level: active.level.to_string(),
                             category: active.category.clone(),
                             title: o.rule.title.clone(),
-                            evidence: o.evidence.clone(),
-                            has_evidence: !o.evidence.trim().is_empty(),
+                            evidence: evidence.to_string(),
+                            has_evidence: !evidence.trim().is_empty(),
                         },
                     ))
                 })
@@ -271,6 +292,17 @@ fn view(project: &str, ev: &Evaluation, changes: &str, audience: Audience) -> Vi
             })
         })
         .collect();
+    // A suppression can give the place of a withheld failure.
+    let suppressions_withheld = if withheld.is_empty() || ev.suppressions.is_empty() {
+        String::new()
+    } else {
+        suppressions_left_out(ev.suppressions.len(), "suppression", withheld.len())
+    };
+    let suppressions = if withheld.is_empty() {
+        ev.suppressions.as_slice()
+    } else {
+        &[]
+    };
     View {
         project: project.to_string(),
         statement: ev.statement(),
@@ -294,22 +326,24 @@ fn view(project: &str, ev: &Evaluation, changes: &str, audience: Audience) -> Vi
             .deviations
             .iter()
             .filter(|d| !withheld.contains(&d.rule))
-            .map(|d| DeviationRow {
-                rule: d.rule.clone(),
-                basis: match (&d.document, &d.reason) {
+            .map(|d| {
+                let basis = match (&d.document, &d.reason) {
                     (Some(document), Some(reason)) => format!("{document}: {reason}"),
                     (document, reason) => document
                         .clone()
                         .or_else(|| reason.clone())
                         .unwrap_or_default(),
-                },
-                approved_by: d.approved_by.clone().unwrap_or_default(),
-                date: d.date.clone(),
-                review_by: d.review_by.clone().unwrap_or_default(),
+                };
+                DeviationRow {
+                    rule: d.rule.clone(),
+                    basis: public_text(&basis, &withheld).to_string(),
+                    approved_by: d.approved_by.clone().unwrap_or_default(),
+                    date: d.date.clone(),
+                    review_by: d.review_by.clone().unwrap_or_default(),
+                }
             })
             .collect(),
-        suppressions: ev
-            .suppressions
+        suppressions: suppressions
             .iter()
             .map(|s| SuppressionRow {
                 file: s.file.clone(),
@@ -318,8 +352,9 @@ fn view(project: &str, ev: &Evaluation, changes: &str, audience: Audience) -> Vi
                 reason: s.reason.clone(),
             })
             .collect(),
+        suppressions_withheld,
         uncovered_stack: ev.uncovered_stack.clone(),
-        roadmap: roadmap_view(ev, audience),
+        roadmap: roadmap_view(ev, audience, &withheld),
     }
 }
 
@@ -332,8 +367,9 @@ fn percent(value: Option<u32>) -> String {
 ///
 /// The report is LF-only and ends with exactly one newline. `changes` is the
 /// section that lists the changes since the last audit, or an empty string.
-/// For [`Audience::Public`], the report leaves out the failed Safety rules; the
-/// caller makes `changes` without them.
+/// For [`Audience::Public`], the report leaves out the failed Safety rules, the
+/// text that names one, and, while it leaves one out, the suppression rows. The
+/// caller makes `changes` in the same way.
 ///
 /// # Errors
 ///
@@ -448,7 +484,10 @@ mod tests {
     fn public_report_without_failures() {
         let c = catalog();
         let r = record("facts: {}\ndecisions: { USS-EXT-001: { adopt: false } }\n");
-        let ev = evaluate(&c, &r, &results(&[("USS-SEC-001", Outcome::Pass)])).unwrap();
+        let mut res = results(&[("USS-SEC-001", Outcome::Pass)]);
+        res.results.get_mut("USS-SEC-001").unwrap().evidence = "as USS-SEC-001".to_string();
+        res.suppressions.push(suppression("src/a.rs"));
+        let ev = evaluate(&c, &r, &res).unwrap();
         assert_eq!(
             render(&Embedded, "p", &ev, "", Audience::Public).unwrap(),
             render(&Embedded, "p", &ev, "", Audience::Project).unwrap()
@@ -475,6 +514,108 @@ mod tests {
         assert!(full.contains("src/ui.rs:9"), "{full}");
         assert!(!public.contains("src/ui.rs:9"), "{public}");
         assert!(public.contains("src/db.rs:2"), "{public}");
+    }
+
+    const REPLACED: &str = "Withheld: this text names a withheld rule.";
+
+    fn suppression(file: &str) -> Suppression {
+        Suppression {
+            file: file.to_string(),
+            line: Some(77),
+            rule: "tool-rule-x".to_string(),
+            reason: "reason-y".to_string(),
+        }
+    }
+
+    #[test]
+    fn public_report_replaces_text_that_names_a_withheld_rule() {
+        let c = catalog();
+        let r = record(
+            "facts: { uses-database: true }\ndecisions: { USS-EXT-001: { adopt: true } }\n\
+             deviations:\n  - { rule: USS-SEC-002, reason: Waits for USS-SEC-001 there., date: 2026-11-01 }\n",
+        );
+        let mut res = results(&[
+            ("USS-SEC-001", Outcome::Fail),
+            ("USS-SEC-002", Outcome::Deviation),
+            ("USS-EXT-002", Outcome::Pass),
+        ]);
+        res.results.get_mut("USS-EXT-002").unwrap().evidence =
+            "see USS-SEC-001 at the parser".to_string();
+        let ev = evaluate(&c, &r, &res).unwrap();
+        let full = render(&Embedded, "p", &ev, "", Audience::Project).unwrap();
+        let public = render(&Embedded, "p", &ev, "", Audience::Public).unwrap();
+        for hidden in ["USS-SEC-001", "at the parser", "Waits for"] {
+            assert!(full.contains(hidden), "{hidden}\n{full}");
+            assert!(!public.contains(hidden), "{hidden}\n{public}");
+        }
+        assert!(!full.contains(REPLACED), "{full}");
+        for kept in [
+            format!("- **USS-EXT-002:** {REPLACED}"),
+            format!("| USS-SEC-002 | {REPLACED} |  | 2026-11-01 |  |"),
+        ] {
+            assert!(public.contains(&kept), "{kept}\n{public}");
+        }
+    }
+
+    #[test]
+    fn public_report_replaces_roadmap_text_that_names_a_withheld_rule() {
+        let c = roadmap_catalog();
+        let r = record(
+            "facts: {}\nplanned: { facts: [has-ui] }\ndecisions: { USS-EXT-001: { adopt: false } }\n",
+        );
+        let mut res = results(&[
+            ("USS-SEC-001", Outcome::Fail),
+            ("USS-SEC-003", Outcome::Pass),
+        ]);
+        res.results.get_mut("USS-SEC-003").unwrap().evidence =
+            "as USS-SEC-001 at the parser".to_string();
+        let ev = evaluate(&c, &r, &res).unwrap();
+        let public = render(&Embedded, "p", &ev, "", Audience::Public).unwrap();
+        assert!(!public.contains("at the parser"), "{public}");
+        assert!(
+            public.contains(&format!("- **USS-SEC-003:** {REPLACED}")),
+            "{public}"
+        );
+    }
+
+    #[test]
+    fn public_report_counts_suppressions() {
+        let c = catalog();
+        let r = record("facts: { has-ui: true }\ndecisions: { USS-EXT-001: { adopt: false } }\n");
+        let cases: [(&[&str], usize, &str); 3] = [
+            (
+                &["USS-SEC-001"],
+                1,
+                "1 suppression until the failed Safety rule is fixed.",
+            ),
+            (
+                &["USS-SEC-001"],
+                3,
+                "3 suppressions until the failed Safety rule is fixed.",
+            ),
+            (
+                &["USS-SEC-001", "USS-SEC-003"],
+                1,
+                "1 suppression until the failed Safety rules are fixed.",
+            ),
+        ];
+        for (failed, count, rest) in cases {
+            let failed: Vec<_> = failed.iter().map(|id| (*id, Outcome::Fail)).collect();
+            let mut res = results(&failed);
+            res.suppressions = vec![suppression("src/dismissed.rs"); count];
+            let ev = evaluate(&c, &r, &res).unwrap();
+            let public = render(&Embedded, "p", &ev, "", Audience::Public).unwrap();
+            let section = format!("## Suppressions\n\nThis public report leaves out {rest}\n");
+            assert!(public.ends_with(&section), "{public}");
+            for hidden in ["src/dismissed.rs", "77", "tool-rule-x", "reason-y"] {
+                assert!(!public.contains(hidden), "{hidden}\n{public}");
+            }
+            let full = render(&Embedded, "p", &ev, "", Audience::Project).unwrap();
+            assert!(
+                full.contains("| src/dismissed.rs | 77 | tool-rule-x | reason-y |"),
+                "{full}"
+            );
+        }
     }
 
     #[test]

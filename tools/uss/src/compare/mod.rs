@@ -14,3 +14,4 @@ pub use data::{
 };
 pub use diff::{Added, COMPARISON_FORMAT, Cause, Comparison, Dropped, Moved, Side, compare};
 pub use render::{Previous, section};
+pub(crate) use render::{names_withheld, suppressions_left_out};

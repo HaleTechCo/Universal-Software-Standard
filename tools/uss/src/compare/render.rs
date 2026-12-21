@@ -38,7 +38,8 @@ pub enum Previous {
 
 /// Returns the section that lists the changes since the last audit, ending
 /// with one newline. It leaves out each change that names a rule in
-/// `withheld`, and counts those changes.
+/// `withheld`, and counts those changes. While `withheld` holds a rule, it only
+/// counts the suppression changes.
 #[must_use]
 pub fn section(previous: &Previous, withheld: &BTreeSet<String>) -> String {
     let mut out = String::from("## Changes since the last audit\n\n");
@@ -144,6 +145,12 @@ fn found(out: &mut String, c: &Comparison, withheld: &BTreeSet<String>) {
     let n = c.suppressions_added.len() + c.suppressions_removed.len();
     if n > 0 {
         group(out, "Suppressions", n);
+        // A suppression can give the place of a withheld failure.
+        if !withheld.is_empty() {
+            let line = suppressions_left_out(n, "suppression change", withheld.len());
+            let _ = writeln!(out, "{line}");
+            return;
+        }
         for (word, list) in [
             ("Added", &c.suppressions_added),
             ("Removed", &c.suppressions_removed),
@@ -156,8 +163,18 @@ fn found(out: &mut String, c: &Comparison, withheld: &BTreeSet<String>) {
 }
 
 /// Returns true when `line` names a rule in `withheld`.
-fn names_withheld(line: &str, withheld: &BTreeSet<String>) -> bool {
+pub(crate) fn names_withheld(line: &str, withheld: &BTreeSet<String>) -> bool {
     withheld.iter().any(|id| line.contains(id.as_str()))
+}
+
+/// Returns the line that stands for `count` suppression rows of a public report
+/// that withholds `rules` rules. `noun` names one row.
+pub(crate) fn suppressions_left_out(count: usize, noun: &str, rules: usize) -> String {
+    let plural = if count == 1 { "" } else { "s" };
+    let fixed = if rules == 1 { "rule is" } else { "rules are" };
+    format!(
+        "This public report leaves out {count} {noun}{plural} until the failed Safety {fixed} fixed."
+    )
 }
 
 fn group(out: &mut String, name: &str, count: usize) {
@@ -422,6 +439,36 @@ mod tests {
         );
         assert!(!text.contains("Nothing changed."), "{text}");
         assert!(!text.contains("###"), "{text}");
+    }
+
+    #[test]
+    fn section_leaves_suppression_rows_out() {
+        let one = BTreeSet::from(["USS-SEC-001".to_string()]);
+        let two = BTreeSet::from(["USS-SEC-001".to_string(), "USS-SEC-009".to_string()]);
+        let text = section(&Previous::Found(full()), &one);
+        assert!(
+            text.ends_with(
+                "### Suppressions (2)\n\nThis public report leaves out 2 suppression changes until the failed Safety rule is fixed.\n"
+            ),
+            "{text}"
+        );
+        for hidden in ["src/db.go", "src/old.go", "clippy::unwrap_used", "Added:"] {
+            assert!(!text.contains(hidden), "{hidden}\n{text}");
+        }
+
+        let mut c = full();
+        c.suppressions_removed = vec![];
+        let text = section(&Previous::Found(c), &two);
+        assert!(
+            text.ends_with(
+                "### Suppressions (1)\n\nThis public report leaves out 1 suppression change until the failed Safety rules are fixed.\n"
+            ),
+            "{text}"
+        );
+
+        let text = section(&Previous::Found(full()), &BTreeSet::new());
+        assert!(text.contains("- Added: `src/db.go`"), "{text}");
+        assert!(!text.contains("public report"), "{text}");
     }
 
     #[test]
