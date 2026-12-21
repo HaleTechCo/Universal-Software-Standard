@@ -79,6 +79,9 @@ pub struct Results {
     /// Who or what ran the audit.
     #[serde(default)]
     pub auditor: String,
+    /// In a patch audit, the path of the results file of the full audit that
+    /// it builds on, relative to the directory of the record.
+    pub full_audit: Option<String>,
     /// Result per rule ID.
     pub results: BTreeMap<String, Entry>,
     /// Recorded suppressions.

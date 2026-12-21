@@ -9,8 +9,8 @@ use clap::{Parser, Subcommand};
 use crate::catalog::{Catalog, ExportRule, Rule, load, load_registry, rule_markdown};
 use crate::compare::{AuditData, Previous, compare, parse_data, section, snapshot, to_json};
 use crate::evaluate::{
-    applicable, check_record, evaluate, leaves_project, normalise, resolve_facts,
-    resolve_planned_facts, roadmap, version_mismatch, walk,
+    applicable, check_patch_audit, check_record, evaluate, leaves_project, normalise,
+    resolve_facts, resolve_planned_facts, roadmap, version_mismatch, walk,
 };
 use crate::record::{AuditRef, Record, Results, parse_results};
 use crate::release::only_uss_changes;
@@ -450,6 +450,26 @@ fn read_results(src: &dyn Source, path: &Path) -> Result<Results, String> {
     parse_results(src, &name, &data).map_err(|e| e.to_string())
 }
 
+/// Returns the problems of the patch audit `results`, none for a full audit.
+/// It reads the full audit from the project of the record at `record_path`.
+fn patch_problems(
+    src: &dyn Source,
+    record_path: &Path,
+    record: &Record,
+    results: &Results,
+) -> Result<Vec<String>, String> {
+    let Some(full) = &results.full_audit else {
+        return Ok(Vec::new());
+    };
+    if leaves_project(full) {
+        return Ok(vec![format!(
+            "full-audit path \"{full}\" leaves the project"
+        )]);
+    }
+    let full = read_results(src, &project_root(record_path).join(normalise(full)))?;
+    Ok(check_patch_audit(record, results, &full))
+}
+
 /// Evaluates the audit `results_path` against the record and writes the
 /// Markdown report to `out_path`, then prints the status and the scores.
 /// A record that `uss check` rejects stops it: the problems go to `out`.
@@ -481,6 +501,19 @@ fn run_report(
             return 1;
         }
     };
+    let problems = match patch_problems(src, record_path, &record, &results) {
+        Ok(problems) => problems,
+        Err(e) => {
+            let _ = writeln!(err, "{e}");
+            return 1;
+        }
+    };
+    if !problems.is_empty() {
+        let written = problems
+            .iter()
+            .try_for_each(|p| writeln!(out, "{results_name}: {p}"));
+        return written.map_or(EXIT_USAGE, |()| 1);
+    }
     let evaluation = match evaluate(&catalog, &record, &results) {
         Ok(evaluation) => evaluation,
         Err(diagnostics) => {
@@ -759,6 +792,17 @@ fn audit_record(
         }
     };
     check_commit(repo, &name, &results.commit, problems)?;
+    match patch_problems(src, path, record, &results) {
+        Ok(found) if found.is_empty() => {}
+        Ok(found) => {
+            problems.extend(found.iter().map(|p| format!("{name}: {p}")));
+            return Ok(None);
+        }
+        Err(e) => {
+            problems.push(format!("{name}: {e}"));
+            return Ok(None);
+        }
+    }
     let evaluation = match evaluate(catalog, record, &results) {
         Ok(evaluation) => evaluation,
         Err(diagnostics) => {
@@ -1899,6 +1943,87 @@ results:
         assert_eq!(out.lines().count(), 1, "stdout: {out}");
         assert!(out.starts_with("Compliant with USS 0.1.0"), "stdout: {out}");
         assert!(report.is_file());
+    }
+
+    /// An audit of `commit` that builds on the full audit `full`.
+    fn patch_yaml(commit: &str, full: &str) -> String {
+        format!("{}full-audit: {full}\n", audit_yaml(commit, PASS))
+    }
+
+    const PATCH_ENTRY: &str =
+        "  - { date: 2026-11-21, results: .uss/audits/b.yaml, report: .uss/audits/b.md }\n";
+
+    /// A repository with a full audit, a later source change, and a patch
+    /// audit of that change which names `full`.
+    fn patched_repo(full: &str) -> Option<tempfile::TempDir> {
+        let repo = new_repo()?;
+        let a = first_commit(repo.path(), "");
+        audit_commit(repo.path(), &a, "");
+        write_file(repo.path(), "src/main.rs", "fn main() { let _a = 1; }\n");
+        let b = commit_all(repo.path(), "patch");
+        write_file(repo.path(), ".uss/audits/b.yaml", &patch_yaml(&b, full));
+        write_file(
+            repo.path(),
+            ".uss/record.yaml",
+            &format!("{RECORD_HEAD}{AUDIT_ENTRY}{PATCH_ENTRY}"),
+        );
+        commit_all(repo.path(), "patch audit");
+        Some(repo)
+    }
+
+    #[test]
+    fn release_check_accepts_patch_audit() {
+        let Some(repo) = patched_repo(".uss/audits/a.yaml") else {
+            return;
+        };
+        let (code, out, err, report) = release_check(repo.path(), &[]);
+        assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+        let text = std::fs::read_to_string(report).unwrap();
+        assert!(
+            text.contains("It builds on the full audit `.uss/audits/a.yaml`."),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn patch_audit_with_missing_full_file() {
+        for (full, want) in [
+            (
+                ".uss/audits/gone.yaml",
+                "gone.yaml: cannot read the results file",
+            ),
+            (
+                "../a.yaml",
+                "full-audit path \"../a.yaml\" leaves the project",
+            ),
+            (
+                ".uss/audits/b.yaml",
+                "full-audit \".uss/audits/b.yaml\" is itself a patch audit",
+            ),
+        ] {
+            let Some(repo) = patched_repo(full) else {
+                return;
+            };
+            let (code, out, err, report) = release_check(repo.path(), &[]);
+            assert_eq!(code, 1, "stdout: {out} stderr: {err}");
+            assert!(out.contains(want), "stdout: {out}");
+            assert!(!report.exists());
+
+            let standard = fixture_root();
+            let record = repo.path().join(".uss/record.yaml");
+            let results = repo.path().join(".uss/audits/b.yaml");
+            let (code, out, err) = run_capture(&[
+                "--standard-root",
+                standard.path().to_str().unwrap(),
+                "report",
+                "--record",
+                record.to_str().unwrap(),
+                results.to_str().unwrap(),
+            ]);
+            assert_eq!(code, 1, "stdout: {out} stderr: {err}");
+            assert!(format!("{out}{err}").contains(want), "{out}{err}");
+            assert!(!repo.path().join(".uss/audits/b.md").exists());
+        }
     }
 
     #[test]

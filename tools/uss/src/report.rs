@@ -42,6 +42,8 @@ struct View {
     commit: String,
     date: String,
     auditor: String,
+    /// The full audit that a patch audit builds on, or empty.
+    full_audit: String,
     changes: String,
     scores: Vec<ScoreRow>,
     /// The line that counts the withheld rules, or empty.
@@ -309,6 +311,7 @@ fn view(project: &str, ev: &Evaluation, changes: &str, audience: Audience) -> Vi
         commit: ev.commit.clone(),
         date: ev.date.clone(),
         auditor: ev.auditor.clone(),
+        full_audit: ev.full_audit.clone().unwrap_or_default(),
         changes: changes.to_string(),
         scores: ev
             .scores
@@ -464,6 +467,23 @@ mod tests {
         let head = |t: &str| t[..t.find("## Results").unwrap()].to_string();
         assert!(head(&public).contains("## Scores"), "{public}");
         assert_eq!(head(&public), head(&full));
+    }
+
+    #[test]
+    fn report_names_the_full_audit() {
+        let c = catalog();
+        let r = record("facts: {}\ndecisions: { USS-EXT-001: { adopt: false } }\n");
+        let mut res = results(&[("USS-SEC-001", Outcome::Pass)]);
+        let line = "This is a patch audit. It builds on the full audit `.uss/audits/f.yaml`.";
+        let full = evaluate(&c, &r, &res).unwrap();
+        let text = render(&Embedded, "p", &full, "", Audience::Project).unwrap();
+        assert!(!text.contains("patch audit"), "{text}");
+        res.full_audit = Some(".uss/audits/f.yaml".to_string());
+        let patch = evaluate(&c, &r, &res).unwrap();
+        for audience in [Audience::Project, Audience::Public] {
+            let text = render(&Embedded, "p", &patch, "", audience).unwrap();
+            assert!(text.contains(&format!("\n\n{line}\n\n")), "{text}");
+        }
     }
 
     #[test]

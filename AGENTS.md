@@ -490,6 +490,9 @@ differences:
 5. Delete `uss-report.md` after you read it. Do not commit it.
 6. Put the release tag on the commit that holds the results.
 
+For a release that raises only PATCH, you can do a patch audit. See "Patch
+audit."
+
 In CI, the workflow from `templates/ci/uss-release.yml` runs
 `uss release-check` when you push a release tag. It attaches the report to a
 draft release, and makes the draft if none exists. Publish the draft after
@@ -522,6 +525,34 @@ audit:
 
 Each `unverified` result makes the report say `Not compliant`, until a
 person answers its question.
+
+#### Patch audit
+
+A patch audit builds on an earlier full audit. It serves only a release that
+raises only PATCH. It holds a result for each rule that applies.
+
+1. In `audits` of the record, find the latest results file with no
+   `full-audit` key.
+2. Do a full audit instead if one of these is true:
+   - No such results file exists.
+   - No earlier release has the same MAJOR and MINOR numbers and a lower
+     PATCH number.
+   - A fact in the record changed since the full audit.
+   - The full audit used another USS version.
+   - The full audit is more than six months old.
+   - The full audit has the date of today.
+3. Do steps 1 to 20 of "Audit an existing project." They start the new
+   results file. If a fact changes in them, do a full audit.
+4. Copy `results` and `suppressions` from the full audit into the new file.
+5. Set `full-audit` to the path of the full results file.
+6. Run `git diff --name-only <full commit> <commit>`. It lists the files that
+   the new commits touch. Each audit gives its SHA in `commit`.
+7. Judge again each rule whose evidence or search paths include a listed file.
+8. Judge again each rule with a history window, such as "since the last audit."
+9. Judge again each rule whose result is not `pass` or `declined`.
+10. Judge each rule that applies and has no result.
+11. Update `suppressions` for the listed files, as "Judge each rule" says.
+12. Do the steps in "Finish the audit."
 
 ### Upgrade the pinned version
 

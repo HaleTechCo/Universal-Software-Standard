@@ -148,6 +148,8 @@ pub struct Evaluation<'c> {
     pub commit: String,
     /// Who or what ran the audit.
     pub auditor: String,
+    /// In a patch audit, the path of the full audit that it builds on.
+    pub full_audit: Option<String>,
     /// The compliance status.
     pub status: Status,
     /// One score per registry category, in registry order.
@@ -285,6 +287,7 @@ pub fn evaluate<'c>(
         date: res.date.clone(),
         commit: res.commit.clone(),
         auditor: res.auditor.clone(),
+        full_audit: res.full_audit.clone(),
         status,
         scores,
         rules: outcomes,

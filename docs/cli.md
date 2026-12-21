@@ -116,6 +116,19 @@ planned items, it also prints the roadmap line. The report then has a
 "Roadmap" section. It writes no report when the record or the results have
 problems.
 
+Results with the key `full-audit` are a patch audit. The command reads the full
+audit that the key names. It refuses the patch audit unless all of these are
+true:
+
+- The path is in `audits` of the record.
+- The full audit has no `full-audit` key.
+- Both audits are against the same USS version.
+- The full audit is not later than the patch audit, and not more than six
+  months older.
+
+It exits with 1 when the full audit cannot be read or the patch audit is
+refused. The report says that it is a patch audit, and names the full audit.
+
 A score counts the rules that apply and are not `declined`. A category with no
 such rule shows `n/a`.
 
@@ -174,6 +187,10 @@ write the reports. The commit that an audit names must be in the clone and an
 ancestor of `HEAD`. Only files under `.uss` may have changed since. The command
 runs `git`, so it needs a clone with full history. Each report has the
 "Changes since the last audit" section.
+
+The command checks a patch audit as `uss report` does, and refuses the release
+when the check fails. It does not examine the version number of the release or
+the facts. USS-REL-011 does that.
 
 The command refuses a release when a record plans `publishes-releases` and no
 record has it true now. A release publishes, so answer the fact true in the

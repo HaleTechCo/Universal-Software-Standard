@@ -764,6 +764,7 @@ the format.
 | `commit` | always | The full 40-character SHA of the audited commit, in lowercase hexadecimal. |
 | `date` | always | The audit date, `YYYY-MM-DD`. |
 | `auditor` | when known | Who or what ran the audit. |
+| `full-audit` | in a patch audit | The path of the results file of the full audit that the patch audit builds on (see "Patch audits"). |
 | `results` | always | `<rule-id>: { result: <outcome>, evidence: <text> }` for each rule (section 8). |
 | `suppressions` | when found | Every suppression in the project's checks: `file`, `line` (when known), `rule` (the suppressed check's own rule, such as `E501` or `clippy::unwrap_used`, not a USS rule ID, or `all` for a suppression of every rule) and `reason`. |
 
@@ -797,6 +798,26 @@ finding or a secret-scanner ignore entry with no reason. For each one:
   in place of the path and the line.
 - A `reason` that gives the place MUST read `'Withheld: reported privately'`.
 - The auditor MUST give the place to the developer in private.
+
+### Patch audits
+
+A patch audit is an audit whose results file has the key `full-audit`. A full
+audit has no such key. The value is a path, relative in the same way as a path
+in the record. A patch audit holds a result for each rule that applies, as a
+full audit does.
+
+A patch audit MUST meet all of these:
+
+- The path of its full audit is in `audits` of the same record.
+- That audit is a full audit.
+- Both audits are against the same USS version.
+- The full audit is not later than the patch audit.
+- The full audit is not more than six months older than the patch audit. The
+  day of the month stays, even when the earlier month is shorter.
+
+`uss report` and `uss release-check` refuse a patch audit that does not. The
+report says that it is a patch audit, and names the full audit. USS-REL-011
+says which releases a patch audit serves.
 
 ### The report
 
@@ -1037,6 +1058,7 @@ self-contained. Use the term as this section writes it.
 | documentation | In USS-DOC-010, USS-DOC-011, and USS-QLT-010: the prose files that USS-DOC-011 lists. Other rules use the plain meaning of the word. For example, USS-DOC-005 accepts reference documentation that a tool generates from the code. |
 | evidence | The proof that an audit gives for a result, such as a `file:line` (section 8). |
 | fact | A yes-or-no statement about a project (section 5). `standard/applicability.md` lists the facts. |
+| full audit | An audit whose results file has no `full-audit` key. It can be the base of a patch audit (section 11, "Patch audits"). |
 | generated code | Code that a tool makes from a source in the repository (section 8). |
 | generated text | Text that a tool writes from a source in the repository, and that nobody edits by hand (USS-DOC-011). |
 | known-bad fixture | A file that exists only as input to a test that proves a check rejects it (section 8). |
@@ -1048,6 +1070,7 @@ self-contained. Use the term as this section writes it.
 | Now and Planned | The two views in which `uss` resolves the facts (section 5, "Resolving facts"). |
 | obligations table | The table of a regulation module that maps each obligation of the law to the rules (section 13). |
 | outcome | The value of a result: `pass`, `fail`, `deviation`, `declined`, `unverified` or `not-applicable` (section 8). The result is the entry in the results file that holds it. |
+| patch audit | An audit that builds on an earlier full audit, which the `full-audit` key of its results file names (section 11, "Patch audits"). |
 | planned item | One fact, one stack entry or one adopted rule that the record lists in `planned` (section 5). |
 | prose file | A file in a markup or text format that people read, such as Markdown or plain text (USS-DOC-011). |
 | prose linter | A tool that checks the wording of prose against style rules, such as Vale (USS-DOC-011). |
