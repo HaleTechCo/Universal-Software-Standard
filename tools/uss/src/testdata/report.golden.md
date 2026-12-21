@@ -47,7 +47,7 @@ Evidence:
 
 - **USS-SEC-001:** e
 
-## Standard Deviations
+## Deviations
 
 | Rule | Document or reason | Approved by | Date | Review by |
 | --- | --- | --- | --- | --- |
