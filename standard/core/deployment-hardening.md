@@ -68,7 +68,9 @@ privilege. Examples are a host mount, a host namespace, root, and an added
 capability. All of these are true of it:
 
 - A function that the user documentation describes cannot work without the
-  setting. The function is what the user gets, not how the software does it.
+  setting. For a file that only contributors use, the contributor documentation
+  counts. The function is what the user or the contributor gets, not how the
+  software does it.
 - No narrower setting of the container is enough, such as one capability in
   place of `privileged`.
 - A comment next to the setting says why the function needs it, and what an
@@ -146,7 +148,9 @@ privilege. Examples are a host mount, a host namespace, root, and an added
 capability. All of these are true of it:
 
 - A function that the user documentation describes cannot work without the
-  setting. The function is what the user gets, not how the software does it.
+  setting. For a file that only contributors use, the contributor documentation
+  counts. The function is what the user or the contributor gets, not how the
+  software does it.
 - No narrower setting of the container is enough, such as one capability in
   place of `privileged`.
 - A comment next to the setting says why the function needs it, and what an

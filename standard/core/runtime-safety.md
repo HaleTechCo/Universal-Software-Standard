@@ -105,10 +105,10 @@ wrong reason is visible.
 
 CI MUST run the tests with the memory-error and undefined-behavior sanitizers
 that the toolchain offers (such as AddressSanitizer and
-UndefinedBehaviorSanitizer, or Miri for Rust). A test that an interpreter such
-as Miri cannot run is exempt from it. The test is marked with the reason. CI
-runs it with another memory-error sanitizer, unless none supports a target that
-the test can run on.
+UndefinedBehaviorSanitizer, or Miri for Rust). An interpreter such as Miri has
+to run only the tests that exercise unsafe code. A test that it cannot run is
+exempt from it. The test is marked with the reason. CI runs it with another
+memory-error sanitizer, unless none supports a target that the test can run on.
 
 **Rationale:** A memory error often does not fail a test: it corrupts memory and
 the program goes on. A sanitizer turns it into a failure at the line where it

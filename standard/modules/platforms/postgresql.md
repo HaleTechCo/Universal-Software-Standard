@@ -190,23 +190,29 @@ the migrations keeps that power away from the running application.
   fails the rule, and the project records a deviation. A connection that sends
   no password passes: it uses a client certificate, GSSAPI, or peer
   authentication on a Unix-domain socket. A client that answers an `md5` or
-  `password` request from the server fails.
+  `password` request from the server fails. So does a connection to a server
+  that the project sets up to let the application in with no proof, such as with
+  `trust`.
 - **References:** PostgreSQL 19 documentation, libpq connection parameters
-  (`require_auth` and `sslmode`) and Password Authentication (read
-  2026-12-07); PostgreSQL 16 release notes, libpq `require_auth` (read
-  2026-12-07); PostgreSQL 18 release notes, "Deprecate MD5 password
-  authentication" (read 2026-12-07); pgx changelog, 5.10.0 and 5.12.0, and
-  GitHub security advisory GHSA-95fj-3fxw-g62g; pgjdbc 42.7.11 changelog
-  (each read 2026-12-07); pgx v5.11.0 source, `pgconn/config.go`
+  (`require_auth` and `sslmode`) and Password Authentication (read 2026-12-07);
+  PostgreSQL 19 documentation, Trust Authentication (read 2026-12-21);
+  PostgreSQL 19 documentation, Peer Authentication (read 2026-12-21); PostgreSQL
+  16 release notes, libpq `require_auth` (read 2026-12-07); PostgreSQL 18
+  release notes, "Deprecate MD5 password authentication" (read 2026-12-07); pgx
+  changelog, 5.10.0 and 5.12.0, and GitHub security advisory
+  GHSA-95fj-3fxw-g62g; pgjdbc 42.7.11 changelog (each read 2026-12-07); pgx
+  v5.11.0 source, `pgconn/config.go`
 
-The PostgreSQL client of the application SHOULD refuse the `md5` and
-`password` authentication methods.
+The PostgreSQL client of the application SHOULD refuse the `md5` and `password`
+authentication methods. A server that the project sets up asks the application
+for proof, so `trust` does not meet this rule.
 
 **Rationale:** The server chooses the method, so a client that accepts every
 method uses the weakest method that the server asks for. PostgreSQL 18
 deprecates MD5 password authentication, and a future release removes it. With
 `password`, the client sends the password itself, and TLS protects it; the
-PostgreSQL documentation says to avoid the method if possible. With
+PostgreSQL documentation says to avoid the method if possible. With `trust`,
+anyone who can connect gets in as any user, a superuser included. With
 SCRAM-SHA-256, the client sends a proof and not the password. Under
 `requires-fips`, the proof of USS-SEC-027, part (a), finds MD5 too, when its
 test server asks for MD5.
