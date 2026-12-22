@@ -305,8 +305,7 @@ leave out doc comments and text outside the documentation of USS-DOC-010. It is
 not a suppression when it leaves out nothing else, and names the kind and the
 reason. The setting can be in a configuration file or in the command that runs
 the check. The kind and the reason can then sit next to the command. A list of
-the paths that a prose linter checks is not a suppression by itself. USS-DOC-010
-decides what the linter has to cover.
+the paths that a prose linter checks is not a suppression by itself.
 
 **Rationale:** A blanket suppression also hides every problem that is added
 later to the lines it covers.
