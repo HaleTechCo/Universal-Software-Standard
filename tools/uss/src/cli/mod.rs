@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use clap::{Parser, Subcommand};
 
-use crate::catalog::{Catalog, ExportRule, Rule, load, load_registry, rule_markdown};
+use crate::catalog::{Catalog, Diagnostic, ExportRule, Rule, load, load_registry, rule_markdown};
 use crate::compare::{
     AuditData, Previous, Withheld, compare, parse_data, section, snapshot, to_json,
 };
@@ -140,6 +140,13 @@ fn fail(err: &mut dyn Write, code: i32, message: impl std::fmt::Display) -> i32 
     writeln!(err, "{message}").map_or(EXIT_USAGE, |()| code)
 }
 
+/// Writes each problem of the standard to `err`. Returns `1`, or the code for
+/// output that `uss` cannot write.
+fn fail_with_problems(err: &mut dyn Write, diagnostics: &[Diagnostic]) -> i32 {
+    let written = diagnostics.iter().try_for_each(|d| writeln!(err, "{d}"));
+    written.map_or(EXIT_USAGE, |()| 1)
+}
+
 /// Prints `uss <version>`, the version in the standard's registry.
 fn run_version(src: &dyn Source, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     match load_registry(src) {
@@ -149,14 +156,7 @@ fn run_version(src: &dyn Source, out: &mut dyn Write, err: &mut dyn Write) -> i3
             }
             0
         }
-        Err(diagnostics) => {
-            for d in diagnostics {
-                if writeln!(err, "{d}").is_err() {
-                    break;
-                }
-            }
-            1
-        }
+        Err(diagnostics) => fail_with_problems(err, &diagnostics),
     }
 }
 
@@ -194,20 +194,14 @@ pub fn version_error(pinned: &str, carried: &str) -> String {
 ///
 /// # Errors
 ///
-/// Returns the exit code (`1`) after writing each problem to `err`.
+/// Returns the exit code after writing each problem to `err`: `1`, or `2` when
+/// `uss` cannot write a problem.
 pub fn load_project(
     src: &dyn Source,
     record_path: &Path,
     err: &mut dyn Write,
 ) -> Result<(Catalog, Record), i32> {
-    let catalog = load(src).map_err(|diagnostics| {
-        for d in diagnostics {
-            if writeln!(err, "{d}").is_err() {
-                break;
-            }
-        }
-        1
-    })?;
+    let catalog = load(src).map_err(|diagnostics| fail_with_problems(err, &diagnostics))?;
     let record = read_record(src, record_path).map_err(|e| fail(err, 1, e))?;
     if let Some(message) = version_mismatch(&record.standard.version, &catalog.registry.version) {
         return Err(fail(err, 1, message));
@@ -222,14 +216,7 @@ fn run_export(src: &dyn Source, json: bool, out: &mut dyn Write, err: &mut dyn W
     }
     let catalog = match load(src) {
         Ok(catalog) => catalog,
-        Err(diagnostics) => {
-            for d in diagnostics {
-                if writeln!(err, "{d}").is_err() {
-                    break;
-                }
-            }
-            return 1;
-        }
+        Err(diagnostics) => return fail_with_problems(err, &diagnostics),
     };
     let text = match serde_json::to_string_pretty(&catalog.export()) {
         Ok(text) => text,
@@ -1066,6 +1053,29 @@ mod tests {
         let message = String::from_utf8(err).unwrap();
         assert!(message.contains("no file \"no-such-file\""), "{message}");
         assert_eq!(run(&args, &mut Vec::new(), &mut Closed), EXIT_USAGE);
+    }
+
+    #[test]
+    fn a_problem_of_the_standard_that_cannot_be_written_exits_with_2() {
+        // An empty directory is not a standard, so each command finds problems.
+        let dir = tempfile::TempDir::new().unwrap();
+        let root = dir.path().to_str().unwrap();
+        for command in [
+            &["version"][..],
+            &["export", "--json"],
+            &["check", "record.yaml"],
+        ] {
+            let args: Vec<String> = [&["uss", "--standard-root", root], command]
+                .concat()
+                .into_iter()
+                .map(ToString::to_string)
+                .collect();
+            let mut err = Vec::new();
+            assert_eq!(run(&args, &mut Vec::new(), &mut err), 1, "{command:?}");
+            assert!(!err.is_empty(), "{command:?}");
+            let code = run(&args, &mut Vec::new(), &mut Closed);
+            assert_eq!(code, EXIT_USAGE, "{command:?}");
+        }
     }
 
     #[test]
