@@ -30,11 +30,13 @@ Testing (TST) area holds the test of each migration (USS-TST-007).
   that script or command on purpose, and no upgrade runs it or needs it. The
   second is a store or a table that the software can build again, such as a
   search index or a cache. The software built the whole content of that store or
-  table from other data, which it still keeps or can fetch again. Search the
-  code for schema statements (such as `CREATE`, `ALTER` and `DROP`) outside the
-  migration files and these exceptions: none changes a production schema. A
-  change made by hand on a running database, such as a typed `ALTER TABLE`,
-  fails. An operator's run of that script or command is not such a change.
+  table from other data, which it still keeps or can fetch again. Adding or
+  dropping a time partition of a table that a migration made, such as for expiry
+  (USS-PRV-003), is not a change to the schema. Search the code for schema
+  statements (such as `CREATE`, `ALTER` and `DROP`) outside the migration files
+  and these exceptions: none changes a production schema. A change made by hand
+  on a running database, such as a typed `ALTER TABLE`, fails. An operator's run
+  of that script or command is not such a change.
 - **References:** none
 
 Each change to the structure of stored data (a database schema or a file format)
@@ -46,6 +48,9 @@ automatically on upgrade. There are two exceptions:
   runs it on purpose, and no upgrade runs it or needs it.
 - A store or a table that the software can build again from other data, such as
   a search index or a cache, is exempt.
+
+Adding or dropping a time partition of a table that a migration made is not a
+change to its structure (USS-PRV-003).
 
 **Rationale:** A change that is made by hand differs between installations, so
 nobody can say what state a given database is in. A versioned migration gives
@@ -63,39 +68,48 @@ repository also holds a script that deletes data, so its effect is known.
   table, or deletes rows. A rebuild passes when the migration copies every row
   and column into the replacement, drops the original in the same transaction,
   and has a test (USS-TST-007) that asserts the rows and values are unchanged;
-  all three are required. A migration of a later release can drop a structure,
-  such as a column or a table, when three things are true. First, no code of the
-  previous release reads it, and no code of another supported earlier release
-  does. Migrations do not count as such code. Second, a migration of an earlier
-  release copied the data in it that is still needed. The copy can have a new
-  form. Third, the changelog, as an earlier release shipped it, announces the
-  drop. Data counts as needed unless that announcement says that it is deleted.
-  The supported releases are those that the support policy named when the later
-  release shipped. With no policy, they are the releases of the 12 months before
-  it. Where the project publishes no releases, each deployment to production
-  counts as a release, and only the previous one counts as supported. Any file
-  of the repository can then hold the announcement. A migration can also delete
-  data that the software built from other data and can build again
-  (USS-DAT-001), such as a search index. Any other deletion in an automatic
-  migration fails. A separate script or command makes it instead, which an
-  operator runs on purpose (USS-DAT-001).
+  all three are required. A migration of a later release can drop a structure
+  (such as a table, a column, or a field of stored documents) under three
+  conditions. First, no code of the previous release or of another supported
+  earlier release reads it. Migrations do not count as such code. Second, the
+  changelog, as an earlier release shipped it, announces the drop. Third, a
+  migration of an earlier release copied its data, and the copy can have a new
+  form. Data that no such migration copied passes only when the announcement
+  names that data and says that the upgrade deletes it. An announcement that
+  names only the drop of the structure does not say so. The previous release is
+  the one before the later release in version order. The supported releases are
+  those that the support policy named when the later release shipped. For a
+  later release that has not shipped, the policy as it is now counts. With no
+  policy, they are the releases of the 12 months before. Where the project
+  publishes no releases, each deployment to production counts as a release, and
+  only the previous one counts as supported. Any file of the repository can then
+  hold the announcement. A migration can also drop a structure that no release
+  and no deployment to production has held, when no migration moved older data
+  into it. It can also delete data that the software built from other data and
+  can build again (USS-DAT-001), such as a search index. Any other deletion of
+  stored data in an automatic migration fails. A separate script or command
+  makes it instead, which an operator runs on purpose (USS-DAT-001).
 - **References:** Martin Fowler, ParallelChange (read 2026-11-24), as an
   example
 
 A migration that runs automatically MUST NOT delete stored data: it never
-drops a table, a column or a field, or truncates. There are three exceptions:
+drops a table, a column or a field, or truncates. There are four exceptions:
 
 - A rebuild copies all rows and columns into the replacement and drops the
   original in the same transaction. A test shows that the data is unchanged
   (USS-TST-007).
 - A migration of a later release drops a structure that no code of the previous
-  release, or of another supported earlier release, reads. A migration of an
-  earlier release copied the data that is still needed. The changelog of an
-  earlier release announced the drop.
+  release, or of another supported earlier release, reads. The changelog of an
+  earlier release announced the drop. A migration of an earlier release copied
+  the data, or the announcement names the data and says that the upgrade deletes
+  it.
+- A migration drops a structure that no release and no deployment to production
+  has held. No migration moved older data into it.
 - The software built the deleted data from other data and can build it again
   (USS-DAT-001), such as a search index.
 
-Any other deletion needs a separate step that an operator runs on purpose.
+Any other deletion of stored data needs a separate step that an operator runs on
+purpose.
 
 **Rationale:** An upgrade that runs on its own cannot ask whether the data is
 still wanted, and a failed upgrade cannot get back what it has deleted. An

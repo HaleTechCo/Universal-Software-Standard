@@ -290,9 +290,10 @@ data store is USS's own.
   the documentation that it points to, gives the period within which deleted
   data leaves the backups. For data with a retention period (USS-PRV-003), it is
   that period plus the longest time that a backup is kept. For data that an
-  event deletes, it is only that longest time, from the event. The retention
-  setting of the backup tool or the storage (an expiry rule, a lifecycle rule or
-  a pruning policy) is no longer than that period, and in the list of stored
+  event deletes, it is only that longest time, from the event. With both a
+  period and an event, the one that comes first decides. The retention setting
+  of the backup tool or the storage (an expiry rule, a lifecycle rule or a
+  pruning policy) is no longer than that period, and in the list of stored
   backups the oldest is no older than it. A kind of data with no period for
   backups, or a backup retention (such as 10 years) that is longer than the
   period that the inventory gives, fails. Settings in a console that the auditor
