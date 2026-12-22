@@ -54,7 +54,10 @@ promise. A contract that has drifted from the code misleads each of them.
   release uses. A client that can stay at an older version, such as an installed
   mobile app, does not ship at the same version. An API that the project offers
   to others is not exempt. That is an API that the documentation describes for
-  them, or that accepts a credential made for them, such as an API key. Make
+  them, or that accepts a credential made for them, such as an API key. An
+  endpoint that exists for another service, in the form that this service sets,
+  is not judged and does not end the exemption. Examples are a payment webhook
+  and a sign-in callback. Make
   each comparison below with a contract-diff tool (such as oasdiff for OpenAPI,
   buf breaking for protobuf or GraphQL Inspector for GraphQL) or by hand. With
   no contract, compare the code of each operation and of its messages instead.
@@ -82,12 +85,14 @@ new major API version, except a change that closes a vulnerability and whose
 advisory names the break (see USS-SEC-031 for the advisory, and USS-REL-006 for
 the changelog entry that names it). An API whose only clients ship from the same
 repository at the same version is exempt. An API that the project offers to
-others is not.
+others is not. An endpoint that exists for another service, in the form that this
+service sets, such as a payment webhook, is not judged.
 
 **Rationale:** A client cannot read the server's mind. The major version tells
 it when an upgrade may break it, so a change inside one major version never
 needs the client to change. A client that ships with the API changes with it, so
-it needs no version.
+it needs no version. The sender of a webhook decides when its form changes, so
+the project cannot give it a version.
 
 ### USS-API-003: Keep old versions through a deprecation period
 

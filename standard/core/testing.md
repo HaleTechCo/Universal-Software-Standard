@@ -144,28 +144,28 @@ behavior, transactions and errors that cause faults in production.
   another service does part of them. With no list, or with a list that leaves
   out one of these, the rule fails. Guides and a quick start alone are not the
   list. The project decides what else is a main workflow. Each listed workflow
-  has an automated end-to-end test. A workflow that the project ships only as
-  instructions for an AI agent, such as a skill, needs none. The test drives the
-  real interface through the steps (from the user documentation, where it gives
-  them), and checks the result of the task. The real interface is the UI itself,
-  in a browser for a web UI, or the built command of a CLI. For an extension
-  that runs inside an installed program, such as an editor or a browser, it is
-  that program with the extension loaded. It is the public API only when none of
-  these offers the task. Calling the entry point with arguments, environment,
-  and standard streams counts as the built command when `main` only passes them
-  on and exits. A test account, a test mode, or a stand-in is enough for a
-  service that others make, even a hosted tool with an installed client. The
-  test can also replace a clock, and code that only connects to such a service.
-  It replaces no other code of the project, such as its own back end or user
-  service. The test itself can do the work of a tool outside the interface, such
-  as a reverse proxy, and check how the software responds. No other test counts.
+  has an automated end-to-end test. The test drives the real interface through
+  the steps (from the user documentation, where it gives them) and checks the
+  result. The real interface is the UI (in a browser for a web UI) or the built
+  command. For an extension that runs inside an installed program, such as an
+  editor or a browser, it is that program with the extension loaded. The public
+  API counts only when none of these offers the task. Calling the entry point
+  counts as the built command when `main` only passes arguments, environment,
+  and standard streams on and exits. The test replaces no code of the project,
+  its own back end included. The exceptions are a clock, and code, such as a
+  mail adapter, that only connects to a service or a device that others make. A
+  test account, a test mode, or a stand-in is enough for such a service or
+  device. This includes a hosted tool with an installed client. The test itself
+  can do the work of a tool outside the interface, such as a reverse proxy, and
+  check the response. A workflow that the project ships only as instructions for
+  an AI agent, such as a skill, needs no test. No other test counts.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2
 
 Each main workflow MUST have an end-to-end test that drives the real interface
 and replaces no code of the project. The exceptions are a clock, and code that
-only connects to a service that others make. A workflow that the project ships
-only as instructions for an AI agent needs no test. The project lists its main
-workflows in a document (conventions section 14).
+only connects to a service or a device that others make. A workflow that the
+project ships only as instructions for an AI agent needs no test. The project
+lists its main workflows in a document (conventions section 14).
 
 **Rationale:** Unit tests pass while the pieces still fail to work together. A
 break in a main workflow stops the most users. End-to-end tests are slow to

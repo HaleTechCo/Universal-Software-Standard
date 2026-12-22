@@ -46,25 +46,22 @@ define the public API, including any command-line interface, configuration and
 stored-data format.
 
 A project with another version scheme, such as calendar versions, records a
-deviation. The documentation names the scheme. A release with a wrong number
-fails this rule and does not change the scheme. With no scheme named, the
-project has another scheme, whatever its numbers look like. In another scheme,
-other rules need two marks that the documentation gives:
+deviation. The documentation names the scheme. With no scheme named, the project
+has another scheme. A release with a wrong number fails this rule and does not
+change the scheme.
 
-- The mark of a breaking release. Such a release has an incompatible change to
-  the public API. USS-REL-007, USS-REL-008, USS-REL-010 and USS-DST-011 use it
-  in place of a new MAJOR version. With no documented mark, every release counts
-  as breaking for USS-REL-007, and USS-DST-011 exempts no upgrade. USS-REL-008
-  and USS-REL-010 then judge only the releases whose changelog entry marks a
-  breaking change.
-- The mark of a release with only fixes. A fix here is each change that adds no
-  feature and breaks nothing, such as a dependency update. USS-REL-011 uses the
-  mark in place of PATCH. With no documented mark, no release counts as one.
+In another scheme, other rules need two marks from the documentation. A mark is
+a part of the version, or words in the changelog entry or the release notes.
 
-A mark is a part of the version, or words in the changelog entry or the release
-notes. Some published changelog formats give a mark for a breaking change, such
-as `**Breaking:**` of Common Changelog. When the project names such a format
-(USS-REL-005), that mark is the documented mark of a breaking release.
+- **Breaking release:** it has an incompatible change to the public API. Other
+  rules use this mark in place of a new MAJOR version. A mark that the named
+  changelog format gives counts as documented, such as `**Breaking:**` of Common
+  Changelog (USS-REL-005). With no documented mark, every release counts as
+  breaking for USS-REL-007, and none does for USS-DST-011.
+- **Release with only fixes:** USS-REL-011 uses this mark in place of PATCH.
+  With no documented mark, no release counts as one. For this mark and
+  USS-REL-011, a fix is each change that adds no feature and breaks nothing,
+  such as a dependency update.
 
 **Rationale:** A version number is a promise about what an upgrade breaks.
 The promise only means something when users can read what the public API

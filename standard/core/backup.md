@@ -184,42 +184,45 @@ floor of one week, for a store with no RPO, is that of CIS safeguard 11.2.
 - **Level:** MUST
 - **Applies when:** operates-service and stores-persistent-data
 - **Category:** Reliability
-- **Verify:** For each production data store (USS-BAK-005), the backup
-  configuration, or the documentation of the project or the provider, shows two
-  things. One is an off-site backup copy, which survives the loss of the
-  building that holds the production data. A copy in another building, in
-  another region, or in cloud storage that keeps each object in several zones
-  counts. One in the same building or the same single zone does not, also with
-  another account. The other is a backup copy that is immutable or offline.
-  Object lock or WORM storage with a retention period makes a copy immutable.
-  Detached media make it offline. One copy can be both. The production data and
-  its live replicas are not backup copies. The schedule and the backup listing
-  or log show a new copy of each kind at least once a week. When the documented
-  RPO of the store (USS-BAK-005) is longer, they show a new copy at least once
-  in each RPO. USS-BAK-006 gives the window, which holds for each kind by
-  itself. Each lock lasts at least until the next copy is locked. A store fails
-  when it lacks one of the two copies, when new copies come less often, or when
-  a lock is shorter. Without access to the storage settings, the auditor records
-  `unverified`.
+- **Verify:** For each production data store (USS-BAK-005), find the two kinds
+  of backup copy that the body defines. The backup configuration, or the
+  documentation of the project or the provider, shows each one. The schedule and
+  the backup listing or log show new copies of each kind as often as the body
+  says. USS-BAK-006 gives the window, which holds for each kind by itself. A
+  documented schedule that a person follows counts here, but only when a log
+  shows each new copy. A store that misses one of these fails. Without access to
+  the storage settings, the auditor records `unverified`.
 - **References:** CISA, Back Up Business Data (read 2026-12-21), the 3-2-1 rule;
   CISA #StopRansomware Guide (2023-09); CIS Critical Security Controls v8.1,
-  safeguard 11.4
+  safeguard 11.4; Amazon S3 documentation, Locking objects with Object Lock
+  (read 2026-12-21), as an example
 
-Each production data store MUST have a backup copy off-site, and a backup copy
-that is immutable or offline. One copy can be both. A new copy of each kind MUST
-be made at least once a week, or once in each documented RPO (USS-BAK-005) when
-that is longer. A lock MUST last at least until the next copy is locked.
-Off-site means that the copy survives the loss of the building that holds the
-production data.
+Each production data store MUST have two kinds of backup copy, and one copy can
+be both. A new copy of each kind MUST be made at least once a week, or once in
+each documented RPO (USS-BAK-005) when that is longer.
+
+- **Off-site:** the copy survives the loss of the building that holds the
+  production data. Examples are a copy in another region, and one in cloud
+  storage that keeps each object in several zones. A copy in the same building
+  or the same single zone does not count, also in another account.
+- **Immutable:** no account with access to production can change or delete the
+  copy. Examples are object lock in compliance mode, and a backup server where
+  such an account can only add copies. A lock in governance mode counts only
+  when no such account can lift it. Managed backups count only when no such
+  account can delete them, not even with the database. Each copy stays immutable
+  at least until the next immutable copy exists. An offline copy, such as on
+  detached media, counts in place of an immutable one.
+
+The production data and its live replicas are not backup copies.
 
 **Rationale:** Attackers who reach production look for the backups and delete or
-encrypt them. A copy that nobody can change, wherever the attacker is, leaves a
-way back. An off-site copy survives a fire or a flood. Another provider account
-protects against the loss of the account, not of the building. The interval of
-one week is a number that USS adds. A longer documented RPO replaces it, as in
-USS-BAK-006. CISA recommends the 3-2-1 rule: three copies, on two kinds of
-storage, with one off-site. USS asks for less, because these two properties
-already cover both losses.
+encrypt them. A copy that they cannot change leaves a way back. An off-site copy
+survives a fire or a flood. Another provider account protects against the loss
+of the account, not of the building. The interval of one week is a number that
+USS adds. A longer documented RPO replaces it, as in USS-BAK-006. CISA
+recommends the 3-2-1 rule: three copies, on two kinds of storage, with one
+off-site. USS asks for less, because these two properties already cover both
+losses.
 
 ### USS-BAK-008: Encrypt backups
 
