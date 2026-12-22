@@ -51,9 +51,9 @@ community of practitioners, so the project does not restate it.
   mode, mounts, ports and resource limits, either by hand or with a tool that
   implements the benchmark. Each Level 1 recommendation that applies to the
   options in it is met. The one exception is a needed right, as the body defines
-  it. For added capabilities and the host address of a published port, the body
-  decides, whatever a tool reports. A file or an instruction that breaks a
-  recommendation in any other way fails the rule.
+  it. For added capabilities, and for the host address and the number of a
+  published port, the body decides, whatever a tool reports. A file or an
+  instruction that breaks a recommendation in any other way fails the rule.
 - **References:** CIS Docker Benchmark v1.9.0, section 5, Level 1; Docker
   documentation, Running containers: Runtime privilege and Linux capabilities
   (read 2026-12-21); Docker documentation, Port publishing and mapping (read
@@ -73,9 +73,9 @@ an added capability. All of these are true of it:
   software does it.
 - The setting of an optional function is off by default, such as in a Compose
   profile of its own or behind a chart value. A commented line, or a separate
-  file or instruction, counts as off too. A function is optional when the main
-  purpose that the README states does not need it. A file that only contributors
-  use can have it on.
+  file or instruction, counts as off too. A setting that the quick start turns
+  on is not off. A function is optional when the main purpose that the README
+  states does not need it. A file that only contributors use can have it on.
 - No narrower setting of the container is enough, such as one capability in
   place of `privileged`.
 - A comment next to the setting says why the function needs it, and what an
@@ -92,12 +92,17 @@ A published port meets the recommendation on the host interface when it names a
 host address, also with `docker run -p`. So `127.0.0.1:8080:80` and
 `0.0.0.0:8080:80` meet it, and `8080:80` does not.
 
+A host port below 1024 meets the recommendation on privileged ports when people
+or programs outside the deployment have to reach the software on it. Examples
+are 80 and 443 for a web app, and 25 for a mail server. For a database that only
+the app uses, such a port does not meet it.
+
 **Rationale:** An image that is built well can still be started with every
 privilege. Users copy the project's published command, so it has to be a safe
 one. Some functions need a right that the benchmark refuses. The reason and the
 risk next to the setting let a user decide. Docker publishes a port with no
 address on every address of the host. A stated `0.0.0.0` does the same, but a
-reader can see it.
+reader can see it. A low port number gives the container no right on the host.
 
 ### USS-HRD-003: Use a read-only root filesystem
 
@@ -165,9 +170,9 @@ an added capability. All of these are true of it:
   software does it.
 - The setting of an optional function is off by default, such as in a Compose
   profile of its own or behind a chart value. A commented line, or a separate
-  file or instruction, counts as off too. A function is optional when the main
-  purpose that the README states does not need it. A file that only contributors
-  use can have it on.
+  file or instruction, counts as off too. A setting that the quick start turns
+  on is not off. A function is optional when the main purpose that the README
+  states does not need it. A file that only contributors use can have it on.
 - No narrower setting of the container is enough, such as one capability in
   place of `privileged`.
 - A comment next to the setting says why the function needs it, and what an

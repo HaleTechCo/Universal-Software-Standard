@@ -85,8 +85,8 @@ new major API version, except a change that closes a vulnerability and whose
 advisory names the break (see USS-SEC-031 for the advisory, and USS-REL-006 for
 the changelog entry that names it). An API whose only clients ship from the same
 repository at the same version is exempt. An API that the project offers to
-others is not. An endpoint that exists for another service, in the form that this
-service sets, such as a payment webhook, is not judged.
+others is not. An endpoint that exists for another service, in the form that
+this service sets, such as a payment webhook, is not judged.
 
 **Rationale:** A client cannot read the server's mind. The major version tells
 it when an upgrade may break it, so a change inside one major version never

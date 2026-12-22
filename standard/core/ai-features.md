@@ -129,7 +129,8 @@ applies to each credential; this rule adds the ceiling of the user's rights.
   also names the confirming clients that the server supports (or says that it
   serves only clients that confirm). Run the check with a confirming client
   where the person declines, or with the elicitation declined: the action does
-  not run. A server with neither way has no confirmation.
+  not run. A server with neither way has no confirmation. The modes of an MCP
+  client, such as one that always allows a tool, are not modes of the server.
 - **References:** OWASP Top 10 for LLM Applications 2025, LLM06; MCP
   Specification 2026-07-28, Server, Tools (User Interaction Model) and Client,
   Elicitation

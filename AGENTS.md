@@ -482,8 +482,8 @@ in `USS-SEC-013`.
      months older.
    - If the audit, or the full audit of a patch audit, reaches that age while
      you fix, commit the fixes. Undo your changes to the results file with
-     `git restore .uss/audits/<date>.yaml`. Then do a new full audit in place of
-     steps 7 to 10.
+     `git restore --staged --worktree .uss/audits/<date>.yaml`. Then do a new
+     full audit in place of steps 7 to 10.
 3. Fix the MUST and MUST NOT failures first.
 4. Then fix the SHOULD and SHOULD NOT failures that the developer chose to
    comply with. Fix one area at a time.

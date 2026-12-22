@@ -284,8 +284,8 @@ fact at the version of its profile.
       file. Such a file cannot excuse a security finding of the SAST tool.
       `chooseVisitors` runs only the detectors that it names and leaves the
       others out, so USS-QLT-006 judges it. USS-QLT-007 and USS-QLT-008 judge
-      only rules that are turned off by name, as with `omitVisitors`. Add a guard
-      for each.
+      only rules that are turned off by name, as with `omitVisitors`. Add a
+      guard for each.
 - [ ] **The checks of USS-HRD-001.** The rule judges images by the Level 1
       recommendations of section 4 of the CIS Docker Benchmark v1.9.0, which
       needs registration to download. List those checks in the rule, as
@@ -373,8 +373,10 @@ These points need a decision:
 - [ ] **Single items of the CIS Docker Benchmark.** USS-HRD-001 and USS-HRD-002
       give each Level 1 recommendation the level MUST. USS-HRD-003, on the
       read-only root filesystem, is a SHOULD rule. Decide whether other items
-      belong in a SHOULD rule too. One such item is the restart policy. It asks
-      for `on-failure` with at most five attempts, so the usual
+      belong in a SHOULD rule too. USS-HRD-002 decides one item itself: a host
+      port below 1024 passes when people or programs outside the deployment have
+      to reach the software on it. The restart policy is still open. It asks for
+      `on-failure` with at most five attempts, so the usual
       `restart: unless-stopped` may fail USS-HRD-002.
 - [ ] **A host plan that cannot enforce a rule.** This concerns USS-SUP-007,
       USS-SUP-008 and USS-SUP-018, for example on a private repository with a

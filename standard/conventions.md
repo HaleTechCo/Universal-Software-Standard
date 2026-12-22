@@ -1131,7 +1131,7 @@ self-contained. Use the term as this section writes it.
 | manifest | A file that declares the dependencies of a project (intro of `standard/core/dependencies.md`). It is not the record. |
 | mapping | A row of the table that a vendor profile holds. It ties one rule to the settings of the tool (section 12). |
 | module | A file under `standard/modules/` that holds the rules for one technology, such as a language or a tool (section 2), or for one regulation (a regulation module, section 13). |
-| needed right | One setting of one container or pod that gives access or a privilege, and that a function in the user documentation cannot work without. For a file that only contributors use, the contributor documentation counts. The setting of an optional function is off by default. A comment next to it gives the reason and the risk. USS-HRD-002 and USS-HRD-004 define it. |
+| needed right | One setting of one container or pod that gives access or a privilege, and that a function in the user documentation cannot work without. For a file that only contributors use, the contributor documentation counts. The setting of an optional function is off by default, except in a file that only contributors use. A comment next to it gives the reason and the risk. USS-HRD-002 and USS-HRD-004 define it. |
 | Now and Planned | The two views in which `uss` resolves the facts (section 5, "Resolving facts"). |
 | obligations table | The table of a regulation module that maps each obligation of the law to the rules (section 13). |
 | outcome | The value of a result: `pass`, `fail`, `deviation`, `declined`, `unverified` or `not-applicable` (section 8). The result is the entry in the results file that holds it. |
