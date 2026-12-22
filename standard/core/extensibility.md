@@ -17,10 +17,11 @@ area holds the scanning of the project's own dependencies (USS-DEP-007), and
 the Licensing (LIC) area holds the project's own license (USS-LIC-001). The
 rules here apply those ideas to plugins.
 
-An **untrusted plugin** is a plugin from the project's marketplace, or from a
-person who does not operate the host. A plugin that the operator or the
-developer installs as a dependency is trusted, unless it comes from the
-project's marketplace.
+An **untrusted plugin** comes from the project's marketplace, or a person who
+does not operate the host supplies it, such as a customer who uploads a script.
+A plugin that the operator or the developer of the host installs in another way
+is trusted, whoever wrote it. That includes a package from a registry, and a
+file that the operator puts in a plugin directory.
 
 ## Plugin interface
 
@@ -102,22 +103,22 @@ permissions that an untrusted plugin requests, they decide blind.
 - **Category:** Safety
 - **Verify:** Read the documentation and the code that install and load
   plugins, to find if the host loads untrusted plugins. If it loads only
-  trusted plugins, its documentation says that a plugin runs with all the
-  rights of the host; documentation that does not say so fails. If it loads
-  untrusted plugins, the loader reads the permissions in the manifest of each
-  one. It grants only those that the user or operator has approved, by an
-  explicit step such as a prompt, a setting, or a policy file. Test with an
-  untrusted plugin that calls an operation that its manifest does not request:
-  the host refuses it. Reading a file or opening a connection is such an
-  operation. Test with an untrusted plugin whose requested permission the user
-  declined: the host refuses that too. An untrusted plugin that can do more
-  than its
-  approved permissions allow fails.
+  trusted plugins, its documentation says which rights a plugin runs with, such
+  as all the rights of the host; documentation that says nothing about these
+  rights fails. If it loads untrusted plugins, the loader reads the permissions
+  in the manifest of each one. It grants only those that the user or operator
+  has approved, by an explicit step such as a prompt, a setting, or a policy
+  file. Test with an untrusted plugin that calls an operation that its manifest
+  does not request: the host refuses it. Reading a file or opening a connection
+  is such an operation. Test with an untrusted plugin whose requested
+  permission the user declined: the host refuses that too. An untrusted plugin
+  that can do more than its approved permissions allow fails.
 - **References:** none
 
 An untrusted plugin MUST get only the permissions that its manifest requests
 and that the user or operator grants. A host that loads only trusted plugins
-MUST document that a plugin runs with all the rights of the host.
+MUST document which rights a plugin runs with, such as all the rights of the
+host.
 
 **Rationale:** A plugin runs with the trust that the host gives it. A plugin
 that gets everything by default turns each plugin bug, and each malicious
@@ -132,22 +133,22 @@ of extension.
 - **Category:** Safety
 - **Verify:** Read the documentation and the code that install and load
   plugins, to find if the host loads untrusted plugins. If it loads only
-  trusted plugins, its documentation says that a plugin runs with all the
-  rights of the host; documentation that does not say so fails. If it loads
-  untrusted plugins, find how they are isolated: a separate process, a
-  sandbox, a virtual machine, or a runtime with no access to the host's
-  memory. In a test instance, load three untrusted plugins: one that crashes,
-  one that loops forever, and one that attacks the host. The attack tries to
-  read the host's memory, or to change its code or state outside the contract.
-  The host keeps running, can stop each plugin, and its own data is unchanged.
-  Software that loads untrusted plugins into its own address space with no
-  boundary fails.
+  trusted plugins, its documentation says which rights a plugin runs with, such
+  as all the rights of the host; documentation that says nothing about these
+  rights fails. If it loads untrusted plugins, find how they are isolated: a
+  separate process, a sandbox, a virtual machine, or a runtime with no access
+  to the host's memory. In a test instance, load three untrusted plugins: one
+  that crashes, one that loops forever, and one that attacks the host. The
+  attack tries to read the host's memory, or to change its code or state
+  outside the contract. The host keeps running, can stop each plugin, and its
+  own data is unchanged. Software that loads untrusted plugins into its own
+  address space with no boundary fails.
 - **References:** none
 
 An untrusted plugin that fails or misbehaves MUST be unable to crash or take
 over the host, such as because it runs in its own process or sandbox. A host
-that loads only trusted plugins MUST document that a plugin runs with all the
-rights of the host.
+that loads only trusted plugins MUST document which rights a plugin runs with,
+such as all the rights of the host.
 
 **Rationale:** Untrusted plugin code comes from people whom the operator has no
 reason to trust. A boundary that the operating system or the runtime enforces

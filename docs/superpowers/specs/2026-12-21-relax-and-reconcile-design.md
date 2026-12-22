@@ -151,15 +151,17 @@ record answers them.
   `Adoption requires`, with the same fact.
 - `Enables` stays in the conventions, because USS-I18N-006 uses it. The
   examples change to that rule.
-- The intro of the area defines **untrusted plugin**: a plugin from the
-  project's marketplace, or from a person who does not operate the host. A
-  plugin that the operator or the developer installs as a dependency is
-  trusted.
+- The intro of the area defines **untrusted plugin**: a plugin that comes
+  from the project's marketplace, or that a person who does not operate the
+  host supplies, such as a customer who uploads a script. A plugin that the
+  operator or the developer of the host installs in another way is trusted,
+  whoever wrote it. That includes a package from a registry, and a file that
+  the operator puts in a plugin directory.
 
 | Rule | Change |
 |---|---|
 | USS-EXT-003 | The `permissions` field is needed only when the host loads untrusted plugins. |
-| USS-EXT-004 | Applies to untrusted plugins. A host that loads only trusted plugins passes when its documentation says that a plugin runs with all the rights of the host. |
+| USS-EXT-004 | Applies to untrusted plugins. A host that loads only trusted plugins passes when its documentation says which rights a plugin runs with, such as all the rights of the host. |
 | USS-EXT-005 | The same condition as USS-EXT-004. |
 | USS-EXT-006 | A package manager that installs, upgrades and removes the plugin meets those parts. |
 
