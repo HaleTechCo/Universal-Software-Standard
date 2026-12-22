@@ -170,6 +170,10 @@ in `USS-SEC-013`.
 3. List the stack. Use the identifiers that
    `uss show standard/registry.yaml` lists. No module covers an identifier
    that the registry does not list.
+   - List a language only when the project ships code in it (conventions
+     section 5).
+   - Do not list a language for code that only builds, tests, or releases the
+     software.
 4. Read the definition of each fact in `uss show standard/applicability.md`.
 5. Answer every fact for the software as it is at the audited commit. Use
    the reading at the head of `uss show standard/applicability.md`. In an
@@ -404,10 +408,15 @@ in `USS-SEC-013`.
       the linter.
     - A default of a tool is not a suppression when the baseline of its
       profile (conventions section 12) keeps it.
+    - A known-violations file (USS-QLT-001) is one suppression. Write one entry
+      for the whole file, with its path as `file`. Write the name of the check
+      as `rule`, such as `eslint`. Start `reason` with the number of violations
+      that the file lists. Then give the reason of the project.
 20. Add `line` when you know it. It is the line of the comment, the attribute,
     or the setting.
 21. Write the rule of the check as `rule`, such as `clippy::unwrap_used`. Do
     not write a USS rule ID. For a suppression of every rule, write `all`.
+    For a known-violations file, step 19 decides.
 22. If the project gives no reason for a suppression, write
     `no reason given`.
 23. Add each finding of a secret scan or a static analysis that the

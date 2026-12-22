@@ -313,7 +313,7 @@ refer to two things, so the audit also reads a sample.
   `IgnoredPaths` of Vale) is a suppression too, except where USS-QLT-010 says
   otherwise. A list of the paths to check is not a suppression. The step above
   that lists the files of the documentation judges it. The check-integrity rules
-  (USS-QLT-006 to USS-QLT-015) judge the suppressions, not this rule. A setting
+  (USS-QLT-006 to USS-QLT-017) judge the suppressions, not this rule. A setting
   for the whole project is not a suppression. Examples are a rule level, a
   vocabulary, and an ignore pattern for a token. USS-QLT-006 and USS-QLT-007
   judge such a setting. The USS profile for Vale is
@@ -375,7 +375,7 @@ path setting that excludes files (such as a negated glob or the `IgnoredPaths`
 of Vale) is a suppression too, except where USS-QLT-010 says otherwise. A list
 of the paths to check is not a suppression: the linter still has to check each
 file of the documentation. The check-integrity rules (USS-QLT-006 to
-USS-QLT-015) judge each suppression. A setting for the whole project, such as a
+USS-QLT-017) judge each suppression. A setting for the whole project, such as a
 rule level, a vocabulary, or an ignore pattern for a token, is not a
 suppression. USS-QLT-006 and USS-QLT-007 judge it.
 

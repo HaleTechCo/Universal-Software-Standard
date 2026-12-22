@@ -3,14 +3,17 @@
 - **Prefix:** QLT
 - **Kind:** area
 
-This area covers the checks that keep code clean and the rules that keep
-those checks honest. Its rules count toward Maintainability by default. The
-check-integrity rules (USS-QLT-006 to USS-QLT-015) apply to every kind of
+This area covers the checks that keep code clean and the rules that keep those
+checks honest. Its rules count toward Maintainability by default. The
+check-integrity rules (USS-QLT-006 to USS-QLT-017) apply to every kind of
 check: linters, compilers, type checkers, security scanners, tests, and
 coverage. A "zero violations" target is meaningless if a project can reach it
-by turning the check off. The Conduct (CON) area holds the Definition of
-Done, the Testing area holds the tests themselves, and the Language and
-runtime safety (SAF) area holds the safety options of each toolchain.
+by turning the check off. USS-QLT-006 sets the floor of each configuration, and
+USS-QLT-017 offers a stricter level. A project that turns on a check in old
+code can list its known violations (USS-QLT-001), and that list only shrinks
+(USS-QLT-016). The Conduct (CON) area holds the Definition of Done, the Testing
+area holds the tests themselves, and the Language and runtime safety (SAF) area
+holds the safety options of each toolchain.
 
 ## Checks
 
@@ -19,17 +22,41 @@ runtime safety (SAF) area holds the safety options of each toolchain.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Maintainability
-- **Verify:** The CI configuration runs a linter or static analyzer on each pull
-  request and each push to the default branch, for each language that the
-  project's own code uses. The job exits with a failure when it reports any
-  violation. A run of the linter on the default branch reports none.
-- **References:** NIST SP 800-218 (SSDF 1.1) PW.7.2
+- **Verify:** The CI configuration runs a linter or static analyzer on each
+  pull request and each push to the default branch, for each language that the
+  project's own code uses. This includes code that the project does not ship,
+  such as a release script (conventions section 5). The job exits with a
+  failure when it reports any violation. A run of the linter over all of that
+  code, on the default branch, reports none. A known violation counts as none,
+  when it is in a known-violations file as this rule defines it. USS-QLT-016
+  judges the changes to that file.
+- **References:** NIST SP 800-218 (SSDF 1.1) PW.7.2; ESLint documentation, Bulk
+  Suppressions (read 2026-12-21); PHPStan documentation, The Baseline (read
+  2026-12-21)
 
 CI MUST run a linter or static analyzer for each language in the project, and
-any violation MUST fail the build.
+any violation MUST fail the build. A known violation is the one exception.
+
+A known violation is one that a known-violations file lists. This is a
+committed file that a check reads, and the check does not fail on what it
+lists. It lists the violations that existed when the project turned on the
+check or one of its rules. Examples are `eslint-suppressions.json` of ESLint
+and `phpstan-baseline.neon` of PHPStan. Each entry identifies one violation, or
+gives the number of violations of a rule in one file. An entry that covers
+every violation of a rule in a file or a directory, with no number, is a path
+setting. USS-QLT-010 judges it. Other rules that ask for a check with no
+violations treat a known violation in the same way (conventions section 8).
+
+Six kinds of check have no known violations: a secret scan, static security
+analysis, a vulnerability scan, a sanitizer, a formatter, and a test. A finding
+of such a check still counts as a finding when a file lists it. The security
+rules of a linter are static security analysis when the project meets
+USS-SEC-028 with that linter.
 
 **Rationale:** A violation that does not fail the build is easy to ignore, and
-the count grows until nobody reads the report.
+the count grows until nobody reads the report. A file of known violations lets
+a project turn on a check before it has fixed all of its old code. New code
+then meets the check from the first day.
 
 ### USS-QLT-002: Check formatting in CI
 
@@ -111,33 +138,43 @@ cause.
 
 ## Check integrity
 
-### USS-QLT-006: Configure checks at least as strictly as the baseline
+### USS-QLT-006: Configure at least the default rules of each check
 
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Maintainability
-- **Verify:** For each check that the project runs, find its configuration. The
-  baseline is, in this order: the one that the check's USS vendor profile
-  defines; with no profile, the rule set that the USS module of the project's
-  language names; with neither, the tool's own recommended set. The
-  configuration enables every rule of the baseline, at the baseline's severity
-  or higher. A rule at a lower severity passes when the CI command fails on any
-  finding at that severity, such as ESLint's `--max-warnings 0`, Rust's
-  `-D warnings` and pyright's `--warnings`. A rule of the baseline that the
+- **Verify:** Read the configuration of each check that the project runs. A
+  check that has no rules to select, such as a formatter or a test run, is not
+  judged here. The configuration turns on every rule of one of three sets, and
+  any one of them is enough. The first is the set that the tool enables by
+  default. The second is the set that the documentation of the tool recommends.
+  The third is the baseline of its USS vendor profile (conventions section 12).
+  A tool that enables no rule by default, such as ESLint, has no default set.
+  When its documentation recommends no set either, one set of rules that the
+  project chose is enough. Each rule has the severity that the set gives it, or
+  a higher one. A rule at a lower severity passes when the CI command fails on
+  any finding at that severity. Examples are ESLint's `--max-warnings 0`, Rust's
+  `-D warnings` and pyright's `--warnings`. A rule of the set that the
   configuration turns off for the whole project is not judged here: USS-QLT-007
   judges its reason, and USS-QLT-008 applies when it is in a security group. A
-  baseline rule that the configuration leaves out without turning it off, or
-  sets to a lower severity that CI does not fail on, fails.
-- **References:** none
+  rule of the set fails when the configuration leaves it out without turning it
+  off. It also fails at a lower severity that CI does not fail on. A check with
+  no rule on fails, whatever reasons the configuration gives.
+- **References:** ESLint documentation, Getting Started, Configuration (read
+  2026-12-21)
 
-Each check's configuration MUST enable at least the baseline that its USS vendor
-profile defines; with no profile, the rule set that the language's USS module
-names; with neither, the tool's own recommended set. A rule of the baseline
+The configuration of each check MUST turn on at least the default rules of its
+tool, or the rules that the tool's documentation recommends. The baseline of the
+USS vendor profile of the tool is enough too. For a tool that enables and
+recommends no rules, the configuration turns on at least one set of rules that
+the project chose. No check runs with every rule off. A rule of the set that is
 turned off for the whole project is judged by USS-QLT-007 and USS-QLT-008
 instead.
 
 **Rationale:** A project can reach zero violations by choosing a check with no
-rules. A baseline fixes the minimum that "zero violations" means.
+rules. The defaults of the tool are a floor that every project can meet, and
+they fix the minimum that "zero violations" means. USS-QLT-017 offers the
+stricter level of the vendor profile.
 
 ### USS-QLT-007: Give a reason for each rule turned off
 
@@ -224,41 +261,46 @@ right.
 - **Verify:** Search the code for suppressions of all rules (such as a bare
   `# noqa`, a bare `# type: ignore`, an `eslint-disable` with no rule), for
   file-level directives (such as `eslint-disable` at the top of a file,
-  `# ruff: noqa`, `// @ts-nocheck`) and, in each configuration file of a
-  check, for settings that turn rules off for named paths (such as Ruff's
+  `# ruff: noqa`, `// @ts-nocheck`) and, in each configuration file of a check,
+  for settings that turn rules off for named paths (such as Ruff's
   `per-file-ignores` or golangci-lint's `linters.exclusions.rules`). A
   suppression that names one rule and covers one line, statement, or block
   passes. A file-level directive or a path setting passes when it names its
   rules (or one linter of a tool that runs several) and its paths, and gives a
   reason, as USS-QLT-007 describes it. A path setting that covers only files
   that the repository does not hold (such as build output, installed
-  dependencies or a virtual environment that Git ignores) is not a
-  suppression. A prose linter's path setting that leaves out only text outside
-  the documentation of USS-DOC-011, and names the kind and reason, is not a
+  dependencies or a virtual environment that Git ignores) is not a suppression.
+  A prose linter's path setting that leaves out only text outside the
+  documentation of USS-DOC-011, and names the kind and reason, is not a
   suppression. The setting can be in a configuration file or in the command that
   runs the check, such as a `--glob` argument. The kind and the reason can then
   sit next to the command. A default of the tool that the baseline of its USS
-  profile keeps is not a suppression; a setting that widens it is. A suppression
-  of every rule of a check fails, whether it covers a line, a file, or a path.
-  The one exception is generated code, vendored code and known-bad fixtures
-  (conventions section 8). They may be excluded from every rule, with a reason.
-  For generated code, CI shows that it is current. For a known-bad fixture, a
-  test shows that each check still rejects it. For vendored code, the reason
-  alone is enough. The exception does not cover a secret scanner: a secret rule
-  still judges a fixture, and a fake secret in one passes through the scanner's
-  ignore-file entry for that finding (USS-QLT-009).
+  profile keeps is not a suppression; a setting that widens it is. A
+  known-violations file (USS-QLT-001) is not a blanket suppression. It passes
+  when it has a reason, and one reason for the whole file is enough. The reason
+  is in a comment in the file, or in another file of the repository that names
+  it. The second place serves a format that holds no comment, such as JSON. Any
+  other suppression of every rule of a check fails, whether it covers a line, a
+  file, or a path. The one exception is generated code, vendored code and
+  known-bad fixtures (conventions section 8). They may be excluded from every
+  rule, with a reason. For generated code, CI shows that it is current. For a
+  known-bad fixture, a test shows that each check still rejects it. For vendored
+  code, the reason alone is enough. The exception does not cover a secret
+  scanner: a secret rule still judges a fixture, and a fake secret in one passes
+  through the scanner's ignore-file entry for that finding (USS-QLT-009).
 - **References:** none
 
 A suppression MUST NOT cover every rule of a check, except that generated
 code, vendored code and known-bad fixtures may be excluded from every rule of
 a check other than a secret scanner, with a reason. Generated code needs CI
 that shows it is current, and a known-bad fixture needs a test that shows each
-check still rejects it. Any other file or path suppression MUST NOT leave out
-its rules or its reason. A prose linter's path setting that leaves out only
-text outside the documentation of USS-DOC-011, and names the kind and reason,
-is not a suppression. The setting can be in a configuration file or in the
-command that runs the check. The kind and the reason can then sit next to the
-command.
+check still rejects it. A known-violations file (USS-QLT-001) is not a blanket
+suppression, and one reason for the whole file is enough. Any other file or
+path suppression MUST NOT leave out its rules or its reason. A prose linter's
+path setting that leaves out only text outside the documentation of
+USS-DOC-011, and names the kind and reason, is not a suppression. The setting
+can be in a configuration file or in the command that runs the check. The kind
+and the reason can then sit next to the command.
 
 **Rationale:** A blanket suppression also hides every problem that is added
 later to the lines it covers.
@@ -383,3 +425,73 @@ that matches no file, a configuration file that the tool does not read, an
 exit status that the job ignores, or a rule that a tool upgrade renamed. Each
 of these passes without a sound. A known-bad input shows, on each run, that
 the check still works.
+
+### USS-QLT-016: Let the known violations only shrink
+
+- **Level:** MUST
+- **Applies when:** always
+- **Category:** Maintainability
+- **Verify:** List the known-violations files of each check, as USS-QLT-001
+  defines them. A project with none passes. Read the CI job that runs the check.
+  It reads the committed files, adds nothing to them, and fails on a violation
+  that they do not list. Then add up the listed violations of each rule, over
+  all the files of the check. Do this at the audited commit and at the commit of
+  the last audit (`git show <commit>:<file>`). With no earlier audit, use the
+  latest commit that is at least 12 months old. With no such commit, each
+  earlier number is zero, and every change counts as a later one. An entry that
+  stands for several violations counts as that number. When the entries name no
+  rule, add up all of them as one rule. A change after the earlier commit can
+  turn on a new rule. Subtract the violations that the change listed for that
+  rule from the number of the audited commit. The body says which rules are new,
+  and the history of the configuration shows the change. A number that is then
+  higher than the earlier number fails.
+- **References:** ESLint documentation, Bulk Suppressions (read 2026-12-21);
+  PHPStan documentation, The Baseline and Rule Levels (read 2026-12-21)
+
+CI MUST fail on a violation that the known-violations file (USS-QLT-001) does
+not list. No change adds a violation to the file. The one exception is a change
+that turns on a new rule: it can list the violations of that rule that exist at
+that time. The number of listed violations of each rule decides, not their
+place. So an entry can move with its code.
+
+A rule is new when its violations never failed the job before. Examples are each
+rule of a check that is turned on for the first time, and each rule of a check
+that only warned before. A setting of a rule that is stricter than each earlier
+one, such as a higher rule level of PHPStan, counts as a new rule. The change
+can then list only the violations that did not fail the job before. Two kinds of
+rule are not new:
+
+- A rule that was on, goes off, and comes on again. Its earlier number is the
+  one from before it went off.
+- An old rule that finds more violations in a new version of the tool. The
+  project fixes those violations, or suppresses each one with a reason
+  (USS-QLT-009).
+
+USS-QLT-012 judges an entry that no longer matches a violation.
+
+**Rationale:** The file is a debt that the project pays off over time. A file
+that can grow is only another way to turn the check off.
+
+### USS-QLT-017: Hold checks to their strict profile
+
+- **Level:** MAY
+- **Applies when:** always
+- **Category:** Maintainability
+- **Verify:** List each check whose tool has a USS vendor profile, under
+  `standard/vendors/`. A check with no such profile is not judged. The profile
+  of a repository host is not the profile of a check. The configuration of each
+  listed check includes the baseline of the profile. It does so when both of
+  these hold (conventions section 12). First, it enables every rule of the
+  baseline at the baseline's severity or higher. A lower severity is enough when
+  the CI command fails on any finding at that severity. Second, every other
+  setting of the baseline has the baseline's value or a stricter one. A baseline
+  rule that the configuration turns off for the whole project is not judged
+  here: USS-QLT-007 and USS-QLT-008 judge it.
+- **References:** none
+
+The project MAY hold each check to the baseline configuration of its USS vendor
+profile.
+
+**Rationale:** The default rules of a tool (USS-QLT-006) are a floor. A profile
+turns on more rules, so the check finds more kinds of defect. It gives them as
+a configuration that is ready to copy.

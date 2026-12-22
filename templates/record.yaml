@@ -16,7 +16,8 @@ project:
 # The project's stack. Use the identifiers in standard/registry.yaml.
 # Each entry sets a stack fact, such as lang.go for go in languages.
 stack:
-  # Programming languages, such as go or python.
+  # Languages of the code that the project ships, such as go or python. Leave
+  # out a language of code that only builds, tests, or releases the software.
   languages: []
   # Frameworks, such as react.
   frameworks: []

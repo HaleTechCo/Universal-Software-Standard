@@ -43,6 +43,6 @@ over.
 
 deptry has no setting that reports a disabled rule or an ignore that no longer
 ignores anything, in the settings that its documentation lists (read
-2026-11-24). The baseline, with all five rules on, is the floor that
-USS-QLT-006 sets. A project that sets `ignore` or `per_rule_ignores` gives a
-reason for each, as USS-QLT-007 requires.
+2026-11-24). deptry turns on all five rules by default, so the baseline is
+also the floor that USS-QLT-006 sets. A project that sets `ignore` or
+`per_rule_ignores` gives a reason for each, as USS-QLT-007 requires.
