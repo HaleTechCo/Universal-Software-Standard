@@ -14,7 +14,7 @@ packages that its own language's code imports or that a manifest for that
 language declares (conventions section 5).
 
 For USS-DOC-010, the wording of doc comments follows Go Doc Comments
-(<https://go.dev/doc/comment>, read 2026-12-10).
+(<https://go.dev/doc/comment>, read 2026-12-21).
 
 The `tool` directive of `go.mod` tracks the tools that a project runs. The
 requirements of a tool "behave like any other requirements in your module

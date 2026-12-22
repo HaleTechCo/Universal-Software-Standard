@@ -16,8 +16,9 @@ dependency rules judge only the third-party packages that its own language's
 code imports or that a manifest for that language declares (conventions section
 5).
 
-For USS-DOC-010, the wording of doc comments follows Rust RFC 1574, More API
-Documentation Conventions (read 2026-12-10).
+For USS-DOC-010, the wording of doc comments follows Rust RFC 1574
+(<https://rust-lang.github.io/rfcs/1574-more-api-documentation-conventions.html>,
+read 2026-12-21).
 
 This table recommends tools. An audit does not judge it, and any other tool that
 gives the outcome that a rule requires passes.

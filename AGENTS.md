@@ -97,8 +97,8 @@ These workflows apply USS to one project. They use these terms:
    `uss applicable --roadmap --full .uss/record.yaml`.
    - Also read the intro of each module of the stack with `uss show`, such as
      `uss show standard/modules/languages/go.md`.
-   - The intro recommends tools in a table. The text under the table can change
-     a result.
+   - The intro recommends tools in a table. The text around the table can
+     change a result.
 10. Do not calculate applicability, scores, or compliance yourself. Only `uss`
     calculates them. If you cannot install `uss`, stop. Tell the developer
     why.
@@ -418,6 +418,8 @@ in `USS-SEC-013`.
       only such text, and names the kind and the reason, it is not a
       suppression. The setting can be in a configuration file or in the
       command that runs the linter.
+    - A list of the paths that a prose linter checks is not a suppression by
+      itself.
     - A default of a tool is not a suppression when the baseline of its
       profile (conventions section 12) keeps it.
     - A known-violations file (USS-QLT-001) is one suppression. Write one entry

@@ -1103,15 +1103,15 @@ self-contained. Use the term as this section writes it.
 | contributor documentation | The documentation that tells people how to work on the project, such as `CONTRIBUTING.md` and `AGENTS.md`. |
 | copied text | Text from another source that the project changes only where the source marks a place for it (USS-DOC-010). |
 | data file | The file `.uss/audits/<date>.json` that `uss report` writes next to the report. `uss diff` reads it. See `uss show AGENTS.md`, section 11, and `uss diff --help`. |
-| dated working record | A record of one piece of past work that names its date and that the project does not update (USS-DOC-010). |
+| dated working record | A record of one piece of work, such as a plan, a review, or a report, with its date in its name or first heading. The project does not update it after that work. An ADR or a release note is not one (USS-DOC-010). |
 | developer | The person who owns the project. See `uss show AGENTS.md`. |
 | deviation | An entry in `deviations` in the record. It says that a project does not follow a rule (section 9). The outcome `deviation` is not this term. |
-| documentation | In USS-DOC-010 and USS-QLT-010: the text that the project maintains for its users and contributors, as USS-DOC-010 defines it. Other rules use the plain meaning of the word. For example, USS-DOC-005 accepts reference documentation that a tool generates from the code. |
+| documentation | In USS-DOC-010 and USS-QLT-010: the text in the repository that the project maintains for its users and contributors. USS-DOC-010 lists what is not part of it, such as generated text and translations. Other rules use the plain meaning of the word. For example, USS-DOC-005 accepts reference documentation that a tool generates from the code. |
 | evidence | The proof that an audit gives for a result, such as a `file:line` (section 8). |
 | fact | A yes-or-no statement about a project (section 5). `standard/applicability.md` lists the facts. |
 | full audit | An audit whose results file has no `full-audit` key. It can be the base of a patch audit (section 11, "Patch audits"). |
 | generated code | Code that a tool makes from a source in the repository (section 8). |
-| generated text | Text that a tool writes from a source in the repository, and that nobody edits by hand (USS-DOC-010). |
+| generated text | Text that a command of the project writes from a source in the repository, and that nobody edits by hand (USS-DOC-010). |
 | known-bad fixture | A file that exists only as input to a test that proves a check rejects it (section 8). |
 | known violation | A violation that a known-violations file lists (USS-QLT-001). |
 | known-violations file | A committed file of a check that lists violations that existed when the project turned on the check or changed it (USS-QLT-001). Tools call it a baseline, a suppressions file, or a to-do file. USS-QLT-016 says how it can change. |
@@ -1125,7 +1125,7 @@ self-contained. Use the term as this section writes it.
 | outcome | The value of a result: `pass`, `fail`, `deviation`, `declined`, `unverified` or `not-applicable` (section 8). The result is the entry in the results file that holds it. |
 | patch audit | An audit that builds on an earlier full audit, which the `full-audit` key of its results file names (section 11, "Patch audits"). |
 | planned item | One fact, one stack entry or one adopted rule that the record lists in `planned` (section 5). |
-| prose file | A file in a markup or text format that people read, such as Markdown or plain text. |
+| prose file | A file in a markup or text format that people read, such as Markdown or plain text. A template that a program fills with data, such as a Jinja file, is not one. |
 | prose linter | A tool that checks the wording of prose against style rules, such as Vale (USS-DOC-010). A spelling checker alone is not one. |
 | record | The file `.uss/record.yaml` of a project. See `uss show AGENTS.md`, and section 11 for its format. |
 | regulation module | A module file under `standard/modules/regulations/` (section 13). |

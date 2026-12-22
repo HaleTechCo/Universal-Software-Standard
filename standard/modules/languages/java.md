@@ -14,11 +14,9 @@ USS-SAF-001 makes binding. In this module, a release is one exact JDK version
 core rules that this module does not refine apply as written.
 
 For USS-DOC-010, the wording of doc comments follows the Oracle guide "How to
-Write Doc Comments for the `javadoc` Tool"
-(<https://www.oracle.com/technical-resources/articles/java/javadoc-tool.html>).
-That page refused the request with status 403. The guide was read on 2026-12-10
-in the copy at
-<https://checkstyle.org/styleguides/doc-comments-style/doc-comments-styleguide.html>.
+Write Doc Comments for the `javadoc` Tool," in the copy that `checkstyle` keeps
+(<https://checkstyle.org/styleguides/doc-comments-style/doc-comments-styleguide.html>,
+read 2026-12-21).
 
 This table recommends tools. An audit does not judge it, and any other tool that
 gives the outcome that a rule requires passes.

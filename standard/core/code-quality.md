@@ -275,21 +275,23 @@ right.
   documentation of USS-DOC-010. It is not a suppression when it leaves out
   nothing else, and names the kind and the reason. The setting can be in a
   configuration file or in the command that runs the check, such as a `--glob`
-  argument. The kind and the reason can then sit next to the command. A default
-  of the tool that the baseline of its USS profile keeps is not a suppression; a
-  setting that widens it is. A known-violations file (USS-QLT-001) is not a
-  blanket suppression. It passes when it has a reason, and one reason for the
-  whole file is enough. The reason is in a comment in the file, or in another
-  file of the repository that names it. The second place serves a format that
-  holds no comment, such as JSON. Any other suppression of every rule of a check
-  fails, whether it covers a line, a file, or a path. The one exception is
-  generated code, vendored code and known-bad fixtures (conventions section 8).
-  They may be excluded from every rule, with a reason. For generated code, CI
-  shows that it is current. For a known-bad fixture, a test shows that each
-  check still rejects it. For vendored code, the reason alone is enough. The
-  exception does not cover a secret scanner: a secret rule still judges a
-  fixture, and a fake secret in one passes through the scanner's ignore-file
-  entry for that finding (USS-QLT-009).
+  argument. The kind and the reason can then sit next to the command. A list of
+  the paths that a prose linter checks is not a suppression by itself.
+  USS-DOC-010 decides what the linter has to cover. A default of the tool that
+  the baseline of its USS profile keeps is not a suppression; a setting that
+  widens it is. A known-violations file (USS-QLT-001) is not a blanket
+  suppression. It passes when it has a reason, and one reason for the whole file
+  is enough. The reason is in a comment in the file, or in another file of the
+  repository that names it. The second place serves a format that holds no
+  comment, such as JSON. Any other suppression of every rule of a check fails,
+  whether it covers a line, a file, or a path. The one exception is generated
+  code, vendored code and known-bad fixtures (conventions section 8). They may
+  be excluded from every rule, with a reason. For generated code, CI shows that
+  it is current. For a known-bad fixture, a test shows that each check still
+  rejects it. For vendored code, the reason alone is enough. The exception does
+  not cover a secret scanner: a secret rule still judges a fixture, and a fake
+  secret in one passes through the scanner's ignore-file entry for that finding
+  (USS-QLT-009).
 - **References:** none
 
 A suppression MUST NOT cover every rule of a check, except that generated code,
@@ -302,7 +304,9 @@ MUST NOT leave out its rules or its reason. A prose linter's path setting can
 leave out doc comments and text outside the documentation of USS-DOC-010. It is
 not a suppression when it leaves out nothing else, and names the kind and the
 reason. The setting can be in a configuration file or in the command that runs
-the check. The kind and the reason can then sit next to the command.
+the check. The kind and the reason can then sit next to the command. A list of
+the paths that a prose linter checks is not a suppression by itself. USS-DOC-010
+decides what the linter has to cover.
 
 **Rationale:** A blanket suppression also hides every problem that is added
 later to the lines it covers.

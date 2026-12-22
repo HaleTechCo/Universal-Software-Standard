@@ -12,9 +12,10 @@ Its dependency rules judge only the third-party packages that its own language's
 code imports or that a manifest for that language declares (conventions section
 5).
 
-For USS-DOC-010, the wording of docstrings follows PEP 257 (last modified
-2024-04-17, read 2026-12-10) or the Google Python Style Guide (read 2026-12-10).
-The project picks one of them, and uses it for all of its docstrings.
+For USS-DOC-010, the wording of docstrings follows PEP 257
+(<https://peps.python.org/pep-0257/>, read 2026-12-21) or the Google Python
+Style Guide (<https://google.github.io/styleguide/pyguide.html>, read
+2026-12-21). All docstrings of a project follow one of the two.
 
 This table recommends tools. An audit does not judge it, and any other tool that
 gives the outcome that a rule requires passes.
