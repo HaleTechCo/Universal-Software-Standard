@@ -268,9 +268,10 @@ decision back.
   Alerts alone, such as GitHub Dependabot alerts on their own, do not block
   the merge. A finding dismissed on the host is a recorded assessment, which
   USS-DEP-008 judges. A scanner that reads only the manifest, or only direct
-  dependencies, is a failure. Without access to the CI configuration, or to a
-  host setting that a scan or the block relies on, the auditor records
-  `unverified`.
+  dependencies, is a failure. A vulnerability is not a finding when the scanner
+  shows that no call of the code, direct or through a dependency, reaches the
+  vulnerable function. Without access to the CI configuration, or to a host
+  setting that a scan or the block relies on, the auditor records `unverified`.
 - **References:** NIST SP 800-218 (SSDF 1.1) RV.1.1; OSV schema 1.9.2 (a
   format for vulnerability data that scanners read); GitHub Docs, Dependabot
   alerts (read 2026-11-28)
@@ -279,9 +280,11 @@ CI or the repository host MUST scan all dependencies, direct, transitive and
 vendored, for known vulnerabilities on every change, and again while the code
 is unchanged. Every change means each pull request and each push to the
 default branch. A finding MUST block the merge of a pull request until it is
-fixed or has an assessment (USS-DEP-008). A finding that only says that a
-dependency is deprecated, unmaintained, or end-of-life needs the assessment of
-USS-DEP-006 instead. The merge is blocked in one of two ways: a finding fails a
+fixed or has an assessment (USS-DEP-008). A vulnerability is not a finding when
+the scanner shows that no call of the code, direct or through a dependency,
+reaches the vulnerable function. A finding that only says that a dependency is
+deprecated, unmaintained, or end-of-life needs the assessment of USS-DEP-006
+instead. The merge is blocked in one of two ways: a finding fails a
 CI check, and USS-SUP-008 makes that check block the merge; or a host setting
 blocks the merge. An alert alone does not block the merge. A finding dismissed
 on the host is a recorded assessment. The scan of unchanged code runs on a
@@ -315,9 +318,9 @@ misses them.
 - **References:** NIST SP 800-218 (SSDF 1.1) RV.2.1, RV.2.2; OSV schema 1.9.2
   (a format for vulnerability data that scanners read)
 
-Each known vulnerability that the scan reports MUST be fixed, or have a
-recorded assessment that the scanner reads, that gives a reason and that,
-where the tool supports one, has an expiry date. An assessment says either
+Each finding of the dependency scan (USS-DEP-007) MUST be fixed, or have a
+recorded assessment that the scanner reads. The assessment gives a reason, and
+has an expiry date where the tool supports one. An assessment says either
 why the product is not affected, or that the product is affected but no fix
 can be applied yet; the second kind links an issue that tracks the fix and
 expires at most 30 days after it is recorded. The target is that the scan has
@@ -455,12 +458,13 @@ adds attack surface, and it gives nothing back.
 - **Category:** Safety
 - **Verify:** The repository holds the configuration of an update tool (such as
   `renovate.json` or `.github/dependabot.yml`) that covers every manifest.
-  Several tools can share the manifests. The tool of a manifest proposes new
-  versions, and not only fixes for known vulnerabilities. In the last 12 months,
-  it opened a pull request, or its log shows that it ran and found nothing to
-  update. The rule fails when the tool of a manifest never ran or is turned off,
-  such as with `open-pull-requests-limit: 0` of Dependabot. An update that a
-  person opens by hand does not fail the rule.
+  Several tools can share the manifests. The tool of a manifest is on, and it
+  proposes new versions, not only fixes for known vulnerabilities. In the last
+  12 months, it opened a pull request, or its log shows that it ran and had no
+  update to propose yet. Any other case fails, such as a tool that never ran, is
+  turned off, or is paused. Dependabot is off with
+  `open-pull-requests-limit: 0`. An update that a person opens by hand does not
+  fail the rule.
 - **References:** Renovate Docs, Configuration options, `enabled` (read
   2026-12-21); GitHub Docs, Dependabot options reference,
   `open-pull-requests-limit` (read 2026-12-21)

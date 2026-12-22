@@ -100,24 +100,27 @@ ignore.
 - **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** Annotations in the project's Java code mark where a value can be
-  null, such as `@Nullable` of JSpecify (`org.jspecify.annotations`) or of the
-  Checker Framework. CI builds the project with a nullness checker that reads
-  these annotations, and a finding fails the build. Examples of a checker are
-  NullAway and the Nullness Checker of the Checker Framework. The checker covers
-  all of the project's own Java code that is not test code (conventions section
-  8). A project whose annotations no checker reads fails. So does one whose
-  build passes with a finding. A known violation does not count as a finding
-  (USS-QLT-001).
+- **Verify:** Take the project's own Java code that is not test code
+  (conventions section 8). Annotations in it mark where a value can be null,
+  such as `@Nullable` of JSpecify (`org.jspecify.annotations`) or of the Checker
+  Framework. CI builds the project with a nullness checker that reads these
+  annotations, and a finding fails the build. Examples of a checker are NullAway
+  and the Nullness Checker of the Checker Framework. The checker covers all of
+  this code. A project whose annotations no checker reads fails. So does one
+  whose build passes with a finding. A known violation does not count as a
+  finding (USS-QLT-001).
 - **References:** JSpecify 1.0.1, User Guide (read 2026-11-24); Checker
   Framework 4.5.0 Manual, chapter 3, Nullness Checker (read 2026-12-21)
 
-The project's code SHOULD mark nullness with annotations. The build SHOULD check
-them with a nullness checker, and fail on a finding.
+The project's own code that is not test code SHOULD mark nullness with
+annotations. The build SHOULD check them with a nullness checker, and fail on a
+finding.
 
 **Rationale:** A null value that reaches a dereference is one of the most
 common causes of a crash in Java. The annotations say where a value can be null,
-and the checker compares each use with them at compile time.
+and the checker compares each use with them at compile time. Test code stays
+out, because a test often passes null on purpose. A null failure in a test stops
+the test, not the software.
 
 ### USS-JAVA-006: Format with google-java-format
 

@@ -72,22 +72,26 @@ block, which hides an error. A linter finds it before the code runs.
   each file that it `extends`, as `tsc --showConfig` prints it) turns on
   `strict`. It is on when it is `true`, and also when it is left unset under
   TypeScript 6.0 or later, where its default is `true`. A configuration that
-  sets `strict` to `false` fails. So does one that sets an option of the
-  `strict` family to `false`, such as `strictNullChecks`. CI runs the type check
-  (such as `tsc --noEmit`) over the project's TypeScript code, and the job fails
-  on any error that `tsc` reports. A known violation does not count as an error
-  (USS-QLT-001).
+  sets `strict`, `strictNullChecks`, or `noImplicitAny` to `false` fails.
+  Another option of the `strict` family that is `false` does not fail this rule.
+  USS-QLT-007 judges it, and asks for a reason next to it. CI runs the type
+  check (such as `tsc --noEmit`) over the project's TypeScript code, and the job
+  fails on any error that `tsc` reports. A known violation does not count as an
+  error (USS-QLT-001).
 - **References:** TypeScript documentation, TSConfig Reference, `strict` (read
   2026-12-21); TypeScript 6.0 release notes (strict by default); TypeScript
   documentation, tsc CLI Options (read 2026-11-24)
 
-The effective TypeScript configuration MUST turn on `strict`, with every option
-of its family. CI MUST run the type check, and any error MUST fail the build. A
-known violation (USS-QLT-001) does not count as an error.
+The effective TypeScript configuration MUST turn on `strict`, and MUST keep
+`strictNullChecks` and `noImplicitAny` on. USS-QLT-007 judges any other option
+of the `strict` family that is off. CI MUST run the type check, and any error
+MUST fail the build. A known violation (USS-QLT-001) does not count as an error.
 
 **Rationale:** `strict` turns on the checks for null values, implicit `any`
 and unsafe function types. Without them, the compiler accepts code that fails
-at run time on a null value or on a value of the wrong type.
+at run time on a null value or on a value of the wrong type. A new TypeScript
+release can add an option to `strict`. A project can turn that option off with a
+reason, so the upgrade can come first.
 
 ### USS-TS-005: Run JavaScript in strict mode
 
@@ -360,19 +364,24 @@ build step, and review stays on those.
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-015
-- **Verify:** The package manager's minimum release age, wherever the manager
-  reads it from, is at least three days. For pnpm it is `minimumReleaseAge`
-  (in minutes, so at least `4320`) in `pnpm-workspace.yaml`, or set by a
-  `PNPM_CONFIG_*` variable or a command-line option in CI; pnpm's default is
-  `1440`, so an unset value fails. For npm it is `min-release-age` (in days,
-  so at least `3`). Bun's `minimumReleaseAge` counts seconds (at least
-  `259200`).
+- **Verify:** The package manager or the update tool of the project has a
+  minimum release age of at least three days. One of the two is enough. A
+  project where neither has such an age fails. The age of the package manager
+  counts wherever the manager reads it from. For pnpm it is `minimumReleaseAge`
+  (in minutes, so at least `4320`) in `pnpm-workspace.yaml`. A `PNPM_CONFIG_*`
+  variable or a command-line option in CI can set it too. The default of pnpm is
+  `1440`, which is too low. For npm it is `min-release-age` (in days, so at
+  least `3`). Bun's `minimumReleaseAge` counts seconds (at least `259200`). An
+  update tool counts when it proposes the new versions of the project's
+  JavaScript packages, and its age meets USS-DEP-015. An example is Renovate
+  with `minimumReleaseAge`.
 - **References:** pnpm Docs, Settings: Dependency resolution,
   `minimumReleaseAge` (read 2026-11-24); npm Docs, config: `min-release-age`
-  (npm 11.20.0, read 2026-11-24); Bun Docs, `bun install` (read 2026-11-24)
+  (npm 11.20.0, read 2026-11-24); Bun Docs, `bun install` (read 2026-11-24);
+  Renovate Docs, Configuration options, `minimumReleaseAge` (read 2026-12-21)
 
-The package manager's minimum release age (such as pnpm `minimumReleaseAge`)
-SHOULD be at least three days.
+The package manager or the update tool of the project SHOULD have a minimum
+release age of at least three days, such as pnpm `minimumReleaseAge`.
 
 **Rationale:** A malicious or broken release is usually found and withdrawn
 within days of publication, so a delay keeps the project clear of most of

@@ -95,6 +95,10 @@ These workflows apply USS to one project. They use these terms:
    the order of their IDs, so the rules of each area are together. If the
    record plans items, also read the roadmap rules with
    `uss applicable --roadmap --full .uss/record.yaml`.
+   - Also read the intro of each module of the stack with `uss show`, such as
+     `uss show standard/modules/languages/go.md`.
+   - The intro recommends tools in a table. The text under the table can change
+     a result.
 10. Do not calculate applicability, scores, or compliance yourself. Only `uss`
     calculates them. If you cannot install `uss`, stop. Tell the developer
     why.
@@ -154,10 +158,8 @@ in `USS-SEC-013`.
    `.github/workflows/uss-release.yml`. Follow the comments in the file.
 5. Commit the record, the draft Standard Deviations, and the files that you
    changed.
-6. Read the rules that apply with `uss applicable --full .uss/record.yaml`.
-   Build the project to these rules. The intro of each module of the stack
-   recommends tools. Read it with `uss show`, such as
-   `uss show standard/modules/languages/go.md`.
+6. Do step 9 of "Before every workflow" with the new record. Build the project
+   to the rules that apply.
 7. If the record plans items, read the roadmap rules with
    `uss applicable --roadmap --full .uss/record.yaml`. Build each planned
    item to these rules.
@@ -259,8 +261,8 @@ in `USS-SEC-013`.
 16. Commit the files that you changed or added in this workflow. These can be
     the record, the draft Standard Deviations, the snippet, the CI template,
     and the exclusions.
-17. If you started or changed the record, read the rules that apply with
-    `uss applicable --full .uss/record.yaml`.
+17. If you started or changed the record, do step 9 of "Before every workflow"
+    again.
 18. Start the results file `.uss/audits/<date>.yaml`, with the date of today.
     Set `standard.version` to the version that the record pins.
 19. If that file exists and is committed, write the new audit in it. Remove

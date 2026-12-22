@@ -25,7 +25,7 @@ The decision is also in the design spec under `docs/superpowers/` (item T of
 
 * Rules require outcomes. Each module recommends tools in a table in its intro,
   and an audit does not judge the table.
-* SHOULD rules that name a tool, as before.
+* SHOULD rules that name a tool, as the first design decided.
 * MAY rules that name a tool.
 * No recommendation at all.
 
@@ -33,6 +33,11 @@ The decision is also in the design spec under `docs/superpowers/` (item T of
 
 Chosen option: rules require outcomes, and modules recommend tools. Any tool
 that gives the outcome passes.
+
+This reverses a decision of the first design (section 6.3 of
+`docs/superpowers/specs/2026-11-21-universal-software-standard-design.md`). That
+design made the best tool for an outcome a separate SHOULD rule. A project with
+another tool recorded a Standard Deviation.
 
 The other options were rejected:
 

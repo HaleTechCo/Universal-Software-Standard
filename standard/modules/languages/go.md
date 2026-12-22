@@ -35,10 +35,16 @@ gives the outcome that a rule requires passes.
 | Lint, and check the format | golangci-lint | `standard/vendors/golangci/golangci-lint.md` |
 | Scan the dependencies for known vulnerabilities | `govulncheck` | none |
 
-With `-format json`, `sarif`, or `openvex`, `govulncheck` exits with status 0
-whatever it finds, so the job needs a further step that fails. It reads test
-files only with `-test`, which a scan of all dependencies needs (`govulncheck`
-documentation, `cmd/govulncheck/doc.go`, read 2026-12-21).
+At its default scan level (`symbol`), `govulncheck` fails the job only when the
+code calls a vulnerable function. It exits with status 0 for a vulnerable
+package that the code only imports, and USS-DEP-007 accepts that. With
+`-format json`, `sarif`, or `openvex`, it exits with status 0 whatever it finds.
+Something else then has to block the merge, such as a further step that fails.
+It reads test files only with `-test`, which a scan of all dependencies needs.
+It reads no recorded assessment. A finding with no fix therefore needs another
+scanner or a wrapper that reads one (USS-DEP-008). The sources are
+`cmd/govulncheck/doc.go`, `internal/scan/flags.go`, and `internal/scan/text.go`
+of `golang/vuln` (read 2026-12-21).
 
 ## Checks
 

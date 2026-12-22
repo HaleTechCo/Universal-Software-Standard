@@ -68,7 +68,7 @@ line runs. A linter finds it, also in code that no test runs.
 
 CI MUST type-check all Python code, and any error MUST fail the build. A known
 violation (USS-QLT-001) does not count as an error. Generated code, vendored
-code and known-bad fixtures may be left out, as USS-QLT-010 allows.
+code and known-bad fixtures may be left out or relaxed, as USS-QLT-010 allows.
 
 **Rationale:** A type checker finds a value of the wrong type, such as a `None`
 that the code does not expect, before the code runs. Without it, the mistake is
@@ -307,26 +307,32 @@ change to the project.
 - **Retired in:** 0.1.0
 - **Replaced by:** USS-DEP-007
 
-### USS-PY-016: Hold back new releases with uv
+### USS-PY-016: Wait before adopting new releases
 
 - **Level:** SHOULD
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-015
-- **Verify:** The uv configuration that applies to the project (`[tool.uv]`
-  in `pyproject.toml`, or `uv.toml`) sets `exclude-newer` to a duration of at
-  least three days (such as `3 days`, `1 week` or `P7D`). An absolute
-  timestamp, `false` and a missing setting fail.
-- **References:** uv Docs, Settings (read 2026-11-24), exclude-newer; uv
-  Docs, Configuration files (read 2026-11-24); uv Docs, Resolution
-  (2026-11-05), dependency cooldowns
+- **Verify:** The resolver or the update tool of the project has a minimum
+  release age of at least three days. One of the two is enough. A project where
+  neither has such an age fails. For uv it is `exclude-newer` in the
+  configuration that applies to the project (`[tool.uv]` in `pyproject.toml`, or
+  `uv.toml`). Its value is a duration, such as `3 days`, `1 week`, or `P7D`. An
+  absolute timestamp and `false` set no age. An update tool counts when it
+  proposes the new versions of the project's Python packages, and its age meets
+  USS-DEP-015. An example is Renovate with `minimumReleaseAge`.
+- **References:** uv Docs, Settings (read 2026-12-21), exclude-newer; uv
+  Docs, Configuration files (read 2026-11-24); uv Docs, Resolution,
+  dependency cooldowns (read 2026-12-21); Renovate Docs, Configuration options,
+  `minimumReleaseAge` (read 2026-12-21)
 
-uv's `exclude-newer` SHOULD be set as a relative age of at least three days,
-so resolution ignores releases younger than that.
+The resolver or the update tool of the project SHOULD have a minimum release
+age of at least three days, such as uv `exclude-newer`.
 
-**Rationale:** A relative age moves with the clock, so each new resolution
-keeps the delay. An absolute timestamp stops delaying anything once it is
-old.
+**Rationale:** A malicious or broken release is usually found and withdrawn
+within days. A delay keeps the project clear of most of them. A duration moves
+with the clock, so each new resolution keeps the delay. An absolute timestamp
+stops delaying anything once it is old.
 
 ## Documentation
 

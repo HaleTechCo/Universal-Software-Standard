@@ -23,7 +23,9 @@ and source (read 2026-12-08). Strict mode requires an annotation on each
 parameter of a function. It infers the return type, and reports a type that it
 does not know (pyright documentation, Type inference, read 2026-12-09). Strict
 mode leaves eleven checks off. The baseline adds the two that match the mypy
-baseline: `reportUnreachable` and `reportUnnecessaryTypeIgnoreComment`.
+baseline: `reportUnreachable` and `reportUnnecessaryTypeIgnoreComment`. The
+default mode is `standard`, so `basic` is below the floor of USS-QLT-006
+(pyright documentation, Configuration, `typeCheckingMode`, read 2026-12-21).
 
 Community-maintained: written by USS contributors until the vendor takes it
 over.
