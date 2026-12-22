@@ -46,16 +46,17 @@ define the public API, including any command-line interface, configuration and
 stored-data format.
 
 A project with another version scheme, such as calendar versions, records a
-deviation. A project whose releases do not follow Semantic Versioning has
-another scheme, whatever its numbers look like. Other rules then need two marks
-that its documentation gives:
+deviation. The documentation names the scheme. A release with a wrong number
+fails this rule and does not change the scheme. With no scheme named, the
+project has another scheme, whatever its numbers look like. In another scheme,
+other rules need two marks that the documentation gives:
 
 - The mark of a breaking release. Such a release has an incompatible change to
   the public API. USS-REL-007, USS-REL-008, USS-REL-010 and USS-DST-011 use it
   in place of a new MAJOR version. With no documented mark, every release counts
   as breaking for USS-REL-007, and USS-DST-011 exempts no upgrade. USS-REL-008
   and USS-REL-010 then judge only the releases whose changelog entry marks a
-  breaking change, because the others have nothing to migrate.
+  breaking change.
 - The mark of a release with only fixes. USS-REL-011 uses it in place of PATCH.
   With no documented mark, no release counts as one.
 
@@ -225,7 +226,9 @@ cannot be avoided, the rules that follow limit the cost.
 
 Each release with a breaking change MUST come with a migration guide that says
 how to move from the previous major version. In another version scheme
-(USS-REL-001), it says how to move from the release before it.
+(USS-REL-001), it says how to move from the release before it. USS-REL-005, not
+this rule, judges a breaking change that neither the changelog entry nor the
+version shows.
 
 **Rationale:** The people who made the change know what it takes to adapt.
 Writing that down once saves each user from finding it out alone.
@@ -285,20 +288,21 @@ user minutes instead of hours. Migrating stored data is USS-DAT-001.
   `full-audit` is a patch audit, and two more things are true for its record.
   First, the release raises only PATCH: an earlier release has the same MAJOR
   and MINOR numbers and a lower PATCH number. In another version scheme, it has
-  the documented mark of a release with only fixes instead (USS-REL-001), and
-  its changelog entry lists only fixes. Second, the `stack` and the `facts` of
-  the record equal the old ones. The old ones are in that record at the last
-  commit that changed the results file of the full audit. If either one is not
-  true, the rule fails.
+  the documented mark of a release with only fixes instead (USS-REL-001). In
+  every scheme, its changelog entry lists only fixes. Second, the `stack` and
+  the `facts` of the record equal the old ones. The old ones are in that record
+  at the last commit that changed the results file of the full audit. If either
+  one is not true, the rule fails.
 - **References:** none
 
 Each release MUST have an audit, against the USS version that the record pins,
 of the release commit or of a commit whose only later changes are under `.uss/`.
-A patch audit meets this rule only for a release that raises only PATCH. It does
-so only when the `stack` and the `facts` of the record equal those at the full
-audit. In another version scheme, the release has the documented mark of a
-release with only fixes (USS-REL-001) in place of a higher PATCH number. With no
-such mark documented, each release needs a full audit.
+A patch audit meets this rule only for a release that raises only PATCH and
+whose changelog entry lists only fixes. It does so only when the `stack` and the
+`facts` of the record equal those at the full audit. In another version scheme,
+the release has the documented mark of a release with only fixes (USS-REL-001)
+in place of a higher PATCH number. With no such mark documented, each release
+needs a full audit.
 
 **Rationale:** An audit of some earlier state says nothing about the release
 that users receive. The audit of the release commit itself does. A patch audit

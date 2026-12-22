@@ -181,37 +181,41 @@ floor of one week, for a store with no RPO, is that of CIS safeguard 11.2.
 - **Level:** MUST
 - **Applies when:** operates-service and stores-persistent-data
 - **Category:** Reliability
-- **Verify:** For each production data store (USS-BAK-005), the documentation or
-  the backup configuration shows two things. One is a backup copy in another
-  location than production, such as another region or another building. Another
-  provider account in the same location is not off-site. The other is a backup
-  copy that is immutable or offline. Object lock or WORM storage with a
-  retention period makes a copy immutable. Detached media make it offline. One
-  copy can be both. The production data and its live replicas are not backup
-  copies. The listing or the log of the backups shows that each of the two
-  copies is at most one week old. When the documented RPO of the store
-  (USS-BAK-005) is longer, that RPO is the limit. Each lock lasts at least until
-  the next copy is locked. A store fails when it lacks one of the two copies, or
-  when one is over the limit or its lock is shorter. Without access to the
-  storage settings, the auditor records `unverified`.
+- **Verify:** For each production data store (USS-BAK-005), the backup
+  configuration, or the documentation of the project or the provider, shows two
+  things. One is an off-site backup copy, which survives the loss of the
+  building that holds the production data. A copy in another building, in
+  another region, or in cloud storage that keeps each object in several zones
+  counts. One in the same building or the same single zone does not, also with
+  another account. The other is a backup copy that is immutable or offline.
+  Object lock or WORM storage with a retention period makes a copy immutable.
+  Detached media make it offline. One copy can be both. The production data and
+  its live replicas are not backup copies. The listing or the log of the backups
+  shows a new copy of each kind at least once a week. When the documented RPO of
+  the store (USS-BAK-005) is longer, it shows a new copy at least once in each
+  RPO. Each lock lasts at least until the next copy is locked. A store fails
+  when it lacks one of the two copies, when new copies come less often, or when
+  a lock is shorter. Without access to the storage settings, the auditor records
+  `unverified`.
 - **References:** CISA, Back Up Business Data (read 2026-12-21), the 3-2-1 rule;
   CISA #StopRansomware Guide (2023-09); CIS Critical Security Controls v8.1,
   safeguard 11.4
 
 Each production data store MUST have a backup copy off-site, and a backup copy
-that is immutable or offline. One copy can be both. Each of the two MUST be at
-most one week old, or as old as the documented RPO (USS-BAK-005) allows when
+that is immutable or offline. One copy can be both. A new copy of each kind MUST
+be made at least once a week, or once in each documented RPO (USS-BAK-005) when
 that is longer. A lock MUST last at least until the next copy is locked.
-Off-site means another location, such as another region or another building.
+Off-site means that the copy survives the loss of the building that holds the
+production data.
 
 **Rationale:** Attackers who reach production look for the backups and delete or
 encrypt them. A copy that nobody can change, wherever the attacker is, leaves a
-way back. A copy in another location survives the loss of the site. Another
-provider account protects against the loss of the account, not of the site. The
-limit of one week is a number that USS adds. A longer documented RPO replaces
-it, as in USS-BAK-006. CISA recommends the 3-2-1 rule: three copies, on two
-kinds of storage, with one off-site. USS asks for less, because these two
-properties already cover both losses.
+way back. An off-site copy survives a fire or a flood. Another provider account
+protects against the loss of the account, not of the building. The interval of
+one week is a number that USS adds. A longer documented RPO replaces it, as in
+USS-BAK-006. CISA recommends the 3-2-1 rule: three copies, on two kinds of
+storage, with one off-site. USS asks for less, because these two properties
+already cover both losses.
 
 ### USS-BAK-008: Encrypt backups
 

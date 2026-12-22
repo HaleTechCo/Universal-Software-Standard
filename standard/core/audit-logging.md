@@ -171,25 +171,26 @@ records the same way.
   the routes, commands and screens of the software, for every role including the
   most privileged. None changes or deletes an audit record. The one exception is
   the expiry of records whose retention period (USS-AUD-007) has ended. A
-  storage lifecycle rule, a separate retention process, or a scheduled job of
-  the software can remove them. No role can start the expiry early or choose the
-  records. Where a role can change the retention period in the software, each
-  change leaves an audit record (USS-AUD-001). Expiry keeps that record for the
-  longer of the old and the new period. A way to read the trail that needs no
-  audit permission, or one to change or delete any other record through the
-  software, fails.
+  storage lifecycle rule, a separate retention process, or a job of the software
+  can remove them. A schedule or a person can start the expiry. No role can make
+  it remove a record before its period ends, or choose the records. Where a role
+  can change the retention period in the software, each change leaves an audit
+  record (USS-AUD-001). Expiry keeps that record for the longer of the old and
+  the new period. A way to read the trail that needs no audit permission, or one
+  to change or delete any other record through the software, fails. An expiry
+  that does not meet these conditions fails too.
 - **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-9; OWASP ASVS
   5.0.0, V16.4.2
 
 The software MUST let only roles granted audit access read the audit trail, and
 MUST give no role a way to change or delete records through the software. The
 one exception is the expiry of records whose retention period (USS-AUD-007) has
-ended. A step outside the software, or a scheduled job of the software, can
-remove them. No role can start it early or choose the records. Where a role can
-change the period in the software, each change leaves an audit record
-(USS-AUD-001). Expiry keeps that record for the longer of the old and the new
-period. At high assurance, USS-AUD-004 allows only a step outside the software's
-own role.
+ended. A step outside the software, or a job of the software, can remove them. A
+schedule or a person can start the expiry. No role can make it remove a record
+before its period ends, or choose the records. Where a role can change the
+period in the software, each change leaves an audit record (USS-AUD-001). Expiry
+keeps that record for the longer of the old and the new period. At high
+assurance, USS-AUD-004 allows only a step outside the software's own role.
 
 **Rationale:** The trail names people and what they did, so reading it is a
 power of its own, and the most powerful role is the one whose actions it must be
@@ -224,9 +225,10 @@ documentation SHOULD name the setting and give its default as a duration. Where
 expiry removes whole partitions, the documentation SHOULD also say that a record
 can stay up to one partition's width longer. The default SHOULD fit the
 personal-data retention rule (USS-PRV-003). Other rules use the retention period
-of an audit record. It is the value of this setting. Without the setting, it is
-the fixed period that the documentation gives. With neither, no record has
-reached the end of its period.
+of an audit record. It is the value of this setting. The record of a change of
+the period is the one exception: USS-AUD-006 gives its period. Without the
+setting, the retention period is the fixed one that the documentation gives.
+With neither, no record has reached the end of its period.
 
 **Rationale:** Investigations need records for months or years, and privacy
 rules want personal data gone when its purpose ends. Only the operator knows
