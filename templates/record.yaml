@@ -16,10 +16,12 @@ project:
 # The project's stack. Use the identifiers in standard/registry.yaml.
 # Each entry sets a stack fact, such as lang.go for go in languages.
 stack:
-  # Languages of the code in the repository that the project ships, such as go
-  # or python. Leave out a language of code that only builds, tests, or releases
-  # the software, or that only helps the developers. Also leave out a language
-  # of code that only your team runs to deploy it, or that a build generates.
+  # Languages of the code that the project ships, such as go or python. List a
+  # language that the registry does not have too, such as c. Leave out a
+  # language of code that only builds, tests, or releases the software, or that
+  # only helps the developers. Also leave out a language of code that only your
+  # team runs to deploy it, or that a build compiles from source code in the
+  # repository.
   languages: []
   # Frameworks, such as react.
   frameworks: []

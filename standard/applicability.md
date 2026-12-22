@@ -4,7 +4,7 @@ A fact is as section 5 of `conventions.md` defines it. Rules use facts in their 
 
 An agent infers each fact from the code. Then it confirms the answer with the developer.
 
-A fact is true when the software at the audited commit does it. This includes its build, its CI, and its documents. A project can decide on something that the code does not show yet. Such an item is a planned item, as section 5 of `conventions.md` defines it, and the developer confirms it. The facts about how the software is offered have a fixed reading, which their Definitions give. The languages of the stack have a narrower reading (section 5 of `conventions.md`). Code that only builds, tests, or releases the software does not add its language. Neither does code that only helps the developers, code that only the team itself runs to deploy the software, or code that a build generates.
+A fact is true when the software at the audited commit does it. This includes its build, its CI, and its documents. A project can decide on something that the code does not show yet. Such an item is a planned item, as section 5 of `conventions.md` defines it, and the developer confirms it. The facts about how the software is offered have a fixed reading, which their Definitions give. The languages of the stack have a narrower reading (section 5 of `conventions.md`). Code that only builds, tests, or releases the software does not add its language. Neither does code that only helps the developers, or code that only the team itself runs to deploy the software. Code that a build compiles from source code adds none either. Code that a tool generates from a document or a schema adds its language when the project ships it.
 
 Some facts imply others. If a fact is yes, every fact it implies is also yes.
 

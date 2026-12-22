@@ -170,16 +170,20 @@ in `USS-SEC-013`.
 3. List the stack. Use the identifiers that
    `uss show standard/registry.yaml` lists. No module covers an identifier
    that the registry does not list.
-   - List a language only when the repository holds code in it that the
-     project ships (conventions section 5).
+   - List each language of the code that the project ships (conventions
+     section 5).
+   - If the registry does not list a language, list it by a short name in
+     lowercase, such as `c` or `cpp`.
+   - If a tool generates shipped code from a document or a schema, list the
+     language of that code.
    - Do not list a language for code that only builds, tests, or releases the
      software.
    - Do not list a language for code that only helps the developers, such as a
-     script that sets up a workstation.
+     workstation setup script.
    - Do not list a language for code that only the team itself runs to deploy
      the software.
-   - Do not list a language for code that a build generates, such as a committed
-     `dist/`.
+   - Do not list a language for code that a build compiles from source code in
+     the repository, such as `dist/`.
 4. Read the definition of each fact in `uss show standard/applicability.md`.
 5. Answer every fact for the software as it is at the audited commit. Use
    the reading at the head of `uss show standard/applicability.md`. In an

@@ -258,10 +258,16 @@ module file's `Applies when` header names: the audit applied the core rules to
 it directly.
 
 A language belongs in `stack.languages` when the repository holds code in it
-that the project ships. The code can ship as it is or in a compiled form. Code
-that a build generates adds no language, also when the repository holds it. So a
-TypeScript package that ships compiled JavaScript adds only TypeScript. The same
-holds for a TypeScript action that commits its compiled `dist/`.
+that the project ships. The code can ship as it is or in a compiled form. This
+holds for each language, also one that the registry does not list, such as C.
+
+Code that a build compiles from source code in the repository adds no language,
+also when the repository holds the output. So a TypeScript package that ships
+compiled JavaScript adds only TypeScript. The same holds for a TypeScript action
+that commits its compiled `dist/`. Code that a tool generates from something
+other than source code adds its language when the project ships it. This holds
+also when the repository does not hold the code. Examples are a client library
+from an OpenAPI document, and code from a protobuf definition.
 
 The project ships all of its code, with two exceptions. The first is code that
 only builds, tests, or releases the software, and code that only helps its

@@ -701,31 +701,32 @@ does.
 - **Verify:** A static application security testing (SAST) tool analyzes each
   pull request and each push to the default branch. It runs in CI, or the
   repository host runs it from its settings. The analysis covers at least the
-  shipped code (conventions section 5) of each language in `stack.languages`
-  that a maintained SAST tool supports. A language that the tool's documentation
-  marks as experimental, beta, or a preview does not count. The evidence names
-  the tool of each language, and each language that no such tool supports. Each
-  tool runs at least the security rules of the baseline of its USS vendor
-  profile. Each rule has the severity of the baseline or a higher one. With no
-  such profile, it runs those that its documentation recommends or, when that
-  recommends none, its default ones. USS-QLT-007 and USS-QLT-008 judge a
-  security rule that the configuration turns off for the whole project. A tool
-  with no security rule on fails. A finding blocks the merge of the pull
-  request. The block is a failing CI check that USS-SUP-008 requires, or a host
-  setting, such as a GitHub ruleset that requires code scanning results. Alerts
-  alone do not block the merge. Each suppression has a recorded reason of its
-  own. In a file of listed findings, a finding with no reason of its own fails
-  (USS-QLT-001). A finding dismissed on the host counts as a suppression, and
-  its dismissal comment gives the reason. Without access to a host setting that
-  the analysis or the block relies on, the auditor records `unverified`.
+  shipped code of each supported language that belongs in `stack.languages`
+  (conventions section 5). A language is supported when CodeQL, Semgrep, or a
+  SAST tool with a USS vendor profile supports it. A language that the tool's
+  documentation marks as experimental, beta, or a preview does not count. Any
+  SAST tool can do the analysis. Each tool runs at least the security rules of
+  the baseline of its USS vendor profile. Each rule has the severity of the
+  baseline or a higher one. With no such profile, it runs those that its
+  documentation recommends or, when that recommends none, its default ones.
+  USS-QLT-007 and USS-QLT-008 judge a security rule that the configuration turns
+  off for the whole project. A tool with no security rule on fails. A finding
+  blocks the merge of the pull request. The block is a failing CI check that
+  USS-SUP-008 requires, or a host setting, such as a GitHub ruleset that
+  requires code scanning results. Alerts alone do not block the merge. Each
+  suppression has a recorded reason of its own. In a file of listed findings, a
+  finding with no reason of its own fails (USS-QLT-001). A finding dismissed on
+  the host counts as a suppression, and its dismissal comment gives the reason.
+  Without access to a host setting that the analysis or the block relies on, the
+  auditor records `unverified`.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.7.2; GitHub Docs, Available
   rules for rulesets (read 2026-11-28), Require code scanning results
 
 CI or the repository host MUST run a static application security testing (SAST)
 tool on each pull request and each push to the default branch. The analysis
-covers at least the shipped code of each language of the stack that a maintained
-SAST tool supports. Each tool runs at least the security rules of its USS vendor
-profile or, with no profile, those that its documentation recommends.
+covers at least the shipped code of each supported language of the stack. Each
+tool runs at least the security rules of its USS vendor profile or, with no
+profile, those that its documentation recommends.
 
 A finding MUST block the merge of a pull request until it is fixed or suppressed
 with a reason. The block is a required CI check (USS-SUP-008) or a host setting.
