@@ -126,9 +126,8 @@ remote-tracking branches are pruned. The `git reflog` entries are expired, and
 
 The standard is relaxed and reconciled. It has 441 active rules, and 269 of them
 are MUST or MUST NOT. Before, these numbers were 465 and 290. The reasons are in
-the [design](specs/2026-12-21-relax-and-reconcile-design.md). The work is on
-four branches, and each one starts from the one before. None of them is merged
-yet.
+the [design](specs/2026-12-21-relax-and-reconcile-design.md). The work is four
+pull requests, one for each part. They merge in the order of the parts.
 
 - Part 1 (branch `feat/report-and-record`): the tool, the record, and the
   report. A declined MAY rule leaves the scores. A reason in the record is
