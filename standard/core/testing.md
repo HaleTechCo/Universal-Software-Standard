@@ -144,29 +144,31 @@ behavior, transactions and errors that cause faults in production.
   another service does part of them. With no list, or with a list that leaves
   out one of these, the rule fails. Guides and a quick start alone are not the
   list. The project decides what else is a main workflow. Each listed workflow
-  has an automated end-to-end test. The test drives the real interface through
-  the steps (from the user documentation, where it gives them), and checks the
-  result of the task. The real interface is the browser or the application for a
-  UI, and the built command for a CLI. It is the public API only for a task that
-  users do from their own code, when no UI or command offers it. For an
-  extension whose code runs inside a program that users install, such as an
-  editor, it is that program with the extension loaded. A test that calls the
-  program's entry point, with its arguments, environment, and standard streams,
-  drives the real interface when `main` does nothing but pass them to it and
-  exit with its result. When a step is done in another tool, the test does it
-  against a real instance of the software, and checks how the software responds.
-  Skills that hold only instructions need no run in a real agent. For a step in
-  a third-party service, such as a hosted tool, a test account, a test mode, or
-  a stand-in is enough. A test does not count when it uses a stand-in for part
-  of the software, or calls internal functions in place of the interface.
+  has an automated end-to-end test. A workflow that the project ships only as
+  instructions for an AI agent, such as a skill, needs none. The test drives the
+  real interface through the steps (from the user documentation, where it gives
+  them), and checks the result of the task. The real interface is the UI itself,
+  in a browser for a web UI, or the built command of a CLI. For an extension
+  that runs inside an installed program, such as an editor or a browser, it is
+  that program with the extension loaded. It is the public API only when none of
+  these offers the task. Calling the entry point with arguments, environment,
+  and standard streams counts as the built command when `main` only passes them
+  on and exits. The test replaces nothing that the project makes, such as its
+  own back end or user service. A test account, a test mode, or a stand-in is
+  enough for a service that others make, even a hosted tool with an installed
+  client. The test itself can do the work of a tool outside the interface, such
+  as a reverse proxy, and check how the software responds. No other test counts.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2
 
-Each main workflow MUST have an end-to-end test that drives the real interface.
-The project lists its main workflows in a document (conventions section 14).
+Each main workflow MUST have an end-to-end test that drives the real interface
+and replaces no part of the software. A workflow that the project ships only as
+instructions for an AI agent needs none. The project lists its main workflows in
+a document (conventions section 14).
 
 **Rationale:** Unit tests pass while the pieces still fail to work together. A
 break in a main workflow stops the most users. End-to-end tests are slow to
-write and to run, so the rule does not ask for one for each guide.
+write and to run, so the rule does not ask for one for each guide. An AI agent
+can act differently on each run, so a test of a skill could not decide.
 
 ### USS-TST-006: Test the API against its contract
 

@@ -111,22 +111,21 @@ its rules is the idea of USS-QLT-015.
   they made, where the software has them. Sign-in and payment count also when
   another service does part of them. With no list, or with a list that leaves
   out one of these, the rule fails. Guides and a quick start alone are not the
-  list. The project decides what else is a main workflow. Leave out a listed
-  workflow only when the UI has no part in it. If none is left, one task that
-  the UI offers takes their place. Find the records of manual tests: each is
-  dated, names the workflow, the method (keyboard only, or a named screen
-  reader) and the result. A record with no date does not count. Take the period
-  since the last audit, or the last 12 months when there is none. Split it into
-  spans of three months, counted back from the audit date; a period shorter than
-  three months is widened to three. Leave out each span that starts before the
-  first commit of the repository. Take the releases in the period. With none,
-  take the last release, unless users run newer code, as with continuous
-  deployment. With no release to take, the full spans decide. With no full span,
-  as in a repository younger than three months, the releases decide. With
-  neither, no record is needed. A workflow needs no record for a release that
-  lacked it, or for a span that started before the software had it. The project
-  passes when, for every release taken, or for every full span, a record exists
-  for every main workflow with both methods. Otherwise, the rule fails.
+  list. The project decides what else is a main workflow. Take each listed
+  workflow in which the UI has a part, or, with none, one task that the UI
+  offers. Find the records of manual tests. A record counts only when it gives
+  the date, the workflow, the method (keyboard only, or a named screen reader),
+  and the result. Take the period since the last audit, but at least the last
+  three months. With no earlier audit, take the last 12 months. Take each full
+  span of three months in the period, counted back from the audit date, that
+  starts after the first commit of the repository. Take the releases in the
+  period, without nightly builds. With none, take the last release, unless most
+  users run newer code, as with continuous deployment. With only releases or
+  only spans taken, those decide. With neither, no record is needed. A workflow
+  needs no record for a release that lacked it, or for a span that started
+  before the software had it. The project passes when, for every release taken,
+  or for every span taken, each workflow taken has a record for each method.
+  Otherwise, the rule fails.
 - **References:** WCAG 2.2 (W3C Recommendation, December 12, 2024)
 
 The main workflows that use the UI MUST be tested by hand with a keyboard only,
