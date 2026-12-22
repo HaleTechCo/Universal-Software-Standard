@@ -192,16 +192,18 @@ normal build uses these versions:
 Each run of a matrix counts as a job of its own, and so does each environment of
 a test runner such as tox. All of these are true of a compatibility job:
 
-- Its name or configuration says which other versions it uses, such as the
-  lowest that the manifest allows, the newest, or a named major version. A
-  command that resolves the versions afresh with no further option, such as
-  `pip install .`, says that the dependencies are the newest that the ranges
-  allow.
+- Its name, configuration, or command says which other versions it uses, such as
+  the lowest allowed, the newest, or a named major version. Some commands
+  resolve the versions afresh with no option that selects other versions, such
+  as `pip install -e .[test]`. Such a command says that the dependencies are the
+  newest that the ranges allow.
 - It publishes nothing. No release, package, image, or deployment holds what it
   installs or builds, and only compatibility jobs use that. A test report or a
   coverage report does not count as published.
-- Another CI job runs at least the same tests and checks with the versions of
-  the normal build.
+- For each version that needs an exception, CI also runs the test suites and
+  checks of the job with the normal version instead. A version needs an
+  exception when a rule forbids it outside a compatibility job. A single test
+  that can work with only some versions is not part of this comparison.
 
 The result of a compatibility job can still be a required check (USS-SUP-008).
 

@@ -66,7 +66,7 @@ checksum stops a changed or replaced distribution from running.
   Apache Maven Enforcer 3.7.0, `AbstractEnforcerRule` source (read 2026-11-24)
 
 Each plugin MUST have an explicit version, enforced with the Enforcer rule
-`requirePluginVersions`.
+`requirePluginVersions`. A compatibility job (USS-SUP-006) can skip this check.
 
 **Rationale:** A plugin without a version takes the version that Maven or the
 latest release supplies, so the build changes with no change to the project.
@@ -171,7 +171,7 @@ that the project expects, as USS-DEP-001 asks.
 
 The build MUST run the Enforcer rule `dependencyConvergence` or
 `requireUpperBoundDeps`, so that conflict mediation never picks a version
-silently.
+silently. A compatibility job (USS-SUP-006) can skip this check.
 
 **Rationale:** When two dependencies need different versions of a third,
 Maven picks the one nearest to the project and says nothing, so the project

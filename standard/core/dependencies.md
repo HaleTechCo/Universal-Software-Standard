@@ -278,9 +278,10 @@ CI or the repository host MUST scan all dependencies, direct, transitive and
 vendored, for known vulnerabilities on every change, and again while the code
 is unchanged. Every change means each pull request and each push to the
 default branch. A finding MUST block the merge of a pull request until it is
-fixed or has an assessment (USS-DEP-008, or USS-DEP-006 for an unmaintained
-dependency). The merge is blocked in one of two ways: a finding fails a CI
-check, and USS-SUP-008 makes that check block the merge; or a host setting
+fixed or has an assessment (USS-DEP-008). A finding that only says that a
+dependency is deprecated, unmaintained, or end-of-life needs the assessment of
+USS-DEP-006 instead. The merge is blocked in one of two ways: a finding fails a
+CI check, and USS-SUP-008 makes that check block the merge; or a host setting
 blocks the merge. An alert alone does not block the merge. A finding dismissed
 on the host is a recorded assessment. The scan of unchanged code runs on a
 schedule, or each time its vulnerability database adds an advisory, so it finds
