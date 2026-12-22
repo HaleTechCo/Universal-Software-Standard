@@ -94,12 +94,12 @@ wrong reason is visible.
   fails the job. For a schedule, the latest scheduled run is less than a week
   old. A sanitizer of a kind that the toolchain does not offer is not needed;
   where it offers neither, there is nothing to run and the rule is met. A
-  sanitizer that interprets the program, such as Miri, cannot run some tests,
-  such as one that calls foreign code. Such a test is exempt from that sanitizer
-  on two conditions. It has a mark in the code with the reason. CI runs it with
-  another memory-error sanitizer, such as AddressSanitizer, where the toolchain
-  has one for a target that the test can run on. Any other test of unsafe code
-  that is left out under such a sanitizer fails, such as one that is only slow.
+  sanitizer that interprets the program, such as Miri, has to run only the tests
+  that exercise unsafe code. A test that it cannot run, such as one that calls
+  foreign code, is exempt from it on two conditions. The test has a mark in the
+  code with the reason. CI runs it with another memory-error sanitizer, such as
+  AddressSanitizer, unless none supports a target that the test can run on. Any
+  other test of unsafe code that is left out fails, such as a slow one.
 - **References:** Clang AddressSanitizer documentation (read 2026-11-24);
   Miri README (read 2026-12-21); CWE-119; CWE-787; CWE-416
 
@@ -107,8 +107,8 @@ CI MUST run the tests with the memory-error and undefined-behavior sanitizers
 that the toolchain offers (such as AddressSanitizer and
 UndefinedBehaviorSanitizer, or Miri for Rust). A test that an interpreter such
 as Miri cannot run is exempt from it. The test is marked with the reason. CI
-runs it with another memory-error sanitizer, where the toolchain has one for a
-target that the test can run on.
+runs it with another memory-error sanitizer, unless none supports a target that
+the test can run on.
 
 **Rationale:** A memory error often does not fail a test: it corrupts memory and
 the program goes on. A sanitizer turns it into a failure at the line where it

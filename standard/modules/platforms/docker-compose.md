@@ -67,9 +67,9 @@ image, so the file starts the image that was reviewed.
   profile that such a command turns on, whoever built its image, also when the
   document offers it for evaluation or a trial. A file that only the
   contributor guide names, for local development, is not judged here. Each of
-  these holds, or the setting that breaks it meets every condition of the
-  exception in USS-HRD-002. A service for which neither is true fails. The
-  limits of (7) are not a right, so the exception does not cover them.
+  these holds, or the setting that breaks it is a needed right (USS-HRD-002). A
+  service for which neither is true fails. A missing limit (7), or one of `-1`,
+  is never a needed right.
   (1) Non-root: `user` is set and is neither `root` nor a UID of 0 (a name, a
   UID, or either followed by `:` and a group passes); or `user` is not set and
   the user that the image sets (`USER` in its Dockerfile, shown by `docker
@@ -77,7 +77,9 @@ image, so the file starts the image that was reviewed.
   (2) Capabilities dropped: `cap_drop` lists `ALL`.
   (3) Capabilities added with a reason: each entry of `cap_add` has a comment
   on its own line or on the line above it that says why the service needs that
-  capability. A service with no `cap_add` passes.
+  capability. An entry that Docker does not grant by default, such as
+  `SYS_ADMIN` or `ALL`, is also a needed right. A service with no `cap_add`
+  passes.
   (4) `security_opt` has the entry `no-new-privileges`, `no-new-privileges=true`
   or `no-new-privileges:true`.
   (5) `privileged` is not `true`.
@@ -89,15 +91,17 @@ image, so the file starts the image that was reviewed.
   Specification, services, `user`, `cap_add`, `cap_drop`, `security_opt`,
   `privileged`, `network_mode`, `pid`, `ipc`, `mem_limit`, `pids_limit` and
   `deploy.resources` (read 2026-11-24); Docker Engine, `parseSecurityOpt` in
-  `daemon/daemon_unix.go` (read 2026-11-24); CWE-250
+  `daemon/daemon_unix.go` (read 2026-11-24); Docker documentation, Running
+  containers: Runtime privilege and Linux capabilities (read 2026-12-21);
+  CWE-250
 
 Each service that a command in a document for users starts MUST be hardened in
 all of these ways: it runs as a non-root user; it drops all capabilities and
 adds back only the capabilities it needs, each with a comment that gives the
 reason; it sets `no-new-privileges`; it is not `privileged`; it uses no host
 network, PID or IPC namespace; and it has finite memory and PID limits (a value
-of `-1` means no limit). The one exception is a setting that a documented
-function of the software needs, on the conditions of USS-HRD-002.
+of `-1` means no limit). The one exception is a needed right (USS-HRD-002). An
+added capability that Docker does not grant by default has to be one.
 
 **Rationale:** A process that runs as root with every capability, or that
 shares the host's namespaces, can do far more to the host after a flaw than a
@@ -124,7 +128,8 @@ the network of the host.
   from the errors when a write fails) is a `tmpfs` entry or a volume of that
   service (a named volume or a bind mount). A service with a writable root
   filesystem, or one that writes to a path that is not declared, fails. A
-  service whose writable root filesystem USS-HRD-002 allows is exempt.
+  service is exempt when its writable root filesystem is a needed right
+  (USS-HRD-002).
 - **References:** Compose Specification, services, `read_only`, `tmpfs` and
   `volumes` (read 2026-11-24); Docker documentation, `docker container run`,
   `--read-only` (read 2026-11-24); CIS Docker Benchmark v1.9.0, section 5,
@@ -132,7 +137,8 @@ the network of the host.
 
 Each service that a command in a document for users starts SHOULD set
 `read_only: true`, with a `tmpfs` or a volume for each path that it writes. A
-service whose writable root filesystem USS-HRD-002 allows is exempt.
+service is exempt when its writable root filesystem is a needed right
+(USS-HRD-002).
 
 **Rationale:** An attacker who runs code in the container cannot change the
 software or plant tools on a filesystem that is read-only. Listing each place
@@ -185,16 +191,16 @@ shell in the image.
 - **Verify:** Take each service that a command in a document for users (the
   README, an install guide, or a deployment guide) starts, in each Compose
   profile that such a command turns on, whoever built its image, also when the
-  document offers it for evaluation or a trial. A file that only the
-  contributor guide names, for local development, is not judged here. In its
-  `volumes`, in the short syntax (`source:target`) and in the long syntax
-  (`type: bind` with a `source`), no source is a path whose last part is
-  `docker.sock` (the daemon's default socket is `/var/run/docker.sock`), and
-  none is a directory that holds the socket (`/var/run`, or `/run` when the
-  socket is there). The service does not set `use_api_socket: true`. A service
-  that does either passes only when every condition of the exception in
-  USS-HRD-002 is true of that setting. The service does not need a filter
-  between it and the socket. Any other service that does either fails.
+  document offers it for evaluation or a trial. A file that only the contributor
+  guide names, for local development, is not judged here. Look at its `volumes`,
+  in the short syntax (`source:target`) and in the long syntax (`type: bind`
+  with a `source`). No source is a path whose last part is `docker.sock` (the
+  daemon's default socket is `/var/run/docker.sock`). No source is a directory
+  that holds the socket: `/`, `/var/run`, or `/run`. The service does not set
+  `use_api_socket: true`. A service that does either passes only when that
+  setting is a needed right (USS-HRD-002). Its comment names control of the host
+  as the risk. A filter between the service and the socket is not needed. Any
+  other service that does either fails.
 - **References:** CIS Docker Benchmark v1.9.0, section 5, Level 1; Compose
   Specification, services, `volumes` and `use_api_socket` (read 2026-11-24);
   Docker documentation, `dockerd`, daemon socket (read 2026-11-24); OWASP
@@ -202,16 +208,16 @@ shell in the image.
 
 A service that a command in a document for users starts MUST NOT mount the
 Docker daemon's socket, with a volume (of the socket or of a directory that
-holds it) or with `use_api_socket`. The one exception is a service whose
-documented function needs the socket, on the conditions of USS-HRD-002. For
-example:
+holds it) or with `use_api_socket`. The one exception is such a setting that is
+a needed right (USS-HRD-002). For example, a product that finds containers by
+itself needs the socket. A proxy with fixed routes does not.
 
 ```yaml
 services:
   proxy:
     volumes:
-      # The proxy reads the labels of the containers from the Docker API, to
-      # find its routes. Risk: whoever controls the proxy controls the host.
+      # The product gives each new container a route, so it reads the Docker
+      # API. Risk: an attacker in this container controls the host.
       - /var/run/docker.sock:/var/run/docker.sock:ro
 ```
 

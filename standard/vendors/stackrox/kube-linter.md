@@ -56,7 +56,8 @@ email address as its value). A project has no such label or annotation unless
 its organization defines them, so these two do not fit every
 project; they are the only built-in checks of kube-linter 0.8.3 that read an
 organization's own label or annotation keys. A project that needs another
-exception uses the annotation with its reason, not an exclusion.
+exception uses the annotation with its reason, not an exclusion. For the checks
+that USS-K8S-001 asks for, that rule says when the annotation passes.
 
 Community-maintained: written by USS contributors until the vendor takes it
 over.
@@ -75,7 +76,8 @@ checks:
     - required-label-owner
     - required-annotation-email
   # No other check is turned off. An exception for one object is an
-  # annotation on it that names the check, with a reason.
+  # annotation on it that names the check, with a reason. USS-K8S-001 says
+  # when it passes for a hardening check.
   # No ignorePaths entry, except for paths that cover only files that the
   # repository does not hold, and for generated code, vendored code and
   # known-bad fixtures (conventions section 8), each with a reason, under the
@@ -94,7 +96,7 @@ checks:
 | USS-SEC-003 | Safety | `run-as-non-root` (reports a container with no effective non-root user: `runAsUser` above 0, or `runAsNonRoot` true without `runAsUser` 0), `privileged-container`, `privilege-escalation-container` (reports `allowPrivilegeEscalation` true, `privileged` true or an added `SYS_ADMIN`) | partial: the checks read Kubernetes workloads only, `privilege-escalation-container` reports an explicit true and not an unset field, and other run instructions and installers need their own check | Run `kube-linter lint` and expect no finding of these checks; read the container files, service definitions, and installers. |
 | USS-SEC-004 | Safety | `env-var-secret` (reports an environment variable whose name contains "secret" and that has a literal value) | partial: the check sees only that name pattern in Kubernetes workloads, so a secret scan of the working tree and the history is still needed | Run `kube-linter lint` and expect no `env-var-secret` finding; run a secret scan of the working tree and the history. |
 | USS-SEC-007 | Safety | `wildcard-in-rules` (reports a Role or ClusterRole rule that uses a wildcard), `cluster-admin-role-binding` (reports a binding to cluster-admin), `access-to-secrets` (reports a RoleBinding or ClusterRoleBinding whose Role or ClusterRole, found among the linted objects, has rules with the verbs get, list, watch, create, delete or `*` on Secrets) | partial: the checks find wildcard, cluster-admin and Secret-access grants only, and a role that is not among the linted objects is not read, so the auditor judges whether each other permission, and each Secret grant that the software needs, is justified | Run `kube-linter lint` and expect no finding of these checks; read each Role, ClusterRole and binding against what the software calls. |
-| USS-HRD-006 | Reliability | `no-readiness-probe` (reports a non-init container with no `readinessProbe`) | partial: the check also reports the containers of Jobs, CronJobs and Pods that never restart, which the rule does not cover, so the auditor leaves those findings out | Run `kube-linter lint` and expect no `no-readiness-probe` finding on a long-running container. |
+| USS-HRD-006 | Reliability | `no-readiness-probe` (reports a non-init container with no `readinessProbe`) | partial: the check also reports the containers of Jobs, CronJobs and Pods that never restart, and containers that accept no connections, which the rule does not cover, so the auditor leaves those findings out | Run `kube-linter lint` and expect no `no-readiness-probe` finding on a long-running container that accepts connections. |
 | USS-HRD-009 | Reliability | `no-liveness-probe` (reports a non-init container with no `livenessProbe`) | partial: the check does not see what a probe checks, so the auditor reads what each one calls; it also reports the containers of Jobs, CronJobs and Pods that never restart, which the rule does not cover | Run `kube-linter lint` and expect no `no-liveness-probe` finding on a long-running container; read what each liveness probe calls, and expect no check of a dependency. |
 | USS-K8S-003 | Reliability | `schema-validation` (validates each object against the Kubernetes API schemas with kubeconform, in strict mode and skipping kinds that have no schema) | partial: the built-in check validates against one Kubernetes version and the rule needs each version that the project supports, so CI runs kubeconform for each version | Run `kube-linter lint` and expect no `schema-validation` finding; read the CI job for a run for each supported version. |
 

@@ -42,13 +42,12 @@ gives the outcome that a rule requires passes.
   and none of them excluded. The linter's documentation names its checks. They
   cover the fields of the Restricted Pod Security Standard, the resource
   requests and limits, the readiness probe and the service-account token mount.
-  A suppression of a check that tests a rule of the Deployment hardening area
-  covers one check on one object. It passes in two cases. In the first, the
-  object does not break that rule, and the reason of the suppression names the
-  rule. Examples are an object with a setting that USS-HRD-004 allows, and a Job
-  with no readiness probe. In the second, the record lists a deviation for that
-  rule. Any other such suppression fails. This holds also for a check that this
-  rule does not ask for, such as one for USS-HRD-009. The job exits with a
+  A suppression of one of these checks covers one object. It passes when the
+  object does not break the rule behind the check, and the reason names that
+  rule. Examples are a needed right (USS-HRD-004), and a Job with no readiness
+  probe. It also passes when the record lists a deviation for that rule that
+  covers the object. Any other suppression of these checks fails. USS-QLT-009
+  judges the reason of a suppression of another check. The job exits with a
   failure when the linter reports a violation, as the linter's documentation
   states for its exit status. A chart or manifest file that the linter does not
   read, or a linter that the job runs with failures tolerated, fails.
@@ -60,7 +59,8 @@ CI MUST render every chart and manifest that the project ships and check the
 result with a policy linter that covers the hardening rules, and a violation
 MUST fail the build. An object that does not break the rule behind a check can
 have a suppression of that check, with a reason that names the rule. An object
-can also have one when the record lists a deviation for that rule.
+can also have one when the record lists a deviation for that rule that covers
+the object.
 
 **Rationale:** A missing hardening field is easy to write and hard to see in a
 review of a template. A linter that reads the rendered result finds it before

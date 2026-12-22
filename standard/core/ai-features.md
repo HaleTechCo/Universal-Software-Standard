@@ -111,23 +111,24 @@ applies to each credential; this rule adds the ceiling of the user's rights.
 - **Verify:** List the actions that a model can start, and mark each one that
   deletes data, spends money, sends a message (to a person or to another system)
   or cannot be undone. Overwriting data so that its old content is lost counts
-  as deletion. For each marked action, read the code and find a control that the
-  body accepts for its effect. Then make the model start each marked action in a
-  test instance. With a confirmation, the action waits for a person, and does
-  not run if the person declines or does not answer. With limits, an action
-  outside them does not run, or waits for a confirmation. With an undo, a person
-  takes the action back, and the old state returns. A marked action with no
-  accepted control fails, and so does one whose control does not hold in this
-  test. An MCP server gives a confirmation in one of two ways. Either it relies
-  on the confirmation that the MCP client asks of the person before a tool call
-  (the documentation says so, and says that clients confirm tool calls, as the
-  specification expects), or its tool sends an elicitation request that the
-  person has to accept before the action runs (MCP Specification 2026-07-28,
-  Elicitation). For the first route, the documentation also names the confirming
-  clients that the server supports (or says that it serves only clients that
-  confirm). Run the check with a confirming client where the person declines, or
-  with the elicitation declined: the action does not run. A server with neither
-  way has no confirmation.
+  as deletion. An action that stays in a throwaway copy, and cannot reach the
+  original or another system, is not marked. For each marked action, read the
+  code and find a control that the body accepts for its effect. Then make the
+  model start each marked action in a test instance. With a confirmation, the
+  action waits for a person, and does not run if the person declines or does not
+  answer. With limits, an action outside them does not run, or waits for a
+  confirmation. With an undo, a person takes the action back, and the old state
+  returns. A marked action with no accepted control fails, and so does one whose
+  control does not hold in this test. An MCP server gives a confirmation in one
+  of two ways. Either it relies on the confirmation that the MCP client asks of
+  the person before a tool call (the documentation says so, and says that
+  clients confirm tool calls, as the specification expects), or its tool sends
+  an elicitation request that the person has to accept before the action runs
+  (MCP Specification 2026-07-28, Elicitation). For the first route, the
+  documentation also names the confirming clients that the server supports (or
+  says that it serves only clients that confirm). Run the check with a
+  confirming client where the person declines, or with the elicitation declined:
+  the action does not run. A server with neither way has no confirmation.
 - **References:** OWASP Top 10 for LLM Applications 2025, LLM06; MCP
   Specification 2026-07-28, Server, Tools (User Interaction Model) and Client,
   Elicitation
@@ -147,19 +148,25 @@ are the controls:
   confirmation names the action and its target.
 - **Limits:** they name the kind of action, its targets, and a maximum number or
   amount in a period. The code or the configuration holds them. A person set
-  them before the action, and the model cannot change them. A limit that allows
-  every target or any amount is no limit.
-- **Undo:** the software keeps the old state, such as in a trash folder, and a
-  person can bring it back. An undo that ends after a time counts only when the
-  documentation states that time. A restore from a backup does not count.
+  them before the action, and the model cannot change them. The documentation
+  for the operator names each limit, with the value that the project ships. A
+  limit that allows every target or any amount is no limit.
+- **Undo:** the software, or the service that holds the data, keeps the old
+  state, such as in a trash folder or a version history. A person can bring it
+  back. An undo that ends lasts at least one day, and the documentation states
+  the time. A restore from a backup does not count.
+
+An action that stays in a throwaway copy, and cannot reach the original or
+another system, needs no control.
 
 **Rationale:** An injected or mistaken model can argue for any action. It cannot
 talk past a person, a fixed limit, or an undo. A limit keeps the harm of a wrong
 message or a wrong payment small. It does not bring back deleted data, so a
-deletion needs a person or an undo. The MCP specification asks that a person be
-in the loop with the ability to deny a tool call, and it leaves the confirmation
-to the client; a server that cannot know its client then has to rely on it in
-the open, or ask for itself.
+deletion needs a person or an undo. The shortest time of an undo, one day, is a
+number that USS adds, so that a person can still see the action. The MCP
+specification asks that a person be in the loop with the ability to deny a tool
+call, and it leaves the confirmation to the client; a server that cannot know
+its client then has to rely on it in the open, or ask for itself.
 
 ### USS-AI-005: Pin model versions
 

@@ -177,26 +177,20 @@ the migrations keeps that power away from the running application.
 - **Category:** Safety
 - **Verify:** Read the connection settings of the application (the connection
   string or the options of the driver). They make the client refuse the `md5`
-  and `password` authentication methods. The settings, read 2026-12-07:
-  `require_auth` of libpq, from PostgreSQL 16, where `scram-sha-256` makes
-  the server complete exactly that method; `!md5,!password` refuses the two
-  but lets the server skip authentication, so it passes only with the
-  verify-full TLS of USS-PG-004; a driver that passes the setting to libpq,
-  such as psycopg 3, needs libpq 16 or later; `require_auth` of pgx, from
-  v5.12.0; `requireAuth` of pgjdbc, from 42.7.11. In pgx v5.10.0 and
-  v5.11.0, a server that skips authentication bypasses `require_auth`
-  (GHSA-95fj-3fxw-g62g), so those versions pass only with the verify-full TLS
-  of USS-PG-004. USS-PG-004 does not judge a connection that stays on one
-  host: through a Unix-domain socket, over loopback TCP, or between containers
-  on that host. On such a connection, `scram-sha-256` passes. In pgx v5.10.0
-  and v5.11.0, it passes only over TCP with `sslmode=verify-full`, because pgx,
-  like libpq, ignores TLS settings on a Unix-domain socket. `!md5,!password`
-  passes only with `sslmode=verify-full`, which libpq ignores on a Unix-domain
-  socket. A driver that has no such setting in its released code (such as
-  node-postgres) fails the rule, and the project records a
-  deviation. A connection that sends no password passes: it uses a client
-  certificate, GSSAPI, or peer authentication on a Unix-domain socket. A
-  client that answers an `md5` or `password` request from the server fails.
+  and `password` authentication methods. The settings (read 2026-12-07) are
+  `require_auth` of libpq from PostgreSQL 16, `require_auth` of pgx from
+  v5.12.0, and `requireAuth` of pgjdbc from 42.7.11. A driver that passes the
+  setting to libpq needs libpq 16 or later. An example is psycopg 3. The value
+  `scram-sha-256` makes the server complete exactly that method, and passes on
+  every connection. There are two exceptions, where the server can skip
+  authentication. They are the value `!md5,!password`, and any value in pgx
+  v5.10.0 and v5.11.0 (GHSA-95fj-3fxw-g62g). They pass only over TCP with
+  `sslmode=verify-full`, also where USS-PG-004 does not judge the connection. A
+  driver that has no such setting in its released code (such as node-postgres)
+  fails the rule, and the project records a deviation. A connection that sends
+  no password passes: it uses a client certificate, GSSAPI, or peer
+  authentication on a Unix-domain socket. A client that answers an `md5` or
+  `password` request from the server fails.
 - **References:** PostgreSQL 19 documentation, libpq connection parameters
   (`require_auth` and `sslmode`) and Password Authentication (read
   2026-12-07); PostgreSQL 16 release notes, libpq `require_auth` (read

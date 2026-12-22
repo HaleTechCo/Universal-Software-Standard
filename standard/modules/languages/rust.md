@@ -130,26 +130,22 @@ happens. The check costs run time, which some code cannot pay.
 - **Refines:** USS-SAF-004
 - **Verify:** A CI step runs the tests that exercise the project's unsafe code
   under Miri (such as `cargo miri test`, which may select tests by name). A test
-  that Miri cannot run is exempt. Miri cannot run a test when it stops the test
-  with the error `unsupported operation`, such as at a call to a C library. The
-  error also comes with `-Zmiri-disable-isolation`, which gives the test access
-  to the host. A project does not have to use the experimental flag
-  `-Zmiri-native-lib`. An exempt test has a mark in the code with the reason,
-  such as `#[cfg_attr(miri, ignore = "calls the C library zlib")]`. A CI step
-  runs it with another memory-error sanitizer, such as AddressSanitizer on a
-  nightly toolchain. A test that can run on no target of such a sanitizer does
-  not need that step. An exempt test that lacks its mark, its reason, or a step
-  that it needs fails. A step under Miri that leaves out any other test that
-  exercises unsafe code fails, such as one that is only slow. Where every such
-  test is exempt, no step under Miri is needed. Each step can run on the
-  schedule that USS-SAF-004 accepts.
+  is exempt when Miri stops it with the error `unsupported operation`, also with
+  `-Zmiri-disable-isolation`. Run each marked test to see this, such as with
+  `cargo miri test -- --ignored`. An exempt test has a mark in the code with the
+  reason, such as `#[cfg_attr(miri, ignore = "calls the C library zlib")]`. A CI
+  step runs it with another memory-error sanitizer, such as AddressSanitizer on
+  a nightly toolchain. The step is not needed when no such sanitizer supports a
+  target that the test can run on. Any other test of unsafe code that is left
+  out fails, such as a slow one, or one with no mark or no reason. Each step can
+  run on the schedule that USS-SAF-004 accepts.
 - **References:** Miri README (`rust-lang/miri`, read 2026-12-21); The Rust
   Unstable Book, `sanitizer`, AddressSanitizer (read 2026-12-21); The Rust
   Reference, Testing attributes, `ignore` (read 2026-12-21)
 
 CI MUST run the tests that exercise unsafe code under Miri. A test that Miri
 cannot run, such as one that calls foreign code, is exempt. It is marked with
-the reason, and CI runs it with another memory-error sanitizer, where one
+the reason, and CI runs it with another memory-error sanitizer, unless none
 supports a target that the test can run on.
 
 **Rationale:** Miri runs a test in an interpreter that detects undefined

@@ -25,11 +25,15 @@ holds how the project's own images are named in what it publishes (USS-DST-016).
   "Container Images and Build File" of the CIS Docker Benchmark against the
   build file and the built image, by hand or with a tool that implements the
   benchmark (such as docker-bench-security). Each Level 1 recommendation that
-  applies is met. An image that fails one fails the rule.
+  applies is met. The recommendation on the image user has one exception: root
+  that is a needed right (USS-HRD-002) of a container of the image. The build
+  file then writes out the user, such as `USER root`, with the comment there. An
+  image that fails a recommendation in any other way fails the rule.
 - **References:** CIS Docker Benchmark v1.9.0, section 4, Level 1
 
 Each published image MUST meet the Level 1 recommendations of the CIS Docker
-Benchmark for container images and build files.
+Benchmark for container images and build files. An image can run as root only
+when root is a needed right (USS-HRD-002).
 
 **Rationale:** The benchmark collects the settings that keep an image small,
 current and unprivileged, such as a user other than root. It is maintained by a
@@ -42,33 +46,39 @@ community of practitioners, so the project does not restate it.
 - **Category:** Safety
 - **Verify:** List each Compose file and each `docker run` instruction that the
   project publishes (in the repository, the documentation or a release). For
-  each, check the Level 1 recommendations of the section "Container Runtime"
-  of the CIS Docker Benchmark against its options, such as capabilities,
-  privileged mode, mounts, ports and resource limits, either by hand or with a
-  tool that implements the benchmark. Each Level 1 recommendation that applies
-  to the options in it is met. A setting that breaks one passes only when every
-  condition of the exception in the body is true of it. Any other setting that
-  breaks one fails the rule. An added capability with no reason next to it
-  breaks the recommendation on capabilities.
-- **References:** CIS Docker Benchmark v1.9.0, section 5, Level 1
+  each, check the Level 1 recommendations of the section "Container Runtime" of
+  the CIS Docker Benchmark against its options, such as capabilities, privileged
+  mode, mounts, ports and resource limits, either by hand or with a tool that
+  implements the benchmark. Each Level 1 recommendation that applies to the
+  options in it is met. The one exception is a needed right, as the body defines
+  it. An added capability that Docker does not grant by default, such as
+  `SYS_ADMIN` or `ALL`, has to be a needed right. A default one that is added
+  back, such as `CHOWN`, needs only a reason next to it. A file or an
+  instruction for which one of these is not true fails the rule.
+- **References:** CIS Docker Benchmark v1.9.0, section 5, Level 1; Docker
+  documentation, Running containers: Runtime privilege and Linux capabilities
+  (read 2026-12-21)
 
 Each Compose file and `docker run` instruction that the project publishes MUST
 meet the Level 1 recommendations of the CIS Docker Benchmark for the container
-runtime. The one exception is a setting that gives a right that a documented
-function of the software needs. A right is access or a privilege, such as a
-mount from the host, a host namespace, or privileged mode. All of these are true
-of the exception:
+runtime. The one exception is a needed right.
 
-- The user documentation describes the function, and the function cannot work
-  without the right. There is no exception where a narrower setting of the same
-  container is enough, such as one capability in place of `privileged`.
-- A comment on the line of the setting, or directly above it, names the right,
-  why the function needs it, and the risk. The risk is what an attacker in the
-  container could do with the right. A setting that shows the right by itself,
-  such as a mount of `docker.sock`, already names it. For a `docker run`
-  instruction, the text is directly before or after the instruction.
-- It covers that one setting of that one container or pod. Everything else in
-  the benchmark still holds for it.
+A **needed right** is one setting of one container or pod that gives access or a
+privilege. Examples are a host mount, a host namespace, root, and an added
+capability. All of these are true of it:
+
+- A function that the user documentation describes cannot work without the
+  setting. The function is what the user gets, not how the software does it.
+- No narrower setting of the container is enough, such as one capability in
+  place of `privileged`.
+- A comment next to the setting says why the function needs it, and what an
+  attacker in the container could do with it. For a `docker run` instruction,
+  the text next to it says so. A right that comes from a default is written out,
+  such as `user: root` in Compose or `runAsUser: 0` in Kubernetes, and has the
+  comment there.
+
+A capability that Docker grants by default can be added back with only a reason
+next to it.
 
 **Rationale:** An image that is built well can still be started with every
 privilege. Users copy the project's published command, so it has to be a safe
@@ -90,16 +100,16 @@ risk next to the setting let a user decide.
   writes to (found from the errors when a write fails) is a declared volume,
   tmpfs or mount in that file, instruction, or manifest. A container with a
   writable root filesystem, or one that writes to a path that is not declared,
-  fails. A container whose writable root filesystem USS-HRD-002 allows is
-  exempt.
+  fails. A container is exempt when its writable root filesystem is a needed
+  right (USS-HRD-002, USS-HRD-004).
 - **References:** Kubernetes documentation, Configure a Security Context for
   a Pod or Container (read 2026-11-24); Docker documentation, `docker
   container run`, `--read-only` (read 2026-11-24); Compose Specification,
   services, `read_only` (read 2026-11-24)
 
 Containers SHOULD run with a read-only root filesystem, and each path that the
-software writes to SHOULD be a declared volume. A container whose writable root
-filesystem USS-HRD-002 allows is exempt.
+software writes to SHOULD be a declared volume. A container is exempt when its
+writable root filesystem is a needed right (USS-HRD-002, USS-HRD-004).
 
 **Rationale:** An attacker who runs code in the container cannot change the
 software or plant tools on a filesystem that is read-only. Naming each place
@@ -115,33 +125,34 @@ rules (USS-SEC-019 to USS-SEC-021, and USS-SEC-036) in the same way.
 - **Level:** MUST
 - **Applies when:** deploys-to-kubernetes
 - **Category:** Safety
-- **Verify:** Render each chart with its default values (such as `helm
-  template`) and take the manifests that the project publishes. Apply them,
-  with a server-side dry run, to a namespace that enforces the Restricted
+- **Verify:** Render each chart with its default values (such as
+  `helm template`) and take the manifests that the project publishes. Apply
+  them, with a server-side dry run, to a namespace that enforces the Restricted
   profile (the label `pod-security.kubernetes.io/enforce: restricted`): every
   workload (pods and the pod templates of controllers) is accepted with no
   violation and no warning from the profile. A violation or a warning for a
-  setting does not count when every condition of the exception in the body is
-  true of that setting. A workload with any other violation or warning fails.
+  needed right, as the body defines it, does not count. Its comment can be in
+  the manifest, in the template, or in the values file that holds the setting. A
+  workload with any other violation or warning fails.
 - **References:** Kubernetes documentation, Pod Security Standards (read
   2026-12-21), Restricted profile
 
 Every workload in the project's Kubernetes manifests and charts MUST pass the
 Restricted profile of the Kubernetes Pod Security Standards. The one exception
-is a setting that gives a right that a documented function of the software
-needs. A right is access or a privilege, such as a mount from the host, a host
-namespace, or a capability. All of these are true of the exception:
+is a needed right.
 
-- The user documentation describes the function, and the function cannot work
-  without the right. There is no exception where a narrower setting of the same
-  container is enough, such as one capability in place of `privileged`.
-- A comment on the line of the setting, or directly above it, names the right,
-  why the function needs it, and the risk. The risk is what an attacker in the
-  container could do with the right. A setting that shows the right by itself,
-  such as a mount of `docker.sock`, already names it. The comment is in the
-  manifest, the template, or the values file.
-- It covers that one setting of that one container or pod. Everything else in
-  the profile still holds for it.
+A **needed right** is one setting of one container or pod that gives access or a
+privilege. Examples are a host mount, a host namespace, root, and an added
+capability. All of these are true of it:
+
+- A function that the user documentation describes cannot work without the
+  setting. The function is what the user gets, not how the software does it.
+- No narrower setting of the container is enough, such as one capability in
+  place of `privileged`.
+- A comment next to the setting says why the function needs it, and what an
+  attacker in the container could do with it. A right that comes from a default
+  is written out, such as `user: root` in Compose or `runAsUser: 0` in
+  Kubernetes, and has the comment there.
 
 **Rationale:** The Restricted profile is the cluster's own statement of what a
 hardened pod is. A workload that passes it runs in clusters that enforce it,
@@ -176,15 +187,18 @@ it.
 - **Category:** Reliability
 - **Verify:** Render each chart with its default values and take the manifests
   that the project publishes. A long-running container is one in the pod
-  template of a Deployment, StatefulSet, DaemonSet or ReplicaSet, or in a
-  bare Pod that has no `restartPolicy: Never` (init containers and the
-  containers of Jobs and CronJobs are not). Each has a `readinessProbe`. A
-  long-running container without one fails.
+  template of a Deployment, StatefulSet, DaemonSet or ReplicaSet, or in a bare
+  Pod that has no `restartPolicy: Never` (init containers and the containers of
+  Jobs and CronJobs are not). Each one that accepts connections has a
+  `readinessProbe`. A port that serves only probes or metrics does not count, so
+  a queue worker is exempt. A long-running container that accepts connections
+  and has no readiness probe fails.
 - **References:** Kubernetes documentation, Liveness, Readiness, and Startup
   Probes (read 2026-12-21)
 
-Every long-running container in the manifests and charts MUST have a readiness
-probe.
+Every long-running container in the manifests and charts that accepts
+connections MUST have a readiness probe. A port that serves only probes or
+metrics does not count.
 
 **Rationale:** The readiness probe keeps traffic from a container that cannot
 serve it. The endpoint that the probe calls is USS-OBS-003. USS-HRD-009 judges
@@ -243,7 +257,8 @@ what the others cost.
 - **Category:** Reliability
 - **Verify:** Render each chart with its default values and take the manifests
   that the project publishes. Each long-running container, as USS-HRD-006
-  defines it, has a `livenessProbe`. Read what each probe calls, such as the
+  defines it, has a `livenessProbe`. This includes one that accepts no
+  connections, such as a queue worker. Read what each probe calls, such as the
   code of its endpoint. The probe gets its answer from the software in the
   container, such as from an endpoint, an open port, or a heartbeat file. Its
   result does not depend on anything outside the container, such as a database
