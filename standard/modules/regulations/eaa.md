@@ -65,10 +65,10 @@ service, and for each member state where it is offered.
 - **Applies when:** has-ui
 - **Category:** Accessibility & Usability
 - **Verify:** Take the screens, pages, documents, and dialogs that the user
-  documentation describes, and the screens that the documented workflows pass
-  through. Take the version of EN 301 549 that the project uses (V4.1.1 or a
-  later version). For each one, take the requirements of that version that the
-  standard says apply to its kind (web content, documents, or software) and
+  documentation describes. Add each screen that a workflow described there
+  passes through. Take the version of EN 301 549 that the project uses (V4.1.1
+  or a later version). For each one, take the requirements of that version that
+  the standard says apply to its kind (web content, documents, or software) and
   check each one. A requirement that is not met, and that the standard does not
   mark as not applicable to it, fails the rule, except a requirement that
   Article 14 lifts (a fundamental alteration, or a disproportionate burden). A

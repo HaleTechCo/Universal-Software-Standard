@@ -25,9 +25,9 @@ a statement says that the page does not conform.
 - **Applies when:** always
 - **Category:** Accessibility & Usability
 - **Verify:** Take the screens, pages, and dialogs that the user documentation
-  describes, and the screens that the documented workflows pass through. A page
-  that a third-party component builds and that the software serves is under the
-  author's control, so it counts (WCAG 2.2 section 5.4 allows a statement of
+  describes. Add each screen that a workflow described there passes through. A
+  page that a third-party component builds and that the software serves is under
+  the author's control, so it counts (WCAG 2.2 section 5.4 allows a statement of
   partial conformance only for content that the author does not control). For
   web content, check each one against every success criterion of WCAG 2.2 Level
   A and Level AA. For a UI that is not web content (such as a desktop, mobile or
@@ -102,32 +102,34 @@ its rules is the idea of USS-QLT-015.
 - **Applies when:** always
 - **Category:** Accessibility & Usability
 - **Verify:** Find the document that lists the main workflows: the tasks that
-  most users use the software for (conventions section 14). The list holds a
-  task for the main purpose that the README states. It holds each task that the
-  quick start (the documentation on how to start, whatever its name) shows after
-  installation. It also holds sign-in, payment, and deletion of user data, where
-  the software has them. With no list, or with a list that leaves out one of
-  these, the rule fails. Guides and a quick start alone are not the list. The
-  project decides what else is a main workflow. Leave out a listed workflow only
-  when the UI has no part in it. Find the records of manual tests: each is
-  dated, names the workflow, the method (keyboard only, or a named screen
-  reader) and the result. Take the period since the last audit, or the last 12
-  months when there is none. Split it into spans of three months, counted back
-  from the audit date; a period shorter than three months is widened to three.
-  Leave out each span that starts before the first commit of the repository. The
-  project passes when, for every release in the period, or for every full span,
-  a record exists for every main workflow with both methods. A repository
-  younger than three months has no full span, and the evidence says so. The
-  project then passes only when the records exist for every release in the
-  period. A workflow needs no record for a release that lacked it, or for a span
-  that started before the software had it. Any other missing record, a record
-  with no date, or a record of only one of the two methods fails.
+  most users use the software for. An entry counts only when it names one task
+  and its result. The list holds a task for the main purpose that the README
+  states. It holds each task that the quick start (the documentation on how to
+  start, whatever its name) shows after installation. It also holds sign-in,
+  payment, and one task in which a user deletes data that they made, where the
+  software has them. Sign-in and payment count also when another service does
+  part of them. With no list, or with a list that leaves out one of these, the
+  rule fails. Guides and a quick start alone are not the list. The project
+  decides what else is a main workflow. Leave out a listed workflow only when
+  the UI has no part in it. If none is left, one task that the UI offers takes
+  their place. Find the records of manual tests: each is dated, names the
+  workflow, the method (keyboard only, or a named screen reader) and the result.
+  A record with no date does not count. Take the period since the last audit, or
+  the last 12 months when there is none. Split it into spans of three months,
+  counted back from the audit date; a period shorter than three months is
+  widened to three. Leave out each span that starts before the first commit of
+  the repository. A repository younger than three months has no full span, so
+  only its releases count. A workflow needs no record for a release that lacked
+  it, or for a span that started before the software had it. The project passes
+  when, for every release in the period, or for every full span, a record exists
+  for every main workflow with both methods. Otherwise, the rule fails.
 - **References:** WCAG 2.2 (W3C Recommendation, December 12, 2024)
 
 The main workflows that use the UI MUST be tested by hand with a keyboard only,
-and with a screen reader. The tests MUST run at least once per release or once a
-quarter, and the dated results MUST be recorded. The project lists its main
-workflows in a document (conventions section 14).
+and with a screen reader. If none uses it, one task that the UI offers takes
+their place. The tests MUST run at least once per release or once a quarter, and
+the dated results MUST be recorded. The project lists its main workflows in a
+document (conventions section 14).
 
 **Rationale:** Tools cannot judge whether the focus order makes sense, whether a
 label says what a control does, or whether a screen reader user can finish a

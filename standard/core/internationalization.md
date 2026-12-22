@@ -164,10 +164,10 @@ protocol expects the format that the protocol sets.
   available in at least two languages. The project lists its languages (in
   the documentation, or as the language files that it ships). The user can
   use each one, either by the system language or by a setting. For each listed
-  language, open the screens of the documented workflows, or run the documented
-  commands: their text is in that language. A listed language that shows the
-  text of another language there fails. A project that adopts the rule and
-  lists fewer than two languages fails.
+  language, open the screens of the workflows that the user documentation
+  describes, or run the documented commands. Their text is in that language. A
+  listed language that shows the text of another language there fails. A project
+  that adopts the rule and lists fewer than two languages fails.
 - **References:** W3C Internationalization, Localization vs.
   Internationalization (read 2026-11-24)
 
