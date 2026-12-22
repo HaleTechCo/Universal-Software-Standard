@@ -1,8 +1,9 @@
 # Universal Software Standard (USS)
 
 USS is an engineering standard for all software. Its rules use the RFC 2119
-levels (MUST, SHOULD, MAY). If a project follows every rule that applies to
-it, the project is as good as software can be made.
+levels (MUST, SHOULD, MAY). A project that complies meets a high, documented
+bar for engineering. USS does not judge whether the software is useful or well
+designed.
 
 The `uss` tool calculates which rules apply, the scores, and compliance. An
 agent does the rest. It follows the workflows in [AGENTS.md](AGENTS.md).
