@@ -164,6 +164,13 @@ facts:
   # Is it a product or service that the European Accessibility Act covers?
   # Answer this. false is not a default.
   covered-by-eaa: false
+  # Does it load code that others write against its interface, such as
+  # plugins, extensions, hooks, or user scripts?
+  # Answer this. false is not a default.
+  has-plugin-interface: false
+  # Does the project run or ship a catalog from which users install plugins?
+  # Answer this. false is not a default.
+  has-plugin-marketplace: false
 
 # One decision for every applicable MAY rule. Run
 # uss applicable .uss/record.yaml to list the rules that apply. Form:

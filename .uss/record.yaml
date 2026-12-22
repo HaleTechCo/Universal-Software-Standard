@@ -119,6 +119,11 @@ facts:
   processes-eu-personal-data: false
   # Is it a product or service that the European Accessibility Act covers?
   covered-by-eaa: false
+  # Does it load code that others write against its interface, such as
+  # plugins, extensions, hooks, or user scripts?
+  has-plugin-interface: false
+  # Does the project run or ship a catalog from which users install plugins?
+  has-plugin-marketplace: false
 
 # One decision for every applicable MAY rule. Run
 # uss applicable .uss/record.yaml to list the rules that apply. Form:

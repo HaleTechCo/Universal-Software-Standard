@@ -302,8 +302,9 @@ applies when `lang.python and is-library` is true.
 
 A MAY rule can switch facts on when a project adopts it. Its `Enables` field
 names those facts, and the `Enabled by` field of each of those facts names the
-rule. For example, a MAY rule to provide a plugin interface can enable
-`has-plugin-interface`, which makes the plugin-interface rules apply.
+rule. For example, USS-I18N-006, a MAY rule to offer more than one language,
+enables `offers-multiple-languages`, which makes the rules for translated
+software apply.
 
 - Only a MAY rule can have `Enables`.
 - The two sides MUST agree: each fact in `Enables` names the rule in its

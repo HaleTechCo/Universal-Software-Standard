@@ -5,16 +5,22 @@
 
 This area covers software that lets others add features through plugins, and
 the marketplace through which plugins are found and installed. Both are
-optional: the first rule of each group is a MAY rule that, once a project
-adopts it, makes the rest of the group apply. Its rules count toward Features
-by default; the rules that keep plugins from harming the host or its users
-count toward Safety. The Release (REL) area holds the versions of the
-project's own releases (USS-REL-001), the Supply chain (SUP) area holds the
-signing and build provenance of the project's own artifacts (USS-SUP-014,
-USS-SUP-015 and USS-SUP-016), the Dependencies (DEP) area holds the scanning
-of the project's own dependencies (USS-DEP-007), and the Licensing (LIC) area
-holds the project's own license (USS-LIC-001). The rules here apply those
-ideas to plugins.
+optional, and the first rule of each group is a MAY rule. Each record answers
+the facts `has-plugin-interface` and `has-plugin-marketplace`. These facts make
+the other rules apply, also when a project declines a MAY rule. The rules of
+this area count toward Features by default; the rules that keep plugins from
+harming the host or its users count toward Safety. The Release (REL) area holds
+the versions of the project's own releases (USS-REL-001), the Supply chain
+(SUP) area holds the signing and build provenance of the project's own
+artifacts (USS-SUP-014, USS-SUP-015 and USS-SUP-016), the Dependencies (DEP)
+area holds the scanning of the project's own dependencies (USS-DEP-007), and
+the Licensing (LIC) area holds the project's own license (USS-LIC-001). The
+rules here apply those ideas to plugins.
+
+An **untrusted plugin** is a plugin from the project's marketplace, or from a
+person who does not operate the host. A plugin that the operator or the
+developer installs as a dependency is trusted, unless it comes from the
+project's marketplace.
 
 ## Plugin interface
 
@@ -30,10 +36,9 @@ ideas to plugins.
   party wrote against it, without a change to the software's own source. Write
   a minimal plugin from the documentation and load it: it adds a feature. An
   interface that exists in the code but that the documentation does not
-  describe fails once the MAY is adopted. Adoption (`adopt: true`) enables
-  `has-plugin-interface`; the record does not answer it.
+  describe fails once the MAY is adopted.
 - **References:** none
-- **Enables:** has-plugin-interface
+- **Adoption requires:** has-plugin-interface
 
 The software MAY offer an interface through which plugins add features.
 
@@ -74,37 +79,45 @@ software (USS-REL-001), because the two change at different rates.
 - **Category:** Features
 - **Verify:** Find the manifest format in the plugin documentation and the
   code that reads it. The format has fields for the plugin's identity, its
-  version, the versions of the host that it works with, the permissions that
-  it requests, and its license. Open the example plugin, or a plugin from the
-  test suite: its manifest fills each field. A format that lacks a field, or
-  a plugin whose manifest leaves one empty, fails.
+  version, the versions of the host that it works with, and its license. When
+  the host loads untrusted plugins, it also has a field for the permissions
+  that a plugin requests. Open the example plugin, or a plugin from the test
+  suite: its manifest fills each of these fields. A format that lacks one of
+  them, or a plugin whose manifest leaves one empty, fails.
 - **References:** Visual Studio Code, Extension Manifest (read 2026-11-24), as
   an example of such a manifest
 
 Each plugin MUST carry a manifest that states its identity, its version, the
-host versions it works with, the permissions it requests, and its license.
+host versions it works with, and its license. When the host loads untrusted
+plugins, the manifest MUST also state the permissions that the plugin requests.
 
 **Rationale:** The host and its users decide what to load from the manifest,
-before any plugin code runs. Without the permissions and the compatible host
-versions, they decide blind.
+before any plugin code runs. Without the compatible host versions, and the
+permissions that an untrusted plugin requests, they decide blind.
 
 ### USS-EXT-004: Grant plugins only the permissions they request
 
 - **Level:** MUST
 - **Applies when:** has-plugin-interface
 - **Category:** Safety
-- **Verify:** Read the code that loads a plugin. It reads the permissions in
-  the plugin's manifest, and it grants the plugin only those that the user or
-  operator has approved, by an explicit step such as a prompt, a setting, or a
-  policy file. Test with a plugin that calls an operation that its manifest
-  does not request (such as reading a file or opening a connection): the host
-  refuses it. Test with a plugin whose requested permission the user declined:
-  the host refuses that too. A plugin that can do more than its approved
-  permissions allow fails.
+- **Verify:** Read the documentation and the code that install and load
+  plugins, to find if the host loads untrusted plugins. If it loads only
+  trusted plugins, its documentation says that a plugin runs with all the
+  rights of the host; documentation that does not say so fails. If it loads
+  untrusted plugins, the loader reads the permissions in the manifest of each
+  one. It grants only those that the user or operator has approved, by an
+  explicit step such as a prompt, a setting, or a policy file. Test with an
+  untrusted plugin that calls an operation that its manifest does not request:
+  the host refuses it. Reading a file or opening a connection is such an
+  operation. Test with an untrusted plugin whose requested permission the user
+  declined: the host refuses that too. An untrusted plugin that can do more
+  than its
+  approved permissions allow fails.
 - **References:** none
 
-A plugin MUST get only the permissions that its manifest requests and that the
-user or operator grants.
+An untrusted plugin MUST get only the permissions that its manifest requests
+and that the user or operator grants. A host that loads only trusted plugins
+MUST document that a plugin runs with all the rights of the host.
 
 **Rationale:** A plugin runs with the trust that the host gives it. A plugin
 that gets everything by default turns each plugin bug, and each malicious
@@ -117,21 +130,29 @@ of extension.
 - **Level:** MUST
 - **Applies when:** has-plugin-interface
 - **Category:** Safety
-- **Verify:** Read the design documentation and the loader code to find how
-  plugins are isolated: a separate process, a sandbox, a virtual machine, or a
-  runtime with no access to the host's memory. In a test instance, load a
-  plugin that crashes, one that loops forever, and one that tries to read the
-  host's memory or to change its code or state outside the contract. The host
-  keeps running, can stop the plugin, and its own data is unchanged. Software
-  that loads plugins into its own address space with no boundary fails.
+- **Verify:** Read the documentation and the code that install and load
+  plugins, to find if the host loads untrusted plugins. If it loads only
+  trusted plugins, its documentation says that a plugin runs with all the
+  rights of the host; documentation that does not say so fails. If it loads
+  untrusted plugins, find how they are isolated: a separate process, a
+  sandbox, a virtual machine, or a runtime with no access to the host's
+  memory. In a test instance, load three untrusted plugins: one that crashes,
+  one that loops forever, and one that attacks the host. The attack tries to
+  read the host's memory, or to change its code or state outside the contract.
+  The host keeps running, can stop each plugin, and its own data is unchanged.
+  Software that loads untrusted plugins into its own address space with no
+  boundary fails.
 - **References:** none
 
-A plugin that fails or misbehaves MUST be unable to crash or take over the
-host, such as because it runs in its own process or sandbox.
+An untrusted plugin that fails or misbehaves MUST be unable to crash or take
+over the host, such as because it runs in its own process or sandbox. A host
+that loads only trusted plugins MUST document that a plugin runs with all the
+rights of the host.
 
-**Rationale:** Plugin code comes from people whom the project does not
-review. A boundary that the operating system or the runtime enforces holds
-when the plugin is wrong or hostile; a convention that plugins behave does not.
+**Rationale:** Untrusted plugin code comes from people whom the operator has no
+reason to trust. A boundary that the operating system or the runtime enforces
+holds when the plugin is wrong or hostile; a convention that plugins behave
+does not.
 
 ### USS-EXT-006: Manage the plugin lifecycle
 
@@ -144,13 +165,16 @@ when the plugin is wrong or hostile; a convention that plugins behave does not.
   Upgrading replaces its code and keeps its settings. After uninstalling,
   compare the installation with a snapshot taken before the plugin was
   installed (its files, settings entries, database tables, scheduled jobs and
-  registered handlers): nothing that the plugin added is left. An operation
-  that is missing, or that leaves something behind, fails.
+  registered handlers): nothing that the plugin added is left. A package
+  manager (such as pip or npm) can install, upgrade, and uninstall the plugin.
+  It then meets those three parts, and the host needs no command for them. The
+  checks on the result of each one still apply. An operation that is missing,
+  or that leaves something behind, fails.
 - **References:** none
 
 Plugins MUST be installable, enableable, disableable, upgradeable, and
 uninstallable, and uninstalling a plugin MUST remove everything that the plugin
-added.
+added. A package manager can do the installing, upgrading, and uninstalling.
 
 **Rationale:** A plugin that cannot be removed cleanly is a cost that each user
 pays for a trial. Leftovers also keep data and code on the system that the user
@@ -189,10 +213,9 @@ their users do.
   operator runs) and the host can list plugins from it and install one with no
   manual file transfer. Install a listed plugin through the host: it works. A
   marketplace that the documentation does not describe fails once the MAY is
-  adopted. Adoption (`adopt: true`) enables `has-plugin-marketplace`; the
-  record does not answer it.
+  adopted.
 - **References:** none
-- **Enables:** has-plugin-marketplace
+- **Adoption requires:** has-plugin-marketplace
 
 The project MAY run or ship a marketplace through which users find and install
 plugins.
