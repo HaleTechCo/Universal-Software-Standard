@@ -364,28 +364,31 @@ build step, and review stays on those.
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-015
-- **Verify:** The package manager or the update tool of the project has a
-  minimum release age of at least three days. One of the two is enough. A
-  project where neither has such an age fails. The age of the package manager
-  counts wherever the manager reads it from. For pnpm it is `minimumReleaseAge`
-  (in minutes, so at least `4320`) in `pnpm-workspace.yaml`. A `PNPM_CONFIG_*`
-  variable or a command-line option in CI can set it too. The default of pnpm is
-  `1440`, which is too low. For npm it is `min-release-age` (in days, so at
-  least `3`). Bun's `minimumReleaseAge` counts seconds (at least `259200`). An
-  update tool counts when it proposes the new versions of the project's
-  JavaScript packages, and its age meets USS-DEP-015. An example is Renovate
-  with `minimumReleaseAge`.
+- **Verify:** The package manager's minimum release age, wherever the manager
+  reads it from, is at least three days. For pnpm it is `minimumReleaseAge` (in
+  minutes, so at least `4320`) in `pnpm-workspace.yaml`. A `PNPM_CONFIG_*`
+  variable or a command-line option in CI can set it too. For npm it is
+  `min-release-age` (in days, so at least `3`). Bun's `minimumReleaseAge` counts
+  seconds (at least `259200`). For Yarn it is `npmMinimalAgeGate` in
+  `.yarnrc.yml`, such as `3d`. The defaults of pnpm (`1440`) and Yarn (`1d`) are
+  too low, so an unset value fails. Only a project whose package manager has no
+  such setting, in the version that the project uses, can use the age of its
+  update tool. That tool proposes the new versions of the project's JavaScript
+  packages, and its age meets USS-DEP-015. Any other case fails.
 - **References:** pnpm Docs, Settings: Dependency resolution,
-  `minimumReleaseAge` (read 2026-11-24); npm Docs, config: `min-release-age`
-  (npm 11.20.0, read 2026-11-24); Bun Docs, `bun install` (read 2026-11-24);
-  Renovate Docs, Configuration options, `minimumReleaseAge` (read 2026-12-21)
+  `minimumReleaseAge` (read 2026-12-21); npm Docs, config: `min-release-age`
+  (npm 11.20.0, read 2026-11-24); Bun Docs, `bun install` (read 2026-12-21);
+  Yarn Docs, Settings, `npmMinimalAgeGate` (read 2026-12-21); Renovate Docs,
+  Minimum Release Age (read 2026-12-21)
 
-The package manager or the update tool of the project SHOULD have a minimum
-release age of at least three days, such as pnpm `minimumReleaseAge`.
+The package manager's minimum release age (such as pnpm `minimumReleaseAge`)
+SHOULD be at least three days. A project whose package manager has no such
+setting SHOULD set the age in its update tool.
 
 **Rationale:** A malicious or broken release is usually found and withdrawn
 within days of publication, so a delay keeps the project clear of most of
-them.
+them. An update tool proposes only direct dependencies, and a package manager
+with no age can add a transitive release that is hours old.
 
 ### USS-TS-017: Scan with OSV-Scanner
 

@@ -268,28 +268,30 @@ decision back.
   Alerts alone, such as GitHub Dependabot alerts on their own, do not block
   the merge. A finding dismissed on the host is a recorded assessment, which
   USS-DEP-008 judges. A scanner that reads only the manifest, or only direct
-  dependencies, is a failure. A vulnerability is not a finding when the scanner
-  shows that no call of the code, direct or through a dependency, reaches the
-  vulnerable function. Without access to the CI configuration, or to a host
-  setting that a scan or the block relies on, the auditor records `unverified`.
+  dependencies, is a failure. A vulnerability is not a finding of a scanner
+  when that scanner shows that no call, direct or through a dependency, reaches
+  the vulnerable function. A finding of another scanner stays a finding. Without
+  access to the CI configuration, or to a host setting that a scan or the block
+  relies on, the auditor records `unverified`.
 - **References:** NIST SP 800-218 (SSDF 1.1) RV.1.1; OSV schema 1.9.2 (a
   format for vulnerability data that scanners read); GitHub Docs, Dependabot
   alerts (read 2026-11-28)
 
 CI or the repository host MUST scan all dependencies, direct, transitive and
-vendored, for known vulnerabilities on every change, and again while the code
-is unchanged. Every change means each pull request and each push to the
-default branch. A finding MUST block the merge of a pull request until it is
-fixed or has an assessment (USS-DEP-008). A vulnerability is not a finding when
-the scanner shows that no call of the code, direct or through a dependency,
-reaches the vulnerable function. A finding that only says that a dependency is
-deprecated, unmaintained, or end-of-life needs the assessment of USS-DEP-006
-instead. The merge is blocked in one of two ways: a finding fails a
-CI check, and USS-SUP-008 makes that check block the merge; or a host setting
-blocks the merge. An alert alone does not block the merge. A finding dismissed
-on the host is a recorded assessment. The scan of unchanged code runs on a
-schedule, or each time its vulnerability database adds an advisory, so it finds
-a vulnerability that is published after the last change.
+vendored, for known vulnerabilities on every change, and again while the code is
+unchanged. Every change means each pull request and each push to the default
+branch. A finding MUST block the merge of a pull request until it is fixed or
+has an assessment (USS-DEP-008). A vulnerability is not a finding of a scanner
+when that scanner shows that no call, direct or through a dependency, reaches
+the vulnerable function. A finding of another scanner stays a finding. A finding
+that only says that a dependency is deprecated, unmaintained, or end-of-life
+needs the assessment of USS-DEP-006 instead. The merge is blocked in one of two
+ways: a finding fails a CI check, and USS-SUP-008 makes that check block the
+merge; or a host setting blocks the merge. An alert alone does not block the
+merge. A finding dismissed on the host is a recorded assessment. The scan of
+unchanged code runs on a schedule, or each time its vulnerability database adds
+an advisory, so it finds a vulnerability that is published after the last
+change.
 
 **Rationale:** Vulnerabilities in a dependency are found and published after
 the project has used it, so a check that runs only when the code changes

@@ -160,9 +160,7 @@ in `USS-SEC-013`.
    changed.
 6. Do step 9 of "Before every workflow" with the new record. Build the project
    to the rules that apply.
-7. If the record plans items, read the roadmap rules with
-   `uss applicable --roadmap --full .uss/record.yaml`. Build each planned
-   item to these rules.
+7. If the record plans items, build each planned item to the roadmap rules.
 8. Meet every MUST and MUST NOT rule. Only a Standard Deviation excuses one,
    and the project is then "not compliant."
 9. To get a report, do the steps in "Audit an existing project."

@@ -313,26 +313,35 @@ change to the project.
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-015
-- **Verify:** The resolver or the update tool of the project has a minimum
-  release age of at least three days. One of the two is enough. A project where
-  neither has such an age fails. For uv it is `exclude-newer` in the
-  configuration that applies to the project (`[tool.uv]` in `pyproject.toml`, or
-  `uv.toml`). Its value is a duration, such as `3 days`, `1 week`, or `P7D`. An
-  absolute timestamp and `false` set no age. An update tool counts when it
-  proposes the new versions of the project's Python packages, and its age meets
-  USS-DEP-015. An example is Renovate with `minimumReleaseAge`.
-- **References:** uv Docs, Settings (read 2026-12-21), exclude-newer; uv
-  Docs, Configuration files (read 2026-11-24); uv Docs, Resolution,
-  dependency cooldowns (read 2026-12-21); Renovate Docs, Configuration options,
-  `minimumReleaseAge` (read 2026-12-21)
+- **Verify:** The minimum release age of the resolver is at least three days.
+  The configuration or the commands of the project set it. A fixed date or
+  timestamp sets no age. For uv it is `exclude-newer` (such as `3 days` or
+  `P7D`) in `[tool.uv]` of `pyproject.toml`, or in `uv.toml`, and `false` turns
+  it off. For Poetry it is `solver.min-release-age` (in days, so at least `3`).
+  For PDM it is `exclude-newer` (such as `3d`) in `[tool.pdm.resolution]`. For
+  pip it is the option `--uploaded-prior-to` (such as `P3D`), and `pip-compile`
+  of pip-tools passes that option on to pip. Only a project whose resolver has
+  no such setting, in the version that the project uses, can use the age of its
+  update tool. That tool proposes the new versions of the project's Python
+  packages, and its age meets USS-DEP-015. Any other case fails.
+- **References:** uv Docs, Settings, `exclude-newer` (read 2026-12-21); uv Docs,
+  Resolution, dependency cooldowns (read 2026-12-21); Poetry Docs,
+  Configuration, `solver.min-release-age` (read 2026-12-21); PDM Docs,
+  `docs/usage/lockfile.md`, `exclude-newer` (read 2026-12-21); pip Docs,
+  `pip install`, `--uploaded-prior-to` (read 2026-12-21); pip-tools source,
+  `piptools/scripts/compile.py` (read 2026-12-21); Renovate Docs, Minimum
+  Release Age (read 2026-12-21)
 
-The resolver or the update tool of the project SHOULD have a minimum release
-age of at least three days, such as uv `exclude-newer`.
+The minimum release age of the resolver (such as uv `exclude-newer`) SHOULD be
+at least three days. A project whose resolver has no such setting SHOULD set the
+age in its update tool.
 
 **Rationale:** A malicious or broken release is usually found and withdrawn
-within days. A delay keeps the project clear of most of them. A duration moves
-with the clock, so each new resolution keeps the delay. An absolute timestamp
-stops delaying anything once it is old.
+within days. A delay keeps the project clear of most of them. An update tool
+proposes only direct dependencies, and a resolver with no age can add a
+transitive release that is hours old. A duration moves with the clock, so each
+new resolution keeps the delay. A fixed timestamp stops delaying anything once
+it is old.
 
 ## Documentation
 

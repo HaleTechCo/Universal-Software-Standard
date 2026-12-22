@@ -6,6 +6,8 @@ is the version that `.uss/record.yaml` pins.
 - Before you change the project, run `uss applicable --full .uss/record.yaml`.
   Save its output to a file outside the project. Read the rules one area at a
   time.
+- For the recommended tools, read the intro of each module of the stack with
+  `uss show`, such as `uss show standard/modules/languages/go.md`.
 - Run `uss applicable --roadmap .uss/record.yaml` to see the rules that each
   planned item brings in.
 - Before you build a planned item, read the text of those rules with
