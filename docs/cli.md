@@ -214,6 +214,10 @@ for every report in the file:
   since the last audit count suppression changes in the same way.
 - Evidence, a document, or a reason that names a failed Safety rule of any
   record reads `Withheld: this text names a withheld rule.`
+- The changes since the last audit leave out each record change that names such a
+  rule. The count of the changes that are left out includes it.
+- The cause of a new or removed rule leaves out the name of such a rule. No count
+  shows that.
 
 A record that passes a rule keeps its row, also when another record fails that
 rule.

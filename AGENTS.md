@@ -476,6 +476,12 @@ in `USS-SEC-013`.
 2. If the audit is more than six months old, do a new full audit first.
    Otherwise, step 7 gives its old evidence a new date, and patch audits can
    build on it.
+   - A patch audit has the key `full-audit`. For a patch audit, use the age of
+     that full audit.
+   - `uss report` refuses a patch audit when its full audit is more than six
+     months older.
+   - If the full audit reaches that age while you fix, do a new full audit in
+     place of steps 7 to 10.
 3. Fix the MUST and MUST NOT failures first.
 4. Then fix the SHOULD and SHOULD NOT failures that the developer chose to
    comply with. Fix one area at a time.

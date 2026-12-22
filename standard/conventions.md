@@ -841,8 +841,10 @@ reason. For each one:
 - After the fix, the suppression MUST be written in full again, if the project
   still has it.
 
-With no person present, the auditor has no private way to reach the developer.
-Its output then names only the rule ID, and says that the place is withheld.
+With no person present, the auditor cannot give the place to the developer
+directly. It makes a private report on the repository host only when its
+instructions say so. Its other output names only the rule ID, and says that the
+place is withheld.
 
 ### Patch audits
 
@@ -932,7 +934,9 @@ the audits describe the release commit:
 - One record can give the place of a failure in another, so this point holds for
   the whole file. While any record fails a Safety rule, every report counts the
   suppressions and does not list them. Every report also replaces evidence, a
-  document, or a reason that names such a rule.
+  document, or a reason that names such a rule. It leaves out and counts each
+  record change that names one. The cause of a new or removed rule leaves out
+  that name, and no count shows this.
 - A Safety roadmap rule that is to do keeps its row without its evidence. The
   compliance statement and the scores do not change.
 - This protection has limits. Other text can give the place of a flaw without
