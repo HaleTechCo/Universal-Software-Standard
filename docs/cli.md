@@ -161,9 +161,10 @@ exist.
 
 - The data file of `NEW`, when it exists.
 - A calculation, when the data file does not exist. The command calculates the
-  data as `uss report` does, but it writes no file. It does this only when the
-  results file pins the version of the standard that this `uss` carries and
-  `NEW` is the latest audit in the record.
+  data as `uss report` does, but it writes no file. It refuses each patch audit
+  that `uss report` refuses. It calculates only when the results file pins the
+  version of the standard that this `uss` carries and `NEW` is the latest audit
+  in the record.
 
 With `--json`, the object has these keys: `format`, `before`, `after`,
 `worse`, `better`, `level-changed`, `new`, `removed`, `record-changes`,
@@ -176,9 +177,9 @@ the shape of the object, and it is `1`. Each rule in `new` and `removed` has a
 Exit 0 when the comparison is made. Exit 1 when the data file of `OLD` is
 missing, when `NEW` has no data file and the command cannot calculate it, or
 when a data file cannot be read. Exit 1 also when the record does not load, or
-when the record check finds problems while the command calculates `NEW`. These
-problems print on standard output, as for `uss report`. Exit 2 for a usage
-error.
+when a check fails while the command calculates `NEW`. That is the check of the
+record or of a patch audit. The problems print on standard output, as for
+`uss report`. Exit 2 for a usage error.
 
 ### `uss release-check`
 
@@ -197,17 +198,25 @@ record has it true now. A release publishes, so answer the fact true in the
 record that releases.
 
 The reports that it writes are for the public, so they withhold open Safety
-failures. Each report leaves out the ID, the title, and the evidence of each
-Safety rule with the result `fail`, and gives a count. The "Changes since the
-last audit" section leaves out the changes that name these rules, and gives a
-count. A Safety roadmap rule that is to do keeps its row without its evidence.
-A report withholds only the failures of its own record. The compliance
+failures. The report of each record leaves out the ID, the title, and the
+evidence of each Safety rule that the record fails. It gives a count in their
+place. The "Changes since the last audit" section leaves out the changes that
+name these rules, and gives a count. That count includes each Safety rule that
+goes from `fail` to `unverified`, because nobody confirmed its fix. A Safety
+roadmap rule that is to do keeps its row without its evidence. The compliance
 statement and the scores do not change. For the full report, run `uss report`.
 
-While a report withholds a rule, one line gives the number of suppressions, and
-no row lists them. The changes since the last audit count suppression changes in
-the same way. Evidence, a document, or a reason that names a withheld rule reads
-`Withheld: this text names a withheld rule.`
+All reports go in one public file, and the report of one record can give the
+place of a failure in another. While any record fails a Safety rule, these hold
+for every report in the file:
+
+- One line gives the number of suppressions, and no row lists them. The changes
+  since the last audit count suppression changes in the same way.
+- Evidence, a document, or a reason that names a failed Safety rule of any
+  record reads `Withheld: this text names a withheld rule.`
+
+A record that passes a rule keeps its row, also when another record fails that
+rule.
 
 This protection has limits. Other text can give the place of a flaw without its
 rule ID. A reader with the record or an earlier report can find the withheld IDs

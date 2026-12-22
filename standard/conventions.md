@@ -880,11 +880,14 @@ the audits describe the release commit:
 - It generates each report again, writes them all to one file
   (`uss-report.md` by default), and prints each compliance statement. With
   `--require-compliant`, it fails when any record is not compliant.
-- That file is for the public. It leaves out the ID, the title, and the
-  evidence of each failed Safety rule, and gives a count. The changes since the
-  last audit also leave these rules out.
-- While it leaves out a rule, it counts the suppressions and does not list them.
-  It replaces evidence, a document, or a reason that names such a rule.
+- That file is for the public. Each report in it leaves out the ID, title, and
+  evidence of each Safety rule that its record fails, and gives a count. The
+  changes since the last audit also leave these rules out, and each Safety rule
+  that goes from `fail` to `unverified`.
+- One record can give the place of a failure in another, so this point holds for
+  the whole file. While any record fails a Safety rule, every report counts the
+  suppressions and does not list them. Every report also replaces evidence, a
+  document, or a reason that names such a rule.
 - A Safety roadmap rule that is to do keeps its row without its evidence. The
   compliance statement and the scores do not change.
 - This protection has limits. Other text can give the place of a flaw without

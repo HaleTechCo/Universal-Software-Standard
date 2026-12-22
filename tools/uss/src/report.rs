@@ -7,7 +7,7 @@ use minijinja::{AutoEscape, Environment};
 use serde::Serialize;
 
 use crate::catalog::Level;
-use crate::compare::{names_withheld, suppressions_left_out};
+use crate::compare::{Withheld, suppressions_left_out};
 use crate::evaluate::{Evaluation, PlannedItem, RoadmapOutcome, RoadmapStatus, SAFETY};
 use crate::record::Outcome;
 use crate::source::Source;
@@ -27,11 +27,23 @@ const SECTIONS: [(Outcome, &str); 5] = [
 
 /// Who reads a report.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Audience {
+pub enum Audience<'a> {
     /// The project: the full report.
     Project,
-    /// Everyone: without the failed Safety rules.
-    Public,
+    /// Everyone: without the failed Safety rules. It holds the failed Safety
+    /// rules of every record whose report goes in the same file.
+    Public(&'a BTreeSet<String>),
+}
+
+impl Audience<'_> {
+    /// Returns what the report of `ev` leaves out for this audience.
+    #[must_use]
+    pub fn withheld(self, ev: &Evaluation) -> Withheld {
+        match self {
+            Self::Project => Withheld::default(),
+            Self::Public(file) => Withheld::public(ev, file),
+        }
+    }
 }
 
 /// What the template sees.
@@ -147,8 +159,8 @@ fn level_rank(level: Level) -> u8 {
 }
 
 /// Returns `text`, or a notice in its place when it names a withheld rule.
-fn public_text<'a>(text: &'a str, withheld: &BTreeSet<String>) -> &'a str {
-    if names_withheld(text, withheld) {
+fn public_text<'a>(text: &'a str, withheld: &Withheld) -> &'a str {
+    if withheld.names(text) {
         "Withheld: this text names a withheld rule."
     } else {
         text
@@ -158,15 +170,15 @@ fn public_text<'a>(text: &'a str, withheld: &BTreeSet<String>) -> &'a str {
 /// Builds the rows of `outcomes`, sorted by level rank, then ID.
 fn roadmap_rows(
     outcomes: &[&RoadmapOutcome<'_>],
-    audience: Audience,
-    withheld: &BTreeSet<String>,
+    audience: Audience<'_>,
+    withheld: &Withheld,
 ) -> Vec<RoadmapRow> {
     let mut rows: Vec<(u8, RoadmapRow)> = outcomes
         .iter()
         .filter_map(|o| {
             let active = o.rule.active()?;
             // A Safety rule to do can name an open flaw in its evidence.
-            let evidence = if audience == Audience::Public
+            let evidence = if audience != Audience::Project
                 && active.category == SAFETY
                 && o.status == RoadmapStatus::ToDo
             {
@@ -195,8 +207,8 @@ fn roadmap_rows(
 /// Builds the roadmap section, or `None` when nothing is planned.
 fn roadmap_view(
     ev: &Evaluation,
-    audience: Audience,
-    withheld: &BTreeSet<String>,
+    audience: Audience<'_>,
+    withheld: &Withheld,
 ) -> Option<RoadmapView> {
     let line = ev.roadmap_line()?;
     let categories = ev
@@ -259,18 +271,15 @@ fn withheld_line(n: usize) -> String {
     format!("This public report withholds {n} failed Safety {rules} fixed.")
 }
 
-fn view(project: &str, ev: &Evaluation, changes: &str, audience: Audience) -> View {
-    let withheld = match audience {
-        Audience::Project => BTreeSet::new(),
-        Audience::Public => ev.open_safety_failures(),
-    };
+fn view(project: &str, ev: &Evaluation, changes: &str, audience: Audience<'_>) -> View {
+    let withheld = audience.withheld(ev);
     let sections = SECTIONS
         .iter()
         .filter_map(|&(outcome, heading)| {
             let mut rows: Vec<(u8, RuleRow)> = ev
                 .rules
                 .iter()
-                .filter(|o| o.outcome == outcome && !withheld.contains(&o.rule.id))
+                .filter(|o| o.outcome == outcome && !withheld.hides(&o.rule.id))
                 .filter_map(|o| {
                     let active = o.rule.active()?;
                     let evidence = public_text(&o.evidence, &withheld);
@@ -294,16 +303,15 @@ fn view(project: &str, ev: &Evaluation, changes: &str, audience: Audience) -> Vi
             })
         })
         .collect();
-    // A suppression can give the place of a withheld failure.
-    let suppressions_withheld = if withheld.is_empty() || ev.suppressions.is_empty() {
+    let suppressions_withheld = if withheld.hides_suppressions() && !ev.suppressions.is_empty() {
+        suppressions_left_out(ev.suppressions.len(), "suppression")
+    } else {
         String::new()
-    } else {
-        suppressions_left_out(ev.suppressions.len(), "suppression", withheld.len())
     };
-    let suppressions = if withheld.is_empty() {
-        ev.suppressions.as_slice()
-    } else {
+    let suppressions = if withheld.hides_suppressions() {
         &[]
+    } else {
+        ev.suppressions.as_slice()
     };
     View {
         project: project.to_string(),
@@ -323,12 +331,12 @@ fn view(project: &str, ev: &Evaluation, changes: &str, audience: Audience) -> Vi
                 applicable: s.applicable,
             })
             .collect(),
-        withheld: withheld_line(withheld.len()),
+        withheld: withheld_line(withheld.count()),
         sections,
         deviations: ev
             .deviations
             .iter()
-            .filter(|d| !withheld.contains(&d.rule))
+            .filter(|d| !withheld.hides(&d.rule))
             .map(|d| {
                 let basis = match (&d.document, &d.reason) {
                     (Some(document), Some(reason)) => format!("{document}: {reason}"),
@@ -370,9 +378,10 @@ fn percent(value: Option<u32>) -> String {
 ///
 /// The report is LF-only and ends with exactly one newline. `changes` is the
 /// section that lists the changes since the last audit, or an empty string.
-/// For [`Audience::Public`], the report leaves out the failed Safety rules, the
-/// text that names one, and, while it leaves one out, the suppression rows. The
-/// caller makes `changes` in the same way.
+/// For [`Audience::Public`], the report leaves out the failed Safety rules of
+/// `ev`. While a record of the file has one, it also leaves out the suppression
+/// rows and each text that names such a rule. The caller makes `changes` from
+/// the [`Audience::withheld`] of the same audience.
 ///
 /// # Errors
 ///
@@ -382,7 +391,7 @@ pub fn render(
     project: &str,
     ev: &Evaluation,
     changes: &str,
-    audience: Audience,
+    audience: Audience<'_>,
 ) -> Result<String, String> {
     let bytes = src
         .read(TEMPLATE)
@@ -446,7 +455,7 @@ mod tests {
         let c = catalog();
         let ev = failures(&c);
         let full = render(&Embedded, "p", &ev, "", Audience::Project).unwrap();
-        let public = render(&Embedded, "p", &ev, "", Audience::Public).unwrap();
+        let public = render(&Embedded, "p", &ev, "", Audience::Public(&BTreeSet::new())).unwrap();
         for hidden in [
             "USS-SEC-001",
             "USS-SEC-003",
@@ -480,7 +489,7 @@ mod tests {
         assert!(!text.contains("patch audit"), "{text}");
         res.full_audit = Some(".uss/audits/f.yaml".to_string());
         let patch = evaluate(&c, &r, &res).unwrap();
-        for audience in [Audience::Project, Audience::Public] {
+        for audience in [Audience::Project, Audience::Public(&BTreeSet::new())] {
             let text = render(&Embedded, "p", &patch, "", audience).unwrap();
             assert!(text.contains(&format!("\n\n{line}\n\n")), "{text}");
         }
@@ -491,7 +500,7 @@ mod tests {
         let c = catalog();
         let r = record("facts: {}\ndecisions: { USS-EXT-001: { adopt: false } }\n");
         let ev = evaluate(&c, &r, &results(&[("USS-SEC-001", Outcome::Fail)])).unwrap();
-        let public = render(&Embedded, "p", &ev, "", Audience::Public).unwrap();
+        let public = render(&Embedded, "p", &ev, "", Audience::Public(&BTreeSet::new())).unwrap();
         assert!(
             public.contains("This public report withholds 1 failed Safety rule until it is fixed."),
             "{public}"
@@ -509,7 +518,7 @@ mod tests {
         res.suppressions.push(suppression("src/a.rs"));
         let ev = evaluate(&c, &r, &res).unwrap();
         assert_eq!(
-            render(&Embedded, "p", &ev, "", Audience::Public).unwrap(),
+            render(&Embedded, "p", &ev, "", Audience::Public(&BTreeSet::new())).unwrap(),
             render(&Embedded, "p", &ev, "", Audience::Project).unwrap()
         );
     }
@@ -528,7 +537,7 @@ mod tests {
         res.results.get_mut("USS-SEC-003").unwrap().evidence = "src/ui.rs:9".to_string();
         let ev = evaluate(&c, &r, &res).unwrap();
         let full = render(&Embedded, "p", &ev, "", Audience::Project).unwrap();
-        let public = render(&Embedded, "p", &ev, "", Audience::Public).unwrap();
+        let public = render(&Embedded, "p", &ev, "", Audience::Public(&BTreeSet::new())).unwrap();
         let row = "| USS-SEC-003 | MUST NOT | Safety | Do not render raw input | to do |";
         assert!(public.contains(row), "{public}");
         assert!(full.contains("src/ui.rs:9"), "{full}");
@@ -563,7 +572,7 @@ mod tests {
             "see USS-SEC-001 at the parser".to_string();
         let ev = evaluate(&c, &r, &res).unwrap();
         let full = render(&Embedded, "p", &ev, "", Audience::Project).unwrap();
-        let public = render(&Embedded, "p", &ev, "", Audience::Public).unwrap();
+        let public = render(&Embedded, "p", &ev, "", Audience::Public(&BTreeSet::new())).unwrap();
         for hidden in ["USS-SEC-001", "at the parser", "Waits for"] {
             assert!(full.contains(hidden), "{hidden}\n{full}");
             assert!(!public.contains(hidden), "{hidden}\n{public}");
@@ -590,7 +599,7 @@ mod tests {
         res.results.get_mut("USS-SEC-003").unwrap().evidence =
             "as USS-SEC-001 at the parser".to_string();
         let ev = evaluate(&c, &r, &res).unwrap();
-        let public = render(&Embedded, "p", &ev, "", Audience::Public).unwrap();
+        let public = render(&Embedded, "p", &ev, "", Audience::Public(&BTreeSet::new())).unwrap();
         assert!(!public.contains("at the parser"), "{public}");
         assert!(
             public.contains(&format!("- **USS-SEC-003:** {REPLACED}")),
@@ -609,7 +618,7 @@ mod tests {
         res.results.get_mut("USS-EXT-001").unwrap().evidence =
             "security.md#uss-sec-001-validate-input".to_string();
         let ev = evaluate(&c, &r, &res).unwrap();
-        let public = render(&Embedded, "p", &ev, "", Audience::Public).unwrap();
+        let public = render(&Embedded, "p", &ev, "", Audience::Public(&BTreeSet::new())).unwrap();
         assert!(!public.contains("uss-sec-001"), "{public}");
         assert!(
             public.contains(&format!("- **USS-EXT-001:** {REPLACED}")),
@@ -622,29 +631,20 @@ mod tests {
         let c = catalog();
         let r = record("facts: { has-ui: true }\ndecisions: { USS-EXT-001: { adopt: false } }\n");
         let cases: [(&[&str], usize, &str); 3] = [
-            (
-                &["USS-SEC-001"],
-                1,
-                "1 suppression until the failed Safety rule is fixed.",
-            ),
-            (
-                &["USS-SEC-001"],
-                3,
-                "3 suppressions until the failed Safety rule is fixed.",
-            ),
-            (
-                &["USS-SEC-001", "USS-SEC-003"],
-                1,
-                "1 suppression until the failed Safety rules are fixed.",
-            ),
+            (&["USS-SEC-001"], 1, "1 suppression"),
+            (&["USS-SEC-001"], 3, "3 suppressions"),
+            (&["USS-SEC-001", "USS-SEC-003"], 1, "1 suppression"),
         ];
         for (failed, count, rest) in cases {
             let failed: Vec<_> = failed.iter().map(|id| (*id, Outcome::Fail)).collect();
             let mut res = results(&failed);
             res.suppressions = vec![suppression("src/dismissed.rs"); count];
             let ev = evaluate(&c, &r, &res).unwrap();
-            let public = render(&Embedded, "p", &ev, "", Audience::Public).unwrap();
-            let section = format!("## Suppressions\n\nThis public report leaves out {rest}\n");
+            let public =
+                render(&Embedded, "p", &ev, "", Audience::Public(&BTreeSet::new())).unwrap();
+            let section = format!(
+                "## Suppressions\n\nThis public report leaves out {rest} until every failed Safety rule in this file is fixed.\n"
+            );
             assert!(public.ends_with(&section), "{public}");
             for hidden in ["src/dismissed.rs", "77", "tool-rule-x", "reason-y"] {
                 assert!(!public.contains(hidden), "{hidden}\n{public}");
@@ -655,6 +655,52 @@ mod tests {
                 "{full}"
             );
         }
+    }
+
+    /// The file holds the report of another record, which fails a rule that
+    /// this one passes. The report also withholds what only its own record
+    /// fails, although the set of the file does not name it.
+    #[test]
+    fn public_report_withholds_for_the_whole_file() {
+        let c = catalog();
+        let r = record(
+            "facts: { uses-database: true }\ndecisions: { USS-EXT-001: { adopt: true } }\n\
+             deviations:\n  - { rule: USS-SEC-002, reason: Waits for USS-SEC-001 there., date: 2026-11-01 }\n",
+        );
+        let mut res = results(&[
+            ("USS-SEC-001", Outcome::Pass),
+            ("USS-SEC-002", Outcome::Deviation),
+            ("USS-EXT-002", Outcome::Pass),
+        ]);
+        res.results.get_mut("USS-SEC-001").unwrap().evidence = "src/ok.rs:1".to_string();
+        res.results.get_mut("USS-EXT-002").unwrap().evidence =
+            "USS-SEC-001 fails at the parser".to_string();
+        res.suppressions = vec![suppression("src/dismissed.rs")];
+        let ev = evaluate(&c, &r, &res).unwrap();
+        let file = BTreeSet::from(["USS-SEC-001".to_string()]);
+        let public = render(&Embedded, "p", &ev, "", Audience::Public(&file)).unwrap();
+        for kept in [
+            "| USS-SEC-001 | MUST | Safety | Validate input |".to_string(),
+            "- **USS-SEC-001:** src/ok.rs:1".to_string(),
+            format!("- **USS-EXT-002:** {REPLACED}"),
+            format!("| USS-SEC-002 | {REPLACED} |  | 2026-11-01 |  |"),
+            "leaves out 1 suppression until every failed Safety rule in this file is fixed."
+                .to_string(),
+        ] {
+            assert!(public.contains(&kept), "{kept}\n{public}");
+        }
+        for hidden in ["at the parser", "Waits for", "src/dismissed.rs"] {
+            assert!(!public.contains(hidden), "{hidden}\n{public}");
+        }
+        assert!(!public.contains("This public report withholds"), "{public}");
+
+        let ev = failures(&c);
+        let public = render(&Embedded, "p", &ev, "", Audience::Public(&file)).unwrap();
+        assert!(!public.contains("USS-SEC-003"), "{public}");
+        assert!(
+            public.contains("withholds 2 failed Safety rules"),
+            "{public}"
+        );
     }
 
     #[test]
@@ -677,7 +723,7 @@ mod tests {
             &Embedded,
             "p",
             &ev,
-            &crate::compare::section(&crate::compare::Previous::First, &BTreeSet::new()),
+            &crate::compare::section(&crate::compare::Previous::First, &Withheld::default()),
             Audience::Project,
         )
         .unwrap();

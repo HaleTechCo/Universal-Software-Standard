@@ -64,7 +64,7 @@ pub struct Decision {
 pub struct Deviation {
     /// The rule deviated from.
     pub rule: String,
-    /// Path of the Standard Deviation document.
+    /// Path of the Standard Deviation document, relative to the project root.
     pub document: Option<String>,
     /// Why the project does not follow the rule, on one line.
     pub reason: Option<String>,

@@ -486,8 +486,8 @@ differences:
    record, the results file, the report, and the data file.
 4. Run `uss release-check`. It examines the latest audit of each record. It
    writes the reports to `uss-report.md`. These reports are public, so they
-   leave out each failed Safety rule. While one is left out, they only count
-   the suppressions.
+   leave out each failed Safety rule. While any record has one, every report
+   only counts the suppressions.
 5. Delete `uss-report.md` after you read it. Do not commit it.
 6. Put the release tag on the commit that holds the results.
 

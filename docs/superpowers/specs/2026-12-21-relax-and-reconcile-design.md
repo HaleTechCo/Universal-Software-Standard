@@ -120,7 +120,20 @@ ADR 0004 records the decision.
 `uss release-check` writes a report for the public. It leaves out each rule
 with the outcome `fail` in the category Safety: the ID, the title and the
 evidence. In their place it prints a count. The section "Changes since the
-last audit" also leaves them out, and gives a count.
+last audit" also leaves them out, and gives a count. That count includes each
+Safety rule that goes from `fail` to `unverified`, because nobody confirmed the
+fix.
+
+The reports of all records go in one public file, and one record can give the
+place of a failure in another. So `uss release-check` evaluates every record
+first. While any record has an open Safety failure:
+
+- Every report in the file replaces evidence, a document, or a reason that
+  names the ID of such a failure in any record.
+- Every report in the file only counts the suppressions and their changes.
+- The rows stay per record. A record that passes the rule keeps its row.
+
+The rest of the decision:
 
 - The compliance statement and the scores do not change. They hold counts
   only.

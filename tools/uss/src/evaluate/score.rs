@@ -427,9 +427,14 @@ impl Evaluation<'_> {
     /// Returns the IDs of the Safety rules with the outcome `fail`.
     #[must_use]
     pub fn open_safety_failures(&self) -> BTreeSet<String> {
+        self.safety_rules(Outcome::Fail)
+    }
+
+    /// Returns the IDs of the Safety rules with the outcome `outcome`.
+    pub(crate) fn safety_rules(&self, outcome: Outcome) -> BTreeSet<String> {
         self.rules
             .iter()
-            .filter(|o| o.outcome == Outcome::Fail)
+            .filter(|o| o.outcome == outcome)
             .filter(|o| o.rule.active().is_some_and(|a| a.category == SAFETY))
             .map(|o| o.rule.id.clone())
             .collect()
