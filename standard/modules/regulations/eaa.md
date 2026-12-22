@@ -65,14 +65,14 @@ service, and for each member state where it is offered.
 - **Applies when:** has-ui
 - **Category:** Accessibility & Usability
 - **Verify:** Take the screens, pages, documents, and dialogs that the user
-  documentation describes (the main workflows) and the screens that those
-  workflows pass through. Take the version of EN 301 549 that the project
-  uses (V4.1.1 or a later version). For each one, take the requirements of
-  that version that the standard says apply to its kind (web content,
-  documents, or software) and check each one. A requirement that is not met,
-  and that the standard does not mark as not applicable to it, fails the rule,
-  except a requirement that Article 14 lifts (a fundamental alteration, or a
-  disproportionate burden). A version earlier than V4.1.1 fails.
+  documentation describes, and the screens that the documented workflows pass
+  through. Take the version of EN 301 549 that the project uses (V4.1.1 or a
+  later version). For each one, take the requirements of that version that the
+  standard says apply to its kind (web content, documents, or software) and
+  check each one. A requirement that is not met, and that the standard does not
+  mark as not applicable to it, fails the rule, except a requirement that
+  Article 14 lifts (a fundamental alteration, or a disproportionate burden). A
+  version earlier than V4.1.1 fails.
 - **References:** Directive (EU) 2019/882, Official Journal L 151, 7.6.2019,
   Articles 2, 14 and 15 and Annex I (read 2026-11-24); EN 301 549 V4.1.1,
   ETSI (listed by ETSI, 2026-09-02; the full text was not read)

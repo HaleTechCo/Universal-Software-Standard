@@ -133,25 +133,32 @@ behavior, transactions and errors that cause faults in production.
 - **Level:** MUST
 - **Applies when:** has-ui or has-cli
 - **Category:** Reliability
-- **Verify:** List the workflows that the user documentation describes (each
-  task that a guide, a tutorial or a getting-started page walks through). For
-  each one, an automated end-to-end test drives the real interface (the
-  browser or the application for a UI, the built command for a CLI) through
-  the steps in the documentation and checks the result. A test that calls the
-  program's entry point, with its arguments, environment and standard streams,
-  drives the real interface when `main` does nothing but pass them to it and
-  exit with its result. A documented procedure that is done in another tool is
-  in scope: a test that does its steps against a real instance, and checks how
-  the software responds, passes. A workflow that the documentation describes
-  and no end-to-end test covers fails. A test that calls internal functions in
-  place of the interface does not count.
+- **Verify:** Find the document that lists the main workflows: the tasks that
+  most users use the software for (conventions section 14). The list holds a
+  task for the main purpose that the README states. It holds each task that the
+  quick start (the documentation on how to start, whatever its name) shows after
+  installation. It also holds sign-in, payment, and deletion of user data, where
+  the software has them. With no list, or with a list that leaves out one of
+  these, the rule fails. Guides and a quick start alone are not the list. The
+  project decides what else is a main workflow. Each listed workflow has an
+  automated end-to-end test. The test drives the real interface through the
+  steps of the workflow, and checks the result. The real interface is the
+  browser or the application for a UI, the built command for a CLI, and the
+  public API for other software. A test that calls the program's entry point,
+  with its arguments, environment and standard streams, drives the real
+  interface when `main` does nothing but pass them to it and exit with its
+  result. A listed workflow that is done in another tool is in scope. For it, a
+  test that does its steps against a real instance, and checks how the software
+  responds, passes. A listed workflow that no end-to-end test covers fails. A
+  test that calls internal functions in place of the interface does not count.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2
 
-Each workflow that the user documentation describes MUST have an end-to-end
-test that drives the real interface.
+Each main workflow MUST have an end-to-end test that drives the real interface.
+The project lists its main workflows in a document (conventions section 14).
 
-**Rationale:** Unit tests pass while the pieces still fail to work together.
-The documented workflows are the ones that users try first.
+**Rationale:** Unit tests pass while the pieces still fail to work together. A
+break in a main workflow stops the most users. End-to-end tests are slow to
+write and to run, so the rule does not ask for one for each guide.
 
 ### USS-TST-006: Test the API against its contract
 
