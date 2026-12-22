@@ -129,18 +129,35 @@ happens. The check costs run time, which some code cannot pay.
 - **Category:** Safety
 - **Refines:** USS-SAF-004
 - **Verify:** A CI step runs the tests that exercise the project's unsafe code
-  under Miri (such as `cargo miri test`, which may select tests by name). A step
-  that leaves out a test that exercises unsafe code fails. The step can run on
-  the schedule that USS-SAF-004 accepts.
-- **References:** Miri README (`rust-lang/miri`, read 2026-11-24)
+  under Miri (such as `cargo miri test`, which may select tests by name). A test
+  that Miri cannot run is exempt. Miri cannot run a test when it stops the test
+  with the error `unsupported operation`, such as at a call to a C library. The
+  error also comes with `-Zmiri-disable-isolation`, which gives the test access
+  to the host. A project does not have to use the experimental flag
+  `-Zmiri-native-lib`. An exempt test has a mark in the code with the reason,
+  such as `#[cfg_attr(miri, ignore = "calls the C library zlib")]`. A CI step
+  runs it with another memory-error sanitizer, such as AddressSanitizer on a
+  nightly toolchain. A test that can run on no target of such a sanitizer does
+  not need that step. An exempt test that lacks its mark, its reason, or a step
+  that it needs fails. A step under Miri that leaves out any other test that
+  exercises unsafe code fails, such as one that is only slow. Where every such
+  test is exempt, no step under Miri is needed. Each step can run on the
+  schedule that USS-SAF-004 accepts.
+- **References:** Miri README (`rust-lang/miri`, read 2026-12-21); The Rust
+  Unstable Book, `sanitizer`, AddressSanitizer (read 2026-12-21); The Rust
+  Reference, Testing attributes, `ignore` (read 2026-12-21)
 
-CI MUST run the tests that exercise unsafe code under Miri.
+CI MUST run the tests that exercise unsafe code under Miri. A test that Miri
+cannot run, such as one that calls foreign code, is exempt. It is marked with
+the reason, and CI runs it with another memory-error sanitizer, where one
+supports a target that the test can run on.
 
 **Rationale:** Miri runs a test in an interpreter that detects undefined
 behavior, such as an out-of-bounds access, a use after free, or a misaligned
 read, and the compiler cannot check that in unsafe code. Miri finds a problem
 only in an execution that a test runs, so the tests have to reach the unsafe
-code.
+code. Miri has no access to foreign code. AddressSanitizer runs such a test and
+finds its memory errors, but not every kind of undefined behavior.
 
 ### USS-RUST-006: Write a SAFETY comment for each unsafe block
 
@@ -181,7 +198,8 @@ on, and a wrong reason is visible there.
   `rust-toolchain.toml`, they are in the `components` list. A CI job that takes
   whichever toolchain the runner has fails. A compatibility job can use another
   version, as USS-SUP-001 allows. A component of another toolchain, such as Miri
-  on a dated nightly, is not judged here.
+  on a dated nightly, is not judged here. Nor is a dated nightly that only runs
+  a sanitizer, such as AddressSanitizer.
 - **References:** The rustup Book, Overrides, the toolchain file (read
   2026-11-24); mise documentation, Rust (read 2026-12-21); Nix Reference Manual,
   `nix flake`, `flake.lock` (read 2026-12-21)

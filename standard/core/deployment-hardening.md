@@ -6,7 +6,7 @@
 
 This area covers how the images, Compose files, and Kubernetes manifests that
 the project publishes are configured for safe operation. Its rules count toward
-Safety by default; the probes rule counts toward Reliability. Running without
+Safety by default; the rules on probes count toward Reliability. Running without
 elevated privileges is USS-SEC-003, and the benchmarks that this area requires
 cover it for containers. The Observability (OBS) area holds the health and
 readiness endpoints of the service itself (USS-OBS-003); this area holds the
@@ -46,17 +46,33 @@ community of practitioners, so the project does not restate it.
   of the CIS Docker Benchmark against its options, such as capabilities,
   privileged mode, mounts, ports and resource limits, either by hand or with a
   tool that implements the benchmark. Each Level 1 recommendation that applies
-  to the options in it is met. A file or an instruction that fails one fails the
-  rule.
+  to the options in it is met. A setting that breaks one passes only when every
+  condition of the exception in the body is true of it. Any other setting that
+  breaks one fails the rule.
 - **References:** CIS Docker Benchmark v1.9.0, section 5, Level 1
 
 Each Compose file and `docker run` instruction that the project publishes MUST
 meet the Level 1 recommendations of the CIS Docker Benchmark for the container
-runtime.
+runtime. The one exception is a setting that gives a right that a documented
+function of the software needs. A right is access or a privilege, such as a
+mount from the host, a host namespace, or a capability. All of these are true of
+the exception:
+
+- The user documentation describes the function, and the function cannot work
+  without the right. There is no exception where a narrower setting of the same
+  container is enough, such as one capability in place of `privileged`.
+- A comment on the line of the setting, or directly above it, names the right,
+  why the function needs it, and the risk. The risk is what an attacker in the
+  container could do with the right. A setting that shows the right by itself,
+  such as a mount of `docker.sock`, already names it. For a `docker run`
+  instruction, the text is directly before or after the instruction.
+- It covers that one setting of that one container or pod. Everything else in
+  the benchmark still holds for it.
 
 **Rationale:** An image that is built well can still be started with every
 privilege. Users copy the project's published command, so it has to be a safe
-one.
+one. Some functions need a right that the benchmark refuses. The reason and the
+risk next to the setting let a user decide.
 
 ### USS-HRD-003: Use a read-only root filesystem
 
@@ -101,17 +117,34 @@ rules (USS-SEC-019 to USS-SEC-021, and USS-SEC-036) in the same way.
   with a server-side dry run, to a namespace that enforces the Restricted
   profile (the label `pod-security.kubernetes.io/enforce: restricted`): every
   workload (pods and the pod templates of controllers) is accepted with no
-  violation and no warning from the profile. A workload that the profile rejects
-  fails.
+  violation and no warning from the profile. A violation or a warning for a
+  setting does not count when every condition of the exception in the body is
+  true of that setting. A workload with any other violation or warning fails.
 - **References:** Kubernetes documentation, Pod Security Standards (read
-  2026-11-24), Restricted profile
+  2026-12-21), Restricted profile
 
 Every workload in the project's Kubernetes manifests and charts MUST pass the
-Restricted profile of the Kubernetes Pod Security Standards.
+Restricted profile of the Kubernetes Pod Security Standards. The one exception
+is a setting that gives a right that a documented function of the software
+needs. A right is access or a privilege, such as a mount from the host, a host
+namespace, or a capability. All of these are true of the exception:
+
+- The user documentation describes the function, and the function cannot work
+  without the right. There is no exception where a narrower setting of the same
+  container is enough, such as one capability in place of `privileged`.
+- A comment on the line of the setting, or directly above it, names the right,
+  why the function needs it, and the risk. The risk is what an attacker in the
+  container could do with the right. A setting that shows the right by itself,
+  such as a mount of `docker.sock`, already names it. The comment is in the
+  manifest, the template, or the values file.
+- It covers that one setting of that one container or pod. Everything else in
+  the profile still holds for it.
 
 **Rationale:** The Restricted profile is the cluster's own statement of what a
 hardened pod is. A workload that passes it runs in clusters that enforce it,
-which a growing number do.
+which a growing number do. Some functions, such as those of a node agent, need a
+right that the profile refuses. The reason and the risk next to the setting let
+a user decide.
 
 ### USS-HRD-005: Set resource requests and limits
 
@@ -133,7 +166,7 @@ and a memory limit.
 stops one container from taking the memory of the node and the pods that share
 it.
 
-### USS-HRD-006: Define liveness and readiness probes
+### USS-HRD-006: Define a readiness probe
 
 - **Level:** MUST
 - **Applies when:** deploys-to-kubernetes
@@ -142,17 +175,17 @@ it.
   that the project publishes. A long-running container is one in the pod
   template of a Deployment, StatefulSet, DaemonSet or ReplicaSet, or in a
   bare Pod that has no `restartPolicy: Never` (init containers and the
-  containers of Jobs and CronJobs are not). Each has a `livenessProbe` and a
-  `readinessProbe`. A long-running container without both fails.
-- **References:** Kubernetes documentation, Configure Liveness, Readiness and
-  Startup Probes (read 2026-11-24)
+  containers of Jobs and CronJobs are not). Each has a `readinessProbe`. A
+  long-running container without one fails.
+- **References:** Kubernetes documentation, Liveness, Readiness, and Startup
+  Probes (read 2026-12-21)
 
-Every long-running container in the manifests and charts MUST have a liveness
-probe and a readiness probe.
+Every long-running container in the manifests and charts MUST have a readiness
+probe.
 
-**Rationale:** The liveness probe lets Kubernetes restart a container that
-hangs, and the readiness probe keeps traffic from a container that cannot
-serve it. The endpoints that the probes call are USS-OBS-003.
+**Rationale:** The readiness probe keeps traffic from a container that cannot
+serve it. The endpoint that the probe calls is USS-OBS-003. USS-HRD-009 judges
+the liveness probe.
 
 ### USS-HRD-007: Deny network traffic that is not needed
 
@@ -199,3 +232,31 @@ API. The permissions of the role behind the token are scoped by USS-SEC-007.
 pod can use against the cluster. Not mounting it takes that credential away from
 each workload that has no use for it, and the scoped role of USS-SEC-007 limits
 what the others cost.
+
+### USS-HRD-009: Fail a liveness probe only when a restart helps
+
+- **Level:** SHOULD
+- **Applies when:** deploys-to-kubernetes
+- **Category:** Reliability
+- **Verify:** Render each chart with its default values and take the manifests
+  that the project publishes. Each long-running container, as USS-HRD-006
+  defines it, has a `livenessProbe`. Read what each probe calls, such as the
+  code of its endpoint. The probe gets its answer from the software in the
+  container, such as from an endpoint, an open port, or a heartbeat file. Its
+  result does not depend on anything outside the container, such as a database
+  or another service. A long-running container with no liveness probe fails. So
+  does a probe that checks a dependency, and one that checks nothing, such as
+  the command `true`.
+- **References:** Kubernetes documentation, Liveness, Readiness, and Startup
+  Probes (read 2026-12-21)
+
+Each long-running container in the manifests and charts SHOULD have a liveness
+probe that fails only when a restart of the container helps. So the probe checks
+the software in the container, and no dependency of it.
+
+**Rationale:** Kubernetes restarts a container when its liveness probe fails.
+That helps when the software hangs, such as in a deadlock. It does not help when
+a database is down: every container then restarts, and none can serve. The
+readiness probe (USS-HRD-006) handles that case. For some workloads, a liveness
+probe never helps. An example is software that exits by itself whenever it
+fails. The project then records a deviation with that reason.

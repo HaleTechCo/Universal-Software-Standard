@@ -104,10 +104,11 @@ USS-DAT-001 can be run again when the table is quiet.
   and the host name, and that setting is on. A connection through a Unix-domain
   socket is not over a network and is not judged. A connection over loopback TCP
   (`localhost`, `127.0.0.1` or `::1`) does not leave the host, so it is the same
-  and is not judged. A connection that only test code makes (conventions section
-  8) is not judged. A connection over a container network is judged, even on one
-  host. An unset `sslmode` fails, because libpq's default is `prefer`, and so
-  does any other mode.
+  and is not judged. Nor is any other connection that stays on one host, as
+  USS-SEC-022 defines it, such as one between containers on that host. A
+  connection that only test code makes (conventions section 8) is not judged. An
+  unset `sslmode` fails, because libpq's default is `prefer`, and so does any
+  other mode.
 - **References:** PostgreSQL 19 documentation, libpq: Database Connection
   Control Functions, `sslmode`, `sslrootcert` and `ssl_min_protocol_version`
   (read 2026-11-24); PostgreSQL 19 documentation, libpq: SSL Support (read
@@ -117,18 +118,18 @@ Each connection to a PostgreSQL server over a network MUST use
 `sslmode=verify-full`. A driver that does not read libpq parameters uses its own
 setting that checks the certificate chain and the host name. The rule does not
 cover a connection through a Unix-domain socket or over loopback TCP, which is
-not over a network, or one that only test code makes.
+not over a network. Nor does it cover another connection that stays on one host,
+as USS-SEC-022 defines it, or one that only test code makes.
 
 **Rationale:** `verify-full` is the one mode that both encrypts the connection
 and proves that the server is the host that was asked for: `require` accepts
 any certificate, and `verify-ca` accepts any certificate from a trusted
 authority, whatever its host name. A client that connects with a weaker mode
 can be redirected to a server of an attacker. libpq's own minimum protocol
-version is TLS 1.2, which meets USS-SEC-022. This rule is stricter than
-USS-SEC-022 on one point, and it says so openly: USS-SEC-022 accepts traffic
-on a container network of one host, but this rule still judges it. A Compose
-network can span hosts, and this connection carries the credentials and every
-row of the database.
+version is TLS 1.2, which meets USS-SEC-022. A connection that stays on one host
+crosses no network between hosts, so this rule takes the exemption of
+USS-SEC-022. A container network can also span hosts, and the rule judges a
+connection that leaves the host.
 
 ### USS-PG-005: Connect with a least-privilege role
 
@@ -185,13 +186,13 @@ the migrations keeps that power away from the running application.
   v5.12.0; `requireAuth` of pgjdbc, from 42.7.11. In pgx v5.10.0 and
   v5.11.0, a server that skips authentication bypasses `require_auth`
   (GHSA-95fj-3fxw-g62g), so those versions pass only with the verify-full TLS
-  of USS-PG-004. USS-PG-004 does not judge a connection through a
-  Unix-domain socket or over loopback TCP. On such a connection,
-  `scram-sha-256` passes. In pgx v5.10.0 and v5.11.0, it passes only over
-  loopback TCP with `sslmode=verify-full`, because pgx, like libpq, ignores
-  TLS settings on a Unix-domain socket. `!md5,!password` passes only with
-  `sslmode=verify-full`, which libpq ignores on a Unix-domain socket. A
-  driver that has no such setting in its released code (such as
+  of USS-PG-004. USS-PG-004 does not judge a connection that stays on one
+  host: through a Unix-domain socket, over loopback TCP, or between containers
+  on that host. On such a connection, `scram-sha-256` passes. In pgx v5.10.0
+  and v5.11.0, it passes only over TCP with `sslmode=verify-full`, because pgx,
+  like libpq, ignores TLS settings on a Unix-domain socket. `!md5,!password`
+  passes only with `sslmode=verify-full`, which libpq ignores on a Unix-domain
+  socket. A driver that has no such setting in its released code (such as
   node-postgres) fails the rule, and the project records a
   deviation. A connection that sends no password passes: it uses a client
   certificate, GSSAPI, or peer authentication on a Unix-domain socket. A

@@ -10,12 +10,12 @@ because it is about honesty toward users. Access for people with disabilities
 belongs to the Accessibility (ACC) area, and the language and locale of the
 interface to the Internationalization (I18N) area. The documentation of settings
 belongs to the Documentation area (USS-DOC-003), and the log-level option to the
-Observability area (USS-OBS-002). Confirmation of an action that a model starts
-is in the AI features area (USS-AI-004); the confirmation in this area is for
-actions that a user starts. USS-UX-001 and USS-UX-002 cite WCAG success criteria
-that USS-ACC-001 also requires, and that overlap is accepted. USS-UX-012 limits
-the return target as ASVS 3.7.2 does, which USS-SEC-020 and USS-SEC-036 also
-cover, and that overlap is accepted.
+Observability area (USS-OBS-002). The control of a destructive action that a
+model starts is in the AI features area (USS-AI-004). The confirmation in this
+area is for actions that a user starts. USS-UX-001 and USS-UX-002 cite WCAG
+success criteria that USS-ACC-001 also requires, and that overlap is accepted.
+USS-UX-012 limits the return target as ASVS 3.7.2 does, which USS-SEC-020 and
+USS-SEC-036 also cover, and that overlap is accepted.
 
 ## All interfaces
 

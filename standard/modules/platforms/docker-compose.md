@@ -186,19 +186,35 @@ shell in the image.
   `docker.sock` (the daemon's default socket is `/var/run/docker.sock`), and
   none is a directory that holds the socket (`/var/run`, or `/run` when the
   socket is there). The service does not set `use_api_socket: true`. A service
-  that does either fails.
+  that does either passes only when every condition of the exception in
+  USS-HRD-002 is true of that setting. The service does not need a filter
+  between it and the socket. Any other service that does either fails.
 - **References:** CIS Docker Benchmark v1.9.0, section 5, Level 1; Compose
   Specification, services, `volumes` and `use_api_socket` (read 2026-11-24);
-  Docker documentation, `dockerd`, daemon socket (read 2026-11-24); CWE-250
+  Docker documentation, `dockerd`, daemon socket (read 2026-11-24); OWASP
+  Docker Security Cheat Sheet, Rule #1 (read 2026-12-21); CWE-250
 
 A service that a command in a document for users starts MUST NOT mount the
 Docker daemon's socket, with a volume (of the socket or of a directory that
-holds it) or with `use_api_socket`.
+holds it) or with `use_api_socket`. The one exception is a service whose
+documented function needs the socket, on the conditions of USS-HRD-002. For
+example:
+
+```yaml
+services:
+  proxy:
+    volumes:
+      # The proxy reads the labels of the containers from the Docker API, to
+      # find its routes. Risk: whoever controls the proxy controls the host.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+```
 
 **Rationale:** Whoever can write to the daemon's socket can start a container
 that mounts the host's filesystem, so a service with the socket has the rights
-of root on the host. The daemon's own documentation says that access to the
-default socket needs root or membership of the `docker` group.
+of root on the host. A read-only mount does not change that, because the service
+can still send every command to the daemon. The daemon's own documentation says
+that access to the default socket needs root or membership of the `docker`
+group.
 
 ## Secrets and ports
 

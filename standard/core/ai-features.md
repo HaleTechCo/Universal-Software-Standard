@@ -13,7 +13,8 @@ model output is such input. The Security area also holds the scoping of each
 credential (USS-SEC-007) and standard authentication (USS-SEC-015). The Privacy
 (PRV) area holds the personal-data inventory (USS-PRV-001). The Usability (UX)
 area holds the confirmation of destructive actions that a user starts
-(USS-UX-002); the rule on confirmation here is for actions that a model starts.
+(USS-UX-002). The rule on destructive actions here is for actions that a model
+starts.
 
 ### USS-AI-001: Treat model output as untrusted input
 
@@ -102,41 +103,63 @@ with the rights of an administrator turns a prompt injection into an
 administrator's action. The general scoping of credentials (USS-SEC-007) still
 applies to each credential; this rule adds the ceiling of the user's rights.
 
-### USS-AI-004: Confirm destructive actions with a person
+### USS-AI-004: Confirm, limit, or undo destructive actions
 
 - **Level:** MUST
 - **Applies when:** has-ai-tool-use
 - **Category:** Safety
 - **Verify:** List the actions that a model can start, and mark each one that
   deletes data, spends money, sends a message (to a person or to another system)
-  or cannot be undone. For each marked action, read the code: it does not run
-  until a person has confirmed it, and the confirmation names the action and its
-  target. In a test instance, make the model start each marked action: it waits
-  for a person, and does not run if the person declines or does not answer. An
-  MCP server meets this in one of two ways. Either it relies on the confirmation
-  that the MCP client asks of the person before a tool call (the documentation
-  says so, and says that clients confirm tool calls, as the specification
-  expects), or its tool sends an elicitation request that the person has to
-  accept before the action runs (MCP Specification 2026-07-28, Elicitation). For
-  the first route, the documentation also names the confirming clients that the
-  server supports (or says that it serves only clients that confirm). Run the
-  check with a confirming client where the person declines, or with the
-  elicitation declined: the action does not run. An action that runs with no
-  person's approval fails, and so does a server that sends no elicitation of its
-  own and whose documentation names no confirming client and does not say that
-  it serves only clients that confirm.
+  or cannot be undone. Overwriting data so that its old content is lost counts
+  as deletion. For each marked action, read the code and find a control that the
+  body accepts for its effect. Then make the model start each marked action in a
+  test instance. With a confirmation, the action waits for a person, and does
+  not run if the person declines or does not answer. With limits, an action
+  outside them does not run, or waits for a confirmation. With an undo, a person
+  takes the action back, and the old state returns. A marked action with no
+  accepted control fails, and so does one whose control does not hold in this
+  test. An MCP server gives a confirmation in one of two ways. Either it relies
+  on the confirmation that the MCP client asks of the person before a tool call
+  (the documentation says so, and says that clients confirm tool calls, as the
+  specification expects), or its tool sends an elicitation request that the
+  person has to accept before the action runs (MCP Specification 2026-07-28,
+  Elicitation). For the first route, the documentation also names the confirming
+  clients that the server supports (or says that it serves only clients that
+  confirm). Run the check with a confirming client where the person declines, or
+  with the elicitation declined: the action does not run. A server with neither
+  way has no confirmation.
 - **References:** OWASP Top 10 for LLM Applications 2025, LLM06; MCP
   Specification 2026-07-28, Server, Tools (User Interaction Model) and Client,
   Elicitation
 
 An action that a model starts, and that deletes data, spends money, sends a
-message or cannot be undone, MUST run only after a person confirms it.
+message or cannot be undone, MUST have a control. The effect of the action
+decides which control is accepted:
 
-**Rationale:** The person is the one check that an injected or mistaken model
-cannot talk past. The MCP specification asks that a person be in the loop with
-the ability to deny a tool call, and it leaves the confirmation to the client;
-a server that cannot know its client then has to rely on it in the open, or
-ask for itself.
+- **It deletes data:** a confirmation or an undo.
+- **It has another of these effects:** a confirmation or limits. An undo does
+  not count for a sent message or for spent money.
+
+An action with both kinds of effect needs an accepted control for each. These
+are the controls:
+
+- **Confirmation:** a person approves the action before it runs. The
+  confirmation names the action and its target.
+- **Limits:** they name the kind of action, its targets, and a maximum number or
+  amount in a period. The code or the configuration holds them. A person set
+  them before the action, and the model cannot change them. A limit that allows
+  every target or any amount is no limit.
+- **Undo:** the software keeps the old state, such as in a trash folder, and a
+  person can bring it back. An undo that ends after a time counts only when the
+  documentation states that time. A restore from a backup does not count.
+
+**Rationale:** An injected or mistaken model can argue for any action. It cannot
+talk past a person, a fixed limit, or an undo. A limit keeps the harm of a wrong
+message or a wrong payment small. It does not bring back deleted data, so a
+deletion needs a person or an undo. The MCP specification asks that a person be
+in the loop with the ability to deny a tool call, and it leaves the confirmation
+to the client; a server that cannot know its client then has to rely on it in
+the open, or ask for itself.
 
 ### USS-AI-005: Pin model versions
 

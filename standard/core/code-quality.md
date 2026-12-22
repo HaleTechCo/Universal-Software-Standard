@@ -399,8 +399,9 @@ is noise at best, and at worst it hides a new problem.
   a tracked issue, by its ID or link, in its reason or on its line, and that
   issue exists in the project's tracker. A skip that depends on the platform
   (such as a Windows-only test that is skipped on Linux) is a condition, not a
-  disabled test, and passes. A commented-out test is not judged here: it is dead
-  code, which USS-QLT-004 forbids.
+  disabled test, and passes. A skip only under a sanitizer that cannot run the
+  test (USS-SAF-004) is also a condition. A commented-out test is not judged
+  here: it is dead code, which USS-QLT-004 forbids.
 - **References:** none
 
 Each skipped or disabled test SHOULD name a tracked issue.
