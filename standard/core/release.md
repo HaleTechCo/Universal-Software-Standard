@@ -53,7 +53,9 @@ that its documentation gives:
 - The mark of a breaking release. Such a release has an incompatible change to
   the public API. USS-REL-007, USS-REL-008, USS-REL-010 and USS-DST-011 use it
   in place of a new MAJOR version. With no documented mark, every release counts
-  as one with a breaking change. USS-DST-011 then exempts no upgrade.
+  as breaking for USS-REL-007, and USS-DST-011 exempts no upgrade. USS-REL-008
+  and USS-REL-010 then judge only the releases whose changelog entry marks a
+  breaking change, because the others have nothing to migrate.
 - The mark of a release with only fixes. USS-REL-011 uses it in place of PATCH.
   With no documented mark, no release counts as one.
 
@@ -211,12 +213,14 @@ cannot be avoided, the rules that follow limit the cost.
 - **Category:** Compatibility
 - **Verify:** Take each release since the last audit, or the last 12 months when
   there is none, that has a breaking change. Its changelog entry marks one
-  (USS-REL-005), or it raises MAJOR. In another version scheme, it has the mark
-  of a breaking release, or that mark is not documented (USS-REL-001). A
-  migration guide comes with it and is linked from the release notes or the
-  changelog. It starts from the previous major version, or in another version
-  scheme from the release before it. It gives a step for each breaking change
-  that the changelog lists. A breaking release without such a guide fails.
+  (USS-REL-005), or its version shows one. With Semantic Versioning, the version
+  raises MAJOR. In another version scheme, the release has the documented mark
+  of a breaking release (USS-REL-001). A release with none of these needs no
+  guide. Each of the others comes with a migration guide, which is linked from
+  the release notes or the changelog. The guide starts from the previous major
+  version, or in another version scheme from the release before it. It gives a
+  step for each breaking change that the changelog lists. A breaking release
+  without such a guide fails.
 - **References:** none
 
 Each release with a breaking change MUST come with a migration guide that says
@@ -252,13 +256,11 @@ time to move. A note in a changelog is read only by those who look.
 - **Applies when:** always
 - **Category:** Compatibility
 - **Verify:** Take each breaking change since the last audit, or the last 12
-  months when there is none (USS-REL-007 gives how to find them). The repository
+  months when there is none (USS-REL-008 gives how to find them). The repository
   or the release holds an automated migration for it, such as a codemod, a
   script or a configuration converter, and the migration guide names it. Run it
   on a sample of the old form (code, configuration or a file): the output works
-  with the new version. A breaking change without one fails. A release that
-  counts as breaking only because no mark is documented (USS-REL-001) has no
-  change to migrate, and passes here.
+  with the new version. A breaking change without one fails.
 - **References:** none
 
 Each breaking change SHOULD come with an automated migration, such as a
