@@ -207,8 +207,8 @@ fact for a public repository.
   With no guide, the project fails, and nothing else is judged. The sample has
   ten steps, ten doc comments, and ten sentences each from reference pages,
   ADRs, and other documents, or all when there are fewer. The project fails when
-  three or more sentences, steps, or doc comments of the whole sample break the
-  same rule of the guide. Otherwise, it passes. A prose linter, such as Vale
+  three or more of all these steps, comments, and sentences break the same rule
+  of the guide. Otherwise, it passes. A prose linter, such as Vale
   (`standard/vendors/vale-cli/vale.md`), can replace a part of the sample when
   three things hold. It runs the package of the guide, or rules that the project
   wrote for the guide and that can fail the job. Each package rule that the
@@ -223,7 +223,9 @@ The contributor documentation SHOULD name one writing style guide, and the
 documentation follows it. The guide is an established one, which the project can
 adapt, or the project's own. USS adds two rules to every guide:
 
-- Each step for a person or an agent gives one instruction, as a command.
+- Each sentence of a step, for a person or an agent, gives at most one
+  instruction, as a command. Actions done at the same time are one instruction.
+  A sentence that only explains, or gives the expected result, is not a break.
 - Doc comments follow the convention that the intro of their language module
   names. With no such convention, one style throughout the project is enough.
 
