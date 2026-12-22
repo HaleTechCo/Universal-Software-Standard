@@ -1,10 +1,13 @@
 //! The Markdown section that lists the changes since the last audit.
 
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
 use super::data::ScoreData;
 use super::diff::{Cause, Comparison, Moved};
 use crate::escape::{cell, text};
+use crate::evaluate::Evaluation;
+use crate::record::Outcome;
 
 /// What the report knows about the previous audit.
 // The lint fires only on 64-bit targets, where the comparison is large.
@@ -35,10 +38,68 @@ pub enum Previous {
     Found(Comparison),
 }
 
+/// What one report leaves out. The default leaves out nothing.
+///
+/// A public file can hold the reports of several records. Rows go by the record
+/// of the report. Text and suppressions go by all records in the file.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Withheld {
+    /// The failed Safety rules of the record.
+    failed: BTreeSet<String>,
+    /// The `unverified` Safety rules of the record. When one failed before,
+    /// nobody confirmed the fix.
+    unverified: BTreeSet<String>,
+    /// The failed Safety rules of every record in the file.
+    file: BTreeSet<String>,
+}
+
+impl Withheld {
+    /// Returns what the public report of `ev` leaves out. `file` holds the failed
+    /// Safety rules of the other records in the file; it can hold those of `ev`.
+    #[must_use]
+    pub fn public(ev: &Evaluation, file: &BTreeSet<String>) -> Self {
+        let failed = ev.open_safety_failures();
+        Self {
+            unverified: ev.safety_rules(Outcome::Unverified),
+            file: file.union(&failed).cloned().collect(),
+            failed,
+        }
+    }
+
+    /// Returns the number of rules whose rows the report leaves out.
+    pub(crate) fn count(&self) -> usize {
+        self.failed.len()
+    }
+
+    /// Returns true when the report leaves out the row of the rule `id`.
+    pub(crate) fn hides(&self, id: &str) -> bool {
+        self.failed.contains(id)
+    }
+
+    /// Returns true when the report leaves out the change `m`.
+    fn hides_change(&self, m: &Moved) -> bool {
+        self.hides(&m.id) || (m.before == Outcome::Fail && self.unverified.contains(&m.id))
+    }
+
+    /// Returns true when `line` names a failed Safety rule of the file, in any
+    /// case. A heading link holds the ID in lowercase.
+    pub(crate) fn names(&self, line: &str) -> bool {
+        let line = line.to_ascii_uppercase();
+        self.file.iter().any(|id| line.contains(id.as_str()))
+    }
+
+    /// Returns true when the report only counts the suppressions. A suppression
+    /// can give the place of a failure in any record of the file.
+    pub(crate) fn hides_suppressions(&self) -> bool {
+        !self.file.is_empty()
+    }
+}
+
 /// Returns the section that lists the changes since the last audit, ending
-/// with one newline.
+/// with one newline. It leaves out and counts the changes that `withheld`
+/// hides, and only counts the suppression changes when `withheld` says so.
 #[must_use]
-pub fn section(previous: &Previous) -> String {
+pub fn section(previous: &Previous, withheld: &Withheld) -> String {
     let mut out = String::from("## Changes since the last audit\n\n");
     match previous {
         Previous::First => out.push_str("This is the first audit in the record.\n"),
@@ -55,12 +116,12 @@ pub fn section(previous: &Previous) -> String {
                 text(reason)
             );
         }
-        Previous::Found(c) => found(&mut out, c),
+        Previous::Found(c) => found(&mut out, c, withheld),
     }
     out
 }
 
-fn found(out: &mut String, c: &Comparison) {
+fn found(out: &mut String, c: &Comparison, withheld: &Withheld) {
     let commit: String = c.before.commit.chars().take(7).collect();
     let _ = writeln!(
         out,
@@ -78,20 +139,46 @@ fn found(out: &mut String, c: &Comparison) {
         text(&c.after.statement),
         scores(&c.before.scores, &c.after.scores)
     );
-    moved(out, "Worse", &c.worse);
-    moved(out, "Better", &c.better);
-    moved(out, "Level changed", &c.level_changed);
-    if !c.new.is_empty() {
-        group(out, "New", c.new.len());
+    let kept = |rows: &[Moved]| -> Vec<Moved> {
+        rows.iter()
+            .filter(|m| !withheld.hides_change(m))
+            .cloned()
+            .collect()
+    };
+    let (worse, better, level_changed) = (kept(&c.worse), kept(&c.better), kept(&c.level_changed));
+    let new: Vec<_> = c.new.iter().filter(|a| !withheld.hides(&a.id)).collect();
+    let record: Vec<_> = c
+        .record_changes
+        .iter()
+        .filter(|r| !withheld.names(r))
+        .collect();
+    let left_out = (c.worse.len() - worse.len())
+        + (c.better.len() - better.len())
+        + (c.level_changed.len() - level_changed.len())
+        + (c.new.len() - new.len())
+        + (c.record_changes.len() - record.len());
+    if left_out > 0 {
+        let changes = if left_out == 1 {
+            "change of withheld Safety rules is"
+        } else {
+            "changes of withheld Safety rules are"
+        };
+        let _ = writeln!(out, "\n{left_out} {changes} left out.");
+    }
+    moved(out, "Worse", &worse);
+    moved(out, "Better", &better);
+    moved(out, "Level changed", &level_changed);
+    if !new.is_empty() {
+        group(out, "New", new.len());
         out.push_str("| Rule | Level | Outcome | Cause |\n| --- | --- | --- | --- |\n");
-        for a in &c.new {
+        for a in new {
             let _ = writeln!(
                 out,
                 "| {} | {} | {} | {} |",
                 cell(&a.id),
                 cell(&a.level),
                 a.outcome,
-                cell(&cause(&a.cause))
+                cell(&cause(&a.cause, withheld))
             );
         }
     }
@@ -99,18 +186,28 @@ fn found(out: &mut String, c: &Comparison) {
         group(out, "Removed", c.removed.len());
         out.push_str("| Rule | Cause |\n| --- | --- |\n");
         for d in &c.removed {
-            let _ = writeln!(out, "| {} | {} |", cell(&d.id), cell(&cause(&d.cause)));
+            let _ = writeln!(
+                out,
+                "| {} | {} |",
+                cell(&d.id),
+                cell(&cause(&d.cause, withheld))
+            );
         }
     }
-    if !c.record_changes.is_empty() {
-        group(out, "Record changes", c.record_changes.len());
-        for r in &c.record_changes {
+    if !record.is_empty() {
+        group(out, "Record changes", record.len());
+        for r in record {
             let _ = writeln!(out, "- {}", text(r));
         }
     }
     let n = c.suppressions_added.len() + c.suppressions_removed.len();
     if n > 0 {
         group(out, "Suppressions", n);
+        if withheld.hides_suppressions() {
+            let line = suppressions_left_out(n, "suppression change");
+            let _ = writeln!(out, "{line}");
+            return;
+        }
         for (word, list) in [
             ("Added", &c.suppressions_added),
             ("Removed", &c.suppressions_removed),
@@ -120,6 +217,16 @@ fn found(out: &mut String, c: &Comparison) {
             }
         }
     }
+}
+
+/// Returns the line that stands for `count` suppression rows of a public
+/// report. `noun` names one row. The failed rules can be in another record of
+/// the file.
+pub(crate) fn suppressions_left_out(count: usize, noun: &str) -> String {
+    let plural = if count == 1 { "" } else { "s" };
+    format!(
+        "This public report leaves out {count} {noun}{plural} until every failed Safety rule in this file is fixed."
+    )
 }
 
 fn group(out: &mut String, name: &str, count: usize) {
@@ -176,12 +283,21 @@ fn scores(before: &[ScoreData], after: &[ScoreData]) -> String {
     }
 }
 
-fn cause(c: &Cause) -> String {
+fn cause(c: &Cause, withheld: &Withheld) -> String {
     match c {
         Cause::NewInStandard => "New in the standard".to_string(),
         Cause::StandardChanged => "The standard changed when it applies".to_string(),
         Cause::RecordChanged { changes } => {
-            format!("The record changed: {}", changes.join("; "))
+            let shown: Vec<&str> = changes
+                .iter()
+                .map(String::as_str)
+                .filter(|change| !withheld.names(change))
+                .collect();
+            if shown.is_empty() {
+                "The record changed".to_string()
+            } else {
+                format!("The record changed: {}", shown.join("; "))
+            }
         }
         Cause::Retired {
             retired_in,
@@ -191,7 +307,7 @@ fn cause(c: &Cause) -> String {
             if let Some(v) = retired_in {
                 let _ = write!(s, " in {v}");
             }
-            if let Some(r) = replaced_by {
+            if let Some(r) = replaced_by.as_ref().filter(|r| !withheld.names(r)) {
                 let _ = write!(s, ", replaced by {r}");
             }
             s
@@ -236,6 +352,19 @@ mod tests {
             level_after: la.to_string(),
             before: b,
             after: a,
+        }
+    }
+
+    fn ids(ids: &[&str]) -> BTreeSet<String> {
+        ids.iter().map(ToString::to_string).collect()
+    }
+
+    /// What a report leaves out when its own record fails `failed`.
+    fn withheld(failed: &[&str]) -> Withheld {
+        Withheld {
+            failed: ids(failed),
+            unverified: BTreeSet::new(),
+            file: ids(failed),
         }
     }
 
@@ -324,9 +453,154 @@ mod tests {
     }
 
     #[test]
+    fn section_leaves_withheld_rules_out() {
+        let hidden = "USS-SEC-001";
+        let row = |id: &str| moved_row(id, "MUST", "MUST", Outcome::Pass, Outcome::Fail);
+        let mut c = full();
+        c.worse = vec![row(hidden), row("USS-SEC-002")];
+        c.better = vec![row(hidden)];
+        c.level_changed = vec![row(hidden)];
+        c.new[0].cause = Cause::RecordChanged {
+            changes: vec![
+                format!("{hidden} adopt: false → true"),
+                "uses-database: false → true".to_string(),
+            ],
+        };
+        c.new.push(Added {
+            id: hidden.to_string(),
+            title: "t".to_string(),
+            level: "MUST".to_string(),
+            outcome: Outcome::Fail,
+            cause: Cause::NewInStandard,
+        });
+        c.removed[0].cause = Cause::Retired {
+            retired_in: Some("0.2.0".to_string()),
+            replaced_by: Some(hidden.to_string()),
+        };
+        c.record_changes = vec![format!("Deviation for {hidden} removed")];
+        let withheld = withheld(&[hidden]);
+        let text = section(&Previous::Found(c), &withheld);
+        assert!(!text.contains(hidden), "{text}");
+        assert!(
+            text.contains("\n5 changes of withheld Safety rules are left out.\n"),
+            "{text}"
+        );
+        assert!(text.contains("### Worse (1)"), "{text}");
+        assert!(text.contains("### New (1)"), "{text}");
+        assert!(
+            text.contains("The record changed: uses-database: false → true |"),
+            "{text}"
+        );
+        for empty_group in ["### Better", "### Level changed", "### Record changes"] {
+            assert!(!text.contains(empty_group), "{text}");
+        }
+
+        let mut c = empty();
+        c.worse = vec![row(hidden)];
+        let text = section(&Previous::Found(c), &withheld);
+        assert!(
+            text.contains("\n1 change of withheld Safety rules is left out.\n"),
+            "{text}"
+        );
+        assert!(!text.contains("Nothing changed."), "{text}");
+        assert!(!text.contains("###"), "{text}");
+    }
+
+    #[test]
+    fn section_leaves_suppression_rows_out() {
+        let own = withheld(&["USS-SEC-001"]);
+        let other = Withheld {
+            file: ids(&["USS-SEC-001", "USS-SEC-009"]),
+            ..Withheld::default()
+        };
+        let text = section(&Previous::Found(full()), &own);
+        assert!(
+            text.ends_with(
+                "### Suppressions (2)\n\nThis public report leaves out 2 suppression changes until every failed Safety rule in this file is fixed.\n"
+            ),
+            "{text}"
+        );
+        for hidden in ["src/db.go", "src/old.go", "clippy::unwrap_used", "Added:"] {
+            assert!(!text.contains(hidden), "{hidden}\n{text}");
+        }
+
+        let mut c = full();
+        c.suppressions_removed = vec![];
+        let text = section(&Previous::Found(c), &other);
+        assert!(
+            text.ends_with(
+                "### Suppressions (1)\n\nThis public report leaves out 1 suppression change until every failed Safety rule in this file is fixed.\n"
+            ),
+            "{text}"
+        );
+
+        let text = section(&Previous::Found(full()), &Withheld::default());
+        assert!(text.contains("- Added: `src/db.go`"), "{text}");
+        assert!(!text.contains("public report"), "{text}");
+    }
+
+    /// Another record of the file fails the rule: the rows of this record stay,
+    /// and the text that names the rule goes.
+    #[test]
+    fn section_keeps_rows_that_only_another_record_fails() {
+        let id = "USS-SEC-001";
+        let mut c = full();
+        c.better = vec![moved_row(id, "MUST", "MUST", Outcome::Fail, Outcome::Pass)];
+        c.new[0].cause = Cause::RecordChanged {
+            changes: vec![format!("Deviation for {id} removed")],
+        };
+        c.record_changes = vec![format!("Deviation for {id} removed")];
+        let withheld = Withheld {
+            file: ids(&[id]),
+            ..Withheld::default()
+        };
+        let text = section(&Previous::Found(c), &withheld);
+        assert!(
+            text.contains(&format!("| {id} | MUST | fail | pass |")),
+            "{text}"
+        );
+        assert!(text.contains("| The record changed |"), "{text}");
+        assert!(!text.contains("Deviation for"), "{text}");
+        assert!(
+            text.contains("\n1 change of withheld Safety rules is left out.\n"),
+            "{text}"
+        );
+    }
+
+    /// Only a change from `fail` to `unverified` is left out, and only for the
+    /// public.
+    #[test]
+    fn section_leaves_out_a_failure_that_is_now_unverified() {
+        let row = |id: &str, before| moved_row(id, "MUST", "MUST", before, Outcome::Unverified);
+        let mut c = empty();
+        c.worse = vec![row("USS-SEC-002", Outcome::Pass)];
+        c.better = vec![
+            row("USS-SEC-001", Outcome::Fail),
+            row("USS-EXT-002", Outcome::Fail),
+        ];
+        let public = Withheld {
+            unverified: ids(&["USS-SEC-001", "USS-SEC-002"]),
+            ..Withheld::default()
+        };
+        let text = section(&Previous::Found(c.clone()), &public);
+        assert!(!text.contains("USS-SEC-001"), "{text}");
+        assert!(text.contains("| USS-SEC-002 | MUST | pass |"), "{text}");
+        assert!(text.contains("| USS-EXT-002 | MUST | fail |"), "{text}");
+        assert!(
+            text.contains("\n1 change of withheld Safety rules is left out.\n"),
+            "{text}"
+        );
+        let text = section(&Previous::Found(c), &Withheld::default());
+        assert!(
+            text.contains("| USS-SEC-001 | MUST | fail | unverified |"),
+            "{text}"
+        );
+    }
+
+    #[test]
     fn section_first() {
         assert_eq!(
-            section(&Previous::First),
+            section(&Previous::First, &Withheld::default()),
             "## Changes since the last audit\n\nThis is the first audit in the record.\n"
         );
     }
@@ -337,7 +611,7 @@ mod tests {
             path: ".uss/audits/a.json".to_string(),
         };
         assert_eq!(
-            section(&p),
+            section(&p, &Withheld::default()),
             "## Changes since the last audit\n\nThe previous audit has no data file (`.uss/audits/a.json`), so this report cannot compare with it.\n"
         );
     }
@@ -349,7 +623,7 @@ mod tests {
             reason: "format 2 is not supported; this uss reads format 1".to_string(),
         };
         assert_eq!(
-            section(&p),
+            section(&p, &Withheld::default()),
             "## Changes since the last audit\n\nThe data file of the previous audit (`a.json`) cannot be read: format 2 is not supported; this uss reads format 1\n"
         );
     }
@@ -357,7 +631,7 @@ mod tests {
     #[test]
     fn section_unchanged() {
         assert_eq!(
-            section(&Previous::Found(empty())),
+            section(&Previous::Found(empty()), &Withheld::default()),
             "## Changes since the last audit\n\nCompared with the audit of 2026-11-21 (USS 0.1.0, commit `abcdef0`).\n\nNothing changed.\n"
         );
     }
@@ -365,10 +639,11 @@ mod tests {
     #[test]
     fn section_retired_texts() {
         let t = |a: Option<&str>, b: Option<&str>| {
-            cause(&Cause::Retired {
+            let retired = Cause::Retired {
                 retired_in: a.map(String::from),
                 replaced_by: b.map(String::from),
-            })
+            };
+            cause(&retired, &Withheld::default())
         };
         assert_eq!(t(None, None), "Retired");
         assert_eq!(t(Some("0.2.0"), None), "Retired in 0.2.0");
@@ -381,7 +656,7 @@ mod tests {
         c.removed[0].cause = Cause::RecordChanged {
             changes: vec!["a|b".to_string(), "c".to_string()],
         };
-        let s = section(&Previous::Found(c));
+        let s = section(&Previous::Found(c), &Withheld::default());
         assert!(
             s.contains("| USS-OLD-001 | The record changed: a\\|b; c |\n"),
             "{s}"
@@ -392,13 +667,22 @@ mod tests {
     fn section_scores_without_change() {
         let mut c = full();
         c.after.scores = c.before.scores.clone();
-        let s = section(&Previous::Found(c));
+        let s = section(&Previous::Found(c), &Withheld::default());
         assert!(s.contains("- Scores: no change\n"), "{s}");
     }
 
     #[test]
+    fn changes_score_to_na() {
+        let mut c = empty();
+        c.before.scores = vec![score("Features", Some(0))];
+        c.after.scores = vec![score("Features", None)];
+        let s = section(&Previous::Found(c), &Withheld::default());
+        assert!(s.contains("Features 0% → n/a"), "{s}");
+    }
+
+    #[test]
     fn section_full() {
-        let text = section(&Previous::Found(full()));
+        let text = section(&Previous::Found(full()), &Withheld::default());
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(GOLDEN);
         if std::env::var("USS_UPDATE_GOLDEN").is_ok_and(|v| v == "1") {
             std::fs::write(&path, &text).unwrap();

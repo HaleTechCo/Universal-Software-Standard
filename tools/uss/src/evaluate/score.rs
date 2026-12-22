@@ -8,6 +8,9 @@ use crate::record::{Deviation, Outcome, Record, Results, Suppression};
 
 use super::{PlannedItem, RoadmapRule, applicable, planned_items, roadmap};
 
+/// The category that holds the rules about safety and security.
+pub(crate) const SAFETY: &str = "Safety";
+
 /// The outcome of one applicable rule.
 #[derive(Debug, Clone)]
 pub struct RuleOutcome<'c> {
@@ -41,11 +44,12 @@ pub struct Status {
 pub struct Score {
     /// The category's display name.
     pub category: String,
-    /// Applicable rules that passed.
+    /// Counted rules that passed.
     pub pass: usize,
-    /// Applicable rules.
+    /// Counted rules: the applicable rules that are not declined.
     pub applicable: usize,
-    /// `pass * 100 / applicable`, rounded down. `None` when nothing applies.
+    /// `pass * 100 / applicable`, rounded down. `None` when no rule is
+    /// counted.
     pub percent: Option<u32>,
 }
 
@@ -58,7 +62,7 @@ pub enum RoadmapStatus {
     ToDo,
     /// A `MAY` rule with no decision.
     ToDecide,
-    /// The audit says `deviation`, or the record lists a Standard Deviation
+    /// The audit says `deviation`, or the record lists a deviation
     /// and the rule has no result.
     Deviation,
     /// The record declines the `MAY` rule.
@@ -100,7 +104,7 @@ pub struct RoadmapCounts {
     pub to_do: usize,
     /// Rules to decide.
     pub to_decide: usize,
-    /// Rules with a Standard Deviation.
+    /// Rules with a deviation.
     pub deviations: usize,
     /// Rules declined.
     pub declined: usize,
@@ -144,6 +148,8 @@ pub struct Evaluation<'c> {
     pub commit: String,
     /// Who or what ran the audit.
     pub auditor: String,
+    /// In a patch audit, the path of the full audit that it builds on.
+    pub full_audit: Option<String>,
     /// The compliance status.
     pub status: Status,
     /// One score per registry category, in registry order.
@@ -281,6 +287,7 @@ pub fn evaluate<'c>(
         date: res.date.clone(),
         commit: res.commit.clone(),
         auditor: res.auditor.clone(),
+        full_audit: res.full_audit.clone(),
         status,
         scores,
         rules: outcomes,
@@ -303,7 +310,7 @@ fn scores(c: &Catalog, outcomes: &[RuleOutcome<'_>]) -> Vec<Score> {
                     .iter()
                     .filter(|o| o.rule.active().is_some_and(|a| a.category == cat.name))
             };
-            let applicable = in_cat().count();
+            let applicable = in_cat().filter(|o| o.outcome != Outcome::Declined).count();
             let pass = in_cat().filter(|o| o.outcome == Outcome::Pass).count();
             let percent = (pass * 100)
                 .checked_div(applicable)
@@ -417,6 +424,22 @@ fn count(n: usize, singular: &str, plural: &str) -> String {
 }
 
 impl Evaluation<'_> {
+    /// Returns the IDs of the Safety rules with the outcome `fail`.
+    #[must_use]
+    pub fn open_safety_failures(&self) -> BTreeSet<String> {
+        self.safety_rules(Outcome::Fail)
+    }
+
+    /// Returns the IDs of the Safety rules with the outcome `outcome`.
+    pub(crate) fn safety_rules(&self, outcome: Outcome) -> BTreeSet<String> {
+        self.rules
+            .iter()
+            .filter(|o| o.outcome == outcome)
+            .filter(|o| o.rule.active().is_some_and(|a| a.category == SAFETY))
+            .map(|o| o.rule.id.clone())
+            .collect()
+    }
+
     /// The one-sentence compliance statement.
     #[must_use]
     pub fn statement(&self) -> String {
@@ -507,7 +530,22 @@ mod tests {
         ]);
         let e = evaluate(&c, &r, &res).unwrap();
         assert_eq!(e.statement(), "Compliant with USS 0.1.0 as of 2026-11-21.");
-        assert_eq!(e.score_line(), "Safety 100%, Features 0%.");
+        assert_eq!(e.score_line(), "Safety 100%, Features n/a.");
+    }
+
+    #[test]
+    fn declined_rule_is_not_counted() {
+        let c = catalog();
+        let r = record(&format!("facts: {{}}\n{DECLINE_EXT}"));
+        let res = results(&[
+            ("USS-SEC-001", Outcome::Pass),
+            ("USS-EXT-001", Outcome::Declined),
+        ]);
+        let e = evaluate(&c, &r, &res).unwrap();
+        assert_eq!(e.scores[1].category, "Features");
+        assert_eq!(e.scores[1].applicable, 0);
+        assert_eq!(e.scores[1].percent, None);
+        assert_eq!(e.score_line(), "Safety 100%, Features n/a.");
     }
 
     #[test]
@@ -569,7 +607,7 @@ mod tests {
         let r = record(&format!("facts: {{}}\n{DECLINE_EXT}"));
         let e = evaluate(&c, &r, &results(&[])).unwrap();
         assert_eq!(e.scores[2].percent, None);
-        assert_eq!(e.score_line(), "Safety 0%, Features 0%, Fairness n/a.");
+        assert_eq!(e.score_line(), "Safety 0%, Features n/a, Fairness n/a.");
         assert_eq!(
             e.statement(),
             "Not compliant with USS 0.1.0 as of 2026-11-21: 1 unverified rule."
@@ -588,7 +626,7 @@ mod tests {
         let e = evaluate(&c, &r, &res).unwrap();
         assert!(e.rules.iter().all(|o| o.rule.id != "USS-SEC-002"));
         assert_eq!(e.statement(), "Compliant with USS 0.1.0 as of 2026-11-21.");
-        assert_eq!(e.score_line(), "Safety 100%, Features 0%.");
+        assert_eq!(e.score_line(), "Safety 100%, Features n/a.");
     }
 
     #[test]

@@ -41,9 +41,7 @@ decide at once whether they may use it.
 - **Category:** Compatibility
 - **Verify:** Take the SPDX identifier of each license in the manifests and
   the license file. Each one is on the list of licenses that the Open Source
-  Initiative has approved. A license that is not on the list fails, unless a
-  Standard Deviation in the record covers it. A proprietary product records
-  such a Standard Deviation.
+  Initiative has approved. A license that is not on the list fails.
 - **References:** OSI, Open Source Licenses (read 2026-11-24); SPDX License
   List 3.29.0
 
@@ -54,7 +52,8 @@ Initiative has approved.
 known to users, lawyers and tools, so adopters need not review new terms. A
 permissive license (such as MIT) is the usual choice and gives the widest
 reuse, but a copyleft license is also approved and also passes. A proprietary
-product does not meet this rule and records a Standard Deviation.
+product does not meet this rule, so its record gives the reason (section 9 of
+the conventions).
 
 ### USS-LIC-003: Allow only compatible dependency licenses
 

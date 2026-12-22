@@ -254,13 +254,14 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 
 ### has-plugin-interface
 
-- **Enabled by:** USS-EXT-001
-- **Definition:** Yes when the project adopts USS-EXT-001: the software offers an interface through which plugins add features.
+- **Question:** Does it load code that others write against its interface, such as plugins, extensions, hooks, or user scripts?
+- **Definition:** Yes when the software loads and runs code that is not part of it, through an interface that it offers. An interface that the documentation does not describe also counts. A callback that the calling program passes to a library does not count.
 
 ### has-plugin-marketplace
 
-- **Enabled by:** USS-EXT-008
-- **Definition:** Yes when the project adopts USS-EXT-008: the project runs or ships a marketplace through which users find and install plugins.
+- **Question:** Does the project run, or ship software for, a catalog of plugins for its own plugin interface? It counts when the project or the operator runs it, also when anyone can publish there.
+- **Definition:** Yes when the project runs, or ships software for, a catalog of plugins for its own plugin interface, from which users install. The project or the operator runs the catalog, and so can remove a plugin from it. A catalog to which anyone can publish also counts. A registry that another party runs does not count, also when the software searches it and installs from it.
+- **Implies:** has-plugin-interface
 
 ### offers-multiple-languages
 

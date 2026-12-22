@@ -73,7 +73,8 @@ another `Source`. The library never reads a path by itself.
    `uss report` writes the report and the data file next to it.
    `release-check` does the same for each record in a repository, after it
    proves that the audits are for the release commit, but it writes no data
-   file.
+   file. Its reports go in one public file, so they withhold the failed Safety
+   rules of all records. It evaluates every record before it renders a report.
 6. `uss diff` compares two audits from their data files.
 
 ## Architecture decisions
@@ -82,3 +83,5 @@ another `Source`. The library never reads a path by itself.
 - [0002: Use serde-saphyr for YAML](adr/0002-yaml-crate.md)
 - [0003: Ship the standard inside `uss`, and the workflows as a Claude
   plugin](adr/0003-deployable-parts.md)
+- [0004: Accept a reason in the record for a skipped SHOULD
+  rule](adr/0004-reasons-in-the-record.md)

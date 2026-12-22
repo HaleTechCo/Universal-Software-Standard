@@ -31,6 +31,10 @@ Evidence:
 
 **Audited commit:** `{{ commit }}` · **Date:** {{ date }} · **Auditor:** {{ auditor | cell }}
 
+{% if full_audit %}
+This is a patch audit. It builds on the full audit `{{ full_audit }}`.
+
+{% endif %}
 {% if changes %}
 {{ changes }}
 {% endif %}
@@ -38,7 +42,7 @@ Evidence:
 {% if scores %}
 ## Scores
 
-| Category | Score | Passed | Applicable |
+| Category | Score | Passed | Counted |
 | --- | --- | --- | --- |
 {% for s in scores %}
 | {{ s.category | cell }} | {{ s.percent | percent }} | {{ s.pass }} | {{ s.applicable }} |
@@ -101,9 +105,13 @@ This item brings in no rule.
 No USS module covers these stack entries, so the audit applied the core rules to them directly: {% for id in uncovered_stack %}`{{ id }}`{% if not loop.last %}, {% endif %}{% endfor %}.
 
 {% endif %}
-{% if sections %}
+{% if sections or withheld %}
 ## Results
 
+{% if withheld %}
+{{ withheld }}
+
+{% endif %}
 {% for section in sections %}
 ### {{ section.heading }}
 
@@ -118,13 +126,19 @@ No USS module covers these stack entries, so the audit applied the core rules to
 {% endfor %}
 {% endif %}
 {% if deviations %}
-## Standard Deviations
+## Deviations
 
-| Rule | Document | Approved by | Date | Review by |
+| Rule | Document or reason | Approved by | Date | Review by |
 | --- | --- | --- | --- | --- |
 {% for d in deviations %}
-| {{ d.rule }} | {{ d.document | cell }} | {{ d.approved_by | cell }} | {{ d.date }} | {{ d.review_by }} |
+| {{ d.rule }} | {{ d.basis | cell }} | {{ d.approved_by | cell }} | {{ d.date }} | {{ d.review_by }} |
 {% endfor %}
+
+{% endif %}
+{% if suppressions_withheld %}
+## Suppressions
+
+{{ suppressions_withheld }}
 
 {% endif %}
 {% if suppressions %}

@@ -10,7 +10,7 @@ This is the first audit in the record.
 
 ## Scores
 
-| Category | Score | Passed | Applicable |
+| Category | Score | Passed | Counted |
 | --- | --- | --- | --- |
 | Safety | 0% | 0 | 2 |
 | Features | 0% | 0 | 1 |
@@ -47,11 +47,11 @@ Evidence:
 
 - **USS-SEC-001:** e
 
-## Standard Deviations
+## Deviations
 
-| Rule | Document | Approved by | Date | Review by |
+| Rule | Document or reason | Approved by | Date | Review by |
 | --- | --- | --- | --- | --- |
-| USS-SEC-001 | d.md | a | 2026-11-01 |  |
+| USS-SEC-001 | d.md: a \| b | a | 2026-11-01 |  |
 
 ## Suppressions
 

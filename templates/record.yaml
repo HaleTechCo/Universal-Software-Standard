@@ -164,6 +164,15 @@ facts:
   # Is it a product or service that the European Accessibility Act covers?
   # Answer this. false is not a default.
   covered-by-eaa: false
+  # Does it load code that others write against its interface, such as
+  # plugins, extensions, hooks, or user scripts?
+  # Answer this. false is not a default.
+  has-plugin-interface: false
+  # Does the project run, or ship software for, a catalog of plugins for its
+  # own plugin interface? It counts when the project or the operator runs it,
+  # also when anyone can publish there.
+  # Answer this. false is not a default.
+  has-plugin-marketplace: false
 
 # One decision for every applicable MAY rule. Run
 # uss applicable .uss/record.yaml to list the rules that apply. Form:
@@ -179,9 +188,12 @@ planned:
   # MAY rules that the project will adopt. They have no entry in decisions.
   adopt: []
 
-# One entry for every approved Standard Deviation, each written from
+# One entry for every rule that the project decided not to follow. A MUST or
+# MUST NOT rule needs document and approved-by. A SHOULD or SHOULD NOT rule
+# needs a reason, a document, or both. Write each document from
 # templates/standard-deviation.md. Form:
 #   - rule: USS-<PREFIX>-<NNN>
+#     reason: "<one line>"
 #     document: docs/standard-deviations/USS-<PREFIX>-<NNN>.md
 #     approved-by: "<name and role>"
 #     date: YYYY-MM-DD
