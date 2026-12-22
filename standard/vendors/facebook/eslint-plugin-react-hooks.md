@@ -10,8 +10,8 @@ eslint-plugin-react-hooks is the ESLint plugin of the React team. Its rule
 `rules-of-hooks` checks the Rules of Hooks and its rule `exhaustive-deps` checks
 the dependency arrays of hooks. Its `recommended` preset also holds the lint
 rules of the React Compiler, such as `purity`, `refs` and `set-state-in-render`.
-The React module recommends the plugin in USS-REACT-002. It is an ESLint plugin,
-so its baseline goes in the `eslint.config.mjs` of the ESLint profile
+The React module recommends the plugin. It is an ESLint plugin, so its baseline
+goes in the `eslint.config.mjs` of the ESLint profile
 (`standard/vendors/eslint/eslint.md`), as one more object in the array that
 `defineConfig` receives, and the guards of that profile apply to it. The rules
 and presets that the mappings name are those of eslint-plugin-react-hooks 7.1.1

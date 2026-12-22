@@ -13,14 +13,15 @@ lint, so the range holds one release. The Rust module names it in
 USS-RUST-001. Put the baseline below in the lint tables of `Cargo.toml`: in
 `[workspace.lints.rust]` and `[workspace.lints.clippy]` of the workspace root,
 with `[lints] workspace = true` in each member crate, or in `[lints.rust]` and
-`[lints.clippy]` of a single crate. The baseline sets the `missing_docs` lint
-for libraries only; a project that is not a library leaves that line out. The
-lints that the mappings name are those of Clippy 0.1.100 (Rust 1.100.0), from
-the Clippy lint list (`rust-lang.github.io/rust-clippy`, read 2026-11-24) and
-the rustc lint list. A finding at deny level makes `cargo clippy` exit with a
-non-zero status (101 when Cargo fails the build). The `all` and `pedantic`
-groups are denied at priority -1 so that a lint set at the default priority
-overrides them.
+`[lints.clippy]` of a single crate. `rustflags` in a Cargo configuration file,
+`-D` flags, and crate attributes (`#![deny(...)]`) can set a level too. The
+baseline sets the `missing_docs` lint for libraries only; a project that is not
+a library leaves that line out. The lints that the mappings name are those of
+Clippy 0.1.100 (Rust 1.100.0), from the Clippy lint list
+(`rust-lang.github.io/rust-clippy`, read 2026-11-24) and the rustc lint list. A
+finding at deny level makes `cargo clippy` exit with a non-zero status (101 when
+Cargo fails the build). The `all` and `pedantic` groups are denied at priority
+-1 so that a lint set at the default priority overrides them.
 
 Community-maintained: written by USS contributors until the vendor takes it
 over.
@@ -66,7 +67,7 @@ unwrap_used = "deny"
 | USS-QLT-010 | Maintainability | `clippy::allow_attributes = "deny"` (reports every outer `#[allow(...)]`, so with the baseline none remains, blanket ones such as `#[allow(warnings)]` included; this is stricter than USS-QLT-010, which permits a single-rule suppression, because the baseline moves suppressions to `#[expect]`, the aim of USS-QLT-011) | partial: a blanket `#[expect(...)]`, crate-level and inner attributes (`#![allow(...)]`) and the suppressions of other tools are not covered | Run `cargo clippy`; search for `#![allow`, `#![expect` and `expect(warnings)` in the source. |
 | USS-QLT-011 | Maintainability | `clippy::allow_attributes` (reports `#[allow]` and suggests `#[expect]`) | partial: the lint reports outer attributes only, so a crate-level `#![allow]` is not reported, and other languages of the project need their own check | Run `cargo clippy`; search for `#![allow` in the source. |
 | USS-QLT-012 | Maintainability | `unfulfilled_lint_expectations` (a `#[expect]` whose lint does not fire) | partial: the lint covers `#[expect]` only, so a crate-level `#![allow]` that suppresses nothing is not reported, and the stale suppressions of other tools need their own check | Run `cargo clippy`; search for `#![allow` in the source. |
-| USS-RUST-001 | Maintainability | the lint tables of the baseline | partial: CI must run `cargo clippy` on all targets and features with warnings as errors, and the project's lint levels must be those of the baseline | Read the CI job and the lint tables; run `cargo clippy --all-targets --all-features` and expect exit status 0. |
+| USS-RUST-001 | Maintainability | the lint tables of the baseline | partial: CI must run `cargo clippy` on all targets and features with warnings as errors | Read the CI job; run `cargo clippy --all-targets --all-features -- -D warnings` and expect exit status 0. |
 
 ## Check-integrity guards
 

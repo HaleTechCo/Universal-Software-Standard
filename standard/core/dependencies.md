@@ -454,14 +454,20 @@ adds attack surface, and it gives nothing back.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** The repository holds the configuration of an update tool (such as
-  `renovate.json` or `.github/dependabot.yml`) that covers every manifest. The
-  dependency updates merged since the last audit, or the last 12 months when
-  there is none, were opened as pull requests by the tool.
-- **References:** Renovate Docs, Configuration options (read 2026-11-23);
-  GitHub Docs, Dependabot options reference (read 2026-11-23)
+  `renovate.json` or `.github/dependabot.yml`) that covers every manifest.
+  Several tools can share the manifests. The tool of a manifest proposes new
+  versions, and not only fixes for known vulnerabilities. In the last 12 months,
+  it opened a pull request, or its log shows that it ran and found nothing to
+  update. The rule fails when the tool of a manifest never ran or is turned off,
+  such as with `open-pull-requests-limit: 0` of Dependabot. An update that a
+  person opens by hand does not fail the rule.
+- **References:** Renovate Docs, Configuration options, `enabled` (read
+  2026-12-21); GitHub Docs, Dependabot options reference,
+  `open-pull-requests-limit` (read 2026-12-21)
 
-Dependency updates SHOULD arrive as automated pull requests (such as from
-Renovate or Dependabot).
+An update tool, such as Renovate or Dependabot, SHOULD open pull requests for
+new versions of the dependencies in every manifest. A person can also open an
+update by hand.
 
 **Rationale:** Small updates that arrive often are easier to review and test
 than a large update after a long gap, and security fixes reach the project

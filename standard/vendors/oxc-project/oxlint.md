@@ -9,23 +9,23 @@
 Oxlint is a linter for JavaScript and TypeScript. It is written in Rust and runs
 by itself, with no ESLint. Its `jsx-a11y` plugin has the accessibility rules for
 JSX, under the names of the rules of eslint-plugin-jsx-a11y. The React module
-recommends it in USS-REACT-004 (eslint-plugin-jsx-a11y is not used: its latest
-release, 6.10.2, has a peer range that stops at ESLint 9). This profile covers
-the `jsx-a11y` plugin only: the baseline lists no other plugin, so a project
-lints the rest with ESLint (`standard/vendors/eslint/eslint.md`). Put the
-baseline below in `.oxlintrc.json` in the repository root (Oxlint also reads
-`.oxlintrc.jsonc`, `oxlint.config.ts` and `oxlint.config.mts`, one file for each
-directory, and `--config` names another file). The rules and settings that the
-mappings name are those of Oxlint 1.95.0, from its documentation, its
-configuration schema and its source (read 2026-11-24). The baseline lists every
-`jsx-a11y` rule of that version (36 rules, `anchor-ambiguous-text` included,
-which is a `restriction` rule and so off by default) at error level. The
-baseline also sets the `correctness` category to error, so a rule that a later
-release adds to that category in the `jsx-a11y` plugin is an error too. Setting
-`plugins` replaces the default plugin set, which is why the baseline names
-`jsx-a11y` alone. A project that renames its components (such as `Link` for `a`)
-maps them in `settings` for the `jsx-a11y` plugin, as the Oxlint configuration
-documents. `oxlint` exits with status 1 when a rule at error level fires, when
+recommends it (eslint-plugin-jsx-a11y is not used: its latest release, 6.10.2,
+has a peer range that stops at ESLint 9). This profile covers the `jsx-a11y`
+plugin only: the baseline lists no other plugin, so a project lints the rest
+with ESLint (`standard/vendors/eslint/eslint.md`). Put the baseline below in
+`.oxlintrc.json` in the repository root (Oxlint also reads `.oxlintrc.jsonc`,
+`oxlint.config.ts` and `oxlint.config.mts`, one file for each directory, and
+`--config` names another file). The rules and settings that the mappings name
+are those of Oxlint 1.95.0, from its documentation, its configuration schema and
+its source (read 2026-11-24). The baseline lists every `jsx-a11y` rule of that
+version (36 rules, `anchor-ambiguous-text` included, which is a `restriction`
+rule and so off by default) at error level. The baseline also sets the
+`correctness` category to error, so a rule that a later release adds to that
+category in the `jsx-a11y` plugin is an error too. Setting `plugins` replaces
+the default plugin set, which is why the baseline names `jsx-a11y` alone. A
+project that renames its components (such as `Link` for `a`) maps them in
+`settings` for the `jsx-a11y` plugin, as the Oxlint configuration documents.
+`oxlint` exits with status 1 when a rule at error level fires, when
 `denyWarnings` (or `--deny-warnings`) is on and a rule at warn level fires, when
 the warnings exceed `maxWarnings` (or `--max-warnings`), when no file is found
 and when its options or configuration are invalid; it exits with status 0

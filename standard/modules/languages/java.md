@@ -8,14 +8,25 @@ This module covers Java projects: the compiler's warnings, the checks that read
 the code for bug patterns, nullness and security flaws, the formatter, the
 pinned JDK, the wording of doc comments, and the language's two classic hazards:
 deserialization and XML parsers. Build, dependency, and plugin rules are in the
-Maven module (`standard/modules/tools/maven.md`). The module uses three vendor
-profiles: `standard/vendors/google/error-prone.md`,
-`standard/vendors/uber/nullaway.md` and `standard/vendors/spotbugs/spotbugs.md`.
-It names google-java-format without a profile, because a formatter has no rule
-set. USS-JAVA-001 is the Java safety check that USS-SAF-001 makes binding. In
-this module, a release is one exact JDK version (such as `25.0.1`), and a
-feature release is its Java number (such as `25`). The core rules that this
-module does not refine apply as written.
+Maven module (`standard/modules/tools/maven.md`). USS-JAVA-001 is the Java
+safety check that USS-SAF-001 makes binding. In this module, a release is one
+exact JDK version (such as `25.0.1`), and a feature release is its Java number
+(such as `25`). The core rules that this module does not refine apply as
+written.
+
+This table recommends tools. An audit does not judge it, and any other tool that
+gives the outcome that a rule requires passes.
+
+| Purpose | Recommended tool | Strict profile |
+|---|---|---|
+| Find bug patterns when compiling | Error Prone | `standard/vendors/google/error-prone.md` |
+| Find bug patterns and security flaws in the compiled classes | SpotBugs with Find Security Bugs | `standard/vendors/spotbugs/spotbugs.md` |
+| Check nullness | NullAway | `standard/vendors/uber/nullaway.md` |
+| Format | google-java-format | none |
+
+The option `--dry-run` of google-java-format only prints the paths. A CI job
+also needs `--set-exit-if-changed` to fail on a file that it would change
+(google-java-format 2.0.0, usage text, read 2026-12-21).
 
 ## Checks
 
@@ -74,106 +85,45 @@ ignore.
 
 ### USS-JAVA-003: Check with Error Prone
 
-- **Level:** SHOULD
-- **Applies when:** always
-- **Category:** Maintainability
-- **Refines:** USS-QLT-001
-- **Verify:** The build runs Error Prone as a `javac` plugin
-  (`-Xplugin:ErrorProne` in the compiler arguments, with `error_prone_core` on
-  the annotation processor path), CI builds with it, and the build fails on a
-  finding (an Error Prone check at ERROR is a compile error). The compiler
-  arguments include the baseline of the Error Prone profile
-  (`standard/vendors/google/error-prone.md`). A project that uses another tool
-  fails this rule (it records a Standard Deviation) and meets the outcome rule
-  through that tool, configured to at least the baseline that USS-QLT-006
-  sets.
-- **References:** Error Prone documentation, Installation and Flags (read
-  2026-11-24); Error Prone 2.53.0, Bug Patterns (read 2026-11-24)
-
-The build SHOULD run Error Prone, configured per its vendor profile
-(`standard/vendors/google/error-prone.md`).
-
-**Rationale:** Error Prone runs inside the compiler, so each finding appears
-with the compile error that the author is already reading, and its checks use
-the compiler's types, which a check on the bytecode cannot always see.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-JAVA-002
 
 ### USS-JAVA-004: Analyze with SpotBugs and Find Security Bugs
 
-- **Level:** SHOULD
-- **Applies when:** always
-- **Category:** Safety
-- **Refines:** USS-QLT-001, USS-SEC-028
-- **Verify:** CI runs SpotBugs with the Find Security Bugs plugin on the
-  project's compiled classes, and the job fails on a finding (the `check` goal
-  of the Maven plugin ends the build with an error when SpotBugs reports a
-  bug). The configuration includes the baseline of the SpotBugs profile
-  (`standard/vendors/spotbugs/spotbugs.md`); another build tool sets the same
-  effort, threshold, plugin and failure options under its own names. A project
-  that uses another tool fails this rule (it records a Standard Deviation) and
-  meets the outcome rule through that tool, configured to at least the
-  baseline that USS-QLT-006 sets.
-- **References:** SpotBugs Maven Plugin 4.10.5.0, `spotbugs` and `check` goals
-  (read 2026-11-24); Find Security Bugs 1.14.0, Bug Patterns (read 2026-11-24)
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-JAVA-002
 
-The project SHOULD analyze its code with SpotBugs and the Find Security Bugs
-plugin in CI, configured per their vendor profile
-(`standard/vendors/spotbugs/spotbugs.md`).
-
-**Rationale:** SpotBugs reads the bytecode and finds bug patterns that the
-compiler does not report, and Find Security Bugs adds detectors for injection,
-unsafe deserialization, weak cryptography and unsafe XML parsing, the flaws
-that a static security analysis exists to find.
-
-### USS-JAVA-005: Check nullness with NullAway
+### USS-JAVA-005: Check nullness
 
 - **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** The project's Java code marks nullness with JSpecify annotations
-  (`org.jspecify.annotations`): `@NullMarked` on each module, package, or class
-  of the project's own code, and `@Nullable` where a value can be null. The
-  build runs NullAway as an Error Prone check, CI builds with it, and the build
-  fails on a finding (NullAway at ERROR is a compile error). The compiler
-  arguments include the baseline of the NullAway profile
-  (`standard/vendors/uber/nullaway.md`). A project that uses another tool
-  fails this rule (it records a deviation) and meets the outcome rule
-  through that tool, configured to at least the baseline that USS-QLT-006
-  sets.
-- **References:** JSpecify 1.0.1, User Guide (read 2026-11-24); NullAway 0.14.4,
-  Configuration and JSpecify Support (read 2026-11-24)
+- **Verify:** Annotations in the project's Java code mark where a value can be
+  null, such as `@Nullable` of JSpecify (`org.jspecify.annotations`) or of the
+  Checker Framework. CI builds the project with a nullness checker that reads
+  these annotations, and a finding fails the build. Examples of a checker are
+  NullAway and the Nullness Checker of the Checker Framework. The checker covers
+  all of the project's own Java code that is not test code (conventions section
+  8). A project whose annotations no checker reads fails. So does one whose
+  build passes with a finding. A known violation does not count as a finding
+  (USS-QLT-001).
+- **References:** JSpecify 1.0.1, User Guide (read 2026-11-24); Checker
+  Framework 4.5.0 Manual, chapter 3, Nullness Checker (read 2026-12-21)
 
-The project's code SHOULD mark nullness with JSpecify annotations, and the
-build SHOULD check it with NullAway, configured per its vendor profile
-(`standard/vendors/uber/nullaway.md`).
+The project's code SHOULD mark nullness with annotations. The build SHOULD check
+them with a nullness checker, and fail on a finding.
 
 **Rationale:** A null value that reaches a dereference is one of the most
-common causes of a crash in Java. JSpecify gives the annotations one meaning
-across tools, and NullAway checks each use against them at compile time.
+common causes of a crash in Java. The annotations say where a value can be null,
+and the checker compares each use with them at compile time.
 
 ### USS-JAVA-006: Format with google-java-format
 
-- **Level:** SHOULD
-- **Applies when:** always
-- **Category:** Maintainability
-- **Refines:** USS-QLT-002
-- **Verify:** CI runs google-java-format over all of the project's Java files
-  in a mode that fails when it would change a file: the command line with
-  `--dry-run` and `--set-exit-if-changed` (which exits with status 1 when
-  there are formatting changes; `--dry-run` alone prints the paths and does
-  not fail), or a build plugin that runs google-java-format and fails on a
-  difference. A CI job may instead run google-java-format in write mode (such
-  as a pre-commit hook run in CI) and fail the job when the run changed any
-  file. A project that uses another tool fails this rule (it records a
-  Standard Deviation) and meets the outcome rule through that tool, configured
-  to at least the baseline that USS-QLT-006 sets.
-- **References:** google-java-format 2.0.0, README and usage text (read
-  2026-11-24)
-
-The project SHOULD format with google-java-format, and CI SHOULD fail on a file
-that it would change or has changed.
-
-**Rationale:** google-java-format fixes one format for the code, so a format
-check ends style arguments in review and keeps each diff to the change itself.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-QLT-002
 
 ## Toolchain
 

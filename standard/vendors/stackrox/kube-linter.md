@@ -9,19 +9,21 @@
 kube-linter reads Kubernetes YAML files, Helm charts, and Kustomize directories
 and reports objects that break its built-in checks, such as a container that
 runs as root, has no resource limits or has no probe. The Kubernetes module
-recommends it in USS-K8S-002. Put the baseline below in `.kube-linter.yaml` (or
+recommends it. Put the baseline below in `.kube-linter.yaml` (or
 `.kube-linter.yml`, which kube-linter reads too) in the repository root. The
-checks and settings that the mappings name are those of kube-linter 0.8.3, from
-its documentation and source (read 2026-11-24). The baseline turns on every
-built-in check, including the ones that are off by default. `kube-linter lint`
-returns the error "found N lint errors" when it reports anything, and `main`
-turns that into exit status 1, so a CI job fails on a finding. It lints a chart
-directory by rendering the chart with its `values.yaml` through the Helm 3
-library that it embeds; a project that renders its charts with Helm 4 can lint
-the rendered output instead. The checks report on Deployments, StatefulSets,
-DaemonSets, ReplicaSets, Pods, Jobs, CronJobs and similar workloads (its
-`DeploymentLike` kind), on their pod specs, with init containers and
-ephemeral containers included unless a mapping says otherwise.
+option `--config` names another file. The options `--add-all-built-in`,
+`--exclude` and `--ignore-paths` set the same values in the command, so the
+auditor reads the CI command too. The checks and settings that the mappings name
+are those of kube-linter 0.8.3, from its documentation and source (read
+2026-11-24). The baseline turns on every built-in check, including the ones that
+are off by default. `kube-linter lint` returns the error "found N lint errors"
+when it reports anything, and `main` turns that into exit status 1, so a CI job
+fails on a finding. It lints a chart directory by rendering the chart with its
+`values.yaml` through the Helm 3 library that it embeds; a project that renders
+its charts with Helm 4 can lint the rendered output instead. The checks report
+on Deployments, StatefulSets, DaemonSets, ReplicaSets, Pods, Jobs, CronJobs and
+similar workloads (its `DeploymentLike` kind), on their pod specs, with init
+containers and ephemeral containers included unless a mapping says otherwise.
 
 The Restricted Pod Security Standard that USS-HRD-004 requires is not mapped as
 one rule: kube-linter tests a part of it. It checks the host namespaces

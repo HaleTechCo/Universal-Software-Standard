@@ -7,16 +7,21 @@
 This module covers Rust projects: Clippy and rustfmt, the compiler's safety
 checks and unsafe code, the pinned toolchain, and how the project keeps
 `Cargo.toml` and `Cargo.lock`, and the wording of doc comments. Clippy and
-rustfmt ship with the toolchain, so their rules are MUSTs, not tool SHOULDs;
-Clippy has no separate tool rule, and USS-RUST-001 names it directly. This
-repository's own `Cargo.toml` lint table is an example of the Clippy baseline.
-The module uses two vendor profiles: `standard/vendors/rust-lang/clippy.md` and
-`standard/vendors/embarkstudios/cargo-deny.md`. It names Miri without a profile.
-USS-RUST-003 and USS-RUST-004 are the Rust safety checks that USS-SAF-001 makes
-binding. The core rules that this module does not refine apply as written. Its
-dependency rules judge only the third-party packages that its own language's
-code imports or that a manifest for that language declares (conventions section
-5).
+rustfmt ship with the toolchain, so the rules name them. The strict profile of
+Clippy is `standard/vendors/rust-lang/clippy.md`. This repository's own
+`Cargo.toml` lint table is an example of its baseline. The module names Miri
+without a profile. USS-RUST-003 and USS-RUST-004 are the Rust safety checks that
+USS-SAF-001 makes binding. The core rules that this module does not refine apply
+as written. Its dependency rules judge only the third-party packages that its
+own language's code imports or that a manifest for that language declares
+(conventions section 5).
+
+This table recommends tools. An audit does not judge it, and any other tool that
+gives the outcome that a rule requires passes.
+
+| Purpose | Recommended tool | Strict profile |
+|---|---|---|
+| Check the advisories, licenses, bans, and sources of the dependencies | cargo-deny | `standard/vendors/embarkstudios/cargo-deny.md` |
 
 ## Checks
 
@@ -32,25 +37,16 @@ code imports or that a manifest for that language declares (conventions section
   the environment variable `CARGO_BUILD_WARNINGS=deny`, or
   `build.warnings = "deny"` in a Cargo configuration file. The job fails when
   the command exits with a non-zero status (it does so when a lint at deny
-  level fires, or when a warning is an error). The effective lint levels set
-  each lint of the baseline of the Clippy profile
-  (`standard/vendors/rust-lang/clippy.md`) that the profile applies to the
-  project at `deny` or `forbid`. Cargo's `[lints]` or `[workspace.lints]`
-  tables, `rustflags` in a Cargo configuration file, command-line `-D` flags
-  and crate attributes (`#![deny(...)]`) are all places that set a level. A run
-  on the default branch reports no finding.
+  level fires, or when a warning is an error). A run on the default branch
+  reports no finding.
 - **References:** The Clippy Book, Usage (read 2026-11-24); The rustc Book,
-  Lints, lint levels (read 2026-11-24); The Cargo Book, The Manifest Format,
-  the `[lints]` section (read 2026-11-24)
+  Lints, lint levels (read 2026-11-24)
 
-CI MUST run `cargo clippy` on all targets and features with warnings as
-errors, at the lint levels of the Clippy profile
-(`standard/vendors/rust-lang/clippy.md`).
+CI MUST run `cargo clippy` on all targets and features with warnings as errors.
 
 **Rationale:** Clippy ships with the toolchain and finds correctness, style and
-performance problems that the compiler does not report. Its lints that are off
-by default hold the checks that keep unwrap calls, placeholders and unexplained
-suppressions out of the code, so the levels matter as much as the run.
+performance problems that the compiler does not report. Most of its default
+lints only warn, so the build has to treat a warning as an error.
 
 ### USS-RUST-002: Check formatting with rustfmt
 
@@ -241,29 +237,9 @@ bound a range below the next major version.
 
 ### USS-RUST-010: Check dependencies with cargo-deny
 
-- **Level:** SHOULD
-- **Applies when:** has-dependencies
-- **Category:** Safety
-- **Refines:** USS-DEP-001, USS-DEP-007, USS-LIC-003
-- **Verify:** CI runs `cargo deny check` (with no check named, it runs the
-  advisories, licenses, bans, and sources checks), and the job fails when it
-  exits with a non-zero status (the status is a bit set of the checks that
-  reported an error). The `deny.toml` that it reads (or the file named with
-  `--config`) includes the baseline of the cargo-deny profile
-  (`standard/vendors/embarkstudios/cargo-deny.md`). A project that uses
-  another tool fails this rule (it records a Standard Deviation) and meets the
-  outcome rule through that tool, configured to at least the baseline that
-  USS-QLT-006 sets.
-- **References:** cargo-deny Book, the `check` command and the configuration
-  pages (read 2026-11-24)
-
-The project SHOULD check advisories, licenses, bans, and sources with
-cargo-deny, configured per its vendor profile
-(`standard/vendors/embarkstudios/cargo-deny.md`).
-
-**Rationale:** One tool, with one configuration file, reads `Cargo.lock` and
-checks every dependency, direct and transitive, against the advisory database,
-a license policy, a ban list, and a list of allowed sources.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-DEP-007
 
 ### USS-RUST-011: Test the minimal versions
 

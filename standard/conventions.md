@@ -423,9 +423,9 @@ Where an established standard or specification already defines something
 ASVS, SLSA, CIS Benchmarks, OpenTelemetry, NIST SSDF, the OpenSSF Compiler
 Hardening Guide, and so on), a rule MUST require conformance to it and cite
 it, and MUST NOT restate its content. USS adds only what nothing else covers,
-plus the glue: which standard, which level, and when it applies. The same
-goes for tools: when a widely adopted tool already encodes best practice, a
-module points to it.
+plus the glue: which standard, which level, and when it applies. When a widely
+adopted tool already encodes best practice, a module recommends the tool and
+does not restate its rules.
 
 ### Choosing a level
 
@@ -465,11 +465,9 @@ tool gives a stricter level (section 12), which USS-QLT-017 offers.
   strongest of them: MUST and MUST NOT are one strength, SHOULD and
   SHOULD NOT another. A module never weakens a core rule or silently raises
   one.
-- The best tool for an outcome is a separate SHOULD rule, a tool rule. It
-  names the tool, and its vendor profile (section 12) when the tool has one,
-  refines the core rules whose outcome it serves, and is exempt from the
-  strength rule above.
-- A SHOULD rule that is not a tool rule MUST NOT refine a MUST rule.
+- A module names the outcome in a rule, and recommends a tool in the table
+  of its intro. An audit does not judge the table.
+- A SHOULD rule MUST NOT refine a MUST rule.
 - A module's MUST rules that refine USS-SAF-001 are the safety checks that
   USS-SAF-001 makes binding for its technology.
 - A module states the settings of its own technology: the compiler, the
@@ -477,8 +475,7 @@ tool gives a stricter level (section 12), which USS-QLT-017 offers.
   is a configuration (such as Maven, Compose or Kubernetes), that
   configuration. The configuration of a separate checking tool that has a
   rule set (a linter, a type checker, a scanner) belongs in the tool's vendor
-  profile (section 12). A tool without such a rule set is named by the rule
-  of its module and has no profile.
+  profile (section 12). A tool without such a rule set has no profile.
 - A regulation module (section 13) can set a stronger level than core where
   the law does. Its rules do not use `Refines`. Its obligations table maps the
   law to the rules instead.
@@ -945,10 +942,12 @@ A vendor profile states how one checking tool or repository host meets rules of
 the standard. A tool profile holds a strict configuration of a separate tool
 that has a rule set. Examples are a linter, a type checker, and a scanner. Such
 a profile is the strict profile of its tool. A host profile holds the settings
-of a repository host, such as GitHub or GitLab. The modules name the tool and
-its profile. Neither side restates the other's content. A core rule can also
-name the profile of a tool that no module covers, as USS-DOC-011 names the Vale
-profile. No module names a host profile. AGENTS.md names it.
+of a repository host, such as GitHub or GitLab. The tables of the modules
+(section 7) name the tools and their profiles. The Rust module names the profile
+of Clippy next to its table, because USS-RUST-001 requires that tool. Neither
+side restates the other's content. A core rule can also name the profile of a
+tool that no module covers, as USS-DOC-011 names the Vale profile. No module
+names a host profile. AGENTS.md names it.
 
 The strict profile binds a project that adopts USS-QLT-017. It also binds where
 another rule names the baseline or a part of it, as USS-SEC-028 does.
@@ -1150,6 +1149,5 @@ self-contained. Use the term as this section writes it.
 | strict profile | The vendor profile of a checking tool, as the strict level of its configuration (section 12). USS-QLT-017 offers it. |
 | suppression | A comment, an attribute, or a setting that turns off or relaxes a check for part of the code or of the documentation. A known-violations file is one suppression. USS-QLT-010 and USS-DOC-011 say what counts for each kind of check. |
 | test code | Code that only tests run (section 8). |
-| tool rule | A rule at the level `SHOULD` that names the best tool for an outcome (section 7, "Module rules"). |
 | vendor profile | A file under `standard/vendors/` that states how one checking tool or repository host meets the rules (section 12). |
 | vendored code | Third-party source or binaries that the repository holds and builds or ships (intro of `standard/core/dependencies.md`). |

@@ -8,20 +8,19 @@
 
 Ruff is a linter and formatter for Python. Its linter reimplements many
 checks of other Python linters (Pyflakes, pycodestyle, isort, Bandit and
-others) and groups them by code prefix. The Python module recommends it in
-USS-PY-002. Put the baseline below in `pyproject.toml`. The rules that the
-mappings name use the codes of Ruff 0.17.6, from its documentation (read
-2026-11-24). The baseline turns on no preview rule, because a preview rule
-can change or go in any release. So it leaves out the check for unreachable
-code (`PLW0101`), which is a preview rule in this version. The formatter has
-no rule set, so its check needs no baseline: CI runs `ruff format --check`, or
-runs the formatter in write mode and fails when it changed a file. Ruff lists
-lint rules that conflict with the formatter (read 2026-12-06, Ruff 0.17.6,
-"Conflicting lint rules"). The baseline turns on one of them, `W191`, so it
-ignores `W191`. The list also holds `E111`, `E114` and `E117`, which are
-preview rules in this version, so they are off with `preview = false` and the
-baseline does not expect them. It holds the rules of `Q`, `D`, `COM` and `ISC`
-too, which the baseline does not select.
+others) and groups them by code prefix. The Python module recommends it. Put the
+baseline below in `pyproject.toml`. The rules that the mappings name use the
+codes of Ruff 0.17.6, from its documentation (read 2026-11-24). The baseline
+turns on no preview rule, because a preview rule can change or go in any
+release. So it leaves out the check for unreachable code (`PLW0101`), which is a
+preview rule in this version. The formatter has no rule set, so its check needs
+no baseline: CI runs `ruff format --check`, or runs the formatter in write mode
+and fails when it changed a file. Ruff lists lint rules that conflict with the
+formatter (read 2026-12-06, Ruff 0.17.6, "Conflicting lint rules"). The baseline
+turns on one of them, `W191`, so it ignores `W191`. The list also holds `E111`,
+`E114` and `E117`, which are preview rules in this version, so they are off with
+`preview = false` and the baseline does not expect them. It holds the rules of
+`Q`, `D`, `COM` and `ISC` too, which the baseline does not select.
 
 Community-maintained: written by USS contributors until the vendor takes it
 over.
@@ -71,7 +70,7 @@ documentation of the linter, read 2026-12-07).
 | USS-SEC-023 | Safety | `S501` (request with certificate validation off), `S323` (unverified SSL context), in `S` | partial: only these calls are seen, so other libraries and settings that turn validation off need a search | Run `ruff check .`; search for other settings that turn validation off. |
 | USS-SEC-026 | Safety | `S324`, `S303` (insecure hash functions), `S505` (weak cryptographic key), in `S` | partial: the rules do not know the purpose of a hash or the full list of disallowed algorithms and key sizes | Run `ruff check .`; read each use of a hash, cipher, or key against the rule. |
 | USS-SEC-028 | Safety | the `S` prefix (the Bandit checks), which the baseline selects | partial: with the baseline, Ruff is the SAST tool of the rule for Python code; CI must run `ruff check .` on each pull request and each push to the default branch and fail on a finding, each suppression needs a recorded reason, and the project's other languages need a SAST tool of their own | Read the CI job and its triggers; confirm `S` in `select`; read the reason of each suppression. |
-| USS-PY-001 | Maintainability | `F` (correctness), `E` and `W` (style), `I` (import order), `S` (security) in `select` | partial: CI must run `ruff check .` over all Python code and fail on any violation | Read `select`; read the CI job and a run on the default branch. |
+| USS-PY-001 | Maintainability | the baseline `select` list | partial: CI must run `ruff check .` over all Python code and fail on any violation | Read the CI job and a run on the default branch. |
 | USS-QLT-001 | Maintainability | the baseline `select` list | partial: CI must run `ruff check .` and fail on any violation, and Ruff lints only Python | Read the CI job; run `ruff check .` and expect exit code 0. |
 | USS-QLT-002 | Maintainability | `ruff format --check` (the formatter, which has no rule set) | partial: CI must run `ruff format --check .` and fail when it would change a file, or run `ruff format` in write mode (such as a pre-commit hook run in CI) and fail the job when it changed a file; `pre-commit run` exits with status 1 when a hook modifies a file (pre-commit 4.7.0, `pre_commit/commands/run.py`, read 2026-12-06) | Read the CI job; run `ruff format --check .` and expect exit code 0, or read the hook and the CI step that runs it. |
 | USS-QLT-004 | Maintainability | `F401` (unused import), `F841` (unused variable), `ERA001` (commented-out code) | partial: unreachable code (`PLW0101` is a preview rule) and unused functions and types are not covered | Run `ruff check .`; search for unreachable code and unused definitions. |

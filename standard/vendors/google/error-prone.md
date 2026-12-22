@@ -9,22 +9,22 @@
 Error Prone is a static analysis tool that runs inside the `javac` compiler and
 reports bug patterns in Java code as compile errors and warnings. Each check has
 a default severity (ERROR, WARNING or off), and a flag changes it. The Java
-module recommends it in USS-JAVA-003. Put the baseline below in the
-`maven-compiler-plugin` section of `pom.xml`. Error Prone runs on JDK 21 or
-newer, and when the compiler does not fork, `.mvn/jvm.config` needs the lines
-that follow the baseline, because the JDK encapsulates the compiler's
-internals. The checks and flags that the profile names are those of Error Prone
-2.53.0, from its documentation and bug-pattern pages (read 2026-11-24). Every
-check that is on by default at ERROR is part of the baseline without a flag.
-The baseline raises ten WARNING checks to ERROR: the ones that find ignored
-errors (`EmptyCatch`, `CatchAndPrintStackTrace`, `FutureReturnValueIgnored`),
-unused code (`UnusedVariable`, `UnusedMethod`, `UnusedNestedClass`), a missing
-`@Override` (`MissingOverride`), a comparison of references where the values
-should be compared (`ReferenceEquality`), an `enum` switch that misses a case
+module recommends it. Put the baseline below in the `maven-compiler-plugin`
+section of `pom.xml`. Error Prone runs on JDK 21 or newer, and when the compiler
+does not fork, `.mvn/jvm.config` needs the lines that follow the baseline,
+because the JDK encapsulates the compiler's internals. The checks and flags that
+the profile names are those of Error Prone 2.53.0, from its documentation and
+bug-pattern pages (read 2026-11-24). Every check that is on by default at ERROR
+is part of the baseline without a flag. The baseline raises ten WARNING checks
+to ERROR: the ones that find ignored errors (`EmptyCatch`,
+`CatchAndPrintStackTrace`, `FutureReturnValueIgnored`), unused code
+(`UnusedVariable`, `UnusedMethod`, `UnusedNestedClass`), a missing `@Override`
+(`MissingOverride`), a comparison of references where the values should be
+compared (`ReferenceEquality`), an `enum` switch that misses a case
 (`MissingCasesInEnumSwitch`) and a `@SuppressWarnings` with no explanation
 (`SuppressWarningsWithoutExplanation`). The other WARNING checks stay warnings,
-and they fail the build only when `javac` runs with `-Werror` (USS-JAVA-001).
-A suppression is `@SuppressWarnings("CheckName")`, which names the check; the
+and they fail the build only when `javac` runs with `-Werror` (USS-JAVA-001). A
+suppression is `@SuppressWarnings("CheckName")`, which names the check; the
 annotation has no reason field, so the reason is a comment next to it. Error
 Prone ends the compilation with an error for a finding at ERROR, so Maven's
 compiler plugin fails and the build fails.

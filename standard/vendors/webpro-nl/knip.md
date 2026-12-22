@@ -10,22 +10,24 @@ knip finds unused files, exports, dependencies, and binaries in a JavaScript or
 TypeScript project, and the dependencies that the code uses and `package.json`
 does not list. It reads the project's entry files, follows the imports, and
 reads the configuration of other tools through its plugins. The TypeScript
-module recommends it in USS-TS-014. Put the baseline below in `knip.jsonc`,
-a format that allows comments, so that each ignore entry carries its reason.
-knip also reads `knip.json` and `knip.ts`, which suit a project that has no
-ignore entry. The issue types, settings and exit status that the profile names
-are from the knip 6.48.0 documentation and its JSON schema (read 2026-11-24).
-The settings `ignore` and `ignoreWorkspaces` skip files or workspaces for
-every issue type, so USS-QLT-010 judges them (read 2026-12-07).
-knip exits with status 1 when it reports at least one issue, with status 0
-when it reports none, and with status 2 when it cannot run. A rule set to
-`warn` is printed and not counted, so the baseline sets every rule to `error`.
-Three issue types (`nsExports`, `nsTypes` and `cycles`) are not reported by
-default: the baseline adds the first two with `include`, and turns `cycles` on
-with its rule (its default is `warn`). CI runs `knip` and fails the job on
-exit status 1. A second run, `knip --production`, with the production files
-marked by a trailing `!` in `entry` and `project`, finds the packages in
-`dependencies` that production code does not use.
+module recommends it. Put the baseline below in `knip.jsonc`, a format that
+allows comments, so that each ignore entry carries its reason. knip also reads
+`knip.json` and `knip.ts`, which suit a project that has no ignore entry. The
+issue types, settings and exit status that the profile names are from the knip
+6.48.0 documentation and its JSON schema (read 2026-11-24). The settings
+`ignore` and `ignoreWorkspaces` skip files or workspaces for every issue type,
+so USS-QLT-010 judges them (read 2026-12-07). knip exits with status 1 when it
+reports at least one issue, with status 0 when it reports none, and with status
+2 when it cannot run. A rule set to `warn` is printed and not counted, so the
+baseline sets every rule to `error`. Three issue types (`nsExports`, `nsTypes`
+and `cycles`) are not reported by default: the baseline adds the first two with
+`include`, and turns `cycles` on with its rule (its default is `warn`). CI runs
+`knip` and fails the job on exit status 1. With `--no-exit-code`, or with
+`--max-issues` above 0, a run that finds issues can exit with status 0. So CI
+uses neither (knip documentation, CLI, read 2026-12-21). A second run,
+`knip --production`, with the production files marked by a trailing `!` in
+`entry` and `project`, finds the packages in `dependencies` that production code
+does not use.
 
 Community-maintained: written by USS contributors until the vendor takes it
 over.

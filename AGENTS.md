@@ -155,7 +155,9 @@ in `USS-SEC-013`.
 5. Commit the record, the draft Standard Deviations, and the files that you
    changed.
 6. Read the rules that apply with `uss applicable --full .uss/record.yaml`.
-   Build the project to these rules.
+   Build the project to these rules. The intro of each module of the stack
+   recommends tools. Read it with `uss show`, such as
+   `uss show standard/modules/languages/go.md`.
 7. If the record plans items, read the roadmap rules with
    `uss applicable --roadmap --full .uss/record.yaml`. Build each planned
    item to these rules.

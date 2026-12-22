@@ -12,8 +12,8 @@ is the version that `.uss/record.yaml` pins.
   `uss applicable --roadmap --full .uss/record.yaml`.
 - When a planned item is built, tell the developer, so that it moves out of
   `planned`.
-- Follow every applicable MUST and MUST NOT rule. A Standard Deviation from
-  one makes the project not compliant.
+- Follow every applicable MUST and MUST NOT rule. A deviation from one makes
+  the project not compliant.
 - Follow every applicable SHOULD and SHOULD NOT rule. Skip one only if the
   record lists a reason or a Standard Deviation for it.
 - Do not change `facts`, `planned`, `decisions`, or `deviations` in the record

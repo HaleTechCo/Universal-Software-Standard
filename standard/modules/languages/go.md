@@ -6,14 +6,12 @@
 
 This module covers Go projects: the linter, the formatter and `go vet`, the race
 detector, the Go toolchain, how the project keeps `go.mod` and `go.sum`, the
-timeouts of HTTP clients and servers, and the wording of doc comments. It uses
-one vendor profile: `standard/vendors/golangci/golangci-lint.md`. It names
-`govulncheck` without a profile. Go links only the packages that the code
-imports, so USS-DEP-005 is met by the toolchain. USS-GO-004 is the Go safety
-check that USS-SAF-001 makes binding. The core rules that this module does not
-refine apply as written. Its dependency rules judge only the third-party
-packages that its own language's code imports or that a manifest for that
-language declares (conventions section 5).
+timeouts of HTTP clients and servers, and the wording of doc comments. Go links
+only the packages that the code imports, so USS-DEP-005 is met by the toolchain.
+USS-GO-004 is the Go safety check that USS-SAF-001 makes binding. The core rules
+that this module does not refine apply as written. Its dependency rules judge
+only the third-party packages that its own language's code imports or that a
+manifest for that language declares (conventions section 5).
 
 The `tool` directive of `go.mod` tracks the tools that a project runs. The
 requirements of a tool "behave like any other requirements in your module
@@ -29,62 +27,51 @@ name only when a file pattern matches it (Trivy source,
 USS-GO-009 and USS-GO-010 judge the tools module as they judge any other Go
 module.
 
+This table recommends tools. An audit does not judge it, and any other tool that
+gives the outcome that a rule requires passes.
+
+| Purpose | Recommended tool | Strict profile |
+|---|---|---|
+| Lint, and check the format | golangci-lint | `standard/vendors/golangci/golangci-lint.md` |
+| Scan the dependencies for known vulnerabilities | `govulncheck` | none |
+
+With `-format json`, `sarif`, or `openvex`, `govulncheck` exits with status 0
+whatever it finds, so the job needs a further step that fails. It reads test
+files only with `-test`, which a scan of all dependencies needs (`govulncheck`
+documentation, `cmd/govulncheck/doc.go`, read 2026-12-21).
+
 ## Checks
 
-### USS-GO-001: Lint for correctness, style, imports, and security
+### USS-GO-001: Lint all Go code
 
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Maintainability
-- **Refines:** USS-QLT-001, USS-SEC-028
+- **Refines:** USS-QLT-001
 - **Verify:** The CI configuration runs a linter on all of the project's Go
   code (source and tests), and the job fails on any violation. The linter runs
   once for the default build, with no build tags, and once for each set of
   build tags (`-tags`) that the project's build, test, or release commands pass.
-  A file that no run builds, because it needs another `GOOS` or `GOARCH` than
-  the run's, is not judged by this check. A linter that reads one list of
-  tags in each run (golangci-lint v2 reads `run.build-tags`) needs a run for
-  each set. The linter's configuration enables rules in each of four groups:
-  correctness (such as unchecked errors and the `go vet` analyzers), style,
-  imports (grouping and order), and security (such as the gosec checks). The
-  security group may leave out test files (`_test.go`) when the linter
-  configuration gives the reason; the correctness, style, and imports groups
-  still cover the tests. A run on the default branch reports no violation.
-- **References:** golangci-lint Docs, Linters (read 2026-11-24); golangci-lint
-  reference configuration, `run.build-tags` (read 2026-12-07)
+  This check does not judge a file that needs another `GOOS` or `GOARCH` than
+  the run's. It also does not judge a file that needs a build tag that none of
+  these commands passes. A linter that reads one list of tags in each run
+  (golangci-lint v2 reads `run.build-tags`) needs a run for each set. A run on
+  the default branch reports no violation.
+- **References:** golangci-lint reference configuration, `run.build-tags` (read
+  2026-12-07)
 
-CI MUST lint all Go code, for the default build and for each set of build tags
-that the project passes, with zero violations against a rule set that covers
-correctness, style, imports, and security. The security group may leave out
-test files, if the configuration gives the reason.
+CI MUST lint all Go code, and any violation MUST fail the build. It lints the
+default build and each set of build tags that the project passes.
 
-**Rationale:** The four groups find different defects. A rule set that leaves
-one out lets that kind of defect through, however clean the report is.
+**Rationale:** The Go compiler accepts code that is wrong, such as a call that
+drops an error. A linter finds it. A run with no build tags does not read the
+files behind a tag, so each set of tags needs a run.
 
 ### USS-GO-002: Lint with golangci-lint
 
-- **Level:** SHOULD
-- **Applies when:** always
-- **Category:** Maintainability
-- **Refines:** USS-QLT-001, USS-QLT-002, USS-SEC-028
-- **Verify:** CI runs `golangci-lint run` over all of the project's Go
-  modules, and the job fails on a finding (the command exits with status 1
-  when it reports an issue, unless the configuration sets `issues-exit-code`
-  to another value, which fails this rule). The golangci-lint configuration
-  includes the baseline of the golangci-lint profile
-  (`standard/vendors/golangci/golangci-lint.md`). A project that uses another
-  tool fails this rule (it records a Standard Deviation) and meets the outcome
-  rule through that tool, configured to at least the baseline that
-  USS-QLT-006 sets.
-- **References:** golangci-lint Docs, Configuration file (read 2026-11-24);
-  golangci-lint Docs, Linters (read 2026-11-24)
-
-The project SHOULD lint with golangci-lint, configured per its vendor profile
-(`standard/vendors/golangci/golangci-lint.md`).
-
-**Rationale:** One tool, with one configuration file, runs the linters and
-formatters that the outcome rules need, and the profile gives it a tested
-floor.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-GO-001
 
 ### USS-GO-003: Check formatting with gofmt
 
@@ -306,29 +293,9 @@ misleads readers about what the release uses.
 
 ### USS-GO-012: Scan with govulncheck
 
-- **Level:** SHOULD
-- **Applies when:** has-dependencies
-- **Category:** Safety
-- **Refines:** USS-DEP-007
-- **Verify:** CI runs `govulncheck` over the module (such as
-  `govulncheck ./...`), and the job fails on a finding. With its text output
-  and its default scan level (`symbol`), `govulncheck` exits with a non-zero
-  status when the code calls a vulnerable function. With `-format json`,
-  `-format sarif` or `-format openvex` it exits with status 0 whatever it
-  finds, so a job that uses one of those formats fails on a finding only
-  through a further step that does so; a job with no such step fails this
-  rule. A project that uses another tool fails this rule (it records a
-  Standard Deviation) and meets the outcome rule through that tool, configured
-  to at least the baseline that USS-QLT-006 sets.
-- **References:** govulncheck Documentation (pkg.go.dev, read 2026-11-24);
-  golang/vuln source, `internal/scan/flags.go` and `internal/scan/text.go`
-  (read 2026-11-24)
-
-CI SHOULD scan the module with `govulncheck` in a job that fails on a finding.
-
-**Rationale:** `govulncheck` runs from the module directory with the package
-syntax of the `go` command, so it needs no separate manifest, and a scan costs
-one CI step.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-DEP-007
 
 ## Network
 

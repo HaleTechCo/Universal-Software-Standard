@@ -10,13 +10,14 @@ golangci-lint runs many Go linters and formatters from one configuration. Its
 `standard` linter set is `errcheck`, `govet`, `ineffassign`, `staticcheck` and
 `unused`; the baseline adds linters for security, error handling, context use
 and style, and turns on the formatters `gofmt` and `goimports`. The Go module
-recommends it in USS-GO-002. Put the baseline below in `.golangci.yml` in the
-repository root. The linters, settings and rule codes that the mappings name
-are those of golangci-lint 2.15.0 (which embeds gosec 2.29.0), from its
-documentation (read 2026-11-24). `golangci-lint run` runs the enabled
-formatters and reports a file that they would change, and exits with status 1
-when it reports any issue. The baseline uses the version 2 configuration
-format.
+recommends it. Put the baseline below in `.golangci.yml` in the repository root.
+The linters, settings and rule codes that the mappings name are those of
+golangci-lint 2.15.0 (which embeds gosec 2.29.0), from its documentation (read
+2026-11-24). `golangci-lint run` runs the enabled formatters and reports a file
+that they would change, and exits with status 1 when it reports any issue. The
+setting `run.issues-exit-code` changes that status, and `0` lets a job with
+findings pass (`.golangci.reference.yml`, read 2026-12-21). The baseline uses
+the version 2 configuration format.
 
 Community-maintained: written by USS contributors until the vendor takes it
 over.
@@ -101,7 +102,7 @@ that is deprecated at the warning level (such as `wsl`, `gomodguard` and
 | USS-GO-013 | Reliability | `noctx` (reports `http.Get`, `http.Head`, `http.Post` and `http.PostForm`) | partial: the rule judges code that is not test code (conventions section 8); `noctx` reports the package-level helpers only; it does not report `http.DefaultClient`, an `http.Client` with no `Timeout`, or a context with no deadline, and it does not judge the stream case (a cancelable call with a read or idle deadline) | Run `golangci-lint run`; search the code that is not test code for `http.DefaultClient` and for each `http.Client` without `Timeout`; judge each call that reads a stream. |
 | USS-GO-014 | Reliability | `gosec` `G112` (`ReadHeaderTimeout` not set) | partial: the rule checks only `ReadHeaderTimeout`, not the read, write and idle timeouts, and not a server that `http.ListenAndServe` starts | Run `golangci-lint run`; read each `http.Server` for the other timeouts. |
 | USS-DOC-005 | Maintainability | `revive` rule `exported` (an exported name with no comment, in its default rules) | partial: the rule checks that a comment exists, not what it says, and it does not report in a `main` package; when `linters.exclusions.presets` holds `comments`, golangci-lint drops each `exported` finding for an exported function, method, type, constant or variable with no comment or with a comment not of the form `Name ...`, so `exported` then gives no evidence and the auditor lists those names another way (golangci-lint 2.15.0, `pkg/result/processors/exclusion_presets.go`; revive 1.17.1, which it embeds, `rule/exported.go`; read 2026-12-06) | Run `golangci-lint run`; read the reference documentation of the public items; with the `comments` preset, run `golangci-lint run` with a copy of the configuration that leaves the preset out, or read each exported name for its comment. |
-| USS-GO-001 | Maintainability | the baseline linters: `govet`, `staticcheck`, `errcheck` (correctness), `revive`, `gocritic` (style), `goimports` (imports), `gosec` (security) | partial: CI must run `golangci-lint run` over all Go code and fail on any violation, once with no build tags and once for each set of build tags that the project's build, test or release commands pass (`run.build-tags` holds one list in each run, so each set needs its own run) | Read the baseline and the CI job; run `golangci-lint run` and expect exit status 0, once for each set of build tags. |
+| USS-GO-001 | Maintainability | the baseline `linters` list | partial: CI must run `golangci-lint run` over all Go code and fail on any violation, once with no build tags and once for each set of build tags that the project's build, test or release commands pass (`run.build-tags` holds one list in each run, so each set needs its own run) | Read the CI job; run `golangci-lint run` and expect exit status 0, once for each set of build tags. |
 | USS-GO-003 | Maintainability | the formatter `gofmt` in `formatters.enable` (`simplify` on by default), `goimports` | partial: CI must fail on a finding of `golangci-lint run`, or run `gofmt -l` itself and fail on its output, or run the formatter in write mode (such as a pre-commit hook run in CI) and fail the job when it changed a file (`pre-commit run` exits with status 1 when a hook modifies a file: pre-commit 4.7.0, `pre_commit/commands/run.py`, read 2026-12-06) | Read the CI job; run `golangci-lint run` and expect no `gofmt` finding. |
 | USS-QLT-001 | Maintainability | the baseline `linters` list | partial: CI must run `golangci-lint run` and fail on any violation, and golangci-lint lints only Go | Read the CI job; run `golangci-lint run` and expect exit status 0. |
 | USS-QLT-002 | Maintainability | the formatters `gofmt` and `goimports` | partial: CI must run `golangci-lint run` and fail when a formatter would change a file, or run a formatter in write mode (such as a pre-commit hook run in CI) and fail the job when it changed a file; `pre-commit run` exits with status 1 when a hook modifies a file (pre-commit 4.7.0, `pre_commit/commands/run.py`, read 2026-12-06); the formatters read only Go files | Read the CI job; run `golangci-lint run` and expect no formatter finding, or read the hook and the CI step that runs it. |

@@ -11,27 +11,27 @@ SpotBugs reads the compiled classes of a Java project and reports bug patterns
 in them, in categories such as correctness, bad practice, security, and
 performance. Find Security Bugs is a SpotBugs plugin that adds detectors for
 security flaws: injection, unsafe deserialization, unsafe XML parsing, weak
-cryptography and hard-coded secrets. The Java module recommends the pair in
-USS-JAVA-004. Put the baseline below in the `build` section of `pom.xml`; the
-`check` goal binds to the `verify` phase and runs the `spotbugs` goal first.
-The plugin version 4.10.5.0 uses SpotBugs 4.10.5. The settings that the
+cryptography and hard-coded secrets. The Java module recommends the pair. Put
+the baseline below in the `build` section of `pom.xml`; the `check` goal binds
+to the `verify` phase and runs the `spotbugs` goal first. Another build tool
+sets the same effort, threshold, plugin, and failure options under its own
+names. The plugin version 4.10.5.0 uses SpotBugs 4.10.5. The settings that the
 profile names are those of spotbugs-maven-plugin 4.10.5.0 (its source and goal
 pages), of the SpotBugs bug descriptions, and of Find Security Bugs 1.14.0 (its
-bug-pattern list and metadata), read 2026-11-24. `effort` takes `Min`,
-`Default` or `Max`, and `threshold` takes `High`, `Default`, `Low`, `Ignore` or
-`Exp`; `Low` reports findings of low priority and above. The `check` goal ends
-the build with an error when SpotBugs reports a finding or an error, so Maven
-exits with a non-zero status; it tolerates findings only when
-`maxAllowedViolations` is above 0, and it counts only findings at or above
-`failThreshold` when that is set. The plugin analyzes the test classes only
-when `includeTests` is `true` (its default is `false`), so the baseline sets
-it, as USS-JAVA-002 asks for test code to be checked. A suppression is
-`@SuppressFBWarnings` with the bug pattern in `value` and the reason in
-`justification`; the tool does
-not require `justification`, and an annotation with no `value` suppresses every
-warning in its scope without a report, so the auditor reads each annotation.
-The baseline has no exclude filter. A project may add one
-(`excludeFilterFile`), and the guards say what each of its entries needs.
+bug-pattern list and metadata), read 2026-11-24. `effort` takes `Min`, `Default`
+or `Max`, and `threshold` takes `High`, `Default`, `Low`, `Ignore` or `Exp`;
+`Low` reports findings of low priority and above. The `check` goal ends the
+build with an error when SpotBugs reports a finding or an error, so Maven exits
+with a non-zero status; it tolerates findings only when `maxAllowedViolations`
+is above 0, and it counts only findings at or above `failThreshold` when that is
+set. The plugin analyzes the test classes only when `includeTests` is `true`
+(its default is `false`), so the baseline sets it, as USS-JAVA-002 asks for test
+code to be checked. A suppression is `@SuppressFBWarnings` with the bug pattern
+in `value` and the reason in `justification`; the tool does not require
+`justification`, and an annotation with no `value` suppresses every warning in
+its scope without a report, so the auditor reads each annotation. The baseline
+has no exclude filter. A project may add one (`excludeFilterFile`), and the
+guards say what each of its entries needs.
 
 Community-maintained: written by USS contributors until the vendor takes it
 over.

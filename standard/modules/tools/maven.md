@@ -8,14 +8,20 @@ This module covers projects that build with Apache Maven: the pinned Maven, the
 plugins and the repositories, and how the project declares, locks, and checks
 its dependencies. Maven is the module's subject, so the module names plugin
 goals and configuration elements directly; the compiler and the language are
-in the Java module (`standard/modules/languages/java.md`). It uses one vendor
-profile: `standard/vendors/google/osv-scanner.md`. It names four tools without
-a profile. The Maven Wrapper, the Maven Enforcer plugin, and the Maven
+in the Java module (`standard/modules/languages/java.md`). It names four tools
+without a profile. The Maven Wrapper, the Maven Enforcer plugin, and the Maven
 Dependency plugin are Maven's own, so their settings are part of the Maven
 configuration that is this module's subject, and the module states them
 itself; the maven-lockfile plugin has no rule set. The rules were checked
 against Maven 3.10.2, the current release; Maven 4 is still a release
 candidate. The core rules that this module does not refine apply as written.
+
+This table recommends tools. An audit does not judge it, and any other tool that
+gives the outcome that a rule requires passes.
+
+| Purpose | Recommended tool | Strict profile |
+|---|---|---|
+| Scan the dependencies for known vulnerabilities | OSV-Scanner | `standard/vendors/google/osv-scanner.md` |
 
 ## Build
 
@@ -276,25 +282,6 @@ APIs in the shipped artifact are extra code to attack and to keep updated.
 
 ### USS-MVN-009: Scan with OSV-Scanner
 
-- **Level:** SHOULD
-- **Applies when:** has-dependencies
-- **Category:** Safety
-- **Refines:** USS-DEP-007
-- **Verify:** CI runs OSV-Scanner over the project's `pom.xml` files with
-  transitive dependency resolution on (OSV-Scanner resolves them by default;
-  `--no-resolve` and offline mode turn it off, and a scan that sets either
-  fails), with a configuration that includes the baseline of the OSV-Scanner
-  profile (`standard/vendors/google/osv-scanner.md`), and the job fails on a
-  finding. A project that uses another tool fails this rule (it records a
-  Standard Deviation) and meets the outcome rule through that tool, configured
-  to at least the baseline that USS-QLT-006 sets.
-- **References:** OSV-Scanner Docs, Supported Languages and Lockfiles (read
-  2026-11-24)
-
-The project SHOULD scan its resolved dependencies with OSV-Scanner, configured
-per its vendor profile (`standard/vendors/google/osv-scanner.md`).
-
-**Rationale:** OSV-Scanner resolves the transitive dependencies of a
-`pom.xml` and reads the same vulnerability data for Python, TypeScript, and
-Maven projects. It does not yet include test dependencies in the dependency
-graph that it computes for a `pom.xml`.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-DEP-007

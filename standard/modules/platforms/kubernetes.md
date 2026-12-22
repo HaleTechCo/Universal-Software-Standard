@@ -10,14 +10,20 @@ Deployment hardening area holds the hardening fields of a workload
 rules for Helm charts, and the Kubernetes form of two of them, the
 service-account token and the network policy. Kubernetes and Helm are the
 module's subject, so the module names their fields and commands directly. It
-uses one vendor profile, `standard/vendors/stackrox/kube-linter.md`, and names
-one tool without a profile, kubeconform, because it has no rule set. The rules
-were checked against Kubernetes 1.37, Helm 4.3.2 (Helm 4 is the current major
-version; its documentation pages are at 4.3.1, and some of them say that they
-are not yet updated for Helm 4, so the behavior that the rules rely on was
+names one tool without a profile, kubeconform, because it has no rule set. The
+rules were checked against Kubernetes 1.37, Helm 4.3.2 (Helm 4 is the current
+major version; its documentation pages are at 4.3.1, and some of them say that
+they are not yet updated for Helm 4, so the behavior that the rules rely on was
 also run on Helm 4.3.2), kube-linter 0.8.3 and kubeconform 0.8.0, the current
-releases on 2026-11-24. The core rules that this module does not refine apply
-as written.
+releases on 2026-11-24. The core rules that this module does not refine apply as
+written.
+
+This table recommends tools. An audit does not judge it, and any other tool that
+gives the outcome that a rule requires passes.
+
+| Purpose | Recommended tool | Strict profile |
+|---|---|---|
+| Lint the rendered manifests for hardening | kube-linter | `standard/vendors/stackrox/kube-linter.md` |
 
 ## Manifests
 
@@ -55,38 +61,9 @@ hardening rules is still judged as those rules say.
 
 ### USS-K8S-002: Lint with kube-linter
 
-- **Level:** SHOULD
-- **Applies when:** deploys-to-kubernetes
-- **Category:** Safety
-- **Refines:** USS-HRD-004, USS-HRD-005, USS-HRD-006, USS-HRD-008
-- **Verify:** CI runs `kube-linter lint` on the project's rendered manifests, or
-  on a chart directory (which kube-linter renders itself, with the values of the
-  chart's `values.yaml`), with a configuration that includes the baseline of the
-  profile `standard/vendors/stackrox/kube-linter.md`: `checks.addAllBuiltIn` is
-  `true` (in `.kube-linter.yaml` or `.kube-linter.yml`, or in the file that
-  `--config` names, or as `--add-all-built-in`), and the configuration
-  excludes no check other than `required-label-owner` and
-  `required-annotation-email` in `checks.exclude` (or `--exclude`). A path that
-  `checks.ignorePaths` (or `--ignore-paths`) lists passes only when it covers
-  only files that the repository does not hold, or when it covers generated
-  code, vendored code or known-bad fixtures (conventions section 8) and has a
-  reason next to it. For generated code, CI shows that it is current; for a
-  known-bad fixture, a test shows that kube-linter still rejects it
-  (USS-QLT-010). The job fails when `kube-linter lint` exits with status 1,
-  which it does when it reports a lint error. A project that uses another tool
-  fails this rule (it records a Standard Deviation) and meets the outcome rule
-  through that tool, configured to at least the baseline that USS-QLT-006 sets.
-- **References:** kube-linter 0.8.3, documentation, Configuring KubeLinter and
-  KubeLinter checks (read 2026-11-24); kube-linter 0.8.3, source of the `lint`
-  command and `main` (read 2026-11-24)
-
-The project SHOULD lint rendered manifests with kube-linter, configured as its
-vendor profile says.
-
-**Rationale:** kube-linter reads Kubernetes objects directly and has built-in
-checks for most of the hardening fields, so a project gets the checks without
-writing policies of its own. The profile fixes the configuration that makes
-"no violations" mean the same in every project.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-K8S-001
 
 ### USS-K8S-003: Validate manifests against the API schemas
 
