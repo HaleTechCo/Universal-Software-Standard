@@ -40,7 +40,7 @@ one encoding that every system reads.
 ### USS-I18N-002: Keep user-facing text out of code
 
 - **Level:** SHOULD
-- **Applies when:** has-ui or has-cli
+- **Applies when:** (has-ui or has-cli) and offers-multiple-languages
 - **Category:** Accessibility & Usability
 - **Verify:** Find the resource files or message catalogs that hold the
   text for users (such as gettext files, ICU message files, `.resx` files, or

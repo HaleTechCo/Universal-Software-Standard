@@ -13,7 +13,7 @@ contract, and the Data (DAT) area holds the changes to stored data.
 
 ### USS-API-001: Publish a machine-readable contract
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Compatibility
 - **Verify:** For each network API that the software exposes, the repository
@@ -34,9 +34,9 @@ contract, and the Data (DAT) area holds the changes to stored data.
 - **References:** OpenAPI Specification 3.2.1; AsyncAPI Specification 3.0.0;
   GraphQL Specification (October 2021)
 
-Each network API MUST have a machine-readable contract in the repository, such
-as OpenAPI, AsyncAPI, a protobuf definition or a GraphQL schema, that matches
-the implementation.
+Each network API SHOULD have a machine-readable contract in the repository that
+matches the implementation. Examples are OpenAPI, AsyncAPI, a protobuf
+definition, and a GraphQL schema.
 
 **Rationale:** A contract that a tool can read lets clients generate code,
 lets tests check the API and lets a review see what a change does to the
@@ -49,35 +49,45 @@ promise. A contract that has drifted from the code misleads each of them.
 - **Category:** Compatibility
 - **Verify:** The contract (USS-API-001) or the documentation states the API's
   version, and the version is part of the contract, the address, or a request
-  header. Make each comparison below with a contract-diff tool (such as oasdiff
-  for OpenAPI, buf breaking for protobuf or GraphQL Inspector for GraphQL) or
-  by hand. Where the project publishes releases, compare the contract of each
-  release since the last audit, or in the last 12 months when there is none,
-  with the contract of the release before it. Before its first release, there
-  is nothing to compare, and only the first check (the stated version)
-  applies. Where the project publishes no releases, such as a service that
-  only the project deploys, compare the old contract and
-  the new contract of each change to the contract since the last audit, or in
-  the last 12 months when there is none. These changes are breaking changes: in
-  a response, a field that is removed or becomes optional; in a request, either
-  a field or a parameter that becomes required, or a field that is renamed; an
-  operation, or a way to authenticate, that is removed or renamed; a value that
-  is removed or renamed; a changed type; a changed meaning of a field or a
-  value. A breaking change ships under a new major API version. A breaking
-  change within the same major version fails, unless it closes a vulnerability
-  and its advisory names the break (see USS-SEC-031 for the advisory, and
-  USS-REL-006 for the changelog entry that names it).
+  header. An API is exempt when its only clients ship from the same repository
+  at the same version. An example is an API that only the web UI of the same
+  release uses. A client that can stay at an older version, such as an installed
+  mobile app, does not ship at the same version. An API that the project offers
+  to others is not exempt. That is an API that the documentation describes for
+  them, or that accepts a credential made for them, such as an API key. Make
+  each comparison below with a contract-diff tool (such as oasdiff for OpenAPI,
+  buf breaking for protobuf or GraphQL Inspector for GraphQL) or by hand. With
+  no contract, compare the code of each operation and of its messages instead.
+  Where the project publishes releases, compare the contract of each release
+  since the last audit, or in the last 12 months when there is none, with the
+  contract of the release before it. Before its first release, there is nothing
+  to compare, and only the first check (the stated version) applies. Where the
+  project publishes no releases, such as a service that only the project
+  deploys, compare the old contract and the new contract of each change to the
+  contract since the last audit, or in the last 12 months when there is none.
+  These changes are breaking changes: in a response, a field that is removed or
+  becomes optional; in a request, either a field or a parameter that becomes
+  required, or a field that is renamed; an operation, or a way to authenticate,
+  that is removed or renamed; a value that is removed or renamed; a changed
+  type; a changed meaning of a field or a value. A breaking change ships under a
+  new major API version. A breaking change within the same major version fails,
+  unless it closes a vulnerability and its advisory names the break (see
+  USS-SEC-031 for the advisory, and USS-REL-006 for the changelog entry that
+  names it).
 - **References:** OpenAPI Specification 3.2.1, the info object (its version
   field)
 
 The API MUST have a version, and each breaking change to it MUST ship under a
 new major API version, except a change that closes a vulnerability and whose
-advisory names the break (see USS-SEC-031 for the advisory, and USS-REL-006
-for the changelog entry that names it).
+advisory names the break (see USS-SEC-031 for the advisory, and USS-REL-006 for
+the changelog entry that names it). An API whose only clients ship from the same
+repository at the same version is exempt. An API that the project offers to
+others is not.
 
 **Rationale:** A client cannot read the server's mind. The major version tells
 it when an upgrade may break it, so a change inside one major version never
-needs the client to change.
+needs the client to change. A client that ships with the API changes with it, so
+it needs no version.
 
 ### USS-API-003: Keep old versions through a deprecation period
 
@@ -106,7 +116,7 @@ they must.
 
 ### USS-API-004: Use a standard error format
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Compatibility
 - **Verify:** The documentation or the contract names the error format. For an
@@ -120,7 +130,7 @@ they must.
 - **References:** RFC 9457; gRPC, Status codes and their use in gRPC (read
   2026-11-24); GraphQL Specification (October 2021), section 7.1.2 (Errors)
 
-Errors MUST use one documented format: RFC 9457 problem details for HTTP APIs,
+Errors SHOULD use one documented format: RFC 9457 problem details for HTTP APIs,
 or the protocol's own error model, such as gRPC status or GraphQL errors.
 
 **Rationale:** A client that has to learn a new error shape for each
@@ -133,13 +143,13 @@ shared libraries and gateways read the error.
 - **Applies when:** always
 - **Category:** Compatibility
 - **Verify:** List each operation that returns a collection (a list, a search
-  result or a stream of records). For each one whose size grows with the
-  stored data or with usage, the contract shows a page size or limit
-  parameter, a way to get the next page (such as a cursor, a page token, or an
-  offset) and a maximum for the page size, and the code enforces the maximum.
-  Request more than the maximum from a test instance: the response is no
-  larger than the maximum, or it is an error. An operation that returns each
-  record in one response fails.
+  result or a stream of records). For each one whose size grows with the stored
+  data or with usage, the contract shows a page size or limit parameter, a way
+  to get the next page (such as a cursor, a page token, or an offset) and a
+  maximum for the page size, and the code enforces the maximum. With no
+  contract, the code shows all of these. Request more than the maximum from a
+  test instance: the response is no larger than the maximum, or it is an error.
+  An operation that returns each record in one response fails.
 - **References:** OWASP API Security Top 10 2023, API4:2023 Unrestricted
   Resource Consumption
 
@@ -158,13 +168,14 @@ ask for it on purpose.
 - **Verify:** List each operation that creates or changes state. Each one is
   idempotent by its definition (such as an HTTP PUT or DELETE that sets a
   resource to a given state), or it accepts an idempotency key (such as an
-  `Idempotency-Key` request header) that the contract documents. A conditional
-  write also passes: the request carries a precondition that the server checks
-  (`If-Match` with an entity tag, or a revision number), so a repeat is refused
-  and not applied twice. An operation that creates a record still needs a key or
-  an idempotent definition. Send the same request twice with the same key to a
-  test instance: the state changes once, and the second response matches the
-  first. For a conditional write, send the same request twice with the same
+  `Idempotency-Key` request header) that the contract documents. With no
+  contract, the documentation describes the key. A conditional write also
+  passes: the request carries a precondition that the server checks (`If-Match`
+  with an entity tag, or a revision number), so a repeat is refused and not
+  applied twice. An operation that creates a record still needs a key or an
+  idempotent definition. Send the same request twice with the same key to a test
+  instance: the state changes once, and the second response matches the first.
+  For a conditional write, send the same request twice with the same
   precondition: the state changes once, and the second is refused (such as with
   status 412, Precondition Failed). An operation that creates a second record on
   a repeated request, with no key to prevent it, fails.

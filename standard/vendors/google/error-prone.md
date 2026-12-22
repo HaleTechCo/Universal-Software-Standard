@@ -89,6 +89,6 @@ Prone installation guide, read 2026-11-24, for Error Prone 2.53.0):
 | A `@SuppressWarnings` with no comment that explains it is an error | `-Xep:SuppressWarningsWithoutExplanation:ERROR` | USS-QLT-009 |
 
 Error Prone has no setting that reports a check that is turned off, a blanket
-suppression or a suppression that suppresses nothing, so the auditor reads the
-`-Xep:` flags and each `@SuppressWarnings` (USS-QLT-007, USS-QLT-010 and
-USS-QLT-012).
+suppression, or a suppression that suppresses nothing. So the auditor reads the
+`-Xep:` flags and each `@SuppressWarnings` (USS-QLT-007 and USS-QLT-010).
+USS-QLT-012 does not judge a tool with no such report.

@@ -2,8 +2,7 @@
 
 - **Prefix:** AUD
 - **Kind:** area
-- **Applies when:** handles-authentication or has-multiple-users or
-  operates-service
+- **Applies when:** handles-authentication or has-multiple-users
 
 This area covers the audit trail: the record of who did what in the software,
 kept so that people can reconstruct and prove it later. Its rules count toward
@@ -11,10 +10,10 @@ Safety. In USS, "audit" alone means a compliance audit, an assessment of a
 project against this standard; the records that this area describes are always
 called audit records or the audit trail. Offering audit logging at no extra
 charge belongs to the Fair dealing (TRU) area. The Observability (OBS) area
-holds the structured application logs (USS-OBS-001), and the Privacy (PRV)
-area holds keeping secrets and sensitive data out of logs (USS-PRV-004), a
-rule that leaves the identities of an audit record to this area. The rule on
-retention names the personal-data retention rule (USS-PRV-003).
+holds the application logs (USS-OBS-001). The Privacy (PRV) area holds keeping
+secrets and sensitive data out of logs (USS-PRV-004). That rule leaves the
+identities of an audit record to this area. The rule on retention names the
+personal-data retention rule (USS-PRV-003).
 
 ### USS-AUD-001: Record security-relevant events
 
@@ -79,7 +78,7 @@ identity that the Privacy area leaves to this area.
 
 ### USS-AUD-003: Keep audit records apart from other logs
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** Find where the code writes audit records and where it writes the
@@ -91,7 +90,7 @@ identity that the Privacy area leaves to this area.
   record that a level setting can turn off, fails.
 - **References:** OWASP ASVS 5.0.0, V16 introduction (control objective)
 
-Audit records MUST go to their own stream or store, which log-level settings
+Audit records SHOULD go to their own stream or store, which log-level settings
 cannot turn off.
 
 **Rationale:** Debug settings are changed to cut noise, and the audit trail
@@ -101,7 +100,7 @@ its own retention, and its own protection.
 ### USS-AUD-004: Make the audit trail tamper-evident
 
 - **Level:** MUST
-- **Applies when:** always
+- **Applies when:** high-assurance
 - **Category:** Safety
 - **Verify:** Read the permissions that the software's own credentials have on
   the audit store (such as database grants, file modes or object-store
@@ -191,7 +190,7 @@ that is left, and no role steers it.
 
 ### USS-AUD-007: Make audit retention configurable
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** The documentation names the setting (a configuration key, an
@@ -211,11 +210,14 @@ that is left, and no role steers it.
   longer than the inventory's period, fails.
 - **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-11
 
-Operators MUST be able to set how long audit records are kept. The
-documentation MUST name the setting and give its default as a duration. Where
-expiry removes whole partitions, the documentation MUST also say that a record
-can stay up to one partition's width longer. The default MUST fit the
-personal-data retention rule (USS-PRV-003).
+Operators SHOULD be able to set how long audit records are kept. The
+documentation SHOULD name the setting and give its default as a duration. Where
+expiry removes whole partitions, the documentation SHOULD also say that a record
+can stay up to one partition's width longer. The default SHOULD fit the
+personal-data retention rule (USS-PRV-003). Other rules use the retention period
+of an audit record. It is the value of this setting. Without the setting, it is
+the fixed period that the documentation gives. With neither, no record has
+reached the end of its period.
 
 **Rationale:** Investigations need records for months or years, and privacy
 rules want personal data gone when its purpose ends. Only the operator knows
@@ -224,7 +226,7 @@ theirs to set, from a default that is already lawful.
 
 ### USS-AUD-008: Alert when audit logging fails
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** Read the code that writes audit records: a failed write (a full
@@ -244,8 +246,8 @@ theirs to set, from a default that is already lawful.
   guidance says that organizations "may decide to take no additional actions
   after alerting designated roles or personnel" (read 2026-12-07); CWE-778
 
-A failure to write audit records MUST raise an alert to an operator. This alert
-is required for that named condition and is outside the symptom rule for paging
+A failure to write audit records SHOULD raise an alert to an operator. This
+alert is for that named condition, and it is outside the symptom rule for paging
 alerts (USS-OPS-002).
 
 **Rationale:** When writing stops, the trail has a hole that nobody knows

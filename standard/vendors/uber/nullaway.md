@@ -83,4 +83,5 @@ over.
 NullAway has no check-integrity settings of its own: it has no setting that
 reports a check that is turned off, a blanket suppression, or a suppression that
 suppresses nothing. A suppression is `@SuppressWarnings("NullAway")`, and the
-auditor reads each one (USS-QLT-009, USS-QLT-010 and USS-QLT-012).
+auditor reads each one (USS-QLT-009 and USS-QLT-010). USS-QLT-012 does not judge
+a tool with no such report.

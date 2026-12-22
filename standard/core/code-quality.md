@@ -89,16 +89,19 @@ each diff to the change itself.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Maintainability
-- **Verify:** For each compiler, type checker, and build tool in the CI
-  configuration, the build turns warnings into errors (such as `-Werror`,
-  `-D warnings` or a strict mode) or fails on any warning in its output. A
-  clean build on the default branch prints no warning. A warning from a package
-  manager that a dependency is deprecated, unmaintained or end-of-life is
-  judged by USS-DEP-006, not here.
+- **Verify:** Judge each compiler, type checker, and build tool in the CI
+  configuration that has a setting that turns its warnings into errors. A tool
+  with no such setting is not judged. For each judged tool, the setting is on,
+  such as `-Werror`, `-D warnings` or a strict mode. A judged tool with the
+  setting off passes only when the job fails on any warning in its output. A
+  clean build on the default branch prints no warning from a judged tool. A
+  warning from a package manager that a dependency is deprecated, unmaintained
+  or end-of-life is judged by USS-DEP-006, not here.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.6.2
 
-CI MUST treat the warnings of every compiler, type checker, and build tool as
-errors.
+CI MUST treat the warnings of each compiler, type checker, and build tool as
+errors, when the tool has a setting for it. A tool with no such setting is
+outside this rule.
 
 **Rationale:** A warning names a defect that the tool can see and the author
 may not. If warnings do not fail the build, new ones hide among the old.
@@ -354,32 +357,36 @@ problem is fixed, and then hides the next problem on that line.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Maintainability
-- **Verify:** For each check that has suppressions, the configuration turns on
-  the tool's check for suppressions that suppress nothing, at a level that fails
-  the build. Examples are Ruff's `RUF100`, golangci-lint's `nolintlint` with
-  unused directives not allowed, ESLint's `--report-unused-disable-directives`
-  (or its severity option set to `error`), mypy's `warn_unused_ignores` and
-  Rust's `unfulfilled_lint_expectations`. Where the toolchain offers no such
-  check, a CI script that finds stale suppressions and fails passes; with
-  neither, the rule fails. A finding dismissed on the repository host or in the
-  service of the scanner is not judged here (USS-SEC-005, USS-SEC-028). The host
-  or the service ties the dismissal to that one finding, so a new finding raises
-  a new alert. A project's own check meets the rule when it fails on each entry
-  of an allow-list that matches nothing (such as a license exception or an
-  ignored advisory).
+- **Verify:** Take each tool that has suppressions and can report one that
+  suppresses nothing. The configuration turns that report on, at a level that
+  fails the build. Examples are Ruff's `RUF100`, golangci-lint's `nolintlint`
+  with unused directives not allowed, ESLint's
+  `--report-unused-disable-directives` (or its severity option set to `error`),
+  mypy's `warn_unused_ignores` and Rust's `unfulfilled_lint_expectations`. A
+  tool with no such report is not judged, and neither is a kind of suppression
+  that the report leaves out. The project needs no script of its own. An entry
+  of a known-violations file (USS-QLT-001) that matches no violation is also a
+  suppression that suppresses nothing. A finding dismissed on the repository
+  host or in the service of the scanner is not judged here (USS-SEC-005,
+  USS-SEC-028). The host or the service ties the dismissal to that one finding,
+  so a new finding raises a new alert. A check that the project wrote itself
+  counts as a tool. Its report meets the rule when the check fails on each entry
+  of an allow-list that matches nothing. Examples are a license exception and an
+  ignored advisory.
 - **References:** Ruff, unused-noqa (RUF100) (read 2026-11-24); golangci-lint,
   nolintlint settings (read 2026-11-24); ESLint, command line interface,
   `--report-unused-disable-directives` (read 2026-11-24); mypy configuration
   file, `warn_unused_ignores` (read 2026-11-24)
 
-A suppression that no longer suppresses anything MUST fail the check.
+A suppression that no longer suppresses anything MUST fail the check, when the
+tool can report it. A project does not have to write such a report itself.
 
 **Rationale:** Code and tools change. A suppression that nothing needs any more
 is noise at best, and at worst it hides a new problem.
 
 ### USS-QLT-013: Link each skipped test to an issue
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Maintainability
 - **Verify:** Search the tests for each skipped or disabled test (such as
@@ -391,14 +398,14 @@ is noise at best, and at worst it hides a new problem.
   code, which USS-QLT-004 forbids.
 - **References:** none
 
-Each skipped or disabled test MUST name a tracked issue.
+Each skipped or disabled test SHOULD name a tracked issue.
 
 **Rationale:** A skipped test is a check that is turned off. The issue is the
 record that someone intends to turn it on again.
 
 ### USS-QLT-014: Give a reason for each coverage exclusion
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Maintainability
 - **Verify:** In the coverage tool's configuration and in the code (such as
@@ -408,7 +415,7 @@ record that someone intends to turn it on again.
   passes.
 - **References:** none
 
-Each line, block or file excluded from coverage measurement MUST have its
+Each line, block or file excluded from coverage measurement SHOULD have its
 reason written next to it.
 
 **Rationale:** A coverage figure only means something if its exclusions are

@@ -19,7 +19,7 @@ advisories (USS-SEC-031).
 
 ### USS-REL-001: Use Semantic Versioning
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Maintainability
 - **Verify:** The documentation defines the public API: it lists what a user can
@@ -36,12 +36,28 @@ advisories (USS-SEC-031).
   incompatible change to the public API, as SemVer defines it, raises MAJOR, a
   release with only added backward-compatible features raises MINOR, and a
   release with only backward-compatible fixes raises PATCH. A release that does
-  not follow this fails.
+  not follow this fails. A change to stored data that the automatic migration
+  makes (USS-DAT-001) is not an incompatible change by itself. It is one when
+  the documentation offers the stored format for others to read.
 - **References:** Semantic Versioning 2.0.0, items 1, 4, 6, 7, and 8
 
-Releases MUST follow Semantic Versioning 2.0.0, and the documentation MUST
+Releases SHOULD follow Semantic Versioning 2.0.0, and the documentation SHOULD
 define the public API, including any command-line interface, configuration and
 stored-data format.
+
+A project with another version scheme, such as calendar versions, records a
+deviation. Other rules then need two marks that its documentation gives:
+
+- The mark of a breaking release. Such a release has an incompatible change to
+  the public API. USS-REL-007, USS-REL-008, USS-REL-010 and USS-DST-011 use it
+  in place of a new MAJOR version. With no documented mark, every release counts
+  as one with a breaking change. USS-DST-011 then exempts no upgrade.
+- The mark of a release with only fixes. USS-REL-011 uses it in place of PATCH.
+  With no documented mark, no release counts as one.
+
+A mark is a part of the version, or words in the changelog entry or the release
+notes. The mark of the changelog format (USS-REL-005) counts when the
+documentation names it as the mark of a breaking release.
 
 **Rationale:** A version number is a promise about what an upgrade breaks.
 The promise only means something when users can read what the public API
@@ -87,7 +103,7 @@ build is run and attested.
 
 ### USS-REL-004: Publish a support policy
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Maintainability
 - **Verify:** The repository or its documentation has a published support
@@ -98,7 +114,7 @@ build is run and attested.
   or without an end, fails.
 - **References:** none
 
-A published policy MUST say which versions get fixes, security fixes included,
+A published policy SHOULD say which versions get fixes, security fixes included,
 and until when.
 
 **Rationale:** Users decide when to upgrade by knowing when their version stops
@@ -174,8 +190,10 @@ USS-SEC-031.
 - **Verify:** Take the changelog entries since the last audit, or the last 12
   months when there is none. No entry marks a change as breaking, with the mark
   of the project's changelog format or in words (USS-REL-005). No release raises
-  MAJOR for an incompatible change to the public API (USS-REL-001). A release
-  that contains a breaking change fails.
+  MAJOR for an incompatible change to the public API (USS-REL-001). In another
+  version scheme, no release has the mark of a breaking release (USS-REL-001).
+  With no documented mark, every release counts as one with a breaking change. A
+  release that contains a breaking change fails.
 - **References:** Semantic Versioning 2.0.0
 
 A release SHOULD NOT introduce a breaking change.
@@ -190,14 +208,17 @@ cannot be avoided, the rules that follow limit the cost.
 - **Category:** Compatibility
 - **Verify:** Take each release since the last audit, or the last 12 months when
   there is none, that has a breaking change. Its changelog entry marks one
-  (USS-REL-005), or it raises MAJOR. A migration guide comes with it and is
-  linked from the release notes or the changelog. It starts from the previous
-  major version, and gives a step for each breaking change that the changelog
-  lists. A breaking release without such a guide fails.
+  (USS-REL-005), or it raises MAJOR. In another version scheme, it has the mark
+  of a breaking release, or that mark is not documented (USS-REL-001). A
+  migration guide comes with it and is linked from the release notes or the
+  changelog. It starts from the previous major version, or in another version
+  scheme from the release before it. It gives a step for each breaking change
+  that the changelog lists. A breaking release without such a guide fails.
 - **References:** none
 
 Each release with a breaking change MUST come with a migration guide that says
-how to move from the previous major version.
+how to move from the previous major version. In another version scheme
+(USS-REL-001), it says how to move from the release before it.
 
 **Rationale:** The people who made the change know what it takes to adapt.
 Writing that down once saves each user from finding it out alone.
@@ -256,17 +277,20 @@ user minutes instead of hours. Migrating stored data is USS-DAT-001.
   command fails the rule. A latest audit whose results file has the key
   `full-audit` is a patch audit, and two more things are true for its record.
   First, the release raises only PATCH: an earlier release has the same MAJOR
-  and MINOR numbers and a lower PATCH number. Second, the `stack` and the
-  `facts` of the record equal those in that record at the last commit that
-  changed the results file of the full audit. If either one is not true, the
-  rule fails.
+  and MINOR numbers and a lower PATCH number. In another version scheme, it has
+  the documented mark of a release with only fixes instead (USS-REL-001), and
+  its changelog entry lists only fixes. Second, the `stack` and the `facts` of
+  the record equal those in that record at the last commit that changed the
+  results file of the full audit. If either one is not true, the rule fails.
 - **References:** none
 
 Each release MUST have an audit, against the USS version that the record pins,
-of the release commit or of a commit whose only later changes are under
-`.uss/`. A patch audit meets this rule only for a release that raises only
-PATCH. It does so only when the `stack` and the `facts` of the record equal
-those at the full audit.
+of the release commit or of a commit whose only later changes are under `.uss/`.
+A patch audit meets this rule only for a release that raises only PATCH. It does
+so only when the `stack` and the `facts` of the record equal those at the full
+audit. In another version scheme, the release has the documented mark of a
+release with only fixes (USS-REL-001) in place of a higher PATCH number. With no
+such mark documented, each release needs a full audit.
 
 **Rationale:** An audit of some earlier state says nothing about the release
 that users receive. The audit of the release commit itself does. A patch audit

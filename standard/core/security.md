@@ -10,15 +10,16 @@ testing, vulnerability handling, and the settings of the repository host. Its
 rules count toward Safety by default. Supply chain and dependency rules are in
 their own areas.
 
-The OWASP ASVS rules (USS-SEC-019 to USS-SEC-021) each require a whole ASVS
-assessment. A gap that another rule of this area also covers, such as a query
-built by concatenation, therefore fails both that rule and the ASVS rule.
+The OWASP ASVS rules (USS-SEC-019 to USS-SEC-021, and USS-SEC-036) each need a
+whole ASVS assessment. A gap that another rule of this area also covers, such as
+a query built by concatenation, therefore fails both that rule and the ASVS
+rule.
 
 ## Design and secrets
 
 ### USS-SEC-001: Keep a threat model
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** uses-network or handles-sensitive-data or stores-user-data
 - **Category:** Safety
 - **Verify:** A threat model in the repository or the project's documentation
@@ -31,7 +32,7 @@ built by concatenation, therefore fails both that rule and the ASVS rule.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.1.1; OWASP Threat Modeling
   Cheat Sheet (read 2026-11-23); Threat Modeling Manifesto (read 2026-11-24)
 
-A written threat model MUST cover the current architecture: the assets, the
+A written threat model SHOULD cover the current architecture: the assets, the
 trust boundaries, the threats, and the controls for each.
 
 **Rationale:** Controls chosen without a model of the threats tend to protect
@@ -495,20 +496,47 @@ Level 1 is the baseline for any such software.
 
 ### USS-SEC-020: Meet OWASP ASVS Level 2
 
-- **Level:** MUST
-- **Applies when:** (has-web-ui or exposes-web-api) and
-  (handles-authentication or handles-sensitive-data)
+- **Level:** SHOULD
+- **Applies when:** (has-web-ui or exposes-web-api) and (handles-authentication
+  or handles-sensitive-data) and not high-assurance
 - **Category:** Safety
 - **Verify:** An assessment against OWASP ASVS 5.0 Level 2 (with evidence for
   each requirement, or a reason it does not apply to this software) shows every
-  requirement met.
-- **References:** OWASP ASVS 5.0
+  requirement met. Some requirements are exempt. Requirement 13.3.1 is exempt,
+  because it asks for a secrets management solution, and USS-SEC-006 also
+  accepts other sources of secrets. USS-SEC-004 and USS-SEC-006 judge the
+  secrets instead. Requirements 12.3.1 and 12.3.3 are exempt for traffic that
+  stays on one host, as USS-SEC-022 defines it.
+- **References:** OWASP ASVS 5.0.0, V12.3.1, V12.3.3, and V13.3.1 (read
+  2026-12-21)
 
-The software MUST meet every OWASP ASVS Level 2 requirement.
+The software SHOULD meet every OWASP ASVS Level 2 requirement. Requirement
+13.3.1 is exempt. Requirements 12.3.1 and 12.3.3 are exempt for traffic that
+stays on one host.
 
-**Rationale:** ASVS 5.0 says that most applications should strive to reach
-Level 2. This standard makes Level 2 a requirement where the software signs
-users in or handles sensitive data.
+**Rationale:** ASVS 5.0 says that most applications should strive to reach Level
+2. This standard asks for Level 2 where the software signs users in or handles
+sensitive data. Where a failure could cause serious harm, USS-SEC-036 requires
+it. The exempt requirements forbid what other rules of this standard allow.
+
+### USS-SEC-036: Meet OWASP ASVS Level 2 at high assurance
+
+- **Level:** MUST
+- **Applies when:** (has-web-ui or exposes-web-api) and
+  (handles-authentication or handles-sensitive-data) and high-assurance
+- **Category:** Safety
+- **Verify:** An assessment against OWASP ASVS 5.0 Level 2 shows every
+  requirement met. It gives evidence for each requirement, or a reason why it
+  does not apply to this software. No requirement is exempt, so the exemptions
+  of USS-SEC-020 do not count here. Secrets that come only from environment
+  variables, with no secrets management solution, fail requirement 13.3.1.
+- **References:** OWASP ASVS 5.0.0, V13.3.1 (read 2026-12-21)
+
+The software MUST meet every OWASP ASVS Level 2 requirement. None is exempt.
+
+**Rationale:** USS-SEC-020 asks other software for Level 2, and a project can
+skip it with a reason. Where a failure could cause serious harm, a gap in Level
+2 is a defect.
 
 ### USS-SEC-021: Meet OWASP ASVS Level 3
 
@@ -704,21 +732,23 @@ does.
   repository host. It covers the shipped code of each supported language that
   belongs in `stack.languages` (conventions section 5). A language is supported
   when CodeQL, Semgrep, or a SAST tool with a USS vendor profile supports it.
-  Support that is experimental, beta, or a preview does not count. Generated
-  code and vendored code can be left out, as USS-QLT-010 allows. So can files
-  that the repository does not hold. Any SAST tool can do the analysis. A linter
-  counts as one only when the rules that it runs cover injection into queries or
-  commands, and weak cryptography. The `S` rules of Ruff and `gosec` cover both.
-  The tool runs at least the security rules of the baseline of its USS vendor
-  profile. Each has the severity of the baseline or a higher one. With no
-  profile, the tool runs the set that its documentation recommends, or else its
-  default set. USS-QLT-007 and USS-QLT-008 judge a security rule that is off for
-  the whole project. A tool with no security rule on fails. A finding blocks the
-  merge through a required CI check (USS-SUP-008) or a host setting, such as a
-  GitHub ruleset that requires code scanning results. An alert alone does not.
-  Each suppression has a recorded reason of its own. So does each finding that a
-  file lists (USS-QLT-001), and each finding dismissed on the repository host or
-  in the service of the scanner. The comment of a dismissal gives its reason.
+  Support that is experimental, beta, or a preview does not count. A project
+  with no supported language passes with no tool, such as a project of only
+  shell scripts that no such tool supports. Generated code and vendored code can
+  be left out, as USS-QLT-010 allows. So can files that the repository does not
+  hold. Any SAST tool can do the analysis. A linter counts as one only when the
+  rules that it runs cover injection into queries or commands, and weak
+  cryptography. The `S` rules of Ruff and `gosec` cover both. The tool runs at
+  least the security rules of the baseline of its USS vendor profile. Each has
+  the severity of the baseline or a higher one. With no profile, the tool runs
+  the set that its documentation recommends, or else its default set.
+  USS-QLT-007 and USS-QLT-008 judge a security rule that is off for the whole
+  project. A tool with no security rule on fails. A finding blocks the merge
+  through a required CI check (USS-SUP-008) or a host setting, such as a GitHub
+  ruleset that requires code scanning results. An alert alone does not. Each
+  suppression has a recorded reason of its own. So does each finding that a file
+  lists (USS-QLT-001), and each finding dismissed on the repository host or in
+  the service of the scanner. The comment of a dismissal gives its reason.
   Without access to these dismissals, or to a setting that the analysis or the
   block relies on, the auditor records `unverified`.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.7.2; GitHub Docs, Available
@@ -727,12 +757,13 @@ does.
 CI or the repository host MUST run a static application security testing (SAST)
 tool on each pull request and each push to the default branch. The analysis
 covers at least the shipped code of each supported language that belongs in
-`stack.languages`. It can leave out generated code and vendored code, as
-USS-QLT-010 allows, and files that the repository does not hold. A linter is a
-SAST tool only when the rules that it runs cover injection into queries or
-commands, and weak cryptography. Each tool runs at least the security rules of
-its USS vendor profile. With no profile, it runs those that its documentation
-recommends, or else its default ones.
+`stack.languages`. A project with no such language needs no tool. The analysis
+can leave out generated code and vendored code, as USS-QLT-010 allows, and files
+that the repository does not hold. A linter is a SAST tool only when the rules
+that it runs cover injection into queries or commands, and weak cryptography.
+Each tool runs at least the security rules of its USS vendor profile. With no
+profile, it runs those that its documentation recommends, or else its default
+ones.
 
 A finding MUST block the merge of a pull request until it is fixed or suppressed
 with a reason. The block is a required CI check (USS-SUP-008) or a host setting.
@@ -750,7 +781,7 @@ a finding that does not block the merge is easy to ignore.
 ### USS-SEC-029: Publish a vulnerability disclosure policy
 
 - **Level:** MUST
-- **Applies when:** always
+- **Applies when:** publishes-releases or operates-service or is-foss
 - **Category:** Safety
 - **Verify:** The repository holds a security policy (such as `SECURITY.md`)
   that says how to report a vulnerability privately, and what happens after a
@@ -786,7 +817,9 @@ no private way either.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** The security policy states a target time to acknowledge a report,
-  a target time to assess it and a target time to release a fix.
+  a target time to assess it and a target time to release a fix. Where
+  USS-SEC-029 does not apply and the project has no security policy, the rule
+  passes.
 - **References:** ISO/IEC 30111:2019; OpenSSF OSPS Baseline v2026.08.28
   (OSPS-VM-01.01)
 

@@ -155,7 +155,7 @@ user choose the provider, or run the service themselves.
 
 ### USS-IND-006: Support SQLite, PostgreSQL, and MariaDB or MySQL
 
-- **Level:** SHOULD
+- **Level:** MAY
 - **Applies when:** uses-relational-database
 - **Category:** Compatibility
 - **Verify:** The documentation lists the supported databases, and the list
@@ -163,17 +163,16 @@ user choose the provider, or run the service themselves.
   listed database has installation or configuration instructions, and a
   setting that selects it. Start the software against each of the three, with
   the instructions: it starts and runs its migrations. A listed database that
-  the software does not start against fails, and so does a list that lacks one
-  of the three.
+  the software does not start against fails once the MAY is adopted. So does a
+  list that lacks one of the three.
 - **References:** none
 
-The software SHOULD support SQLite, PostgreSQL, and MariaDB or MySQL.
+The software MAY support SQLite, PostgreSQL, and MariaDB or MySQL.
 
 **Rationale:** Users run the database that they already know and operate.
 Software for one database only forces them to run a second one. A project that
 depends on one database's distinctive features, such as PostGIS, JSONB operators
-or LISTEN/NOTIFY, records a deviation. Its reason names the feature and says
-why it cannot be had elsewhere.
+or LISTEN/NOTIFY, can decline this rule.
 
 ### USS-IND-007: Test every supported database in CI
 

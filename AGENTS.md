@@ -582,7 +582,9 @@ person answers its question.
 #### Patch audit
 
 A patch audit builds on an earlier full audit. It serves only a release that
-raises only PATCH. It holds a result for each rule that applies.
+raises only PATCH. In another version scheme, the release has the documented
+mark of a release with only fixes instead (USS-REL-001). A patch audit holds a
+result for each rule that applies.
 
 Before each full audit that these steps ask for, delete the results file of a
 stopped patch audit. That file has the key `full-audit`.
@@ -594,8 +596,12 @@ stopped patch audit. That file has the key `full-audit`.
 4. Run `git show <sha>:./.uss/record.yaml` with that SHA. It shows the old
    `stack` and the old `facts`.
 5. Do a full audit instead if one of these is true:
-   - No earlier release has the same MAJOR and MINOR numbers and a lower
-     PATCH number.
+   - With Semantic Versioning, no earlier release has the same MAJOR and MINOR
+     numbers and a lower PATCH number.
+   - With another version scheme, the release does not have the documented mark
+     of a release with only fixes.
+   - With another version scheme, the changelog entry of the release lists more
+     than fixes.
    - The `stack` or the `facts` in the record differ from the old ones.
    - The full audit used another USS version.
    - The full audit is more than six months old.

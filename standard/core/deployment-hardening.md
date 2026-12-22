@@ -86,8 +86,8 @@ software writes to SHOULD be a declared volume.
 software or plant tools on a filesystem that is read-only. Naming each place
 that the software writes also tells operators what to back up. This rule can
 overlap the whole-benchmark conformance of USS-HRD-002 where the benchmark
-includes the same check, as the specific Security rules overlap the
-ASVS-level rules (USS-SEC-019 to USS-SEC-021).
+includes the same check. The specific Security rules overlap the ASVS-level
+rules (USS-SEC-019 to USS-SEC-021, and USS-SEC-036) in the same way.
 
 ## Kubernetes
 

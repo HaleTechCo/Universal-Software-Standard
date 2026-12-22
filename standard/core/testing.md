@@ -24,22 +24,25 @@ Accessibility (ACC) area holds accessibility testing.
   recent run on the default branch passes. A kind of test can run at another
   time or place, or only for some changes, where another rule accepts that.
   Examples are fuzzing (USS-TST-011), an evaluation suite (USS-AI-006), and a
-  restore test (USS-BAK-004). A repeat of normal tests with other versions
-  (USS-DEP-017) or under a sanitizer (USS-SAF-004) does not replace their run on
-  each change. Any other suite that the CI does not run on each change fails. So
-  does a suite whose failures the job ignores. The latest run of each suite ran
-  tests: its log shows a count above zero. For a suite that runs on each change,
-  that is the latest run on the default branch. The job sets no option that lets
-  a run with no test pass (such as Jest's `--passWithNoTests`), and a test
-  filter that matches nothing fails the job.
+  restore test (USS-BAK-004). Where the record deviates from such a rule, this
+  rule does not judge when, or if, CI runs that kind of test. A repeat of normal
+  tests with other versions (USS-DEP-017) or under a sanitizer (USS-SAF-004)
+  does not replace their run on each change. Any other suite that the CI does
+  not run on each change fails. So does a suite whose failures the job ignores.
+  The latest run of each suite ran tests: its log shows a count above zero. For
+  a suite that runs on each change, that is the latest run on the default
+  branch. The job sets no option that lets a run with no test pass (such as
+  Jest's `--passWithNoTests`), and a test filter that matches nothing fails the
+  job.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2; Jest, command line
   options, `--passWithNoTests` (read 2026-12-07)
 
 CI MUST run the whole automated test suite on every change, and a failing test
 MUST fail the build. A kind of test can run at another time or place, or only
 for some changes, where another rule accepts that, such as fuzzing
-(USS-TST-011). The job MUST set no option that lets a run with no test pass, and
-a test filter that matches nothing MUST fail the job.
+(USS-TST-011). Where the record deviates from such a rule, this rule does not
+judge the runs of that kind of test. The job MUST set no option that lets a run
+with no test pass, and a test filter that matches nothing MUST fail the job.
 
 **Rationale:** A test that nobody runs protects nothing, and a failure that
 does not stop the change is soon ignored.
@@ -152,18 +155,19 @@ The documented workflows are the ones that users try first.
 
 ### USS-TST-006: Test the API against its contract
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** exposes-network-api
 - **Category:** Reliability
 - **Verify:** CI runs tests (or a contract-test tool) against the running API,
   such as a test instance, that send requests and check each response against
   the contract (USS-API-001): the status, the fields and their types, and the
-  error format. Each operation in the contract has at least one such test.
-  The tests fail when the API and the contract differ. A test that checks
-  only that the service answers fails.
+  error format. Each operation in the contract has at least one such test. The
+  tests fail when the API and the contract differ. A test that checks only that
+  the service answers fails. With no contract, there is nothing to compare, and
+  the rule passes. USS-API-001 judges the missing contract.
 - **References:** OpenAPI Specification 3.2.1
 
-Tests MUST check that the running API's requests and responses match its
+Tests SHOULD check that the running API's requests and responses match its
 contract (USS-API-001).
 
 **Rationale:** A contract only helps while it is true. A test that compares

@@ -163,7 +163,7 @@ the evaluation that the next rule asks for.
 
 ### USS-AI-006: Evaluate models like tests
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** uses-ai-models
 - **Category:** Reliability
 - **Verify:** The repository holds an evaluation suite with test cases and a
@@ -181,9 +181,9 @@ the evaluation that the next rule asks for.
   job, fails.
 - **References:** NIST AI 100-1 (AI RMF 1.0, January 2023), 5.3 Measure
 
-An evaluation suite with pass thresholds MUST run in CI before each change of
-model, prompt or model settings merges, and a regression MUST fail the check.
-The run is on the last commit that touches one of these, or on a later one. So a
+An evaluation suite with pass thresholds SHOULD run in CI before each change of
+model, prompt, or model settings merges. A regression SHOULD fail the check. The
+run is on the last commit that touches one of these, or on a later one. So a
 commit that is rebased before the merge needs a new run. A change from a fork
 needs these runs too. Where the suite needs a secret, USS-SUP-011 says when a
 run can have it.

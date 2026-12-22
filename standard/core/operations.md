@@ -17,8 +17,8 @@ USS-SEC-031).
 
 ### USS-OPS-001: Set service-level objectives
 
-- **Level:** MUST
-- **Applies when:** always
+- **Level:** SHOULD
+- **Applies when:** has-multiple-maintainers
 - **Category:** Reliability
 - **Verify:** List each user-facing service from the deployment configuration
   and the documentation (a service that people or other programs outside the
@@ -33,8 +33,8 @@ USS-SEC-031).
   Google, The Site Reliability Workbook (2018), chapter 2, "Error Budget
   Policy"
 
-Each user-facing service MUST have documented service-level objectives, with an
-error-budget policy that says what happens when the budget is spent.
+Each user-facing service SHOULD have documented service-level objectives, with
+an error-budget policy that says what happens when the budget is spent.
 
 **Rationale:** Without a target, "reliable enough" is an argument that the
 loudest voice wins. An objective sets how much failure is acceptable, and the
@@ -45,12 +45,12 @@ policy turns a spent budget into a decision that was made in advance.
 - **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Reliability
-- **Verify:** List the paging alerts in the monitoring configuration: the rules
-  that wake or interrupt a person (routed to a pager, a phone call or an on-call
-  rotation), leaving out each alert that another rule of this standard requires
-  for a named condition (such as USS-BAK-010, USS-AUD-008 and USS-AI-007). Read
-  the condition of each. It fires on a symptom that users feel: the burn rate of
-  an error budget, the error rate, the latency, or the availability of a
+- **Verify:** List the paging alerts in the monitoring configuration. They are
+  the rules that wake or interrupt a person through a pager, a phone call, or an
+  on-call rotation. Leave out each alert that another rule of this standard asks
+  for on a named condition (such as USS-BAK-010, USS-AUD-008 and USS-AI-007).
+  Read the condition of each. It fires on a symptom that users feel: the burn
+  rate of an error budget, the error rate, the latency, or the availability of a
   user-facing service, measured at the point where users reach the service. A
   paging alert whose condition is only a cause (such as processor use, memory
   use, disk use or a restart count) fails. An alert that goes to a ticket queue
@@ -62,20 +62,20 @@ policy turns a spent budget into a decision that was made in advance.
 Paging alerts SHOULD fire on symptoms that users feel (such as the error-budget
 burn rate, the error rate or latency), not on causes alone. This covers the
 alerts on the health of the service. Each alert that another rule of this
-standard requires for a named condition (such as USS-BAK-010, USS-AUD-008 and
+standard asks for on a named condition (such as USS-BAK-010, USS-AUD-008 and
 USS-AI-007) is outside it.
 
 **Rationale:** A cause does not always hurt users, and a harm to users does not
 always have a cause that was foreseen. A symptom alert fires for both. Cause
 alerts remain useful as tickets and as aids to diagnosis. The service metrics
-(USS-OBS-004) hold the inputs. An alert that another rule requires for a named
-condition, such as a failed backup, a failed audit write, or a reached AI cost
-limit, is required by that rule, and a pager is a fit channel for it.
+(USS-OBS-004) hold the inputs. Another rule can ask for an alert on a named
+condition. Examples are a failed backup, a failed audit write, and a reached AI
+cost limit. A pager is a fit channel for such an alert.
 
 ### USS-OPS-003: Link a runbook from every alert
 
 - **Level:** MUST
-- **Applies when:** always
+- **Applies when:** has-multiple-maintainers
 - **Category:** Reliability
 - **Verify:** List every alert rule in the monitoring configuration, either
   paging or not. Each has a link to a runbook (such as a runbook field, a label,
@@ -96,7 +96,7 @@ leaves the knowledge in the project and not in one person.
 ### USS-OPS-004: Document incident response
 
 - **Level:** MUST
-- **Applies when:** always
+- **Applies when:** has-multiple-maintainers
 - **Category:** Reliability
 - **Verify:** Open the incident-response document. It names the roles of an
   incident by title (such as incident commander, operations lead and

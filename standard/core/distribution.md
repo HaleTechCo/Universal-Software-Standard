@@ -225,23 +225,30 @@ old version first, or that starts from empty, is one they put off.
 - **Level:** MUST
 - **Applies when:** has-cli or has-ui or is-network-service
 - **Category:** Compatibility
-- **Verify:** Take the supported versions: those that the support policy names,
-  or the releases of the last 12 months where there is none. For each, find the
-  latest release with the same MAJOR version. All versions below 1.0.0 have the
-  same MAJOR version, 0. Take the documented configuration of the supported
-  version (the sample from that release, with its options set). Upgrade a test
-  instance that holds it to that latest release. The software starts and behaves
-  as that configuration says, with no manual edit. Either the latest release
-  reads the old configuration as it is, or the upgrade converts it by itself. A
-  configuration that needs a manual edit fails. An upgrade to another MAJOR
-  version is not judged here. USS-REL-008 judges its migration guide, and
-  USS-REL-010 its automated migration.
+- **Verify:** Take the supported versions: those that the support policy names.
+  Where there is no policy, or it names none, they are the releases of the last
+  12 months. For each, find the latest release with the same MAJOR version. All
+  versions below 1.0.0 have the same MAJOR version, 0. In another version
+  scheme, find the last release before the next breaking release instead. Its
+  documented mark shows a breaking release (USS-REL-001). With no such next
+  release, or with no documented mark, find the latest release. Take the
+  documented configuration of the supported version (the sample from that
+  release, with its options set). Upgrade a test instance that holds it to that
+  latest release. The software starts and behaves as that configuration says,
+  with no manual edit. Either the latest release reads the old configuration as
+  it is, or the upgrade converts it by itself. A configuration that needs a
+  manual edit fails. An upgrade to another MAJOR version is not judged here.
+  USS-REL-008 judges its migration guide, and USS-REL-010 its automated
+  migration.
 - **References:** none
 
 Within one MAJOR version, configuration from every supported earlier version
 MUST keep working after an upgrade, or the upgrade MUST migrate it
-automatically. All versions below 1.0.0 have the same MAJOR version, 0. For an
-upgrade to a new MAJOR version, USS-REL-008 and USS-REL-010 apply instead.
+automatically. All versions below 1.0.0 have the same MAJOR version, 0. In
+another version scheme, a release with the documented mark of a breaking release
+(USS-REL-001) starts a new MAJOR version. With no documented mark, all versions
+have the same one. For an upgrade to a new MAJOR version, USS-REL-008 and
+USS-REL-010 apply instead.
 
 **Rationale:** Configuration is where users keep their choices. Losing it makes
 each upgrade a rework. A new MAJOR version tells users to expect incompatible

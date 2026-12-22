@@ -10,11 +10,10 @@ checks and unsafe code, the pinned toolchain, and how the project keeps
 the rules name them. The strict profile of Clippy is
 `standard/vendors/rust-lang/clippy.md`. This repository's own `Cargo.toml` lint
 table is an example of its baseline. The module names Miri without a profile.
-USS-RUST-003 and USS-RUST-004 are the Rust safety checks that USS-SAF-001 makes
-binding. The core rules that this module does not refine apply as written. Its
-dependency rules judge only the third-party packages that its own language's
-code imports or that a manifest for that language declares (conventions section
-5).
+USS-RUST-003 is the Rust safety check that USS-SAF-001 makes binding. The core
+rules that this module does not refine apply as written. Its dependency rules
+judge only the third-party packages that its own language's code imports or that
+a manifest for that language declares (conventions section 5).
 
 For USS-DOC-010, the wording of doc comments follows Rust RFC 1574
 (<https://rust-lang.github.io/rfcs/1574-more-api-documentation-conventions.html>,
@@ -104,10 +103,9 @@ unchecked code by accident or in a later change.
 
 ### USS-RUST-004: Keep overflow checks in release builds
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Safety
-- **Refines:** USS-SAF-001
 - **Verify:** The release profile sets `overflow-checks = true`: in
   `[profile.release]` of the workspace root `Cargo.toml` (Cargo reads profile
   settings only from that manifest), or in a Cargo configuration file or the
@@ -117,12 +115,12 @@ unchecked code by accident or in a later change.
 - **References:** The Cargo Book, Profiles, overflow-checks (read 2026-11-24);
   CWE-190
 
-The release profile MUST set `overflow-checks = true`.
+The release profile SHOULD set `overflow-checks = true`.
 
 **Rationale:** Without the check, integer arithmetic in a release build wraps
 around without notice, and a wrapped size or index becomes a wrong result or a
 memory error. The check turns the overflow into a panic at the line where it
-happens.
+happens. The check costs run time, which some code cannot pay.
 
 ### USS-RUST-005: Run Miri on unsafe code
 

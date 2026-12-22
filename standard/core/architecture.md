@@ -12,7 +12,7 @@ a deployed service runs.
 
 ### USS-ARC-001: Record significant decisions
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Maintainability
 - **Verify:** Find the architecture decision records (ADRs) in the repository
@@ -28,9 +28,9 @@ a deployed service runs.
 - **References:** MADR 4.0.0; Michael Nygard, Documenting Architecture
   Decisions (2011-11-15)
 
-Each significant technical decision MUST have an architecture decision record
-(ADR) in the repository that states the context, the options considered, and
-the reason for the choice.
+Each significant technical decision SHOULD have an architecture decision record
+(ADR) in the repository. The record states the context, the options considered,
+and the reason for the choice.
 
 **Rationale:** A decision is easy to see in the code and hard to understand.
 Without the reason, a later maintainer either keeps a choice that no longer
@@ -85,14 +85,15 @@ removed and restarted at any time, and a failed instance loses nothing.
 - **Applies when:** is-network-service
 - **Category:** Maintainability
 - **Verify:** List the separately deployed services of the project (each
-  deployable unit with its own process, image or manifest). For each one
-  beyond the first, an ADR (USS-ARC-001) records why the split is needed,
-  with the options considered. A reason such as "microservices are best
-  practice" with no cause that applies to this project fails.
+  deployable unit with its own process, image or manifest). For each one beyond
+  the first, a document in the repository records why the split is needed, with
+  the options considered. An ADR (USS-ARC-001) is such a document. A reason such
+  as "microservices are best practice" with no cause that applies to this
+  project fails.
 - **References:** none
 
-The software SHOULD NOT be split into separately deployed services unless an
-ADR records why the split is needed.
+The software SHOULD NOT be split into separately deployed services unless a
+document in the repository, such as an ADR, says why it is needed.
 
 **Rationale:** Each service adds a network boundary, a deployment, and a
 failure mode that a function call does not have. A project that has no need

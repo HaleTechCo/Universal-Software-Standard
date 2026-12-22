@@ -274,7 +274,8 @@ each change:
   accepts the same time for that check. For example, USS-RUST-005 accepts the
   schedule of USS-SAF-004.
 - A check that a rule requires only for some changes, such as the evaluation
-  suite of USS-AI-006, is a required check for those changes.
+  suite of USS-AI-006, is a required check for those changes. A check whose rule
+  the record deviates from is not a required check.
 - A rule can accept a run on a schedule or at a release instead of on each
   change, as USS-SAF-004 does for sanitizers. A check that its rule accepts at
   such a time does not have to be a required check. That rule judges whether the

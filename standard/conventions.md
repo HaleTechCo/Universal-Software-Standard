@@ -434,8 +434,10 @@ does not restate its rules.
 
 - Use MUST or MUST NOT when the absence is a defect in every project the rule
   applies to, and any team of any size can meet the rule. Examples: safety
-  flags, input validation, secrets handling, pinned dependencies, tests in CI,
-  a license file.
+  flags, input validation, secrets handling, pinned dependencies, tests in CI, a
+  license file. Use MUST sparingly, as section 6 of RFC 2119 asks: to prevent
+  harm to users, or for what every project needs. Do not use it to impose a
+  method.
 - Use SHOULD or SHOULD NOT when the practice is valuable but legitimate
   reasons to skip it exist. Examples: an SBOM for an internal tool, signed
   artifacts, ARM64 builds, offline install.
@@ -444,11 +446,11 @@ does not restate its rules.
 - Keep small projects light through applicability. A level MUST NOT be
   weakened for that purpose.
 - Scale the levels of an external standard with facts, not tiers. For OWASP
-  ASVS: Level 1 is a MUST when `has-web-ui or exposes-web-api`; Level 2 is
-  a MUST when, in addition, `handles-authentication or
-  handles-sensitive-data`; Level 3 is a SHOULD when, in addition,
-  `high-assurance`. SLSA build levels and CIS profiles follow the same
-  pattern.
+  ASVS, Level 1 is a MUST when `has-web-ui or exposes-web-api`. Level 2 is a
+  SHOULD when, in addition, `handles-authentication or handles-sensitive-data`.
+  It is a MUST when `high-assurance` is also true. Level 3 is a SHOULD when the
+  condition of Level 1 and `high-assurance` are true. SLSA build levels and CIS
+  profiles follow the same pattern.
 
 ### Check integrity
 

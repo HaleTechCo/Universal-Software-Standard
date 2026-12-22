@@ -12,7 +12,7 @@ service's own endpoints.
 
 ### USS-OBS-001: Write structured logs
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** is-network-service or operates-service
 - **Category:** Reliability
 - **Verify:** Run the software, or read its logging set-up and its tests, and
@@ -28,8 +28,8 @@ service's own endpoints.
 - **References:** OpenTelemetry Specification 1.63.0, Logs Data Model
   (Timestamp, SeverityText, Body)
 
-Each log record MUST be structured (such as JSON), with at least a timestamp, a
-level, and a message.
+Each log record SHOULD be structured (such as JSON), with at least a timestamp,
+a level, and a message.
 
 **Rationale:** Operators search and count logs with tools, and a tool reads
 fields better than prose. A timestamp and a level are the least that every
@@ -37,7 +37,7 @@ query needs.
 
 ### USS-OBS-002: Let operators set the log level
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** is-network-service or has-cli
 - **Category:** Reliability
 - **Verify:** The documentation names the setting (a configuration key, an
@@ -47,7 +47,7 @@ query needs.
   levels say, and the setting is read in the code at start-up.
 - **References:** none
 
-The log level MUST be changeable through configuration or an option, without a
+The log level SHOULD be changeable through configuration or an option, without a
 rebuild.
 
 **Rationale:** An operator who looks into a fault needs more detail for an

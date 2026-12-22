@@ -13,9 +13,9 @@ belongs to the Documentation area (USS-DOC-003), and the log-level option to the
 Observability area (USS-OBS-002). Confirmation of an action that a model starts
 is in the AI features area (USS-AI-004); the confirmation in this area is for
 actions that a user starts. USS-UX-001 and USS-UX-002 cite WCAG success criteria
-that USS-ACC-001 also requires, and that overlap is accepted.
-USS-UX-012 limits the return target as ASVS 3.7.2 does, which USS-SEC-020 also
-requires, and that overlap is accepted.
+that USS-ACC-001 also requires, and that overlap is accepted. USS-UX-012 limits
+the return target as ASVS 3.7.2 does, which USS-SEC-020 and USS-SEC-036 also
+cover, and that overlap is accepted.
 
 ## All interfaces
 
@@ -251,7 +251,7 @@ scripts can rely on.
 
 ### USS-UX-010: Honor NO_COLOR
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** has-cli
 - **Category:** Accessibility & Usability
 - **Verify:** Run each command that prints, in a pseudo-terminal (so that the
@@ -262,7 +262,7 @@ scripts can rely on.
   that is not empty fails. When it is unset or empty, color is permitted.
 - **References:** NO_COLOR (no-color.org, read 2026-11-24)
 
-The interface MUST print no ANSI color when the `NO_COLOR` environment
+The interface SHOULD print no ANSI color when the `NO_COLOR` environment
 variable is set to a value that is not empty.
 
 **Rationale:** Color does not help every user: some cannot tell the colors
@@ -279,17 +279,17 @@ variable lets a person turn color off for all their tools together.
   command (the data that it exists to print) is in standard output, and
   the messages (progress, warnings, errors and logs) are in standard error. A
   command whose error text appears in standard output, or whose standard output
-  holds progress or log text mixed with its result, fails. A command that
-  starts a long-lived service and prints no result may write its structured log
-  stream (USS-OBS-001) to standard output. Its usage and configuration errors,
-  before the stream starts, are in standard error.
+  holds progress or log text mixed with its result, fails. A command that starts
+  a long-lived service and prints no result may write its log stream
+  (USS-OBS-001) to standard output. Its usage and configuration errors, before
+  the stream starts, are in standard error.
 - **References:** Command Line Interface Guidelines (clig.dev, read
   2026-11-24), The Basics; The Twelve-Factor App, XI. Logs (read
   2026-12-06)
 
 Commands MUST write their output to standard output, and their messages and
 errors to standard error. A command that starts a long-lived service and prints
-no result can write its structured log stream to standard output.
+no result can write its log stream to standard output.
 
 **Rationale:** A pipe or a redirect carries only standard output. If messages
 are mixed into it, the next program reads them as data, and if errors go to
