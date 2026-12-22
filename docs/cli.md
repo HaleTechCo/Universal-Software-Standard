@@ -190,8 +190,8 @@ runs `git`, so it needs a clone with full history. Each report has the
 "Changes since the last audit" section.
 
 The command checks a patch audit as `uss report` does, and refuses the release
-when the check fails. It does not examine the version number of the release or
-the facts. USS-REL-011 does that.
+when the check fails. It does not examine the version number of the release, or
+the `stack` and the `facts` of the record. USS-REL-011 does that.
 
 The command refuses a release when a record plans `publishes-releases` and no
 record has it true now. A release publishes, so answer the fact true in the

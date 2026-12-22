@@ -49,7 +49,9 @@ one `GOARCH`. So each set of build tags of USS-GO-001 needs its own run with
 `-tags`.
 
 USS-DEP-007 also needs a scan of each platform that the project releases for or
-deploys to. Another platform needs no scan. Each of these is such a scan:
+deploys to. A library releases only source code, so it needs a scan of each
+platform that its CI tests. Another platform needs no scan. Each of these is
+such a scan:
 
 - A run of `govulncheck` with the `GOOS` and `GOARCH` of the platform in its
   environment.

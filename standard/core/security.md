@@ -705,22 +705,22 @@ does.
   belongs in `stack.languages` (conventions section 5). A language is supported
   when CodeQL, Semgrep, or a SAST tool with a USS vendor profile supports it.
   Support that is experimental, beta, or a preview does not count. Generated
-  code and vendored code can be left out, as USS-QLT-010 allows. Any SAST tool
-  can do the analysis. A linter counts as one only when it runs a rule set for
-  security flaws, such as injection and weak cryptography. The `S` rules of Ruff
-  and `gosec` are such sets. The tool runs at least the security rules of the
-  baseline of its USS vendor profile. Each has the severity of the baseline or a
-  higher one. With no profile, the tool runs the set that its documentation
-  recommends, or else its default set. USS-QLT-007 and USS-QLT-008 judge a
-  security rule that is off for the whole project. A tool with no security rule
-  on fails. A finding blocks the merge through a required CI check (USS-SUP-008)
-  or a host setting, such as a GitHub ruleset that requires code scanning
-  results. An alert alone does not. Each suppression has a recorded reason of
-  its own. So does each finding that a file lists (USS-QLT-001), and each
-  finding dismissed on the repository host or in the service of the scanner. The
-  comment of a dismissal gives its reason. Without access to these dismissals,
-  or to a setting that the analysis or the block relies on, the auditor records
-  `unverified`.
+  code and vendored code can be left out, as USS-QLT-010 allows. So can files
+  that the repository does not hold. Any SAST tool can do the analysis. A linter
+  counts as one only when the rules that it runs cover injection into queries or
+  commands, and weak cryptography. The `S` rules of Ruff and `gosec` cover both.
+  The tool runs at least the security rules of the baseline of its USS vendor
+  profile. Each has the severity of the baseline or a higher one. With no
+  profile, the tool runs the set that its documentation recommends, or else its
+  default set. USS-QLT-007 and USS-QLT-008 judge a security rule that is off for
+  the whole project. A tool with no security rule on fails. A finding blocks the
+  merge through a required CI check (USS-SUP-008) or a host setting, such as a
+  GitHub ruleset that requires code scanning results. An alert alone does not.
+  Each suppression has a recorded reason of its own. So does each finding that a
+  file lists (USS-QLT-001), and each finding dismissed on the repository host or
+  in the service of the scanner. The comment of a dismissal gives its reason.
+  Without access to these dismissals, or to a setting that the analysis or the
+  block relies on, the auditor records `unverified`.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.7.2; GitHub Docs, Available
   rules for rulesets (read 2026-11-28), Require code scanning results
 
@@ -728,10 +728,11 @@ CI or the repository host MUST run a static application security testing (SAST)
 tool on each pull request and each push to the default branch. The analysis
 covers at least the shipped code of each supported language that belongs in
 `stack.languages`. It can leave out generated code and vendored code, as
-USS-QLT-010 allows. A linter is a SAST tool only when it runs a rule set for
-security flaws. Each tool runs at least the security rules of its USS vendor
-profile. With no profile, it runs those that its documentation recommends, or
-else its default ones.
+USS-QLT-010 allows, and files that the repository does not hold. A linter is a
+SAST tool only when the rules that it runs cover injection into queries or
+commands, and weak cryptography. Each tool runs at least the security rules of
+its USS vendor profile. With no profile, it runs those that its documentation
+recommends, or else its default ones.
 
 A finding MUST block the merge of a pull request until it is fixed or suppressed
 with a reason. The block is a required CI check (USS-SUP-008) or a host setting.

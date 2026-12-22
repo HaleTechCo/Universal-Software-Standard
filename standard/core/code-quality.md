@@ -158,19 +158,21 @@ cause.
   set of rules in the baseline of its USS vendor profile (conventions section
   12). The fourth is one complete package of another publisher that finds more
   than format faults, such as the Google style for Vale. Two kinds of set are
-  narrow: the profile of one plugin, and a package for one library or framework,
-  such as `eslint-plugin-react-hooks`. A narrow set counts only when another
-  linter of the same code turns on one of the four sets that is not narrow. A
-  package for a whole language, such as the recommended set of
-  typescript-eslint, is not narrow. An example of how a setting works is not a
-  recommendation. A group of rules of the tool itself, such as `I` of Ruff, is
-  not a package of another publisher. Some tools turn on no rule by default and
-  recommend no one set, such as Checkstyle. For such a tool, a set that the
-  project chose is enough. Each rule has the severity of the set or a higher
-  one. A lower one passes when the CI command fails on it, as with ESLint's
-  `--max-warnings 0`. USS-QLT-007 and USS-QLT-008 judge a rule of the set that
-  the project turns off. A rule that the configuration only leaves out fails. So
-  does a check with no rule on, whatever reasons the configuration gives.
+  narrow: the profile of one plugin, and a package for one library, one
+  framework, or one topic. Examples are `eslint-plugin-react-hooks`, and
+  `eslint-plugin-jsx-a11y` for accessibility. A narrow set counts only when
+  another linter of the same code turns on one of the four sets that is not
+  narrow. A package for a whole language or a whole style guide is not narrow.
+  Examples are the recommended set of typescript-eslint and the Google style for
+  Vale. An example of how a setting works is not a recommendation. A group of
+  rules of the tool itself, such as `I` of Ruff, is not a package of another
+  publisher. Some tools turn on no rule by default and recommend no one set,
+  such as Checkstyle. For such a tool, a set that the project chose is enough.
+  Each rule has the severity of the set or a higher one. A lower one passes when
+  the CI command fails on it, as with ESLint's `--max-warnings 0`. USS-QLT-007
+  and USS-QLT-008 judge a rule of the set that the project turns off. A rule
+  that the configuration only leaves out fails. So does a check with no rule on,
+  whatever reasons the configuration gives.
 - **References:** ESLint documentation, Getting Started, Configuration (read
   2026-12-21); Ruff documentation, The Ruff Linter, Rule selection (read
   2026-12-21); Checkstyle website, home page and Command Line (read
@@ -183,11 +185,11 @@ Each check that has rules to select MUST turn on at least one of these:
 - one complete rule package of another publisher that finds more than format
   faults.
 
-The profile of one plugin is narrow, and so is a package for one library or
-framework. A narrow set counts only when another linter of the same code turns
-on one that is not narrow. Some tools turn on no rule by default and recommend
-no one set. For such a tool, a set that the project chose is enough. No check
-runs with every rule off.
+The profile of one plugin is narrow, and so is a package for one library, one
+framework, or one topic, such as accessibility. A narrow set counts only when
+another linter of the same code turns on one that is not narrow. Some tools turn
+on no rule by default and recommend no one set. For such a tool, a set that the
+project chose is enough. No check runs with every rule off.
 
 **Rationale:** A project can reach zero violations by choosing a check with no
 rules. The default rules are a floor that every project can meet. USS-QLT-017

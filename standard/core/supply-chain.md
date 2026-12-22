@@ -203,11 +203,12 @@ a test runner such as tox. All of these are true of a compatibility job:
   as `pip install -e .[test]`. Such a command says that the dependencies are the
   newest that the ranges allow.
 - It publishes nothing, and it has no credential that can publish or deploy. The
-  job token that GitLab gives every job does not count. A CI/CD variable that is
-  available to the job does count, so the project limits a publishing token to
-  the environment of the release job. No release, package, image, or deployment
-  holds what it installs or builds, and only compatibility jobs use that. A test
-  report or a coverage report does not count as published.
+  job token that GitLab gives every job does not count. A CI/CD variable that
+  holds such a credential, and that the job can read, does count. So the project
+  limits a publishing token to the environment of the release job. No release,
+  package, image, or deployment holds what it installs or builds, and only
+  compatibility jobs use that. A test report or a coverage report does not count
+  as published.
 - CI also runs the test suites and checks of the job with the lockfile, where
   the project has one, and the pinned versions together. For an unsupported
   version of another platform, such as a database, CI also runs them with the

@@ -310,17 +310,18 @@ misses them.
   scanner reads a recorded assessment for it (such as an ignore entry or a VEX
   statement in the file that the scanner is configured to read). A dismissal on
   the repository host or in the service of the scanner is such an assessment,
-  and its comment gives the reason. Without access to these dismissals, the
-  auditor records `unverified`. An assessment either says why the product is not
-  affected, or says that the product is affected and no fix can be applied yet.
-  An assessment of the second kind links an issue that tracks the fix and
-  expires at most 30 days after it was recorded. A recorded assessment without a
-  reason is a failure. Where the tool supports an expiry date, so is one with no
-  expiry date, and so is one past its expiry date; where it does not, an
-  "affected" assessment states its expiry date in its text. A finding that is
-  neither fixed nor assessed is a failure. A finding that only says that a
-  dependency is deprecated, unmaintained, or end-of-life is judged by
-  USS-DEP-006, not here.
+  and its comment gives the reason. When a rule or a policy of the host or the
+  service made the dismissal, look for the reason in that rule or policy.
+  Without access to these dismissals, the auditor records `unverified`. An
+  assessment either says why the product is not affected, or says that the
+  product is affected and no fix can be applied yet. An assessment of the second
+  kind links an issue that tracks the fix and expires at most 30 days after it
+  was recorded. A recorded assessment without a reason is a failure. Where the
+  tool supports an expiry date, so is one with no expiry date, and so is one
+  past its expiry date; where it does not, an "affected" assessment states its
+  expiry date in its text. A finding that is neither fixed nor assessed is a
+  failure. A finding that only says that a dependency is deprecated,
+  unmaintained, or end-of-life is judged by USS-DEP-006, not here.
 - **References:** NIST SP 800-218 (SSDF 1.1) RV.2.1, RV.2.2; OSV schema 1.9.2
   (a format for vulnerability data that scanners read)
 

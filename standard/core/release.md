@@ -256,16 +256,17 @@ user minutes instead of hours. Migrating stored data is USS-DAT-001.
   command fails the rule. A latest audit whose results file has the key
   `full-audit` is a patch audit, and two more things are true for its record.
   First, the release raises only PATCH: an earlier release has the same MAJOR
-  and MINOR numbers and a lower PATCH number. Second, the `facts` of the record
-  equal the `facts` in that record at the last commit that changed the results
-  file of the full audit. If either one is not true, the rule fails.
+  and MINOR numbers and a lower PATCH number. Second, the `stack` and the
+  `facts` of the record equal those in that record at the last commit that
+  changed the results file of the full audit. If either one is not true, the
+  rule fails.
 - **References:** none
 
 Each release MUST have an audit, against the USS version that the record pins,
 of the release commit or of a commit whose only later changes are under
 `.uss/`. A patch audit meets this rule only for a release that raises only
-PATCH. It does so only when the `facts` of the record equal those at the full
-audit.
+PATCH. It does so only when the `stack` and the `facts` of the record equal
+those at the full audit.
 
 **Rationale:** An audit of some earlier state says nothing about the release
 that users receive. The audit of the release commit itself does. A patch audit

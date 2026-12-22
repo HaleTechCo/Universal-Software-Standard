@@ -592,11 +592,11 @@ stopped patch audit. That file has the key `full-audit`.
 2. If no such file exists, do a full audit.
 3. Run `git log -1 --format=%H -- <full results file>`.
 4. Run `git show <sha>:./.uss/record.yaml` with that SHA. It shows the old
-   facts.
+   `stack` and the old `facts`.
 5. Do a full audit instead if one of these is true:
    - No earlier release has the same MAJOR and MINOR numbers and a lower
      PATCH number.
-   - The `facts` in the record differ from the old facts.
+   - The `stack` or the `facts` in the record differ from the old ones.
    - The full audit used another USS version.
    - The full audit is more than six months old.
    - The full audit has the date of today. The new results file would
@@ -605,7 +605,7 @@ stopped patch audit. That file has the key `full-audit`.
    results file.
 7. If those steps continue a stopped patch audit, go to step 18. If they
    continue a stopped full audit, finish it as a full audit.
-8. If those steps change a fact, do a full audit.
+8. If those steps change a fact or a stack entry, do a full audit.
 9. Set `full-audit` to the path of the full results file, such as
    `.uss/audits/2026-10-21.yaml`. The path starts at the directory that holds
    `.uss/`.
