@@ -702,21 +702,22 @@ does.
   pull request and each push to the default branch. It runs in CI, or the
   repository host runs it from its settings. The analysis covers at least the
   shipped code (conventions section 5) of each language in `stack.languages`
-  that a maintained SAST tool supports. The evidence names the tool of each
-  language, and each language that no such tool supports. Each tool runs at
-  least the security rules of the baseline of its USS vendor profile. Each rule
-  has the severity of the baseline or a higher one. With no such profile, it
-  runs those that its documentation recommends or, when that recommends none,
-  its default ones. USS-QLT-007 and USS-QLT-008 judge a security rule that the
-  configuration turns off for the whole project. A tool with no security rule on
-  fails. A finding blocks the merge of the pull request. The block is a failing
-  CI check that USS-SUP-008 requires, or a host setting, such as a GitHub
-  ruleset that requires code scanning results. Alerts alone do not block the
-  merge. Each suppression has a recorded reason of its own. In a file of listed
-  findings, a finding with no reason of its own fails (USS-QLT-001). A finding
-  dismissed on the host counts as a suppression, and its dismissal comment gives
-  the reason. Without access to a host setting that the analysis or the block
-  relies on, the auditor records `unverified`.
+  that a maintained SAST tool supports. A language that the tool's documentation
+  marks as experimental, beta, or a preview does not count. The evidence names
+  the tool of each language, and each language that no such tool supports. Each
+  tool runs at least the security rules of the baseline of its USS vendor
+  profile. Each rule has the severity of the baseline or a higher one. With no
+  such profile, it runs those that its documentation recommends or, when that
+  recommends none, its default ones. USS-QLT-007 and USS-QLT-008 judge a
+  security rule that the configuration turns off for the whole project. A tool
+  with no security rule on fails. A finding blocks the merge of the pull
+  request. The block is a failing CI check that USS-SUP-008 requires, or a host
+  setting, such as a GitHub ruleset that requires code scanning results. Alerts
+  alone do not block the merge. Each suppression has a recorded reason of its
+  own. In a file of listed findings, a finding with no reason of its own fails
+  (USS-QLT-001). A finding dismissed on the host counts as a suppression, and
+  its dismissal comment gives the reason. Without access to a host setting that
+  the analysis or the block relies on, the auditor records `unverified`.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.7.2; GitHub Docs, Available
   rules for rulesets (read 2026-11-28), Require code scanning results
 

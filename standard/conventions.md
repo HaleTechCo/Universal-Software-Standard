@@ -259,13 +259,15 @@ it directly.
 
 A language belongs in `stack.languages` when the repository holds code in it
 that the project ships. The code can ship as it is or in a compiled form. Code
-that a build generates, and that the repository does not hold, adds no language.
-So a TypeScript package that ships compiled JavaScript adds only TypeScript.
+that a build generates adds no language, also when the repository holds it. So a
+TypeScript package that ships compiled JavaScript adds only TypeScript. The same
+holds for a TypeScript action that commits its compiled `dist/`.
 
 The project ships all of its code, with two exceptions. The first is code that
-only builds, tests, or releases the software. Examples are a code generator, a
-test, a CI script, and a release script. The second is code that only the team
-itself runs to deploy the software, such as the CDK code of a hosted service. An
+only builds, tests, or releases the software, and code that only helps its
+developers. Examples are a code generator, a test, a release script, and a
+script that sets up a workstation. The second is code that only the team itself
+runs to deploy the software, such as the CDK code of a hosted service. An
 installer is shipped, and so is deployment code that others run. A project whose
 product is a set of scripts ships them.
 
@@ -1135,7 +1137,7 @@ self-contained. Use the term as this section writes it.
 | safety check | A check, a strict mode, or a hardening option of a toolchain that USS-SAF-001 makes binding. Each module names the safety checks of its technology (section 7, "Module rules"). |
 | score | The share of the counted rules of a category that pass (section 8). |
 | score line | The line after the compliance statement that gives the score of each category (section 8, "Statements"). |
-| shipped code | All code of a project, except code that only builds, tests, or releases the software, and code that only the team itself runs to deploy it (section 5). |
+| shipped code | All code of a project, with two exceptions (section 5). One is code that only builds, tests, or releases the software, or only helps its developers. The other is code that only the team itself runs to deploy it. |
 | stack identifier | A name that `standard/registry.yaml` lists for a language, a framework, a platform or a tool (section 5). |
 | Standard Deviation | The document of a deviation. It records why a project does not follow a rule (section 9). |
 | stopped audit | An audit that did not finish: a results file that has no report, or that `git status` lists. See `uss show AGENTS.md`. |

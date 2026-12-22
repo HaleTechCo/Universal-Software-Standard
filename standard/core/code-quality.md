@@ -152,20 +152,24 @@ cause.
   USS vendor profile (conventions section 12). A starting configuration that the
   documentation gives counts as recommended, such as `js/recommended` of ESLint
   or `select = ["E", "F"]` of Ruff. An example that only shows how a setting
-  works does not. For a tool with no default set and no recommended set, one set
-  that the project chose is enough. Each rule has the severity that the set
-  gives it, or a higher one. A lower severity passes when the CI command fails
-  on any finding at that severity, such as with ESLint's `--max-warnings 0`. A
-  rule of the set that the configuration leaves out fails. USS-QLT-007 and
-  USS-QLT-008 judge a rule that it turns off for the whole project. A check with
-  no rule on fails, whatever reasons the configuration gives.
+  works does not. When the documentation lets the project choose among published
+  rule packages, one complete package is enough, such as the Google style for
+  Vale. A group of rules that is part of the tool itself is not such a package.
+  For a tool with no default set and no recommended set, one set that the
+  project chose is enough. Each rule has the severity that the set gives it, or
+  a higher one. A lower severity passes when the CI command fails on any finding
+  at that severity, such as with ESLint's `--max-warnings 0`. A rule of the set
+  that the configuration leaves out fails. USS-QLT-007 and USS-QLT-008 judge a
+  rule that it turns off for the whole project. A check with no rule on fails,
+  whatever reasons the configuration gives.
 - **References:** ESLint documentation, Getting Started, Configuration (read
   2026-12-21); Ruff documentation, The Ruff Linter, Rule selection (read
   2026-12-21)
 
 The configuration of each check MUST turn on at least the default rules of its
 tool, or the rules that the tool's documentation recommends. The rules of its
-USS vendor profile are enough too. No check runs with every rule off.
+USS vendor profile are enough too, and so is one complete published package that
+the documentation offers. No check runs with every rule off.
 
 **Rationale:** A project can reach zero violations by choosing a check with no
 rules. The default rules are a floor that every project can meet. USS-QLT-017
@@ -433,12 +437,13 @@ the check still works.
   this at the audited commit and at the earlier commit. An entry that stands for
   several violations counts as that number. Entries that name no rule count as
   one rule. The earlier commit is the `commit` of the last audit at which this
-  rule passed. When the repository does not hold it, use the output of `git log
-  -1 --format=%H -- <results file>` for that audit. With no such audit, use the
-  latest commit that is at least 12 months old. With no such commit, count from
-  the start of the history, with each number at zero. Subtract the violations
-  that changes to the check listed after the earlier commit, as the body allows.
-  A number that is still higher than the earlier one fails.
+  rule passed. When the repository does not hold it, use the output of
+  `git log -1 --format=%H -G'^commit:' -- <results file>` for that audit. With
+  no such audit, use the latest commit from at least 12 months before the first
+  audit that judged this rule. With no such commit, count from the start of the
+  history, with each number at zero. Subtract the violations that changes to the
+  check listed after the earlier commit, as the body allows. A number that is
+  still higher than the earlier one fails.
 - **References:** ESLint documentation, Bulk Suppressions (read 2026-12-21);
   PHPStan documentation, The Baseline (read 2026-12-21)
 

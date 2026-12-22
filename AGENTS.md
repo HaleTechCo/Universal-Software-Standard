@@ -174,8 +174,12 @@ in `USS-SEC-013`.
      project ships (conventions section 5).
    - Do not list a language for code that only builds, tests, or releases the
      software.
+   - Do not list a language for code that only helps the developers, such as a
+     script that sets up a workstation.
    - Do not list a language for code that only the team itself runs to deploy
      the software.
+   - Do not list a language for code that a build generates, such as a committed
+     `dist/`.
 4. Read the definition of each fact in `uss show standard/applicability.md`.
 5. Answer every fact for the software as it is at the audited commit. Use
    the reading at the head of `uss show standard/applicability.md`. In an

@@ -18,7 +18,8 @@ project:
 stack:
   # Languages of the code in the repository that the project ships, such as go
   # or python. Leave out a language of code that only builds, tests, or releases
-  # the software, or that only your team runs to deploy it.
+  # the software, or that only helps the developers. Also leave out a language
+  # of code that only your team runs to deploy it, or that a build generates.
   languages: []
   # Frameworks, such as react.
   frameworks: []
