@@ -44,10 +44,12 @@ package that the code only imports, and USS-DEP-007 accepts that. With
 `-format json`, `sarif`, or `openvex`, it exits with status 0 whatever it finds.
 Something else then has to block the merge, such as a further step that fails.
 It reads test files only with `-test`, which a scan of all dependencies needs.
-Each run reads one build configuration, so each set of build tags of USS-GO-001
-needs its own run with `-tags`. It reads no recorded assessment. A finding with
-no fix therefore needs another scanner or a wrapper that reads one
-(USS-DEP-008). The sources are `cmd/govulncheck/doc.go`,
+Each run reads one build configuration: one set of build tags, one `GOOS`, and
+one `GOARCH`. So each set of build tags of USS-GO-001 needs its own run with
+`-tags`. A file that needs another `GOOS` or `GOARCH` than the run's is not
+judged, as in USS-GO-001 and USS-GO-004. `govulncheck` reads no recorded
+assessment. A finding with no fix therefore needs another scanner or a wrapper
+that reads one (USS-DEP-008). The sources are `cmd/govulncheck/doc.go`,
 `internal/scan/flags.go`, and `internal/scan/text.go` of `golang/vuln` (read
 2026-12-21).
 

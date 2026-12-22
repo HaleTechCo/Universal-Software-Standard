@@ -78,16 +78,25 @@ itself.
 - **Applies when:** not has-memory-unsafe-code
 - **Category:** Safety
 - **Refines:** USS-SAF-001
-- **Verify:** For each crate of the project, the effective lint table sets
-  `unsafe_code = "forbid"`: the `[lints.rust]` table of its `Cargo.toml`, or
-  the `[workspace.lints.rust]` table of the workspace root that the crate
-  inherits with `workspace = true` under `[lints]`. A crate whose table sets
-  another level, or none, fails.
+- **Verify:** Each package of the project forbids unsafe code in one of two
+  ways. First, its effective lint table sets `unsafe_code = "forbid"`. The table
+  is `[lints.rust]` in its `Cargo.toml`, or `[workspace.lints.rust]` of the
+  workspace root, which the package inherits with `workspace = true` under
+  `[lints]`. Second, the root file of each of its targets holds
+  `#![forbid(unsafe_code)]`. Each target is a crate of its own, so the attribute
+  in `src/lib.rs` does not cover `src/main.rs`. The root files are `src/lib.rs`,
+  `src/main.rs`, `build.rs`, and the root of each target in `src/bin/`,
+  `examples/`, `tests/`, and `benches/`. `cargo metadata --no-deps` lists the
+  root file of each target as `src_path`. A package with neither way fails, and
+  so does one with a target that the second way leaves out.
 - **References:** The Cargo Book, The Manifest Format, the `[lints]` section
-  (read 2026-11-24); The rustc Book, Lints, lint levels (read 2026-11-24)
+  (read 2026-11-24); The Cargo Book, Cargo Targets (read 2026-12-21); The rustc
+  Book, Lints, lint levels (read 2026-12-21)
 
-A crate with no unsafe code MUST set `unsafe_code = "forbid"` in its lint
-table.
+A crate with no unsafe code MUST forbid it. The lint table of its package sets
+`unsafe_code = "forbid"`, or its root file holds `#![forbid(unsafe_code)]`. Each
+target of a package, such as a library, a binary, a test, or a build script, is
+a crate of its own.
 
 **Rationale:** `forbid` makes the compiler reject each `unsafe` block, and an
 attribute in the source cannot lower it, so a crate that needs none cannot gain
@@ -156,32 +165,41 @@ on, and a wrong reason is visible there.
 
 ## Toolchain
 
-### USS-RUST-007: Pin the toolchain in rust-toolchain.toml
+### USS-RUST-007: Pin the exact toolchain
 
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
 - **Refines:** USS-SUP-001
-- **Verify:** `rust-toolchain.toml` exists and its `channel` names an exact
-  release with three numbers (such as `1.100.0`). A channel of `stable`, `beta`,
-  or `nightly`, or a release with no patch number (such as `1.100`), fails. Its
-  `components` list holds each component of that release that the CI steps use
-  (such as `rustfmt` for `cargo fmt` and `clippy` for `cargo clippy`). A
-  component of another toolchain, such as Miri on a dated nightly, is not on
-  this list.
+- **Verify:** A file in the repository fixes one exact Rust release, and CI and
+  the documented local build both take their toolchain from it. In
+  `rust-toolchain.toml`, the `channel` names the release with three numbers
+  (such as `1.100.0`). In the version file of a version manager, such as
+  `mise.toml`, the version does the same. In these files, `stable`, `beta`,
+  `nightly`, `latest`, or a release with no patch number (such as `1.100`)
+  fails. For a Nix flake, `flake.lock` fixes the release. The same file, or the
+  flake, also gives each component of that release that the CI steps use.
+  Examples are `rustfmt` for `cargo fmt` and `clippy` for `cargo clippy`. In
+  `rust-toolchain.toml`, they are in the `components` list. A CI job that takes
+  whichever toolchain the runner has fails. A compatibility job can use another
+  version, as USS-SUP-001 allows. A component of another toolchain, such as Miri
+  on a dated nightly, is not judged here.
 - **References:** The rustup Book, Overrides, the toolchain file (read
-  2026-11-24)
+  2026-11-24); mise documentation, Rust (read 2026-12-21); Nix Reference Manual,
+  `nix flake`, `flake.lock` (read 2026-12-21)
 
-`rust-toolchain.toml` MUST pin an exact Rust release, such as `1.100.0`, with
-the components of that release that CI uses.
+A file in the repository MUST pin an exact Rust release, such as `1.100.0`, with
+the components of that release that CI uses. An example is
+`rust-toolchain.toml`. CI and local builds MUST take their toolchain from that
+file. A compatibility job can use another version, as USS-SUP-001 allows.
 
-**Rationale:** Rustup reads the file, so every local build and CI run uses the
-same compiler, Clippy, and rustfmt. A channel such as `stable` moves with each
-release and changes what the lints report without any change to the code.
+**Rationale:** All local builds and CI runs then use the same compiler, Clippy,
+and rustfmt. A channel such as `stable` moves with each release and changes what
+the lints report without any change to the code.
 
 ## Dependencies
 
-### USS-RUST-008: Build with --locked
+### USS-RUST-008: Build only from the lockfile
 
 - **Level:** MUST
 - **Applies when:** has-dependencies
@@ -190,20 +208,26 @@ release and changes what the lints report without any change to the code.
 - **Verify:** `Cargo.lock` is in version control at the workspace root, for a
   library as well as for a binary. Each CI step that builds or tests the
   project passes `--locked` (or `--frozen`, which is `--locked` with
-  `--offline`). A step that builds or tests without either flag fails. The
-  exception of USS-DEP-003 for compatibility jobs also holds here.
+  `--offline`). A step with neither flag passes only with a separate check. That
+  check is another CI step for the same commit, which fails when `Cargo.lock` is
+  out of date, such as `cargo metadata --locked`. A step with neither flag and
+  no such check fails. The exception of USS-DEP-003 for compatibility jobs also
+  holds here.
 - **References:** The Cargo Book, cargo build, the `--locked` option (read
-  2026-11-24); The Cargo Book, FAQ, Why have `Cargo.lock` in version control
-  (read 2026-11-24)
+  2026-12-21); The Cargo Book, FAQ, Why have `Cargo.lock` in version control
+  (read 2026-11-24); `NixOS/nixpkgs` source, `cargo-build-hook.sh` (read
+  2026-12-21)
 
 `Cargo.lock` MUST be committed, libraries included, and CI MUST build and test
-with `--locked`. The exception of USS-DEP-003 for compatibility jobs also holds
-here.
+from it. CI MUST fail when `Cargo.lock` is out of date, in each build step (with
+`--locked`) or in a separate step. The exception of USS-DEP-003 for
+compatibility jobs also holds here.
 
 **Rationale:** With `--locked`, Cargo stops with an error when it would have to
 change `Cargo.lock`, so CI builds what the lockfile records and fails when the
-lockfile is out of date. A library's lockfile does not reach its users, but it
-fixes what the library's own CI tests.
+lockfile is out of date. Some build tools do not pass the flag, such as the
+build hook of `buildRustPackage` in `nixpkgs`. A library's lockfile does not
+reach its users, but it fixes what the library's own CI tests.
 
 ### USS-RUST-009: Bound each version requirement
 

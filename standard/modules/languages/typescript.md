@@ -106,13 +106,16 @@ reason, so the upgrade can come first.
   file whose source has ES module syntax (`import` or `export`). A `.cjs`
   file, and a `.js` file that the nearest `package.json` leaves without
   `"type"` or sets to `"commonjs"` and that has no module syntax, needs the
-  directive.
+  directive. JavaScript that a build compiles from source code in the
+  repository, such as a committed `dist/`, is not judged here (conventions
+  section 5).
 - **References:** MDN Web Docs, Strict mode (read 2026-11-24); Node.js
   documentation, Modules: Packages, determining module system (read
   2026-11-24)
 
 JavaScript MUST be written as ES modules, or each script MUST start with
-`"use strict"`.
+`"use strict"`. JavaScript that a build compiles from source code in the
+repository is exempt.
 
 **Rationale:** Strict mode turns silent mistakes, such as assigning to an
 undeclared variable, into errors. ES modules are strict without a directive.
@@ -150,29 +153,35 @@ project gets, with no change of language.
 - **Category:** Safety
 - **Refines:** USS-SUP-001
 - **Verify:** A file in the repository names one exact Node.js release with
-  three numbers (such as `26.13.1`): `devEngines.runtime` in `package.json`,
-  or the version file of a version manager. The package manager's version is
-  pinned to one exact version with three numbers: the `packageManager` field
-  of `package.json` (`name@version`, such as `pnpm@12.23.0`, with an optional
-  hash after the version), or `devEngines.packageManager` with an exact
-  `version`. A range, or a version with no patch number, fails. The CI
-  configuration installs the pinned Node.js release and package manager, for
-  example with `actions/setup-node` reading the version file through
-  `node-version-file`, and Corepack (or the package manager's own setup)
-  reading `packageManager`. A CI job that takes whichever version the runner has
-  fails. A compatibility job can use another version, as USS-SUP-001 allows. The
-  npm that ships with the pinned Node.js release is pinned by it, when CI uses
-  that npm and installs no other.
+  three numbers (such as `26.13.1`): `devEngines.runtime` in `package.json`, or
+  the version file of a version manager. The package manager's version is pinned
+  to one exact version with three numbers. That pin is the `packageManager`
+  field of `package.json` (`name@version`, such as `pnpm@12.23.0`, with an
+  optional hash after the version). It can also be `devEngines.packageManager`
+  with an exact `version`, or the version file of a version manager, such as
+  `mise.toml`. A project that uses no Node.js and runs only on Bun pins one
+  exact Bun version instead, in one of these places or in `.bun-version`. That
+  pin also covers its package manager, which is Bun's own. A range, `latest`, or
+  a version with no patch number fails. The CI configuration installs the pinned
+  releases. For example, `actions/setup-node` reads the version file through
+  `node-version-file`, and Corepack (or the package manager's own setup) reads
+  `packageManager`. A CI job that takes whichever version the runner has fails.
+  A compatibility job can use another version, as USS-SUP-001 allows. The npm
+  that ships with the pinned Node.js release is pinned by it, when CI uses that
+  npm and installs no other.
 - **References:** npm Docs, package.json: `devEngines` (npm 11.20.0, read
   2026-11-24); Node.js, release index `dist/index.json` (the `npm` of each
   release, read 2026-12-07); pnpm Docs, package.json: `packageManager` and
   `devEngines` (read 2026-11-24); Corepack README (read 2026-11-24, read again
   2026-11-25); actions/setup-node, Advanced usage, Node version file (read
-  2026-11-25)
+  2026-11-25); mise documentation, Bun, Node, and pnpm (read 2026-12-21);
+  oven-sh/setup-bun README (read 2026-12-21)
 
 The repository MUST pin the exact Node.js release and the package manager's
 version, such as in the `packageManager` field, and CI MUST install those
-versions. A compatibility job can use another version, as USS-SUP-001 allows.
+versions. A project that uses no Node.js and runs only on Bun pins the exact Bun
+version in place of both. A compatibility job can use another version, as
+USS-SUP-001 allows.
 
 **Rationale:** Node.js and the package manager differ in behavior and in
 security fixes from release to release, so a build that takes whichever
@@ -364,8 +373,9 @@ build step, and review stays on those.
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-015
-- **Verify:** The package manager's minimum release age, wherever the manager
-  reads it from, is at least three days. For pnpm it is `minimumReleaseAge` (in
+- **Verify:** The package manager's minimum release age is at least three days.
+  The configuration or the commands of the project set it. A setting in the home
+  directory of one person does not count. For pnpm it is `minimumReleaseAge` (in
   minutes, so at least `4320`) in `pnpm-workspace.yaml`. A `PNPM_CONFIG_*`
   variable or a command-line option in CI can set it too. For npm it is
   `min-release-age` (in days, so at least `3`). Bun's `minimumReleaseAge` counts
@@ -386,9 +396,9 @@ SHOULD be at least three days. A project whose package manager has no such
 setting SHOULD set the age in its update tool.
 
 **Rationale:** A malicious or broken release is usually found and withdrawn
-within days of publication, so a delay keeps the project clear of most of
-them. An update tool proposes only direct dependencies, and a package manager
-with no age can add a transitive release that is hours old.
+within days of publication, so a delay keeps the project clear of most of them.
+By default, an update tool proposes only direct dependencies, and a package
+manager with no age can add a transitive release that is hours old.
 
 ### USS-TS-017: Scan with OSV-Scanner
 

@@ -9,7 +9,8 @@
 NullAway is a nullness checker that runs as an Error Prone check. It reads the
 nullness annotations of the code and reports a dereference of a value that can
 be null, a `null` that reaches a place that forbids it, and a field that a
-constructor leaves unset. The Java module recommends it. Put the baseline below
+constructor leaves unset. The Java module recommends it. This profile covers one
+check of Error Prone, not the whole tool (USS-QLT-006). Put the baseline below
 in the `maven-compiler-plugin` section of `pom.xml`, and add its flags to the
 one `-Xplugin:ErrorProne` argument that the Error Prone profile
 (`standard/vendors/google/error-prone.md`) also uses; a project that does not

@@ -215,24 +215,30 @@ project.
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-002, USS-DEP-003
-- **Verify:** The repository holds a lockfile (such as `uv.lock`, or a
-  PEP 751 `pylock.toml`) that records a hash for the files of each package
-  that it resolves. CI and the build scripts install from it with a command
-  that fails when the lockfile is out of date with `pyproject.toml` (such
-  as `uv sync --locked`). A step that resolves versions afresh, or that uses
-  the lockfile without checking that it is current (such as `--frozen`),
-  fails. The exception of USS-DEP-003 for compatibility jobs also holds here.
-- **References:** PEP 751; uv Docs, Locking and syncing (read 2026-11-24);
-  uv Docs, Resolution (2026-11-05)
+- **Verify:** The repository holds a lockfile that records a hash for the files
+  of each package that it resolves. Examples are `uv.lock`, a PEP 751
+  `pylock.toml`, and a requirements file that `pip-compile --generate-hashes`
+  writes. CI and the build scripts install from it. CI fails when it is out of
+  date with the file that it comes from, such as `pyproject.toml` or
+  `requirements.in`. An install command can check this itself, such as
+  `uv sync --locked`. A step that installs without this check, such as
+  `uv sync --frozen` or `pip install --require-hashes`, passes only with a
+  separate check. That check is another CI step for the same commit, which fails
+  when the lockfile is out of date. It can run `uv lock --check`, or run
+  `pip-compile` again and fail on a difference. An install that resolves
+  versions afresh fails. The exception of USS-DEP-003 for compatibility jobs
+  also holds here.
+- **References:** PEP 751; uv Docs, Locking and syncing (read 2026-12-21);
+  uv Docs, Resolution (2026-11-05); pip-tools README (read 2026-12-21)
 
-CI and builds MUST install from a committed lockfile with hashes (such as
-`uv.lock`, or a PEP 751 `pylock.toml`), with a command that fails when the
-lockfile is out of date (such as `uv sync --locked`). The exception of
-USS-DEP-003 for compatibility jobs also holds here.
+CI and builds MUST install from a committed lockfile with hashes, such as
+`uv.lock` or a PEP 751 `pylock.toml`. CI MUST fail when the lockfile is out of
+date, in the install command (such as `uv sync --locked`) or in a separate step.
+The exception of USS-DEP-003 for compatibility jobs also holds here.
 
 **Rationale:** The hashes show that the code that is installed is the code
-that was resolved, and the failing command shows that the lockfile still
-matches `pyproject.toml`.
+that was resolved. The check shows that the lockfile still matches
+`pyproject.toml`.
 
 ### USS-PY-011: Manage dependencies with uv
 
@@ -342,11 +348,11 @@ at least three days. A project whose resolver has no such setting SHOULD set the
 age in its update tool.
 
 **Rationale:** A malicious or broken release is usually found and withdrawn
-within days. A delay keeps the project clear of most of them. An update tool
-proposes only direct dependencies, and a resolver with no age can add a
-transitive release that is hours old. A duration moves with the clock, so each
-new resolution keeps the delay. A fixed timestamp stops delaying anything once
-it is old.
+within days. A delay keeps the project clear of most of them. By default, an
+update tool proposes only direct dependencies, and a resolver with no age can
+add a transitive release that is hours old. A duration moves with the clock, so
+each new resolution keeps the delay. A fixed timestamp stops delaying anything
+once it is old.
 
 ## Documentation
 

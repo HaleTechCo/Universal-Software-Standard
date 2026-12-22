@@ -155,17 +155,18 @@ cause.
   of four sets. The first is the default set of the tool. The second is a set or
   a starting configuration that its documentation recommends, such as
   `js/recommended` of ESLint or `select = ["E", "F"]` of Ruff. The third is the
-  baseline of its USS vendor profile (conventions section 12), when the profile
-  covers the whole tool. The fourth is one complete package of another publisher
-  that finds more than format faults, such as the Google style for Vale. An
-  example of how a setting works is not a recommendation. A group of rules of
-  the tool itself, such as `I` of Ruff, is not a package of another publisher.
-  Some tools turn on no rule by default and recommend no one set, such as
-  Checkstyle. For such a tool, a set that the project chose is enough. Each rule
-  has the severity of the set or a higher one. A lower one passes when the CI
-  command fails on it, as with ESLint's `--max-warnings 0`. USS-QLT-007 and
-  USS-QLT-008 judge a rule of the set that the project turns off. A rule that
-  the configuration only leaves out fails. So does a check with no rule on,
+  baseline of its USS vendor profile (conventions section 12). When the profile
+  covers only one plugin of the tool, another linter of the same code turns on
+  one of the other three sets. The fourth is one complete package of another
+  publisher that finds more than format faults, such as the Google style for
+  Vale. An example of how a setting works is not a recommendation. A group of
+  rules of the tool itself, such as `I` of Ruff, is not a package of another
+  publisher. Some tools turn on no rule by default and recommend no one set,
+  such as Checkstyle. For such a tool, a set that the project chose is enough.
+  Each rule has the severity of the set or a higher one. A lower one passes when
+  the CI command fails on it, as with ESLint's `--max-warnings 0`. USS-QLT-007
+  and USS-QLT-008 judge a rule of the set that the project turns off. A rule
+  that the configuration only leaves out fails. So does a check with no rule on,
   whatever reasons the configuration gives.
 - **References:** ESLint documentation, Getting Started, Configuration (read
   2026-12-21); Ruff documentation, The Ruff Linter, Rule selection (read
@@ -175,13 +176,14 @@ cause.
 Each check that has rules to select MUST turn on at least one of these:
 
 - the default or the recommended rules of its tool;
-- the baseline of its USS vendor profile, when the profile covers the whole
-  tool; or
+- the baseline of its USS vendor profile; or
 - one complete rule package of another publisher that finds more than format
   faults.
 
-Some tools turn on no rule by default and recommend no one set. For such a tool,
-a set that the project chose is enough. No check runs with every rule off.
+The profile of one plugin counts only when another linter of the same code turns
+on one of the other sets. Some tools turn on no rule by default and recommend no
+one set. For such a tool, a set that the project chose is enough. No check runs
+with every rule off.
 
 **Rationale:** A project can reach zero violations by choosing a check with no
 rules. The default rules are a floor that every project can meet. USS-QLT-017

@@ -147,15 +147,21 @@ that the service writes also tells operators what to back up.
   continuous work; a service that runs a task and exits (a migration or a
   set-up step, which the documentation or the file shows by `restart: "no"` or
   by a `depends_on` entry with `condition: service_completed_successfully` on
-  it) is not. Each long-running service has a `healthcheck` attribute with a
-  `test` that is not `NONE`, and no `disable: true`. A long-running service
-  without one fails.
-- **References:** Compose Specification, services, `healthcheck` and
-  `depends_on` (read 2026-11-24)
+  it) is not. Each long-running service has a health check. That is a
+  `healthcheck` attribute with a `test`, or a check that its image sets.
+  `Config.Healthcheck` in `docker image inspect` shows the second, and a `Test`
+  of `NONE` there is no check. A service with a `test` of `NONE`, or with
+  `disable: true`, has no health check, whatever its image sets. A long-running
+  service with no health check fails.
+- **References:** Compose Specification, workload specification, `healthcheck`
+  and `depends_on` (read 2026-12-21); Dockerfile reference, `HEALTHCHECK` (read
+  2026-12-21)
 
 Each long-running service that a command in a document for users starts MUST
-have a `healthcheck`. A long-running service keeps running to serve requests or
-do continuous work; a service that runs a task and exits is not one.
+have a health check. The service sets it with `healthcheck`, or its image sets
+it and the service does not turn it off. A long-running service keeps running to
+serve requests or do continuous work; a service that runs a task and exits is
+not one.
 
 **Rationale:** Compose reports the health of a service from its check, and
 another service can wait for it with `depends_on` and `condition:
