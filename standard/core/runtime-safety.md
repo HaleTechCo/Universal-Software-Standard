@@ -15,20 +15,22 @@ area.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** For each language of the project's own code, take every safety
-  check, strict mode and hardening option that the language's USS module
-  makes binding: the checks named by the module's MUST rules that refine this
-  rule. For a language with no module, take the options that the toolchain's
-  documentation describes as safety or strict options (such as
-  integer-overflow checks in release builds, a type checker's strict mode,
-  or the warnings that the documentation marks as safety-relevant). Each one
-  is on in the project's build configuration and in the CI build.
+- **Verify:** Take each language of the code that the project ships (conventions
+  section 5). For a language with a USS module, take every safety check, strict
+  mode and hardening option that the module makes binding. The MUST rules of the
+  module that refine this rule name them. For a language with no module, take
+  the options that the toolchain's documentation describes as safety or strict
+  options. Examples are integer-overflow checks in release builds, a type
+  checker's strict mode, and the warnings that the documentation marks as
+  safety-relevant. Each one is on in the project's build configuration and in
+  the CI build.
 - **References:** CWE-190
 
-Every safety check, strict mode and hardening option that the language's
-module makes binding (the checks named by the module's MUST rules that refine
-this rule) MUST be on. For a language with no module, the same holds for every
-option that the toolchain documents as a safety or strict option.
+Every safety check, strict mode and hardening option that a language's module
+makes binding MUST be on. This holds for each language of the code that the
+project ships. The MUST rules of the module that refine this rule name them. For
+a language with no module, the same holds for every option that the toolchain
+documents as a safety or strict option.
 
 **Rationale:** Toolchains ship with some safety options off, to keep old code
 building or to keep the build fast. A project that turns them on finds the

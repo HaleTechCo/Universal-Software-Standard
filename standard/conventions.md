@@ -257,14 +257,20 @@ report lists each stack entry that no module covers, which is each one that no
 module file's `Applies when` header names: the audit applied the core rules to
 it directly.
 
-A language belongs in `stack.languages` when the project ships code in it. The
-project ships all of its code, except code that only builds, tests, or releases
-the software. Examples of code that is not shipped are a code generator, a
-test, a CI script, and a release script. Code that a user or an operator runs
-is shipped, such as an install script that is part of the release. A project
-whose product is a set of scripts ships them. Code that is not shipped does not
-add its language, but the core rules still judge it. Examples of such rules are
-USS-QLT-001 and USS-QLT-002.
+A language belongs in `stack.languages` when the repository holds code in it
+that the project ships. The code can ship as it is or in a compiled form. Code
+that a build generates, and that the repository does not hold, adds no language.
+So a TypeScript package that ships compiled JavaScript adds only TypeScript.
+
+The project ships all of its code, with two exceptions. The first is code that
+only builds, tests, or releases the software. Examples are a code generator, a
+test, a CI script, and a release script. The second is code that only the team
+itself runs to deploy the software, such as the CDK code of a hosted service. An
+installer is shipped, and so is deployment code that others run. A project whose
+product is a set of scripts ships them.
+
+Code that is not shipped does not add its language. Core rules that cover all
+code, such as USS-QLT-001 and USS-QLT-002, still judge it. USS-SAF-001 does not.
 
 A language module's dependency rules judge the project's dependencies in that
 language: the third-party packages that its code in that language imports, or
@@ -532,13 +538,13 @@ still judge it.
 
 ### Known violations
 
-A check can have a known-violations file. It lists the violations that existed
-when the project turned on the check or one of its rules. USS-QLT-001 defines
-the file, and names the kinds of check that have no known violations, such as a
-secret scan. A rule can ask that a check reports no violation, or that a
-violation fails the build. Such a rule counts a known violation as none.
-USS-QLT-016 says how the file can change. A rule that judges the code itself,
-and not the report of a check, does not read the file.
+A check can have a known-violations file. It lists violations that existed when
+the project turned on the check or changed it. USS-QLT-001 defines the file, and
+names the kinds of check that have no known violations, such as a secret scan. A
+rule can ask that a check reports no violation, or that a violation fails the
+build. Such a rule counts a known violation as none. USS-QLT-016 says how the
+file can change. A rule that judges the code itself, and not the report of a
+check, does not read the file.
 
 ### Compliance
 
@@ -1101,7 +1107,7 @@ self-contained. Use the term as this section writes it.
 | generated text | Text that a tool writes from a source in the repository, and that nobody edits by hand (USS-DOC-011). |
 | known-bad fixture | A file that exists only as input to a test that proves a check rejects it (section 8). |
 | known violation | A violation that a known-violations file lists (USS-QLT-001). |
-| known-violations file | A committed file of a check that lists the violations that existed when the project turned on the check or one of its rules (USS-QLT-001). Tools call it a baseline, a suppressions file, or a to-do file. USS-QLT-016 says how it can change. |
+| known-violations file | A committed file of a check that lists violations that existed when the project turned on the check or changed it (USS-QLT-001). Tools call it a baseline, a suppressions file, or a to-do file. USS-QLT-016 says how it can change. |
 | level | One of the five keywords of a rule: `MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT` or `MAY` (sections 1 and 7). |
 | lockfile | A file that records the exact version of each dependency (intro of `standard/core/dependencies.md`). Write `lockfile`, not `lock file`. |
 | manifest | A file that declares the dependencies of a project (intro of `standard/core/dependencies.md`). It is not the record. |
@@ -1129,7 +1135,7 @@ self-contained. Use the term as this section writes it.
 | safety check | A check, a strict mode, or a hardening option of a toolchain that USS-SAF-001 makes binding. Each module names the safety checks of its technology (section 7, "Module rules"). |
 | score | The share of the counted rules of a category that pass (section 8). |
 | score line | The line after the compliance statement that gives the score of each category (section 8, "Statements"). |
-| shipped code | All code of a project, except code that only builds, tests, or releases the software (section 5). |
+| shipped code | All code of a project, except code that only builds, tests, or releases the software, and code that only the team itself runs to deploy it (section 5). |
 | stack identifier | A name that `standard/registry.yaml` lists for a language, a framework, a platform or a tool (section 5). |
 | Standard Deviation | The document of a deviation. It records why a project does not follow a rule (section 9). |
 | stopped audit | An audit that did not finish: a results file that has no report, or that `git status` lists. See `uss show AGENTS.md`. |

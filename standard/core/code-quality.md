@@ -37,21 +37,22 @@ holds the safety options of each toolchain.
 CI MUST run a linter or static analyzer for each language in the project, and
 any violation MUST fail the build. A known violation is the one exception.
 
-A known violation is one that a known-violations file lists. This is a
-committed file that a check reads, and the check does not fail on what it
-lists. It lists the violations that existed when the project turned on the
-check or one of its rules. Examples are `eslint-suppressions.json` of ESLint
-and `phpstan-baseline.neon` of PHPStan. Each entry identifies one violation, or
-gives the number of violations of a rule in one file. An entry that covers
-every violation of a rule in a file or a directory, with no number, is a path
-setting. USS-QLT-010 judges it. Other rules that ask for a check with no
-violations treat a known violation in the same way (conventions section 8).
+A known violation is one that a known-violations file lists. This is a committed
+file that a check reads, and the check does not fail on what it lists. It lists
+violations that existed when the project turned on the check or changed it
+(USS-QLT-016). Examples are `eslint-suppressions.json` of ESLint and
+`phpstan-baseline.neon` of PHPStan. Each entry identifies one violation, or
+gives the number of violations of a rule in one file. An entry that covers every
+violation of a rule in a file or a directory, with no number, is a path setting.
+USS-QLT-010 judges it. Other rules that ask for a check with no violations treat
+a known violation in the same way (conventions section 8).
 
 Six kinds of check have no known violations: a secret scan, static security
-analysis, a vulnerability scan, a sanitizer, a formatter, and a test. A finding
-of such a check still counts as a finding when a file lists it. The security
-rules of a linter are static security analysis when the project meets
-USS-SEC-028 with that linter.
+analysis, a vulnerability scan, a sanitizer, a formatter, and a test. A file
+that lists a finding of such a check does not excuse it. Only a suppression of
+that one finding can, when the rule of the check allows it. The security rules
+of a linter are static security analysis when that linter is the SAST tool of
+USS-SEC-028.
 
 **Rationale:** A violation that does not fail the build is easy to ignore, and
 the count grows until nobody reads the report. A file of known violations lets
@@ -145,36 +146,30 @@ cause.
 - **Category:** Maintainability
 - **Verify:** Read the configuration of each check that the project runs. A
   check that has no rules to select, such as a formatter or a test run, is not
-  judged here. The configuration turns on every rule of one of three sets, and
-  any one of them is enough. The first is the set that the tool enables by
-  default. The second is the set that the documentation of the tool recommends.
-  The third is the baseline of its USS vendor profile (conventions section 12).
-  A tool that enables no rule by default, such as ESLint, has no default set.
-  When its documentation recommends no set either, one set of rules that the
-  project chose is enough. Each rule has the severity that the set gives it, or
-  a higher one. A rule at a lower severity passes when the CI command fails on
-  any finding at that severity. Examples are ESLint's `--max-warnings 0`, Rust's
-  `-D warnings` and pyright's `--warnings`. A rule of the set that the
-  configuration turns off for the whole project is not judged here: USS-QLT-007
-  judges its reason, and USS-QLT-008 applies when it is in a security group. A
-  rule of the set fails when the configuration leaves it out without turning it
-  off. It also fails at a lower severity that CI does not fail on. A check with
+  judged here. The configuration turns on every rule of at least one of three
+  sets. The first is the default set of the tool. The second is a set that its
+  documentation recommends. The third is the set of rules in the baseline of its
+  USS vendor profile (conventions section 12). A starting configuration that the
+  documentation gives counts as recommended, such as `js/recommended` of ESLint
+  or `select = ["E", "F"]` of Ruff. An example that only shows how a setting
+  works does not. For a tool with no default set and no recommended set, one set
+  that the project chose is enough. Each rule has the severity that the set
+  gives it, or a higher one. A lower severity passes when the CI command fails
+  on any finding at that severity, such as with ESLint's `--max-warnings 0`. A
+  rule of the set that the configuration leaves out fails. USS-QLT-007 and
+  USS-QLT-008 judge a rule that it turns off for the whole project. A check with
   no rule on fails, whatever reasons the configuration gives.
 - **References:** ESLint documentation, Getting Started, Configuration (read
+  2026-12-21); Ruff documentation, The Ruff Linter, Rule selection (read
   2026-12-21)
 
 The configuration of each check MUST turn on at least the default rules of its
-tool, or the rules that the tool's documentation recommends. The baseline of the
-USS vendor profile of the tool is enough too. For a tool that enables and
-recommends no rules, the configuration turns on at least one set of rules that
-the project chose. No check runs with every rule off. A rule of the set that is
-turned off for the whole project is judged by USS-QLT-007 and USS-QLT-008
-instead.
+tool, or the rules that the tool's documentation recommends. The rules of its
+USS vendor profile are enough too. No check runs with every rule off.
 
 **Rationale:** A project can reach zero violations by choosing a check with no
-rules. The defaults of the tool are a floor that every project can meet, and
-they fix the minimum that "zero violations" means. USS-QLT-017 offers the
-stricter level of the vendor profile.
+rules. The default rules are a floor that every project can meet. USS-QLT-017
+offers the stricter level of the vendor profile.
 
 ### USS-QLT-007: Give a reason for each rule turned off
 
@@ -431,41 +426,36 @@ the check still works.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Maintainability
-- **Verify:** List the known-violations files of each check, as USS-QLT-001
-  defines them. A project with none passes. Read the CI job that runs the check.
-  It reads the committed files, adds nothing to them, and fails on a violation
-  that they do not list. Then add up the listed violations of each rule, over
-  all the files of the check. Do this at the audited commit and at the commit of
-  the last audit (`git show <commit>:<file>`). With no earlier audit, use the
-  latest commit that is at least 12 months old. With no such commit, each
-  earlier number is zero, and every change counts as a later one. An entry that
-  stands for several violations counts as that number. When the entries name no
-  rule, add up all of them as one rule. A change after the earlier commit can
-  turn on a new rule. Subtract the violations that the change listed for that
-  rule from the number of the audited commit. The body says which rules are new,
-  and the history of the configuration shows the change. A number that is then
-  higher than the earlier number fails.
+- **Verify:** List the known-violations files of each check (USS-QLT-001). A
+  project with none passes. The CI job of the check reads the committed files,
+  adds nothing to them, and fails on a violation that they do not list. Then add
+  up the listed violations of each rule, over all the files of the check. Do
+  this at the audited commit and at the earlier commit. An entry that stands for
+  several violations counts as that number. Entries that name no rule count as
+  one rule. The earlier commit is the `commit` of the last audit at which this
+  rule passed. When the repository does not hold it, use the output of `git log
+  -1 --format=%H -- <results file>` for that audit. With no such audit, use the
+  latest commit that is at least 12 months old. With no such commit, count from
+  the start of the history, with each number at zero. Subtract the violations
+  that changes to the check listed after the earlier commit, as the body allows.
+  A number that is still higher than the earlier one fails.
 - **References:** ESLint documentation, Bulk Suppressions (read 2026-12-21);
-  PHPStan documentation, The Baseline and Rule Levels (read 2026-12-21)
+  PHPStan documentation, The Baseline (read 2026-12-21)
 
 CI MUST fail on a violation that the known-violations file (USS-QLT-001) does
-not list. No change adds a violation to the file. The one exception is a change
-that turns on a new rule: it can list the violations of that rule that exist at
-that time. The number of listed violations of each rule decides, not their
-place. So an entry can move with its code.
+not list. The number of listed violations of each rule does not grow. The number
+decides, not the place, so an entry can move with its code.
 
-A rule is new when its violations never failed the job before. Examples are each
-rule of a check that is turned on for the first time, and each rule of a check
-that only warned before. A setting of a rule that is stricter than each earlier
-one, such as a higher rule level of PHPStan, counts as a new rule. The change
-can then list only the violations that did not fail the job before. Two kinds of
-rule are not new:
+The one exception is a change to the check itself. It turns on the check or a
+rule, makes a setting stricter, covers more existing code, or moves to a new
+version of the tool. Such a change can list violations in code that existed
+before it, if they did not fail the job before. New code never adds a violation.
+A code base that a change merges in from another repository is existing code
+that the check newly covers.
 
-- A rule that was on, goes off, and comes on again. Its earlier number is the
-  one from before it went off.
-- An old rule that finds more violations in a new version of the tool. The
-  project fixes those violations, or suppresses each one with a reason
-  (USS-QLT-009).
+A renamed rule is the same rule. A rule that goes off and comes on again keeps
+the number from before it went off. The same holds for a setting that is
+loosened and restored, and for code that is left out and covered again.
 
 USS-QLT-012 judges an entry that no longer matches a violation.
 

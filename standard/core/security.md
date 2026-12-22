@@ -100,31 +100,30 @@ it is no longer a secret.
 - **Category:** Safety
 - **Verify:** A secret scanner checks each pull request and each push to the
   default branch. It runs in CI, or the repository host runs it from its
-  settings. A finding blocks the merge of the pull request, through a failing
-  CI check that USS-SUP-008 requires, or through a host setting (read through
-  the host's settings or API). Alerts alone, such as GitHub secret scanning
-  alerts on their own, do not block the merge. Each suppression has a
-  recorded reason of its own. A finding that a known-violations file lists
-  with no reason of its own fails (USS-QLT-001). A finding dismissed on the
-  host counts as a suppression, and its dismissal comment gives the reason.
-  Without access to a host setting that the scan or the block relies on, the
-  auditor records `unverified`.
+  settings. A finding blocks the merge of the pull request, through a failing CI
+  check that USS-SUP-008 requires, or through a host setting (read through the
+  host's settings or API). Alerts alone, such as GitHub secret scanning alerts
+  on their own, do not block the merge. Each suppression has a recorded reason
+  of its own. In a file of listed findings, a finding with no reason of its own
+  fails (USS-QLT-001). A finding dismissed on the host counts as a suppression,
+  and its dismissal comment gives the reason. Without access to a host setting
+  that the scan or the block relies on, the auditor records `unverified`.
 - **References:** OWASP Secrets Management Cheat Sheet (read 2026-11-23),
   8 Detection; OpenSSF Concise Guide for Developing More Secure Software
   (2023-06-14), item 9; GitHub Docs, About GitHub Advanced Security (read
   2026-11-28), GitHub Secret Protection
 
-CI or the repository host MUST scan every change for secrets. Every change
-means each pull request and each push to the default branch. A finding MUST
-block the merge of a pull request until the secret is removed or the finding
-is suppressed with a reason. The merge is blocked in one of two ways: a
-finding fails a CI check, and USS-SUP-008 makes that check block the merge; or
-a host setting blocks the merge. An alert alone does not block the merge. A
-finding dismissed on the host is a suppression, and its dismissal comment
-gives the reason. USS-QLT-012 does not apply to it, because the host ties the
-dismissal to that one finding. Other suppressions follow the check-integrity
-rules USS-QLT-006 to USS-QLT-017. One reason for a whole known-violations file
-excuses no finding (USS-QLT-001).
+CI or the repository host MUST scan every change for secrets. Every change means
+each pull request and each push to the default branch. A finding MUST block the
+merge of a pull request until the secret is removed or the finding is suppressed
+with a reason. The merge is blocked in one of two ways: a finding fails a CI
+check, and USS-SUP-008 makes that check block the merge; or a host setting
+blocks the merge. An alert alone does not block the merge. A finding dismissed
+on the host is a suppression, and its dismissal comment gives the reason.
+USS-QLT-012 does not apply to it, because the host ties the dismissal to that
+one finding. Other suppressions follow the check-integrity rules USS-QLT-006 to
+USS-QLT-017. One reason for a whole file of listed findings excuses none of them
+(USS-QLT-001).
 
 **Rationale:** A blocked merge keeps a secret caught by the scan out of the
 default branch. An alert alone lets the change merge. USS-SEC-034 stops a
@@ -701,38 +700,37 @@ does.
 - **Category:** Safety
 - **Verify:** A static application security testing (SAST) tool analyzes each
   pull request and each push to the default branch. It runs in CI, or the
-  repository host runs it from its settings. The tool runs at least the security
-  rules of the baseline of its USS vendor profile, at the same severity or
-  higher (conventions section 12). With no such profile, it runs at least the
-  security rules that its documentation recommends or, when that recommends
-  none, its default security rules. A security rule that the configuration turns
-  off for the whole project is not judged here: USS-QLT-007 and USS-QLT-008
-  judge it. A finding blocks the merge of the pull request, through a failing CI
-  check that USS-SUP-008 requires, or through a host setting (for example a
-  GitHub ruleset that requires code scanning results, read through the host's
-  settings or API). Alerts alone do not block the merge. Each suppression has a
-  recorded reason of its own. A finding that a known-violations file lists with
-  no reason of its own fails (USS-QLT-001). A finding dismissed on the host
-  counts as a suppression, and its dismissal comment gives the reason. Without
-  access to a host setting that the analysis or the block relies on, the auditor
-  records `unverified`.
+  repository host runs it from its settings. The analysis covers at least the
+  shipped code (conventions section 5) of each language in `stack.languages`
+  that a maintained SAST tool supports. The evidence names the tool of each
+  language, and each language that no such tool supports. Each tool runs at
+  least the security rules of the baseline of its USS vendor profile. Each rule
+  has the severity of the baseline or a higher one. With no such profile, it
+  runs those that its documentation recommends or, when that recommends none,
+  its default ones. USS-QLT-007 and USS-QLT-008 judge a security rule that the
+  configuration turns off for the whole project. A tool with no security rule on
+  fails. A finding blocks the merge of the pull request. The block is a failing
+  CI check that USS-SUP-008 requires, or a host setting, such as a GitHub
+  ruleset that requires code scanning results. Alerts alone do not block the
+  merge. Each suppression has a recorded reason of its own. In a file of listed
+  findings, a finding with no reason of its own fails (USS-QLT-001). A finding
+  dismissed on the host counts as a suppression, and its dismissal comment gives
+  the reason. Without access to a host setting that the analysis or the block
+  relies on, the auditor records `unverified`.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.7.2; GitHub Docs, Available
   rules for rulesets (read 2026-11-28), Require code scanning results
 
-CI or the repository host MUST run a static application security testing
-(SAST) tool on every change. Every change means each pull request and each
-push to the default branch. The tool runs at least the security rules of the
-baseline of its USS vendor profile. With no such profile, it runs at least the
-security rules that its documentation recommends, or its default ones when it
-recommends none. A finding MUST block the merge of a pull request until it is
-fixed or suppressed with a reason. The merge is blocked in one of two ways: a
-finding fails a CI check, and USS-SUP-008 makes that check block the merge; or
-a host setting blocks the merge. An alert alone does not block the merge. A
-finding dismissed on the host is a suppression, and its dismissal comment
-gives the reason. USS-QLT-012 does not apply to it, because the host ties the
-dismissal to that one finding. Other suppressions follow the check-integrity
-rules USS-QLT-006 to USS-QLT-017. One reason for a whole known-violations file
-excuses no finding (USS-QLT-001).
+CI or the repository host MUST run a static application security testing (SAST)
+tool on each pull request and each push to the default branch. The analysis
+covers at least the shipped code of each language of the stack that a maintained
+SAST tool supports. Each tool runs at least the security rules of its USS vendor
+profile or, with no profile, those that its documentation recommends.
+
+A finding MUST block the merge of a pull request until it is fixed or suppressed
+with a reason. The block is a required CI check (USS-SUP-008) or a host setting.
+A finding dismissed on the host is a suppression. USS-QLT-012 does not apply to
+it, because the host ties the dismissal to that one finding. Other suppressions
+follow the check-integrity rules USS-QLT-006 to USS-QLT-017.
 
 **Rationale:** Static analysis finds many classes of flaw before they ship, and
 a finding that does not block the merge is easy to ignore.
