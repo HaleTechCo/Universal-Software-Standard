@@ -46,11 +46,26 @@ Something else then has to block the merge, such as a further step that fails.
 It reads test files only with `-test`, which a scan of all dependencies needs.
 Each run reads one build configuration: one set of build tags, one `GOOS`, and
 one `GOARCH`. So each set of build tags of USS-GO-001 needs its own run with
-`-tags`. A file that needs another `GOOS` or `GOARCH` than the run's is not
-judged, as in USS-GO-001 and USS-GO-004. `govulncheck` reads no recorded
-assessment. A finding with no fix therefore needs another scanner or a wrapper
-that reads one (USS-DEP-008). The sources are `cmd/govulncheck/doc.go`,
-`internal/scan/flags.go`, and `internal/scan/text.go` of `golang/vuln` (read
+`-tags`.
+
+USS-DEP-007 also needs a scan of each platform that the project releases for or
+deploys to. Another platform needs no scan. Each of these is such a scan:
+
+- A run of `govulncheck` with the `GOOS` and `GOARCH` of the platform in its
+  environment.
+- A run with `-mode binary` on the binary of the platform.
+- A run of a scanner that reads the whole module graph, such as OSV-Scanner with
+  `--no-call-analysis=go`. Without that option, OSV-Scanner runs `govulncheck`
+  for one platform. It then exits with status 0 when no call on that platform
+  reaches a vulnerable function.
+
+`govulncheck` reads no recorded assessment. A finding with no fix therefore
+needs another scanner or a wrapper that reads one (USS-DEP-008). The sources are
+`cmd/govulncheck/doc.go`, `scan/scan.go`, `internal/scan/flags.go`,
+`internal/scan/source.go`, `internal/scan/text.go`, and
+`internal/vulncheck/binary.go` of `golang/vuln` (read 2026-12-21). For
+OSV-Scanner 2.8.0, they are `docs/scan-source.md`,
+`internal/sourceanalysis/go.go`, and `pkg/osvscanner/osvscanner.go` (read
 2026-12-21).
 
 ## Checks

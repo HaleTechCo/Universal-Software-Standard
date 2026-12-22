@@ -156,10 +156,13 @@ cause.
   a starting configuration that its documentation recommends, such as
   `js/recommended` of ESLint or `select = ["E", "F"]` of Ruff. The third is the
   set of rules in the baseline of its USS vendor profile (conventions section
-  12). When the profile covers only one plugin of the tool, another linter of
-  the same code turns on one of the other three sets. The fourth is one complete
-  package of another publisher that finds more than format faults, such as the
-  Google style for Vale. An example of how a setting works is not a
+  12). The fourth is one complete package of another publisher that finds more
+  than format faults, such as the Google style for Vale. Two kinds of set are
+  narrow: the profile of one plugin, and a package for one library or framework,
+  such as `eslint-plugin-react-hooks`. A narrow set counts only when another
+  linter of the same code turns on one of the four sets that is not narrow. A
+  package for a whole language, such as the recommended set of
+  typescript-eslint, is not narrow. An example of how a setting works is not a
   recommendation. A group of rules of the tool itself, such as `I` of Ruff, is
   not a package of another publisher. Some tools turn on no rule by default and
   recommend no one set, such as Checkstyle. For such a tool, a set that the
@@ -180,10 +183,11 @@ Each check that has rules to select MUST turn on at least one of these:
 - one complete rule package of another publisher that finds more than format
   faults.
 
-The profile of one plugin counts only when another linter of the same code turns
-on one of the other sets. Some tools turn on no rule by default and recommend no
-one set. For such a tool, a set that the project chose is enough. No check runs
-with every rule off.
+The profile of one plugin is narrow, and so is a package for one library or
+framework. A narrow set counts only when another linter of the same code turns
+on one that is not narrow. Some tools turn on no rule by default and recommend
+no one set. For such a tool, a set that the project chose is enough. No check
+runs with every rule off.
 
 **Rationale:** A project can reach zero violations by choosing a check with no
 rules. The default rules are a floor that every project can meet. USS-QLT-017

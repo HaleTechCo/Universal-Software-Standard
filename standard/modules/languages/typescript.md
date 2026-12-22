@@ -100,22 +100,22 @@ reason, so the upgrade can come first.
 - **Category:** Safety
 - **Refines:** USS-SAF-001
 - **Verify:** Each JavaScript file is an ES module, or starts with a
-  `"use strict"` directive before any other statement. For Node.js, a file is
-  an ES module when it has the `.mjs` extension, or has the `.js` extension
-  and the nearest `package.json` has `"type": "module"`, or is an ambiguous
-  file whose source has ES module syntax (`import` or `export`). A `.cjs`
-  file, and a `.js` file that the nearest `package.json` leaves without
-  `"type"` or sets to `"commonjs"` and that has no module syntax, needs the
-  directive. JavaScript that a build compiles from source code in the
-  repository, such as a committed `dist/`, is not judged here (conventions
-  section 5).
+  `"use strict"` directive before any other statement. For Node.js, a file is an
+  ES module when it has the `.mjs` extension, or has the `.js` extension and the
+  nearest `package.json` has `"type": "module"`, or is an ambiguous file whose
+  source has ES module syntax (`import` or `export`). A `.cjs` file, and a `.js`
+  file that the nearest `package.json` leaves without `"type"` or sets to
+  `"commonjs"` and that has no module syntax, needs the directive. JavaScript
+  that a build compiles from source code in the repository, such as a committed
+  `dist/`, is not judged here (conventions section 5). Neither is vendored code
+  (conventions section 8), because the project does not edit it.
 - **References:** MDN Web Docs, Strict mode (read 2026-11-24); Node.js
   documentation, Modules: Packages, determining module system (read
   2026-11-24)
 
 JavaScript MUST be written as ES modules, or each script MUST start with
 `"use strict"`. JavaScript that a build compiles from source code in the
-repository is exempt.
+repository is exempt, and so is vendored code.
 
 **Rationale:** Strict mode turns silent mistakes, such as assigning to an
 undeclared variable, into errors. ES modules are strict without a directive.

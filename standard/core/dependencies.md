@@ -265,16 +265,16 @@ decision back.
   default branch. A finding blocks the merge of the pull request, through a
   failing CI check that USS-SUP-008 requires, or through a host setting (read
   through the host's settings or API). Second, it checks the unchanged code
-  again, on a schedule or each time its vulnerability database adds an
-  advisory. A finding of this second scan raises an alert or fails the run.
-  Alerts alone, such as GitHub Dependabot alerts on their own, do not block
-  the merge. A finding dismissed on the host is a recorded assessment, which
-  USS-DEP-008 judges. A scanner that reads only the manifest, or only direct
-  dependencies, is a failure. A vulnerability is not a finding of a scanner
-  when that scanner shows that no call, direct or through a dependency, reaches
-  the vulnerable function. A finding of another scanner stays a finding. Without
-  access to the CI configuration, or to a host setting that a scan or the block
-  relies on, the auditor records `unverified`.
+  again, on a schedule or each time its vulnerability database adds an advisory.
+  A finding of this second scan raises an alert or fails the run. Alerts alone,
+  such as GitHub Dependabot alerts on their own, do not block the merge. A
+  finding dismissed on the repository host or in the service of the scanner is a
+  recorded assessment, which USS-DEP-008 judges. A scanner that reads only the
+  manifest, or only direct dependencies, is a failure. A vulnerability is not a
+  finding of a scanner when that scanner shows that no call (direct or through a
+  dependency) reaches the vulnerable function. A finding of another scanner
+  stays a finding. Without access to the CI configuration, or to a host setting
+  that a scan or the block relies on, the auditor records `unverified`.
 - **References:** NIST SP 800-218 (SSDF 1.1) RV.1.1; OSV schema 1.9.2 (a
   format for vulnerability data that scanners read); GitHub Docs, Dependabot
   alerts (read 2026-11-28)
@@ -290,10 +290,10 @@ that only says that a dependency is deprecated, unmaintained, or end-of-life
 needs the assessment of USS-DEP-006 instead. The merge is blocked in one of two
 ways: a finding fails a CI check, and USS-SUP-008 makes that check block the
 merge; or a host setting blocks the merge. An alert alone does not block the
-merge. A finding dismissed on the host is a recorded assessment. The scan of
-unchanged code runs on a schedule, or each time its vulnerability database adds
-an advisory, so it finds a vulnerability that is published after the last
-change.
+merge. A finding dismissed on the repository host or in the service of the
+scanner is a recorded assessment. The scan of unchanged code runs on a schedule,
+or each time its vulnerability database adds an advisory, so it finds a
+vulnerability that is published after the last change.
 
 **Rationale:** Vulnerabilities in a dependency are found and published after
 the project has used it, so a check that runs only when the code changes
@@ -305,17 +305,19 @@ misses them.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** In the result of the dependency scan of USS-DEP-007 for the
-  audited commit (the latest CI run, or a run of the scanner), every finding
-  is fixed (the dependency is at a version that the finding does not cover),
-  or the scanner reads a recorded assessment for it (such as an ignore entry
-  or a VEX statement in the file that the scanner is configured to read). An
-  assessment either says why the product is not affected, or says that the
-  product is affected and no fix can be applied yet. An assessment of the
-  second kind links an issue that tracks the fix and expires at most 30 days
-  after it was recorded. A recorded assessment without a reason is a failure.
-  Where the tool supports an expiry date, so is one with no expiry date, and
-  so is one past its expiry date; where it does not, an "affected"
-  assessment states its expiry date in its text. A finding that is
+  audited commit (the latest CI run, or a run of the scanner), every finding is
+  fixed (the dependency is at a version that the finding does not cover), or the
+  scanner reads a recorded assessment for it (such as an ignore entry or a VEX
+  statement in the file that the scanner is configured to read). A dismissal on
+  the repository host or in the service of the scanner is such an assessment,
+  and its comment gives the reason. Without access to these dismissals, the
+  auditor records `unverified`. An assessment either says why the product is not
+  affected, or says that the product is affected and no fix can be applied yet.
+  An assessment of the second kind links an issue that tracks the fix and
+  expires at most 30 days after it was recorded. A recorded assessment without a
+  reason is a failure. Where the tool supports an expiry date, so is one with no
+  expiry date, and so is one past its expiry date; where it does not, an
+  "affected" assessment states its expiry date in its text. A finding that is
   neither fixed nor assessed is a failure. A finding that only says that a
   dependency is deprecated, unmaintained, or end-of-life is judged by
   USS-DEP-006, not here.
@@ -323,12 +325,13 @@ misses them.
   (a format for vulnerability data that scanners read)
 
 Each finding of the dependency scan (USS-DEP-007) MUST be fixed, or have a
-recorded assessment that the scanner reads. The assessment gives a reason, and
-has an expiry date where the tool supports one. An assessment says either
-why the product is not affected, or that the product is affected but no fix
-can be applied yet; the second kind links an issue that tracks the fix and
-expires at most 30 days after it is recorded. The target is that the scan has
-no open findings. A finding that only says that a dependency is deprecated,
+recorded assessment that the scanner reads. A dismissal on the repository host
+or in the service of the scanner is such an assessment. The assessment gives a
+reason, and has an expiry date where the tool supports one. An assessment says
+either why the product is not affected, or that the product is affected but no
+fix can be applied yet; the second kind links an issue that tracks the fix and
+expires at most 30 days after it is recorded. The target is that the scan has no
+open findings. A finding that only says that a dependency is deprecated,
 unmaintained, or end-of-life is left to USS-DEP-006.
 
 **Rationale:** A scan that nobody acts on does not lower the risk. An
