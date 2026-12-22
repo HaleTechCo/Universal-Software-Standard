@@ -21,18 +21,25 @@ Accessibility (ACC) area holds accessibility testing.
   suite (each kind of test that the repository holds) on each pull request and
   each push to the default branch, and a failing test fails the job. That the
   job must pass before a change merges is judged by USS-SUP-008, not here. A
-  recent run on the default branch passes, and a test suite that the CI does
-  not run, or whose failures the job ignores, fails. The latest run on the
-  default branch ran tests of each suite that the repository holds: its log
-  shows a count above zero. The job sets no option that lets a run with no
-  test pass (such as Jest's `--passWithNoTests`), and a test filter that
-  matches nothing fails the job.
+  recent run on the default branch passes. A kind of test can run at another
+  time or place, or only for some changes, where another rule accepts that.
+  Examples are fuzzing (USS-TST-011), an evaluation suite (USS-AI-006), and a
+  restore test (USS-BAK-004). A repeat of normal tests with other versions
+  (USS-DEP-017) or under a sanitizer (USS-SAF-004) does not replace their run on
+  each change. Any other suite that the CI does not run on each change fails. So
+  does a suite whose failures the job ignores. The latest run of each suite ran
+  tests: its log shows a count above zero. For a suite that runs on each change,
+  that is the latest run on the default branch. The job sets no option that lets
+  a run with no test pass (such as Jest's `--passWithNoTests`), and a test
+  filter that matches nothing fails the job.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2; Jest, command line
   options, `--passWithNoTests` (read 2026-12-07)
 
 CI MUST run the whole automated test suite on every change, and a failing test
-MUST fail the build. The job MUST set no option that lets a run with no test
-pass, and a test filter that matches nothing MUST fail the job.
+MUST fail the build. A kind of test can run at another time or place, or only
+for some changes, where another rule accepts that, such as fuzzing
+(USS-TST-011). The job MUST set no option that lets a run with no test pass, and
+a test filter that matches nothing MUST fail the job.
 
 **Rationale:** A test that nobody runs protects nothing, and a failure that
 does not stop the change is soon ignored.

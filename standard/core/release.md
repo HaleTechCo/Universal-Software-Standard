@@ -115,28 +115,31 @@ getting fixes. How quickly the project answers a report is USS-SEC-030.
   document in the repository such as `CONTRIBUTING.md`, names the published
   format that the file follows. A published format is a public document that
   others wrote about changelogs, such as Common Changelog or Keep a Changelog.
-  Take the release tags since the last audit, or the last 12 months when there
-  is none. The file has an entry with a version and a date for each one, with
-  the newest version first. Read these entries against the format: their layout,
-  their categories, and their wording follow it. Each breaking change has the
-  mark that the format gives, such as `**Breaking:**` in Common Changelog. Where
-  the format gives no mark, as in Keep a Changelog, the entry says in words that
-  the change is breaking. A breaking change with neither fails. A file with no
-  named format, a release without a dated entry, or a departure from the format
-  fails too. Each entry gives the changes that matter to users, in words that
-  users understand. The format decides which changes matter, where it says so. A
-  list of every commit, such as a dump of `git log`, fails under any format. So
-  does an entry that only a contributor can understand. Judge the content, not
-  its origin: a tool can generate an entry that passes.
+  The documentation of the tool that generates the file also counts, when others
+  wrote it. Take the release tags since the last audit, or the last 12 months
+  when there is none. The file has an entry with a version and a date for each
+  one, with the newest version first. Read these entries against the format:
+  their layout, their categories, and their wording follow it. Each breaking
+  change has the mark that the format gives, such as `**Breaking:**` in Common
+  Changelog. Where the format gives no mark, as in Keep a Changelog, the entry
+  says in words that the change is breaking. A breaking change with neither
+  fails. A file with no named format, a release without a dated entry, or a
+  departure from the format fails too. Each entry gives the changes that matter
+  to users, in words that users understand. The format decides which changes
+  matter, where it says so. A list of every commit, such as a dump of `git log`,
+  fails under any format. So does an entry that only a contributor can
+  understand. Judge the content, not its origin: a tool can generate an entry
+  that passes.
 - **References:** Common Changelog (no version number; read 2026-12-21),
   sections 2.1 to 2.4, 3.1, 3.2, and 4.1; Keep a Changelog 1.1.0
 
 CHANGELOG.md MUST have a dated entry for each release, with the newest version
 first. It MUST follow one published format for changelogs that others wrote and
-that the project names in its repository. Examples are Common Changelog and Keep
-a Changelog. An entry MUST mark each breaking change as the format says, or in
-words where the format gives no mark. An entry MUST give the changes that matter
-to users, in words that they understand. A person or a tool can write it.
+that the project names in its repository. Examples are Common Changelog, Keep a
+Changelog, and the documentation of the tool that generates the file. An entry
+MUST mark each breaking change as the format says, or in words where the format
+gives no mark. An entry MUST give the changes that matter to users, in words
+that they understand. A person or a tool can write it.
 
 **Rationale:** A changelog written for people, in one known form, lets users
 and tools find what changed, and which changes break, without reading the

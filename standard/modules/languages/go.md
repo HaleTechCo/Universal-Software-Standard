@@ -141,9 +141,10 @@ toolchain, so it costs nothing to run.
 - **Applies when:** uses-concurrency
 - **Category:** Safety
 - **Refines:** USS-SAF-007
-- **Verify:** The CI step that runs the tests runs `go test -race` (the flag
-  can be set in `GOFLAGS`), and the job fails when the detector reports a race
-  (the detector exits with a non-zero status, 66 by default, after a race).
+- **Verify:** The CI step that runs the tests runs `go test -race` (the flag can
+  be set in `GOFLAGS`), and the job fails when the detector reports a race (the
+  detector exits with a non-zero status, 66 by default, after a race). The run
+  with `-race` can be a separate step, on the schedule that USS-SAF-007 accepts.
 - **References:** Go Documentation, Data Race Detector (read 2026-11-24)
 
 CI SHOULD run the tests with `go test -race`.

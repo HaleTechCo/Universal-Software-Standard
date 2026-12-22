@@ -122,8 +122,9 @@ happens.
 - **Category:** Safety
 - **Refines:** USS-SAF-004
 - **Verify:** A CI step runs the tests that exercise the project's unsafe code
-  under Miri (such as `cargo miri test`, which may select tests by name). A
-  step that leaves out a test that exercises unsafe code fails.
+  under Miri (such as `cargo miri test`, which may select tests by name). A step
+  that leaves out a test that exercises unsafe code fails. The step can run on
+  the schedule that USS-SAF-004 accepts.
 - **References:** Miri README (`rust-lang/miri`, read 2026-11-24)
 
 CI MUST run the tests that exercise unsafe code under Miri.
@@ -162,15 +163,17 @@ on, and a wrong reason is visible there.
 - **Category:** Safety
 - **Refines:** USS-SUP-001
 - **Verify:** `rust-toolchain.toml` exists and its `channel` names an exact
-  release with three numbers (such as `1.100.0`). A channel of `stable`,
-  `beta`, or `nightly`, or a release with no patch number (such as `1.100`),
-  fails. Its `components` list holds each component that the CI steps use
-  (such as `rustfmt` for `cargo fmt` and `clippy` for `cargo clippy`).
+  release with three numbers (such as `1.100.0`). A channel of `stable`, `beta`,
+  or `nightly`, or a release with no patch number (such as `1.100`), fails. Its
+  `components` list holds each component of that release that the CI steps use
+  (such as `rustfmt` for `cargo fmt` and `clippy` for `cargo clippy`). A
+  component of another toolchain, such as Miri on a dated nightly, is not on
+  this list.
 - **References:** The rustup Book, Overrides, the toolchain file (read
   2026-11-24)
 
 `rust-toolchain.toml` MUST pin an exact Rust release, such as `1.100.0`, with
-the components that CI uses.
+the components of that release that CI uses.
 
 **Rationale:** Rustup reads the file, so every local build and CI run uses the
 same compiler, Clippy, and rustfmt. A channel such as `stable` moves with each

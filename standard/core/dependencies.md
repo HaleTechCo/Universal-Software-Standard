@@ -38,24 +38,24 @@ the Supply chain area.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** In every manifest, each dependency has a version requirement
-  that admits at most one major version (an exact version, or a range that
-  stops before the next major version). A requirement that is `*`, `latest`,
-  a branch name, or a lower bound with no upper bound (an unbounded `>=`) is a
-  failure. Two kinds of requirement may admit several major versions, if they
-  have an upper bound. The first is a peer dependency range (npm
-  `peerDependencies`, or the same field of another ecosystem), such as
-  `^18 || ^19`. The second is a requirement of a library, such as `>=5,<7`, when
-  CI runs the tests with each published major version that it admits. A library
-  is a package with a public API that it offers for other projects to use
-  (`is-library`). The tests run on each change or on a schedule, and a failing
-  test fails the CI run. The combinations of several dependencies do not each
-  need a run. A requirement of this second kind fails when it also admits a
-  major version newer than every published one, because no test can cover it. A
-  package that is not a library, such as an application, has no such exception.
-  Where the ecosystem has a default range syntax, a requirement is read by the
-  ecosystem's rules: for example `1.2` in Cargo means `>=1.2.0, <2.0.0`, and
-  `~=1.2` in Python means `>=1.2, ==1.*`.
+- **Verify:** In every manifest, each dependency has a version requirement that
+  admits at most one major version (an exact version, or a range that stops
+  before the next major version). A requirement that is `*`, `latest`, a branch
+  name, or a lower bound with no upper bound (an unbounded `>=`) is a failure.
+  Two kinds of requirement may admit several major versions, if they have an
+  upper bound. The first is a peer dependency range (npm `peerDependencies`, or
+  the same field of another ecosystem), such as `^18 || ^19`. The second is a
+  requirement of a library, such as `>=5,<7`, when CI runs the tests with each
+  published major version that it admits. A library is a package with a public
+  API that it offers for other projects to use (`is-library`). The tests run on
+  each change or on a schedule of at most a week, and a failing test fails the
+  CI run. The combinations of several dependencies do not each need a run. A
+  requirement of this second kind fails when it also admits a major version
+  newer than every published one, because no test can cover it. A package that
+  is not a library, such as an application, has no such exception. Where the
+  ecosystem has a default range syntax, a requirement is read by the ecosystem's
+  rules: for example `1.2` in Cargo means `>=1.2.0, <2.0.0`, and `~=1.2` in
+  Python means `>=1.2, ==1.*`.
 - **References:** The Cargo Book, Specifying Dependencies (read 2026-11-23);
   Python Packaging User Guide, Version specifiers (read 2026-11-23),
   Compatible release; Apache Maven Enforcer, Version Ranges (read 2026-11-23)
@@ -76,7 +76,8 @@ can break the build or bring in changed or hostile code without any change to
 the project. A bounded range keeps updates within the versions that the project
 expects. A library can support several majors of its host or of another
 dependency, so that its users can choose one. The tests show that each major
-works, and the upper bound keeps out a major that nobody has tested.
+works, and the upper bound keeps out a major that nobody has tested. The weekly
+limit is a number that USS adds, as in USS-SAF-004.
 
 ### USS-DEP-002: Commit a lockfile
 
@@ -505,12 +506,15 @@ them.
   The range covers each major version with which the library's tests pass in CI,
   within the bound of USS-DEP-001. So `>=5,<6` fails when the tests also pass
   with 6. The auditor does not require the upper bound to equal the newest
-  version tested.
-- **References:** none
+  version tested. A version that is only a recommendation, such as the soft
+  requirement `1.2.3` of Maven, is not a range and is not judged here.
+- **References:** Apache Maven, POM Reference, Dependency Version Requirement
+  Specification (read 2026-12-21), as an example
 
 A library SHOULD declare the widest range of each dependency that it is tested
 against, within the bound of DEP-001. Tested against means that CI installs the
-version and runs the library's tests.
+version and runs the library's tests. A version that is only a recommendation,
+such as `1.2.3` in Maven, is not a range, so this rule does not cover it.
 
 **Rationale:** A range that is narrower than the tested one forces the
 library's users into version conflicts with their other dependencies.
@@ -522,12 +526,16 @@ library's users into version conflicts with their other dependencies.
 - **Category:** Safety
 - **Verify:** The CI configuration has a job that installs the lowest version
   that each dependency range allows, and runs the tests against it, as well as
-  the job that runs against the newest versions. Either job can be a
-  compatibility job, which can resolve versions afresh (USS-DEP-003).
+  the job that runs against the newest versions. Each job runs on each change,
+  or on a schedule of at most a week. Either job can be a compatibility job,
+  which can resolve versions afresh (USS-DEP-003). The job that uses the
+  lockfile counts as the job for the newest versions when an update tool keeps
+  the lockfile current (USS-DEP-014).
 - **References:** none
 
 CI SHOULD test the library against the lowest version in each dependency range,
 as well as the newest.
 
 **Rationale:** The declared lower bound is a claim that the library works with
-that version, and only a test of that version shows whether the claim holds.
+that version, and only a test of that version shows whether the claim holds. The
+weekly limit is a number that USS adds, as in USS-SAF-004.

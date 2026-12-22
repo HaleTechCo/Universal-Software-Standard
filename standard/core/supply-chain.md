@@ -159,23 +159,28 @@ build.
   supplier at the audit date, as the supplier's support policy or release
   history shows. Where the supplier gives security fixes only in its latest
   release (such as Rust), the release before the latest also counts as
-  supported. Where neither shows it, the auditor records `unverified`. A version
-  that no longer receives security fixes passes only under two conditions.
-  First, only compatibility jobs use it: the normal build, a release build, a
-  deployment and a shipped image do not. Second, the documentation of the
-  project, such as its README or its support policy, says that the project
-  supports it. The documentation names that version, or a range that includes it
-  and has a lowest version. A field of a manifest, such as `requires-python`,
-  `engines.node` or a classifier, is not documentation. When the two differ, the
-  documentation decides.
-- **References:** The supplier's support policy for each platform; CWE-1104
+  supported. There, a pre-release build, such as a Rust nightly, also counts
+  while its version is not older than that release. Where neither the policy nor
+  the history shows support, the auditor records `unverified`. A version that no
+  longer receives security fixes passes only under two conditions. First, only
+  compatibility jobs use it: the normal build, a release build, a deployment and
+  a shipped image do not. Second, the documentation of the project, such as its
+  README or its support policy, says that the project supports it. The
+  documentation names that version, or a range that includes it and has a lowest
+  version. A field of a manifest, such as `requires-python`, `engines.node` or a
+  classifier, is not documentation. When the two differ, the documentation
+  decides.
+- **References:** The supplier's support policy for each platform; CWE-1104;
+  Miri README (read 2026-12-21) and Rust Fuzz Book, Setup (read 2026-12-21), as
+  examples of checks that need a nightly toolchain
 
 The project MUST NOT build with or run on a runtime, compiler, build tool or
 base image that its supplier no longer supports with security fixes. Where the
 supplier gives security fixes only in its latest release (such as Rust), the
-release before the latest counts as supported. The one exception is a version
-that only compatibility jobs use, when the documentation of the project says
-that the project supports it.
+release before the latest counts as supported. There, a pre-release build, such
+as a Rust nightly, also counts while its version is not older than that release.
+The one exception is a version that only compatibility jobs use, when the
+documentation of the project says that the project supports it.
 
 A compatibility job is a CI job that only builds and checks the project with
 other versions than its normal build uses. These are versions of its
@@ -197,22 +202,25 @@ a test runner such as tox. All of these are true of a compatibility job:
   resolve the versions afresh with no option that selects other versions, such
   as `pip install -e .[test]`. Such a command says that the dependencies are the
   newest that the ranges allow.
-- It publishes nothing. No release, package, image, or deployment holds what it
-  installs or builds, and only compatibility jobs use that. A test report or a
-  coverage report does not count as published.
-- For each version that needs an exception, CI also runs the test suites and
-  checks of the job with the normal version instead. A version needs an
-  exception when a rule forbids it outside a compatibility job. A single test
-  that can work with only some versions is not part of this comparison.
+- It publishes nothing, and it has no credential that can publish or deploy. The
+  job token that GitLab gives every job does not count. No release, package,
+  image, or deployment holds what it installs or builds, and only compatibility
+  jobs use that. A test report or a coverage report does not count as published.
+- CI also runs the test suites and checks of the job with the lockfile, where
+  the project has one, and the pinned versions together. For an unsupported
+  version of another platform, such as a database, CI also runs them with the
+  normal version. A single test that can work with only some versions is not
+  part of this comparison.
 
 The result of a compatibility job can still be a required check (USS-SUP-008).
 
 **Rationale:** A flaw found in an unsupported platform is not fixed, so every
 project that uses it keeps the flaw. The allowance for the release before the
-latest is a USS addition: it gives a project about one release cycle to update
-a pin. A project can support users who still run an old version. A job that only
-tests that version ships nothing from it, so the flaw does not reach the users
-through the project.
+latest is a USS addition: it gives a project about one release cycle to update a
+pin. Some checks, such as Miri and cargo-fuzz, need a nightly toolchain. A
+project can support users who still run an old version. A job that only tests
+that version ships nothing from it, so the flaw does not reach the users through
+the project.
 
 ## Source and CI protection
 
@@ -258,14 +266,18 @@ A change MUST reach the default branch only after the required CI checks pass.
 The required checks are the CI checks that the rules of this standard require on
 each change:
 
-- A rule that names no time for its CI check requires it on each change.
+- A rule that names no time for its CI check requires it on each change. Where a
+  core rule accepts a run at another time instead, a module rule that refines it
+  accepts the same time. For example, USS-RUST-005 accepts the schedule of
+  USS-SAF-004.
 - A check that a rule requires only for some changes, such as the evaluation
   suite of USS-AI-006, is a required check for those changes.
 - A rule can accept a run on a schedule or at a release instead of on each
   change, as USS-SAF-004 does for sanitizers. A check that its rule accepts at
-  such a time does not have to be a required check. Where a rule accepts such a
-  time only for some checks, as USS-PRF-002 does for a slow benchmark, its other
-  checks are required checks.
+  such a time does not have to be a required check. That rule judges whether the
+  time is right, not this one. Where a rule accepts such a time only for some
+  checks, as USS-PRF-002 does for a slow benchmark, its other checks are
+  required checks.
 
 A host setting can block the merge in place of a required check, where the rule
 of that check says so (USS-DEP-007, USS-SEC-005 and USS-SEC-028).
@@ -333,17 +345,18 @@ with fewer permissions limits the damage.
   a maintainer pushed that commit, and no job, app, or mirror setting did it. A
   merge queue that starts a listed job drops a fork's change after a new push,
   or needs a new approval by a maintainer. The documentation or a setting of the
-  host shows this. A project that takes no changes from forks needs neither. A
-  job under the exception meets every condition of its list. Read what holds the
-  run, such as a GitHub environment whose required reviewers are all
-  maintainers. Read the reference that the job checks out, its secrets, and the
-  permissions of its token. A reference that can move, such as a branch name,
-  fails. Any write permission fails, such as `actions: write`,
-  `id-token: write`, or a write to the cache of the default branch on GitHub. A
-  second job can post the result with a write token, when it runs no code of the
-  change and nothing built from it. On GitLab, no pipeline for a fork in the
-  parent project meets the exception. Without access to the settings or the
-  activity log, the auditor records `unverified`.
+  host shows this. A queue that no change from a fork entered since the last
+  audit, or in the last 12 months when there is none, needs neither. A job under
+  the exception meets every condition of its list. Read what holds the run, such
+  as a GitHub environment whose required reviewers are all maintainers. Read the
+  reference that the job checks out, its secrets, and the permissions of its
+  token. A reference that can move, such as a branch name, fails. Any write
+  permission fails, such as `actions: write`, `id-token: write`, or a write to
+  the cache of the default branch on GitHub. A second job can post the result
+  with a write token, when it runs no code of the change and nothing built from
+  it. On GitLab, no pipeline for a fork in the parent project meets the
+  exception. Without access to the settings or the activity log, the auditor
+  records `unverified`.
 - **References:** OpenSSF Scorecard v5.7.0 (Dangerous-Workflow); GitHub Security
   Lab, Keeping your GitHub Actions and workflows secure Part 1: Preventing pwn
   requests (read 2026-11-23); OpenSSF OSPS Baseline v2026.08.28 (OSPS-BR-01.03);
@@ -356,9 +369,9 @@ with fewer permissions limits the damage.
 CI MUST NOT run code from an untrusted change (such as a pull request from a
 fork) in a job that has secrets or a write token.
 
-A maintainer is a person who can write to the repository. To read a commit is to
-read every change that it has and the default branch does not. Two kinds of
-commit have the same trust as a merged commit:
+In this rule and in USS-CTB-012, a maintainer is a person who can write to the
+repository. To read a commit is to read every change that it has and the default
+branch does not. Two kinds of commit have the same trust as a merged commit:
 
 - A commit that a maintainer read and then pushed by hand to a branch of the
   repository. The commit that the host makes to test the merge of that commit

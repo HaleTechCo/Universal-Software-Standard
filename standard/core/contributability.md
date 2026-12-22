@@ -71,18 +71,25 @@ that changes the system is a risk that a contributor must trust.
 - **Applies when:** always
 - **Category:** Contributability
 - **Verify:** A documented command runs locally the same checks that CI requires
-  for a change: each job that the branch protection or the merge rules of the
-  project name as required, or each CI job when there are none. The CI
-  configuration calls that command, or the two lists of checks are the same. A
-  required CI job that the command does not run fails. Without access to the
+  for a change. These are the jobs that the branch protection or the merge rules
+  of the project name as required. Where they name none, these are all CI jobs
+  that run on a change. The CI configuration calls that command, or the two
+  lists of checks are the same, with one exception. A compatibility job
+  (USS-SUP-006), and a check that a rule requires only for some changes
+  (USS-SUP-008), can each have a documented command of its own. A required job
+  of these kinds that no documented command runs fails. So does any other
+  required CI job that the one command does not run. Without access to the
   branch protection or merge settings, the auditor records `unverified`.
 - **References:** none
 
-One documented command MUST run locally the same checks that CI requires.
+One documented command MUST run locally the same checks that CI requires. A
+compatibility job (USS-SUP-006), and a check that a rule requires only for some
+changes (USS-SUP-008), can each have a documented command of its own.
 
-**Rationale:** If a contributor can see a failure only after they push, each
-fix costs a wait. The same command in both places also keeps CI and the
-local checks from drifting apart.
+**Rationale:** If a contributor can see a failure only after they push, each fix
+costs a wait. The same command in both places also keeps CI and the local checks
+from drifting apart. A check that needs five runtimes or the key of a paid model
+would keep many contributors from running that command.
 
 ### USS-CTB-004: Run fast checks before each commit
 
