@@ -13,4 +13,5 @@ pub use data::{
     SuppressionData, data_schema, parse_data, snapshot, to_json,
 };
 pub use diff::{Added, COMPARISON_FORMAT, Cause, Comparison, Dropped, Moved, Side, compare};
-pub use render::{Previous, section};
+pub(crate) use render::suppressions_left_out;
+pub use render::{Previous, Withheld, section};

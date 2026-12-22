@@ -302,8 +302,9 @@ applies when `lang.python and is-library` is true.
 
 A MAY rule can switch facts on when a project adopts it. Its `Enables` field
 names those facts, and the `Enabled by` field of each of those facts names the
-rule. For example, a MAY rule to provide a plugin interface can enable
-`has-plugin-interface`, which makes the plugin-interface rules apply.
+rule. For example, USS-I18N-006, a MAY rule to offer more than one language,
+enables `offers-multiple-languages`, which makes the rules for translated
+software apply.
 
 - Only a MAY rule can have `Enables`.
 - The two sides MUST agree: each fact in `Enables` names the rule in its
@@ -414,8 +415,8 @@ module points to it.
 - Use SHOULD or SHOULD NOT when the practice is valuable but legitimate
   reasons to skip it exist. Examples: an SBOM for an internal tool, signed
   artifacts, ARM64 builds, offline install.
-- Use MAY for optional capabilities. MAY rules count toward scores
-  (section 8).
+- Use MAY for optional capabilities. A MAY rule that the record does not
+  decline counts toward the scores (section 8).
 - Keep small projects light through applicability. A level MUST NOT be
   weakened for that purpose.
 - Scale the levels of an external standard with facts, not tiers. For OWASP
@@ -469,13 +470,14 @@ An audit gives each applicable rule exactly one outcome:
 |---|---|---|
 | `pass` | The rule is met. | any rule |
 | `fail` | The rule is not met. | any rule |
-| `deviation` | The rule is not met, and the record lists a Standard Deviation for it (section 9). | MUST, MUST NOT, SHOULD, and SHOULD NOT rules |
+| `deviation` | The rule is not met, and the record lists a deviation for it (section 9). | MUST, MUST NOT, SHOULD, and SHOULD NOT rules |
 | `declined` | The project chose not to adopt the rule. | MAY rules that the record declines (`adopt: false`) |
 | `unverified` | The auditor could not decide; a human has to confirm. | any rule |
 | `not-applicable` | The rule does not apply to the project. | active rules that neither apply now nor are on the roadmap |
 
 - A `pass`, `fail` or `deviation` result MUST give evidence, such as a
-  `file:line`, a configuration key, or a CI job.
+  `file:line`, a configuration key, or a CI job. The one exception is withheld
+  evidence (section 11).
 - An auditor that cannot decide a rule MUST record `unverified`. It MUST NOT
   guess.
 - A Verify can judge each item of a set, such as each budget, each signed
@@ -538,24 +540,25 @@ not affect compliance.
 Scores answer the question "how much of the ideal is actually there?" They cover
 only the rules that apply now.
 
-- The score of a category is floor(passed × 100 ÷ applicable): *applicable* is
-  the number of applicable rules in the category, and *passed* is how many of
-  them are `pass`. It is a whole percentage, rounded down.
-- A category with no applicable rules shows `n/a`.
+- The score of a category is floor(passed × 100 ÷ counted), a whole percentage
+  rounded down. *Counted* is the number of applicable rules in the category that
+  are not `declined`. *Passed* is how many of them are `pass`.
+- A category with no counted rules shows `n/a`. This includes a category where
+  every applicable rule is `declined`.
 - Every rule has equal weight, so a score reads plainly as the share of the
   ideal achieved.
-- `deviation`, `declined`, `fail` and `unverified` all score 0. A score
-  measures what is there; compliance measures whether the gaps are justified.
-  A declined plugin marketplace is why a project can be 100% Safety and 40%
-  Features.
+- `deviation`, `fail` and `unverified` all score 0. A score measures what is
+  there; compliance measures whether the gaps are justified.
+- A `declined` rule is in no score. A project that declines a plugin
+  marketplace does not lower its Features score.
 - The rules that an adopted MAY rule switches on (section 5) count from then
   on.
 - There is no overall score: one number would hide exactly the differences
   that the categories exist to show.
 
 A project is **as perfect as it can be** when it is compliant, with 100% in
-every category that has applicable rules. This means zero deviations and
-every applicable MAY rule adopted.
+each category that has a score. This means zero deviations. It does not have
+to adopt every MAY rule.
 
 ### Roadmap
 
@@ -568,11 +571,11 @@ and from the record:
 | `done` | The result is `pass`. |
 | `to do` | The result is `fail` or `unverified`, or there is no result and no row below applies. |
 | `to decide` | The rule is a MAY rule with no decision, not in `planned.adopt`, with no result. |
-| `deviation` | The result is `deviation`, or the record lists a Standard Deviation for the rule with no result. |
+| `deviation` | The result is `deviation`, or the record lists a deviation for the rule with no result. |
 | `declined` | The result is `declined`, or the record declines the MAY rule with no result. |
 
 - A `not-applicable` result for a roadmap rule is an error.
-- A roadmap rule is in no compliance count and no score. A Standard Deviation
+- A roadmap rule is in no compliance count and no score. A deviation
   for a roadmap rule does not count until the rule applies now.
 
 ### Statements
@@ -620,18 +623,26 @@ Roadmap: 41 rules for 5 planned items: 9 done, 30 to do, 2 to decide.
 
 ## 9. Standard Deviations
 
-A Standard Deviation records an approved decision not to follow a rule.
+A deviation records a decision not to follow a rule. It is one entry in
+`deviations` in the record (section 11). A Standard Deviation is the
+document of a deviation. The level of the rule sets what the entry needs:
 
-- Each deviation MUST have its own Markdown document, written from
+| Level | The entry MUST have | The entry MAY also have |
+|---|---|---|
+| MUST, MUST NOT | `rule`, `date`, `document`, `approved-by` | `reason`, `review-by` |
+| SHOULD, SHOULD NOT | `rule`, `date`, and `reason`, `document` or both | `approved-by`, `review-by` |
+
+- `date` is the date of the approval, or of the decision when nobody approved
+  the deviation.
+- `reason` MUST be one line with at least one visible character.
+- `document` MUST name a file that exists. Write it from
   `templates/standard-deviation.md`. The document states the rule ID and
   level, the USS version, the scope (what exactly is not followed), the
   reason, the risks and impact, the compensating controls, the approval
-  (approver and date), the review-by date, and the remediation plan, if any.
+  (approver and date), if any, the review-by date, and the remediation plan,
+  if any.
 - The approval follows the policy of the project's organization. USS sets no
   approval process.
-- Each deviation MUST be listed in `deviations` in the record (section 11),
-  with `rule`, `document`, `approved-by`, `date` and, when set, `review-by`.
-  `document` MUST name a file that exists.
 - A deviation MUST be for a MUST, MUST NOT, SHOULD, or SHOULD NOT rule that
   applies to the project now or is on the roadmap (section 11, `planned`). A
   MAY rule takes a decision instead.
@@ -646,7 +657,15 @@ have to, and the Standard Deviation records it honestly. But the project is
 then **not compliant**, and its statement reports the deviation as
 `N documented MUST deviations`. The word "compliant" keeps its meaning.
 
-To record a deviation:
+To record a deviation from a SHOULD or SHOULD NOT rule:
+
+1. Add an entry to `deviations` in `.uss/record.yaml`, with the reason, the
+   document, or both.
+2. Run `uss check .uss/record.yaml`.
+3. In the next audit, record the rule's result as `deviation`, with the
+   reason or the document as evidence.
+
+To record a deviation from a MUST or MUST NOT rule:
 
 1. Copy `templates/standard-deviation.md` into the project, for example to
    `docs/standard-deviations/USS-SEC-012.md`.
@@ -699,7 +718,7 @@ does not match the schema, including one with an unknown key. Start from
 | `facts` | always | `<fact-id>: true` or `<fact-id>: false` for each asked fact (section 5). |
 | `decisions` | when needed | `<rule-id>: { adopt: true }` or `<rule-id>: { adopt: false }` for each applicable MAY rule. |
 | `planned` | when needed | `facts`, `stack` and `adopt`: what the project plans to build but has not built (section 5). |
-| `deviations` | when needed | One entry for each Standard Deviation (section 9). |
+| `deviations` | when needed | One entry for each deviation (section 9). |
 | `audits` | when needed | One entry for each audit: `date`, `results` (the results file) and `report` (the report file). |
 | `components` | when needed | The directories of child components (see "Components"). |
 
@@ -748,6 +767,7 @@ the format.
 | `commit` | always | The full 40-character SHA of the audited commit, in lowercase hexadecimal. |
 | `date` | always | The audit date, `YYYY-MM-DD`. |
 | `auditor` | when known | Who or what ran the audit. |
+| `full-audit` | in a patch audit | The path of the results file of the full audit that the patch audit builds on (see "Patch audits"). |
 | `results` | always | `<rule-id>: { result: <outcome>, evidence: <text> }` for each rule (section 8). |
 | `suppressions` | when found | Every suppression in the project's checks: `file`, `line` (when known), `rule` (the suppressed check's own rule, such as `E501` or `clippy::unwrap_used`, not a USS rule ID, or `all` for a suppression of every rule) and `reason`. |
 
@@ -762,6 +782,53 @@ results:
     result: pass
     evidence: src/db/query.go:42
 ```
+
+When people outside the project can read the repository, the results file and
+the full report are public too. In that case, the following apply to each
+`fail` of a rule in the category Safety:
+
+- The evidence MUST say only `Withheld: reported privately`, followed by the ID
+  of the private report when there is one. In YAML, the value needs quotes:
+  `evidence: 'Withheld: reported privately'`.
+- The auditor MUST give the place and the method to the developer in private.
+- After the fix, the evidence MUST be written in full again.
+
+In that case, other evidence, reasons, and suppressions MUST NOT give the place
+of a withheld failure. Some suppressions give that place. Examples are a
+dismissed finding with no reason and a secret-scanner ignore entry with no
+reason. For each one:
+
+- The auditor MUST write `file: 'Withheld: reported privately'` and no `line`,
+  in place of the path and the line.
+- A `reason` that gives the place MUST read `'Withheld: reported privately'`.
+- The auditor MUST give the place to the developer in private.
+- After the fix, the suppression MUST be written in full again, if the project
+  still has it.
+
+With no person present, the auditor has no private way to reach the developer.
+Its output then names only the rule ID, and says that the place is withheld.
+
+### Patch audits
+
+A patch audit is an audit whose results file has the key `full-audit`. A full
+audit has no such key. The value is the path of the results file of the full
+audit, such as `.uss/audits/2026-10-21.yaml`. It is relative to the directory
+that holds `.uss/`, as a path in the record is. A patch audit holds a result for
+each rule that applies, as a full audit does. It MUST NOT copy a withheld
+suppression from the full audit. The auditor finds that suppression again.
+
+A patch audit MUST meet all of these:
+
+- The path of its full audit is in `audits` of the same record.
+- That audit is a full audit.
+- Both audits are against the same USS version.
+- The full audit is not later than the patch audit.
+- The full audit is not more than six months older than the patch audit. The
+  day of the month stays, even when the earlier month is shorter.
+
+`uss report` and `uss release-check` refuse a patch audit that does not. The
+report says that it is a patch audit, and names the full audit. USS-REL-011
+says which releases a patch audit serves.
 
 ### The report
 
@@ -822,6 +889,19 @@ the audits describe the release commit:
 - It generates each report again, writes them all to one file
   (`uss-report.md` by default), and prints each compliance statement. With
   `--require-compliant`, it fails when any record is not compliant.
+- That file is for the public. Each report in it leaves out the ID, title, and
+  evidence of each Safety rule that its record fails, and gives a count. The
+  changes since the last audit also leave these rules out, and each Safety rule
+  that goes from `fail` to `unverified`.
+- One record can give the place of a failure in another, so this point holds for
+  the whole file. While any record fails a Safety rule, every report counts the
+  suppressions and does not list them. Every report also replaces evidence, a
+  document, or a reason that names such a rule.
+- A Safety roadmap rule that is to do keeps its row without its evidence. The
+  compliance statement and the scores do not change.
+- This protection has limits. Other text can give the place of a flaw without
+  its rule ID. A reader with the record or an earlier report can find the
+  withheld IDs by elimination.
 - The audited commit MUST be in the clone, so a CI job that runs
   `uss release-check` MUST fetch the full history. With `actions/checkout`,
   set `fetch-depth: 0`.
@@ -988,9 +1068,11 @@ self-contained. Use the term as this section writes it.
 | data file | The file `.uss/audits/<date>.json` that `uss report` writes next to the report. `uss diff` reads it. See `uss show AGENTS.md`, section 11, and `uss diff --help`. |
 | dated working record | A record of one piece of past work that names its date and that the project does not update (USS-DOC-011). |
 | developer | The person who owns the project. See `uss show AGENTS.md`. |
+| deviation | An entry in `deviations` in the record. It says that a project does not follow a rule (section 9). The outcome `deviation` is not this term. |
 | documentation | In USS-DOC-010, USS-DOC-011, and USS-QLT-010: the prose files that USS-DOC-011 lists. Other rules use the plain meaning of the word. For example, USS-DOC-005 accepts reference documentation that a tool generates from the code. |
 | evidence | The proof that an audit gives for a result, such as a `file:line` (section 8). |
 | fact | A yes-or-no statement about a project (section 5). `standard/applicability.md` lists the facts. |
+| full audit | An audit whose results file has no `full-audit` key. It can be the base of a patch audit (section 11, "Patch audits"). |
 | generated code | Code that a tool makes from a source in the repository (section 8). |
 | generated text | Text that a tool writes from a source in the repository, and that nobody edits by hand (USS-DOC-011). |
 | known-bad fixture | A file that exists only as input to a test that proves a check rejects it (section 8). |
@@ -1002,6 +1084,7 @@ self-contained. Use the term as this section writes it.
 | Now and Planned | The two views in which `uss` resolves the facts (section 5, "Resolving facts"). |
 | obligations table | The table of a regulation module that maps each obligation of the law to the rules (section 13). |
 | outcome | The value of a result: `pass`, `fail`, `deviation`, `declined`, `unverified` or `not-applicable` (section 8). The result is the entry in the results file that holds it. |
+| patch audit | An audit that builds on an earlier full audit, which the `full-audit` key of its results file names (section 11, "Patch audits"). |
 | planned item | One fact, one stack entry or one adopted rule that the record lists in `planned` (section 5). |
 | prose file | A file in a markup or text format that people read, such as Markdown or plain text (USS-DOC-011). |
 | prose linter | A tool that checks the wording of prose against style rules, such as Vale (USS-DOC-011). |
@@ -1017,10 +1100,10 @@ self-contained. Use the term as this section writes it.
 | rule | One requirement of the standard, with one level (sections 1 and 3). |
 | rule that applies | A rule whose `Applies when` expression is true for Now (section 5). `uss applicable` lists these rules. |
 | safety check | A check, a strict mode, or a hardening option of a toolchain that USS-SAF-001 makes binding. Each module names the safety checks of its technology (section 7, "Module rules"). |
-| score | The share of the applicable rules of a category that pass (section 8). |
+| score | The share of the counted rules of a category that pass (section 8). |
 | score line | The line after the compliance statement that gives the score of each category (section 8, "Statements"). |
 | stack identifier | A name that `standard/registry.yaml` lists for a language, a framework, a platform or a tool (section 5). |
-| Standard Deviation | The approved document that records why a project does not follow a rule (section 9). The short form "deviation" names it too. The outcome `deviation` is not this term. |
+| Standard Deviation | The document of a deviation. It records why a project does not follow a rule (section 9). |
 | stopped audit | An audit that did not finish: a results file that has no report, or that `git status` lists. See `uss show AGENTS.md`. |
 | suppression | A comment, an attribute, or a setting that turns off or relaxes a check for part of the code or of the documentation. USS-QLT-010 and USS-DOC-011 say what counts for each kind of check. |
 | test code | Code that only tests run (section 8). |

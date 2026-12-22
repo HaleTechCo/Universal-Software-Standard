@@ -28,6 +28,7 @@ pub(crate) fn results(entries: &[(&str, Outcome)]) -> Results {
         commit: "a".repeat(40),
         date: "2026-11-21".to_string(),
         auditor: "tester".to_string(),
+        full_audit: None,
         results: entries
             .iter()
             .map(|(id, result)| {

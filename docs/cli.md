@@ -93,6 +93,10 @@ Check the record against the standard and the project's files. The form is
 number of problems. Exit 1 when it finds a problem. The record must pin the
 version of the standard that this `uss` carries.
 
+A deviation needs more for a MUST or MUST NOT rule than for a SHOULD rule.
+Section 9 of the conventions says what each level needs, and `uss check`
+checks it.
+
 ### `uss report`
 
 Write the Markdown audit report for a results file. The form is
@@ -104,10 +108,29 @@ Write the Markdown audit report for a results file. The form is
 | `--record <RECORD>` | `.uss/record.yaml`                       | The project record.        |
 | `--out <OUT>`       | `RESULTS` with `.yaml` replaced by `.md` | Where to write the report. |
 
+The report is the full report for the project. It shows every rule, the
+failed Safety rules too.
+
 It prints the compliance statement and the score line. When the record has
 planned items, it also prints the roadmap line. The report then has a
 "Roadmap" section. It writes no report when the record or the results have
 problems.
+
+Results with the key `full-audit` are a patch audit. The command reads the full
+audit that the key names. It refuses the patch audit unless all of these are
+true:
+
+- The path is in `audits` of the record.
+- The full audit has no `full-audit` key.
+- Both audits are against the same USS version.
+- The full audit is not later than the patch audit, and not more than six
+  months older.
+
+It exits with 1 when the full audit cannot be read or the patch audit is
+refused. The report says that it is a patch audit, and names the full audit.
+
+A score counts the rules that apply and are not `declined`. A category with no
+such rule shows `n/a`.
 
 The command also writes a data file next to the report. The file name is the
 report path with `.md` replaced by `.json`, or with `.json` added when the
@@ -121,7 +144,7 @@ the section says so, and the report is still written.
 Compare two audits. The form is `uss diff <OLD> <NEW>`. `OLD` and `NEW` are the
 paths of two results files, such as `.uss/audits/2026-11-25.yaml`. They have no
 default. The command prints the same section as the "Changes since the last
-audit" section of a report.
+audit" section of a report from `uss report`. It leaves out no rule.
 
 | Option              | Default            | Effect                                  |
 | ------------------- | ------------------ | --------------------------------------- |
@@ -138,9 +161,10 @@ exist.
 
 - The data file of `NEW`, when it exists.
 - A calculation, when the data file does not exist. The command calculates the
-  data as `uss report` does, but it writes no file. It does this only when the
-  results file pins the version of the standard that this `uss` carries and
-  `NEW` is the latest audit in the record.
+  data as `uss report` does, but it writes no file. It refuses each patch audit
+  that `uss report` refuses. It calculates only when `NEW` is the latest audit
+  in the record. The results file must also pin the version of the standard that
+  this `uss` carries.
 
 With `--json`, the object has these keys: `format`, `before`, `after`,
 `worse`, `better`, `level-changed`, `new`, `removed`, `record-changes`,
@@ -153,9 +177,9 @@ the shape of the object, and it is `1`. Each rule in `new` and `removed` has a
 Exit 0 when the comparison is made. Exit 1 when the data file of `OLD` is
 missing, when `NEW` has no data file and the command cannot calculate it, or
 when a data file cannot be read. Exit 1 also when the record does not load, or
-when the record check finds problems while the command calculates `NEW`. These
-problems print on standard output, as for `uss report`. Exit 2 for a usage
-error.
+when a check fails while the command calculates `NEW`. That is the check of the
+record or of a patch audit. The problems print on standard output, as for
+`uss report`. Exit 2 for a usage error.
 
 ### `uss release-check`
 
@@ -165,9 +189,38 @@ ancestor of `HEAD`. Only files under `.uss` may have changed since. The command
 runs `git`, so it needs a clone with full history. Each report has the
 "Changes since the last audit" section.
 
+The command checks a patch audit as `uss report` does, and refuses the release
+when the check fails. It does not examine the version number of the release or
+the facts. USS-REL-011 does that.
+
 The command refuses a release when a record plans `publishes-releases` and no
 record has it true now. A release publishes, so answer the fact true in the
 record that releases.
+
+The reports that it writes are for the public, so they withhold open Safety
+failures. The report of each record leaves out the ID, the title, and the
+evidence of each Safety rule that the record fails. It gives a count in their
+place. The "Changes since the last audit" section leaves out the changes that
+name these rules, and gives a count. That count includes each Safety rule that
+goes from `fail` to `unverified`, because nobody confirmed its fix. A Safety
+roadmap rule that is to do keeps its row without its evidence. The compliance
+statement and the scores do not change. For the full report, run `uss report`.
+
+All reports go in one public file, and the report of one record can give the
+place of a failure in another. While any record fails a Safety rule, these hold
+for every report in the file:
+
+- One line gives the number of suppressions, and no row lists them. The changes
+  since the last audit count suppression changes in the same way.
+- Evidence, a document, or a reason that names a failed Safety rule of any
+  record reads `Withheld: this text names a withheld rule.`
+
+A record that passes a rule keeps its row, also when another record fails that
+rule.
+
+This protection has limits. Other text can give the place of a flaw without its
+rule ID. A reader with the record or an earlier report can find the withheld IDs
+by elimination.
 
 | Option                | Default            | Effect                                      |
 | --------------------- | ------------------ | ------------------------------------------- |

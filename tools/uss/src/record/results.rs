@@ -18,7 +18,7 @@ pub enum Outcome {
     Pass,
     /// The rule is not met.
     Fail,
-    /// The rule is not met, under an approved deviation.
+    /// The rule is not met, and the record lists a deviation for it.
     Deviation,
     /// An optional rule the project decided not to adopt.
     Declined,
@@ -79,6 +79,10 @@ pub struct Results {
     /// Who or what ran the audit.
     #[serde(default)]
     pub auditor: String,
+    /// In a patch audit, the path of the results file of the full audit that
+    /// it builds on, such as `.uss/audits/2026-10-21.yaml`. It is relative to
+    /// the directory that holds the `.uss/` of the record.
+    pub full_audit: Option<String>,
     /// Result per rule ID.
     pub results: BTreeMap<String, Entry>,
     /// Recorded suppressions.

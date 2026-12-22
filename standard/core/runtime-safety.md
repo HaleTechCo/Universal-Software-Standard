@@ -131,7 +131,7 @@ reviewers see that the risk is being reduced.
   its own build). Each one is written in a memory-safe language. A component
   that is not fails: a reason written in the repository does not make it pass,
   and a project with a reason (such as a platform interface that has no
-  memory-safe binding) records a Standard Deviation instead.
+  memory-safe binding) records a deviation in the record instead.
 - **References:** CISA and FBI, Product Security Bad Practices (Version 2.0,
   2025-01-17); CWE-119; CWE-787; CWE-416
 

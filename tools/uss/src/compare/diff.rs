@@ -339,7 +339,7 @@ fn record_changes(old: &AuditData, new: &AuditData) -> Vec<Change> {
         &list(&o.deviations),
         &list(&n.deviations),
         &mut out,
-        |id, _| (Target::Other, format!("Standard Deviation for {id}")),
+        |id, _| (Target::Other, format!("Deviation for {id}")),
     );
     out
 }
@@ -1492,8 +1492,8 @@ mod tests {
                 "planned fact has-ui added",
                 "planned stack lang.rust removed",
                 "planned adopt USS-X-003 added",
-                "Standard Deviation for USS-X-001 added",
-                "Standard Deviation for USS-X-002 removed",
+                "Deviation for USS-X-001 added",
+                "Deviation for USS-X-002 removed",
             ]
         );
     }

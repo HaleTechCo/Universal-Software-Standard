@@ -302,8 +302,10 @@ mod tests {
             "sold-in-eu",
             "processes-eu-personal-data",
             "covered-by-eaa",
+            "has-plugin-interface",
+            "has-plugin-marketplace",
         ];
-        assert_eq!(want.len(), 45);
+        assert_eq!(want.len(), 47);
         let mut got: Vec<&str> = facts
             .values()
             .filter(|f| matches!(f.source, FactSource::Question(_)))

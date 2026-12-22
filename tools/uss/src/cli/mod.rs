@@ -1,19 +1,22 @@
 //! Command-line interface: argument parsing and command dispatch.
 
+use std::collections::BTreeSet;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use clap::{Parser, Subcommand};
 
 use crate::catalog::{Catalog, ExportRule, Rule, load, load_registry, rule_markdown};
-use crate::compare::{AuditData, Previous, compare, parse_data, section, snapshot, to_json};
+use crate::compare::{
+    AuditData, Previous, Withheld, compare, parse_data, section, snapshot, to_json,
+};
 use crate::evaluate::{
-    applicable, check_record, evaluate, leaves_project, normalise, resolve_facts,
-    resolve_planned_facts, roadmap, version_mismatch, walk,
+    Evaluation, applicable, check_patch_audit, check_record, evaluate, leaves_project, normalise,
+    resolve_facts, resolve_planned_facts, roadmap, version_mismatch, walk,
 };
 use crate::record::{AuditRef, Record, Results, parse_results};
 use crate::release::only_uss_changes;
-use crate::report::render;
+use crate::report::{Audience, render};
 use crate::source::{Embedded, Source, uss_files, uss_path};
 
 mod files;
@@ -107,7 +110,7 @@ enum Command {
         /// The results file of the newer audit.
         new: PathBuf,
     },
-    /// Check that the latest audits are for the release commit, and write the reports.
+    /// Check that the latest audits are for the release commit, and write public reports.
     ReleaseCheck {
         /// The project record.
         #[arg(long, default_value = ".uss/record.yaml")]
@@ -406,16 +409,17 @@ fn data_path(report: &str) -> String {
 
 /// Returns the "changes since the last audit" section for `current`. It reads
 /// the data file of the previous audit in the record. A problem with that file
-/// becomes a line in the section.
+/// becomes a line in the section. The section leaves out what `withheld` says.
 fn previous_section(
     src: &dyn Source,
     catalog: &Catalog,
     record_path: &Path,
     record: &Record,
     current: &AuditData,
+    withheld: &Withheld,
 ) -> String {
     let Some(entry) = record.previous_audit(&current.date) else {
-        return section(&Previous::First);
+        return section(&Previous::First, withheld);
     };
     let path = data_path(&entry.report);
     let file = project_root(record_path).join(normalise(&path));
@@ -436,7 +440,7 @@ fn previous_section(
             }
         },
     };
-    section(&previous)
+    section(&previous, withheld)
 }
 
 /// Reads and parses the results file at `path`.
@@ -445,6 +449,52 @@ fn read_results(src: &dyn Source, path: &Path) -> Result<Results, String> {
     let data =
         std::fs::read(path).map_err(|e| format!("{name}: cannot read the results file: {e}"))?;
     parse_results(src, &name, &data).map_err(|e| e.to_string())
+}
+
+/// Returns the problems of the patch audit `results`, none for a full audit.
+/// It reads the full audit from the project of the record at `record_path`.
+fn patch_problems(
+    src: &dyn Source,
+    record_path: &Path,
+    record: &Record,
+    results: &Results,
+) -> Result<Vec<String>, String> {
+    let Some(full) = &results.full_audit else {
+        return Ok(Vec::new());
+    };
+    if leaves_project(full) {
+        return Ok(vec![format!(
+            "full-audit path \"{full}\" leaves the project"
+        )]);
+    }
+    let full = read_results(src, &project_root(record_path).join(normalise(full)))?;
+    Ok(check_patch_audit(record, results, &full))
+}
+
+/// Refuses a patch audit that fails its checks. A full audit always passes. The
+/// problems go to `out`, or to `err` when the full audit cannot be read. `Err`
+/// holds the exit code.
+fn refuse_patch_audit(
+    src: &dyn Source,
+    record_path: &Path,
+    record: &Record,
+    results_path: &Path,
+    results: &Results,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> Result<(), i32> {
+    let problems = patch_problems(src, record_path, record, results).map_err(|e| {
+        let _ = writeln!(err, "{e}");
+        1
+    })?;
+    if problems.is_empty() {
+        return Ok(());
+    }
+    let name = shown(results_path);
+    let written = problems
+        .iter()
+        .try_for_each(|p| writeln!(out, "{name}: {p}"));
+    Err(written.map_or(EXIT_USAGE, |()| 1))
 }
 
 /// Evaluates the audit `results_path` against the record and writes the
@@ -478,6 +528,11 @@ fn run_report(
             return 1;
         }
     };
+    if let Err(code) =
+        refuse_patch_audit(src, record_path, &record, results_path, &results, out, err)
+    {
+        return code;
+    }
     let evaluation = match evaluate(&catalog, &record, &results) {
         Ok(evaluation) => evaluation,
         Err(diagnostics) => {
@@ -486,8 +541,21 @@ fn run_report(
         }
     };
     let data = snapshot(&catalog, &record, &evaluation);
-    let changes = previous_section(src, &catalog, record_path, &record, &data);
-    let report = match render(src, &record.project.name, &evaluation, &changes) {
+    let changes = previous_section(
+        src,
+        &catalog,
+        record_path,
+        &record,
+        &data,
+        &Withheld::default(),
+    );
+    let report = match render(
+        src,
+        &record.project.name,
+        &evaluation,
+        &changes,
+        Audience::Project,
+    ) {
         Ok(report) => report,
         Err(e) => {
             let _ = writeln!(err, "{e}");
@@ -607,6 +675,7 @@ fn calculate_new(
         let written = diagnostics.iter().try_for_each(|d| writeln!(out, "{d}"));
         return Err(written.map_or(EXIT_USAGE, |()| 1));
     }
+    refuse_patch_audit(src, record_path, record, results_path, &results, out, err)?;
     match evaluate(catalog, record, &results) {
         Ok(evaluation) => Ok(snapshot(catalog, record, &evaluation)),
         Err(diagnostics) => {
@@ -670,16 +739,39 @@ fn run_diff(
             }
         }
     } else {
-        section(&Previous::Found(comparison))
+        section(&Previous::Found(comparison), &Withheld::default())
     };
     write!(out, "{text}").map_or(EXIT_USAGE, |()| 0)
 }
 
 /// What `release-check` keeps of one audited record.
-struct Audited {
-    report: String,
-    statement: String,
-    compliant: bool,
+struct Audited<'c> {
+    path: PathBuf,
+    record: Record,
+    evaluation: Evaluation<'c>,
+}
+
+impl Audited<'_> {
+    /// Renders the public report. `withheld` holds the failed Safety rules of
+    /// every record in the file.
+    fn report(
+        &self,
+        src: &dyn Source,
+        catalog: &Catalog,
+        withheld: &BTreeSet<String>,
+    ) -> Result<String, String> {
+        let audience = Audience::Public(withheld);
+        let changes = previous_section(
+            src,
+            catalog,
+            &self.path,
+            &self.record,
+            &snapshot(catalog, &self.record, &self.evaluation),
+            &audience.withheld(&self.evaluation),
+        );
+        let name = &self.record.project.name;
+        render(src, name, &self.evaluation, &changes, audience)
+    }
 }
 
 /// Returns `path` with forward slashes, for messages.
@@ -720,15 +812,15 @@ fn check_commit(
 }
 
 /// Checks the latest audit of one record against the git history, then
-/// evaluates and renders it. Returns `None` when a problem stops it.
-fn audit_record(
+/// evaluates it. Returns `None` when a problem stops it.
+fn audit_record<'c>(
     src: &dyn Source,
-    catalog: &Catalog,
+    catalog: &'c Catalog,
     repo: &Path,
     path: &Path,
     record: &Record,
     problems: &mut Vec<String>,
-) -> Result<Option<Audited>, String> {
+) -> Result<Option<Evaluation<'c>>, String> {
     let name = shown(path);
     let Some(audit) = record.latest_audit() else {
         problems.push(format!("{name}: no audit recorded in {name}"));
@@ -750,25 +842,24 @@ fn audit_record(
         }
     };
     check_commit(repo, &name, &results.commit, problems)?;
-    let evaluation = match evaluate(catalog, record, &results) {
-        Ok(evaluation) => evaluation,
-        Err(diagnostics) => {
-            problems.extend(diagnostics.iter().map(|d| format!("{name}: {}", d.message)));
+    match patch_problems(src, path, record, &results) {
+        Ok(found) if found.is_empty() => {}
+        Ok(found) => {
+            problems.extend(found.iter().map(|p| format!("{name}: {p}")));
             return Ok(None);
         }
-    };
-    let changes = previous_section(
-        src,
-        catalog,
-        path,
-        record,
-        &snapshot(catalog, record, &evaluation),
-    );
-    Ok(Some(Audited {
-        report: render(src, &record.project.name, &evaluation, &changes)?,
-        statement: evaluation.statement(),
-        compliant: evaluation.status.compliant,
-    }))
+        Err(e) => {
+            problems.push(format!("{name}: {e}"));
+            return Ok(None);
+        }
+    }
+    match evaluate(catalog, record, &results) {
+        Ok(evaluation) => Ok(Some(evaluation)),
+        Err(diagnostics) => {
+            problems.extend(diagnostics.iter().map(|d| format!("{name}: {}", d.message)));
+            Ok(None)
+        }
+    }
 }
 
 /// Proves the latest audits are for the release commit, then writes the reports.
@@ -808,7 +899,11 @@ fn run_release_check(
             planned_releases.push(shown(&path));
         }
         match audit_record(src, &catalog, &repo, &path, &found.record, &mut problems) {
-            Ok(Some(a)) => audited.push(a),
+            Ok(Some(evaluation)) => audited.push(Audited {
+                path,
+                record: found.record,
+                evaluation,
+            }),
             Ok(None) => {}
             Err(e) => {
                 let _ = writeln!(err, "{e}");
@@ -826,19 +921,35 @@ fn run_release_check(
         let written = problems.iter().try_for_each(|p| writeln!(out, "{p}"));
         return written.map_or(EXIT_USAGE, |()| 1);
     }
-    let reports: Vec<&str> = audited.iter().map(|a| a.report.as_str()).collect();
+    // The file is public as a whole, so no report in it shows where an open flaw
+    // of any record is.
+    let withheld: BTreeSet<String> = audited
+        .iter()
+        .flat_map(|a| a.evaluation.open_safety_failures())
+        .collect();
+    let reports: Result<Vec<String>, String> = audited
+        .iter()
+        .map(|a| a.report(src, &catalog, &withheld))
+        .collect();
+    let reports = match reports {
+        Ok(reports) => reports,
+        Err(e) => {
+            let _ = writeln!(err, "{e}");
+            return 1;
+        }
+    };
     if let Err(e) = std::fs::write(out_path, reports.join("\n---\n\n")) {
         let _ = writeln!(err, "{}: cannot write the report: {e}", shown(out_path));
         return 1;
     }
     if audited
         .iter()
-        .try_for_each(|a| writeln!(out, "{}", a.statement))
+        .try_for_each(|a| writeln!(out, "{}", a.evaluation.statement()))
         .is_err()
     {
         return EXIT_USAGE;
     }
-    i32::from(require_compliant && audited.iter().any(|a| !a.compliant))
+    i32::from(require_compliant && audited.iter().any(|a| !a.evaluation.status.compliant))
 }
 
 /// Runs the `uss` CLI with `args` (including the program name).
@@ -1284,7 +1395,10 @@ mod tests {
             run_capture(&["--standard-root", std_arg, "report", "--record", &rec, &res]);
         assert_eq!(code, 0, "stderr: {err}");
         assert!(out.starts_with("Compliant with USS 0.1.0"), "stdout: {out}");
-        assert!(out.ends_with("Safety 50%, Features 0%.\n"), "stdout: {out}");
+        assert!(
+            out.ends_with("Safety 50%, Features n/a.\n"),
+            "stdout: {out}"
+        );
         let report = std::fs::read_to_string(proj.path().join("audit.md")).unwrap();
         assert!(report.starts_with("# USS audit report: p\n"), "{report}");
         assert!(report.contains("| USS-SEC-002 | SHOULD |"), "{report}");
@@ -1650,6 +1764,27 @@ results:
         assert!(err.contains("b.json: no data file, and it is not the latest audit at USS 0.1.0, so uss diff cannot calculate it."), "{err}");
     }
 
+    #[test]
+    fn diff_checks_a_patch_audit() {
+        for (full, code, want) in [
+            ("a", 0, "### Better (1)"),
+            (
+                "b",
+                1,
+                "b.yaml: full-audit \".uss/audits/b.yaml\" is itself a patch audit\n",
+            ),
+            ("gone", 1, "gone.yaml: cannot read the results file"),
+        ] {
+            let proj = tempfile::TempDir::new().unwrap();
+            let (rec, a, b) = diff_project(proj.path());
+            let text = std::fs::read_to_string(&b).unwrap();
+            std::fs::write(&b, format!("{text}full-audit: .uss/audits/{full}.yaml\n")).unwrap();
+            let (got, out, err) = diff_for(&rec, &[], &a, &b);
+            assert_eq!(got, code, "stdout: {out} stderr: {err}");
+            assert!(format!("{out}{err}").contains(want), "{out}{err}");
+        }
+    }
+
     /// A relative record path and an absolute `NEW` name the same audit.
     #[test]
     fn audit_entry_resolves_both_sides_against_the_root() {
@@ -1880,6 +2015,114 @@ results:
         assert!(report.is_file());
     }
 
+    /// An audit of `commit` that builds on the full audit `full`.
+    fn patch_yaml(commit: &str, full: &str) -> String {
+        format!("{}full-audit: {full}\n", audit_yaml(commit, PASS))
+    }
+
+    const PATCH_ENTRY: &str =
+        "  - { date: 2026-11-21, results: .uss/audits/b.yaml, report: .uss/audits/b.md }\n";
+
+    /// A repository with a full audit, a later source change, and a patch
+    /// audit of that change which names `full`.
+    fn patched_repo(full: &str) -> Option<tempfile::TempDir> {
+        let repo = new_repo()?;
+        let a = first_commit(repo.path(), "");
+        audit_commit(repo.path(), &a, "");
+        write_file(repo.path(), "src/main.rs", "fn main() { let _a = 1; }\n");
+        let b = commit_all(repo.path(), "patch");
+        write_file(repo.path(), ".uss/audits/b.yaml", &patch_yaml(&b, full));
+        write_file(
+            repo.path(),
+            ".uss/record.yaml",
+            &format!("{RECORD_HEAD}{AUDIT_ENTRY}{PATCH_ENTRY}"),
+        );
+        commit_all(repo.path(), "patch audit");
+        Some(repo)
+    }
+
+    #[test]
+    fn release_check_accepts_patch_audit() {
+        let Some(repo) = patched_repo(".uss/audits/a.yaml") else {
+            return;
+        };
+        let (code, out, err, report) = release_check(repo.path(), &[]);
+        assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+        let text = std::fs::read_to_string(report).unwrap();
+        assert!(
+            text.contains("It builds on the full audit `.uss/audits/a.yaml`."),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn release_check_accepts_patch_audit_of_a_component() {
+        let Some(repo) = new_repo() else { return };
+        write_file(repo.path(), "svc/.uss/record.yaml", RECORD_HEAD);
+        let a = first_commit(repo.path(), "components: [svc]\n");
+        // The root has no file of this name, so only the base path of the
+        // component finds it.
+        let full = "svc/.uss/audits/full.yaml";
+        write_file(repo.path(), full, &audit_yaml(&a, PASS));
+        write_file(
+            repo.path(),
+            "svc/.uss/audits/b.yaml",
+            &patch_yaml(&a, ".uss/audits/full.yaml"),
+        );
+        let entry = AUDIT_ENTRY.replace("audits/a.", "audits/full.");
+        write_file(
+            repo.path(),
+            "svc/.uss/record.yaml",
+            &format!("{RECORD_HEAD}{entry}{PATCH_ENTRY}"),
+        );
+        audit_commit(repo.path(), &a, "components: [svc]\n");
+        let (code, out, err, report) = release_check(repo.path(), &[]);
+        assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+        let text = std::fs::read_to_string(report).unwrap();
+        assert_eq!(text.matches("This is a patch audit.").count(), 1, "{text}");
+    }
+
+    #[test]
+    fn patch_audit_with_missing_full_file() {
+        for (full, want) in [
+            (
+                ".uss/audits/gone.yaml",
+                "gone.yaml: cannot read the results file",
+            ),
+            (
+                "../a.yaml",
+                "full-audit path \"../a.yaml\" leaves the project",
+            ),
+            (
+                ".uss/audits/b.yaml",
+                "full-audit \".uss/audits/b.yaml\" is itself a patch audit",
+            ),
+        ] {
+            let Some(repo) = patched_repo(full) else {
+                return;
+            };
+            let (code, out, err, report) = release_check(repo.path(), &[]);
+            assert_eq!(code, 1, "stdout: {out} stderr: {err}");
+            assert!(out.contains(want), "stdout: {out}");
+            assert!(!report.exists());
+
+            let standard = fixture_root();
+            let record = repo.path().join(".uss/record.yaml");
+            let results = repo.path().join(".uss/audits/b.yaml");
+            let (code, out, err) = run_capture(&[
+                "--standard-root",
+                standard.path().to_str().unwrap(),
+                "report",
+                "--record",
+                record.to_str().unwrap(),
+                results.to_str().unwrap(),
+            ]);
+            assert_eq!(code, 1, "stdout: {out} stderr: {err}");
+            assert!(format!("{out}{err}").contains(want), "{out}{err}");
+            assert!(!repo.path().join(".uss/audits/b.md").exists());
+        }
+    }
+
     #[test]
     fn release_check_report_has_section() {
         let Some(repo) = new_repo() else { return };
@@ -2045,6 +2288,154 @@ results:
         let (code, out, err, _report) = release_check(dir.path(), &[]);
         assert_eq!(code, 1, "stdout: {out}");
         assert!(err.contains("git"), "stderr: {err}");
+    }
+
+    /// Commits a root and its component `svc`, each with the audits `old` and
+    /// `a` and a report of each audit. `units` holds the directory of a record,
+    /// the results of `old`, and the results of `a` with any more keys.
+    fn audited_units(units: [(&str, &str, &str); 2]) -> Option<tempfile::TempDir> {
+        const ENTRIES: &str = "audits:\n  - { date: 2026-11-01, results: .uss/audits/old.yaml, report: .uss/audits/old.md }\n  - { date: 2026-11-21, results: .uss/audits/a.yaml, report: .uss/audits/a.md }\n";
+        let repo = new_repo()?;
+        write_file(repo.path(), "svc/.uss/record.yaml", RECORD_HEAD);
+        let commit = first_commit(repo.path(), "components: [svc]\n");
+        for (dir, old, new) in units {
+            let extra = if dir.is_empty() {
+                "components: [svc]\n"
+            } else {
+                ""
+            };
+            let head = RECORD_HEAD.replace("adopt: false", "adopt: true");
+            let write = |name: &str, text: &str| {
+                write_file(repo.path(), &format!("{dir}.uss/{name}.yaml"), text);
+            };
+            write("record", &format!("{head}{extra}{ENTRIES}"));
+            let old = audit_yaml(&commit, old).replace("2026-11-21", "2026-11-01");
+            write("audits/old", &old);
+            write("audits/a", &audit_yaml(&commit, new));
+        }
+        let standard = fixture_root();
+        for (dir, ..) in units {
+            let unit = repo.path().join(dir).join(".uss");
+            let record = unit.join("record.yaml");
+            for name in ["old", "a"] {
+                let results = unit.join("audits").join(format!("{name}.yaml"));
+                let (code, out, err) = run_capture(&[
+                    "--standard-root",
+                    standard.path().to_str().unwrap(),
+                    "report",
+                    "--record",
+                    record.to_str().unwrap(),
+                    results.to_str().unwrap(),
+                ]);
+                assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+            }
+        }
+        commit_all(repo.path(), "audit");
+        Some(repo)
+    }
+
+    #[test]
+    fn release_check_withholds_everywhere() {
+        // USS-EXT-001 passes, with evidence that names the failed rule.
+        const FAIL: &str = "{ USS-SEC-001: { result: fail, evidence: src/flaw.rs:7 }, USS-EXT-001: { result: pass, evidence: 'USS-SEC-001 at the parser' } }\nsuppressions:\n  - { file: src/dismissed.rs, line: 9, rule: secret-x, reason: no reason given }";
+        let Some(repo) = audited_units([("", PASS, FAIL), ("svc/", PASS, FAIL)]) else {
+            return;
+        };
+        let (code, out, err, report) = release_check(repo.path(), &[]);
+        assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+        let text = std::fs::read_to_string(report).unwrap();
+        let hidden = [
+            "USS-SEC-001",
+            "Validate input",
+            "src/flaw.rs",
+            "at the parser",
+            "src/dismissed.rs",
+            "secret-x",
+        ];
+        for hidden in hidden {
+            assert!(!text.contains(hidden), "{hidden}\n{text}");
+            assert!(!out.contains(hidden), "{hidden}\n{out}");
+            assert!(!err.contains(hidden), "{hidden}\n{err}");
+        }
+        assert_eq!(
+            text.matches("1 change of withheld Safety rules is left out.")
+                .count(),
+            2,
+            "{text}"
+        );
+        assert_eq!(
+            text.matches("withholds 1 failed Safety rule until it is fixed.")
+                .count(),
+            2,
+            "{text}"
+        );
+        for line in [
+            "leaves out 1 suppression until every failed Safety rule in this file is fixed.",
+            "leaves out 1 suppression change until every failed Safety rule in this file is fixed.",
+        ] {
+            assert_eq!(text.matches(line).count(), 2, "{line}\n{text}");
+        }
+        for dir in ["", "svc/"] {
+            let full = repo.path().join(dir).join(".uss/audits/a.md");
+            let full = std::fs::read_to_string(full).unwrap();
+            assert!(full.contains("| USS-SEC-001 |"), "{full}");
+            assert!(full.contains("src/flaw.rs:7"), "{full}");
+            assert!(full.contains("at the parser"), "{full}");
+            assert!(full.contains("| src/dismissed.rs | 9 |"), "{full}");
+        }
+    }
+
+    /// The file is public as a whole, so the root withholds what the component
+    /// fails.
+    #[test]
+    fn release_check_withholds_across_records() {
+        const ROOT: &str = "{ USS-SEC-001: { result: pass, evidence: checked }, USS-EXT-001: { result: pass, evidence: 'USS-SEC-001 fails at svc/src/parse.rs:12' } }\nsuppressions:\n  - { file: svc/src/parse.rs, line: 12, rule: taint-sql, reason: no reason given }";
+        const SVC: &str = "{ USS-SEC-001: { result: fail, evidence: 'src/parse.rs:12' } }";
+        let Some(repo) = audited_units([("", PASS, ROOT), ("svc/", PASS, SVC)]) else {
+            return;
+        };
+        let (code, out, err, report) = release_check(repo.path(), &[]);
+        assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+        let text = std::fs::read_to_string(report).unwrap();
+        for hidden in ["src/parse.rs", "taint-sql", "no reason given"] {
+            assert!(!text.contains(hidden), "{hidden}\n{text}");
+        }
+        let (root, svc) = text.split_once("\n---\n\n").unwrap();
+        for kept in [
+            "| USS-SEC-001 | MUST | Safety | Validate input |",
+            "- **USS-SEC-001:** checked",
+            "- **USS-EXT-001:** Withheld: this text names a withheld rule.",
+            "leaves out 1 suppression until every failed Safety rule in this file is fixed.",
+            "leaves out 1 suppression change until every failed Safety rule in this file is fixed.",
+        ] {
+            assert!(root.contains(kept), "{kept}\n{root}");
+        }
+        assert!(!root.contains("This public report withholds"), "{root}");
+        assert!(!svc.contains("USS-SEC-001"), "{svc}");
+        assert!(svc.contains("withholds 1 failed Safety rule"), "{svc}");
+    }
+
+    /// Nobody confirmed the fix of a failure that is now `unverified`.
+    #[test]
+    fn release_check_leaves_out_a_failure_that_nobody_confirmed_fixed() {
+        const OLD: &str = "{ USS-SEC-001: { result: fail, evidence: src/flaw.rs:7 } }";
+        const NEW: &str = "{ USS-SEC-001: { result: unverified, evidence: no access } }";
+        let Some(repo) = audited_units([("", OLD, NEW), ("svc/", OLD, PASS)]) else {
+            return;
+        };
+        let (code, out, err, report) = release_check(repo.path(), &[]);
+        assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+        let text = std::fs::read_to_string(report).unwrap();
+        let (root, svc) = text.split_once("\n---\n\n").unwrap();
+        assert!(!root.contains("| fail | unverified |"), "{root}");
+        assert!(
+            root.contains("1 change of withheld Safety rules is left out."),
+            "{root}"
+        );
+        assert!(root.contains("- **USS-SEC-001:** no access"), "{root}");
+        assert!(svc.contains("| fail | pass |"), "{svc}");
+        let full = std::fs::read_to_string(repo.path().join(".uss/audits/a.md")).unwrap();
+        assert!(full.contains("| fail | unverified |"), "{full}");
     }
 
     #[test]
