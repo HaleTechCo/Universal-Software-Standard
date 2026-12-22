@@ -57,8 +57,9 @@ other rules need two marks that the documentation gives:
   as breaking for USS-REL-007, and USS-DST-011 exempts no upgrade. USS-REL-008
   and USS-REL-010 then judge only the releases whose changelog entry marks a
   breaking change.
-- The mark of a release with only fixes. USS-REL-011 uses it in place of PATCH.
-  With no documented mark, no release counts as one.
+- The mark of a release with only fixes. A fix here is each change that adds no
+  feature and breaks nothing, such as a dependency update. USS-REL-011 uses the
+  mark in place of PATCH. With no documented mark, no release counts as one.
 
 A mark is a part of the version, or words in the changelog entry or the release
 notes. Some published changelog formats give a mark for a breaking change, such
@@ -289,20 +290,20 @@ user minutes instead of hours. Migrating stored data is USS-DAT-001.
   First, the release raises only PATCH: an earlier release has the same MAJOR
   and MINOR numbers and a lower PATCH number. In another version scheme, it has
   the documented mark of a release with only fixes instead (USS-REL-001). In
-  every scheme, its changelog entry lists only fixes. Second, the `stack` and
-  the `facts` of the record equal the old ones. The old ones are in that record
-  at the last commit that changed the results file of the full audit. If either
-  one is not true, the rule fails.
+  every scheme, its changelog entry lists only fixes, as USS-REL-001 defines
+  them. Second, the `stack` and the `facts` of the record equal the old ones.
+  The old ones are in that record at the last commit that changed the results
+  file of the full audit. If either one is not true, the rule fails.
 - **References:** none
 
 Each release MUST have an audit, against the USS version that the record pins,
 of the release commit or of a commit whose only later changes are under `.uss/`.
 A patch audit meets this rule only for a release that raises only PATCH and
-whose changelog entry lists only fixes. It does so only when the `stack` and the
-`facts` of the record equal those at the full audit. In another version scheme,
-the release has the documented mark of a release with only fixes (USS-REL-001)
-in place of a higher PATCH number. With no such mark documented, each release
-needs a full audit.
+whose changelog entry lists only fixes (USS-REL-001). It does so only when the
+`stack` and the `facts` of the record equal those at the full audit. In another
+version scheme, the release has the documented mark of a release with only fixes
+(USS-REL-001) in place of a higher PATCH number. With no such mark documented,
+each release needs a full audit.
 
 **Rationale:** An audit of some earlier state says nothing about the release
 that users receive. The audit of the release commit itself does. A patch audit

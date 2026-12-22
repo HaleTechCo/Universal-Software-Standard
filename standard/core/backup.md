@@ -164,11 +164,12 @@ the backups, and they say when a restore has taken too long.
   (such as a cron job, a managed backup policy or a CI schedule), and the
   interval between runs is no longer than the store's RPO. For a store with no
   documented RPO, it is at most one week. The backup listing or log shows runs
-  at that interval over the last 30 days, or since the creation of a newer
-  store. When that window holds fewer than two runs, it starts at the
-  second-to-last run, or at the creation of the store when there is none.
-  Settings in a hosting console that the auditor cannot open are `unverified`. A
-  backup that a person starts by hand fails.
+  within that limit over the last 30 days, or since the store's first schedule
+  when that is later. When that window holds fewer than two runs, it starts at
+  the second-to-last run, or, with no such run, at the first schedule. A listing
+  needs to go back only as far as the retention keeps backups. Settings in a
+  hosting console that the auditor cannot open are `unverified`. A backup that a
+  person starts by hand fails, and so does a schedule with no run yet.
 - **References:** CIS Critical Security Controls v8.1, safeguard 11.2
 
 Backups MUST run automatically, on a schedule that meets the RPO. A store with
@@ -192,11 +193,11 @@ floor of one week, for a store with no RPO, is that of CIS safeguard 11.2.
   another account. The other is a backup copy that is immutable or offline.
   Object lock or WORM storage with a retention period makes a copy immutable.
   Detached media make it offline. One copy can be both. The production data and
-  its live replicas are not backup copies. The backup listing or log shows a new
-  copy of each kind at least once a week. When the documented RPO of the store
-  (USS-BAK-005) is longer, it shows a new copy at least once in each RPO. The
-  window is that of USS-BAK-006, with the copies of each kind counted as its
-  runs. Each lock lasts at least until the next copy is locked. A store fails
+  its live replicas are not backup copies. The schedule and the backup listing
+  or log show a new copy of each kind at least once a week. When the documented
+  RPO of the store (USS-BAK-005) is longer, they show a new copy at least once
+  in each RPO. USS-BAK-006 gives the window, which holds for each kind by
+  itself. Each lock lasts at least until the next copy is locked. A store fails
   when it lacks one of the two copies, when new copies come less often, or when
   a lock is shorter. Without access to the storage settings, the auditor records
   `unverified`.

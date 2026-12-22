@@ -598,7 +598,8 @@ stopped patch audit. That file has the key `full-audit`.
 4. Run `git show <sha>:./.uss/record.yaml` with that SHA. It shows the old
    `stack` and the old `facts`.
 5. Do a full audit instead if one of these is true:
-   - The changelog entry of the release lists more than fixes.
+   - The changelog entry of the release lists a change that is not a fix, as
+     USS-REL-001 defines it.
    - With Semantic Versioning, no earlier release has the same MAJOR and MINOR
      numbers and a lower PATCH number.
    - With another version scheme, the release does not have the documented mark
