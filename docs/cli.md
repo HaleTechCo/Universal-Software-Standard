@@ -216,8 +216,8 @@ for every report in the file:
   record reads `Withheld: this text names a withheld rule.`
 - The changes since the last audit leave out each record change that names such a
   rule. The count of the changes that are left out includes it.
-- The cause of a new or removed rule leaves out the name of such a rule. No count
-  shows that.
+- The cause of a new or removed rule leaves out the name of such a rule, or the
+  record change that holds it. No count shows that.
 
 A record that passes a rule keeps its row, also when another record fails that
 rule.

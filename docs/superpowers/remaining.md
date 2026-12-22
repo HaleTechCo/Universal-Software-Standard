@@ -254,6 +254,9 @@ they can go into 0.1.0.
   - the eight new rules apply (USS-SUP-017 to USS-SUP-020, USS-SEC-034,
     USS-REL-013, USS-DOC-008 and USS-DOC-009), and USS-SEC-005, USS-SEC-028,
     USS-DEP-007 and USS-SEC-029 have new texts;
+  - seven more rules apply now and have no result yet: USS-DOC-010,
+    USS-I18N-006, USS-QLT-015, USS-QLT-016, USS-QLT-017, USS-REL-014 and
+    USS-SEC-035;
   - 28 rules are retired. Two of them had an open result: USS-DOC-007
     (`unverified`), which USS-DOC-010 replaces, and USS-RUST-010 (`fail`), which
     USS-DEP-007 replaces;
@@ -279,9 +282,10 @@ fact at the version of its profile.
       guard covers them. `excludeBugsFile` hides the findings of an earlier
       report, so USS-QLT-001 and USS-QLT-016 judge it as a known-violations
       file. Such a file cannot excuse a security finding of the SAST tool.
-      `chooseVisitors` runs only the detectors that it names, so it turns the
-      others off, as `omitVisitors` does (USS-QLT-007 and USS-QLT-008). Add a
-      guard for each.
+      `chooseVisitors` runs only the detectors that it names and leaves the
+      others out, so USS-QLT-006 judges it. USS-QLT-007 and USS-QLT-008 judge
+      only rules that are turned off by name, as with `omitVisitors`. Add a guard
+      for each.
 - [ ] **The checks of USS-HRD-001.** The rule judges images by the Level 1
       recommendations of section 4 of the CIS Docker Benchmark v1.9.0, which
       needs registration to download. List those checks in the rule, as
@@ -369,7 +373,9 @@ These points need a decision:
 - [ ] **Single items of the CIS Docker Benchmark.** USS-HRD-001 and USS-HRD-002
       give each Level 1 recommendation the level MUST. USS-HRD-003, on the
       read-only root filesystem, is a SHOULD rule. Decide whether other items
-      belong in a SHOULD rule too.
+      belong in a SHOULD rule too. One such item is the restart policy. It asks
+      for `on-failure` with at most five attempts, so the usual
+      `restart: unless-stopped` may fail USS-HRD-002.
 - [ ] **A host plan that cannot enforce a rule.** This concerns USS-SUP-007,
       USS-SUP-008 and USS-SUP-018, for example on a private repository with a
       free plan. A Standard Deviation covers the case today, and the project is
@@ -377,6 +383,13 @@ These points need a decision:
 - [ ] **The other pricing rules, and USS-PG-009.** The review recommended no
       change to them. USS-PG-009 now also fails a server that lets the
       application in with no proof, such as with `trust`.
+- [ ] **Audit records that expire by whole partitions.** USS-AUD-006 keeps the
+      record of a change of the retention period for the longer period. That
+      record can hold back its whole partition, against USS-PRV-003. A project
+      avoids this when it stores these records apart. No rule says so.
+- [ ] **A back end in another repository.** USS-TST-005 lets a test use a
+      stand-in of a service that others make. It does not say whether a back end
+      of the same team in another repository is one.
 
 The review also left points that this file already lists. Section 3 has
 USS-CTB-003 with scans that run only on the host, the stale approvals of
