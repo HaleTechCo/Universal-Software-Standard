@@ -118,25 +118,36 @@ rules of the zone can change before it comes; so the zone is kept with it.
 - **Category:** Accessibility & Usability
 - **Verify:** List the fields of the API's requests and responses that hold a
   point in time (from the code, and from the API's contract where it has one).
-  Take out of the list each field that a published protocol or specification
-  defines together with its format. Examples are the HTTP `Date`, `Sunset` and
-  `Deprecation` headers, and the `exp` claim of a JWT. A specification that the
-  project wrote, such as its own OpenAPI document, takes no field out. Neither
-  does a specification that defines only a time format, such as Unix time. Take
-  a sample of responses from a test instance that holds each field of the list.
-  Each value parses as an RFC 3339 `date-time` with a validator or a parser of
-  that format. It has a date, `T`, a time, and an offset of `Z` or `+hh:mm` or
-  `-hh:mm`. Send each request field of the list a value in that format: it is
-  accepted. Send it a value in another format, such as `03/04/2026` or an epoch
-  number: it is rejected. A field of the list that sends or accepts another
-  format fails.
+  An opaque value that the documentation tells clients not to interpret, such as
+  a paging cursor, is not in the list. Take out of the list each field that a
+  published protocol or specification defines together with its format. Examples
+  are the HTTP `Date`, `Sunset` and `Deprecation` headers, and the `exp` claim
+  of a JWT. A specification that the project wrote, such as its own OpenAPI
+  document, takes no field out. Neither does a specification that defines only a
+  time format, such as Unix time. A field passes when a published data format
+  defines its type for an exact instant. An example is
+  `google.protobuf.Timestamp` in Protocol Buffers. JSON defines no such type, so
+  an epoch number in JSON fails. A plain integer that holds Unix time in a
+  Protobuf message fails too. Take a sample of responses from a test instance
+  that holds each other field of the list. Each value parses as an RFC 3339
+  `date-time` with a validator or a parser of that format. It has a date, `T`, a
+  time, and an offset of `Z` or `+hh:mm` or `-hh:mm`. Send each other request
+  field of the list a value in that format: it is accepted. Send it a value in
+  another format, such as `03/04/2026` or an epoch number: it is rejected. One
+  of these fields that sends or accepts another format fails.
 - **References:** RFC 3339 (July 2002); RFC 9110, section 6.6.1; RFC 8594,
-  section 3; RFC 9745, section 2.1; RFC 7519, section 4.1.4
+  section 3; RFC 9745, section 2.1; RFC 7519, section 4.1.4; Protocol Buffers
+  Documentation, Protobuf Well-Known Types, Timestamp (read 2026-12-21)
 
-Points in time that the API sends or accepts MUST use the RFC 3339 format. The
-one exception is a field that a published protocol or specification defines
-together with its format, such as the HTTP `Sunset` header. A specification that
-the project wrote gives no exception.
+Points in time that the API sends or accepts MUST use the RFC 3339 format, with
+two exceptions:
+
+- A type that a published data format defines for an exact instant, such as
+  `google.protobuf.Timestamp` in Protocol Buffers. JSON defines no such type.
+- A field that a published protocol or specification defines together with its
+  format, such as the HTTP `Sunset` header.
+
+A format or a specification that the project wrote gives no exception.
 
 **Rationale:** A time with no offset, or in a local format, is read in the
 reader's own zone, and different clients read it differently. RFC 3339 names

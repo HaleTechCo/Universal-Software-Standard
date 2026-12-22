@@ -250,21 +250,20 @@ where to start.
 - **Verify:** The CI configuration runs the required checks (USS-CTB-003) on
   pull requests from forks, for example through a `pull_request` trigger on
   GitHub. A check that can give its result without a secret runs without one. A
-  check that needs a secret for its result runs in one of the two ways of
-  USS-SUP-011. One is a run that a maintainer approves. The other is a run in a
-  branch of the repository to which a maintainer pushed the commit. Where the
-  pull request does not show that result, a maintainer gives it there. A
-  required check that runs in none of these ways fails. The settings of the
-  repository host do not stop the runs on pull requests from forks, or only hold
-  them for approval by a maintainer. Without access to the host's settings, the
-  auditor records `unverified`.
+  check that needs a secret for its result runs as USS-SUP-011 allows. A
+  maintainer approves the run, pushes the commit to a branch of the repository,
+  or puts the change in a merge queue. Where the pull request does not show that
+  result, a maintainer gives it there. A required check that runs in none of
+  these ways fails. The settings of the repository host do not stop the runs on
+  pull requests from forks, or only hold them for approval by a maintainer.
+  Without access to the host's settings, the auditor records `unverified`.
 - **References:** none
 
 CI MUST run the required checks on pull requests from forks. A check that can
 give its result without a secret runs without one. A check that needs a secret
-for its result runs as USS-SUP-011 allows. A maintainer approves the run, or
-pushes the commit to a branch of the repository. Where the pull request does not
-show that result, a maintainer gives it there.
+for its result runs as USS-SUP-011 allows. A maintainer approves the run, pushes
+the commit to a branch of the repository, or puts the change in a merge queue.
+Where the pull request does not show that result, a maintainer gives it there.
 
 **Rationale:** An outside contributor has no other way to see whether their
 change passes, and a maintainer should not have to run the checks by hand to

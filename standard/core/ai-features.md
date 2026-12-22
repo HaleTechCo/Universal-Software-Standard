@@ -183,9 +183,9 @@ the evaluation that the next rule asks for.
 
 An evaluation suite with pass thresholds MUST run in CI before each change of
 model, prompt or model settings merges, and a regression MUST fail the check.
-A later commit that changes one of these again needs a new run. A change from a
-fork needs these runs too. Where the suite needs a secret, USS-SUP-011 says when
-a run can have it.
+The run is on the last commit that touches one of these, or on a later one, so a
+rebased commit needs a new run. A change from a fork needs these runs too. Where
+the suite needs a secret, USS-SUP-011 says when a run can have it.
 
 **Rationale:** A model's output cannot be checked by reading the code, so the
 change of a prompt is a change of behavior that only a run can show. A suite

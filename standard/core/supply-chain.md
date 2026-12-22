@@ -246,8 +246,10 @@ the record of what was released.
   the default branch. Those checks include each required check that this rule
   defines, such as the tests of USS-TST-001. The rule fails when CI runs a
   required check that does not block the merge, and no accepted host setting
-  blocks it instead. A check that CI does not run as its rule says is judged by
-  that rule, not here. Without access to the settings, the auditor records
+  blocks it instead. A required check that runs only at other times, such as
+  each night, does not block the merge, so it fails here. A check that CI does
+  not run at all, or whose rule the record deviates from, is judged by that
+  rule, not here. Without access to the settings, the auditor records
   `unverified`.
 - **References:** OpenSSF Scorecard v5.7.0 (Branch-Protection); OpenSSF OSPS
   Baseline v2026.08.28 (OSPS-QA-03.01)
@@ -261,7 +263,9 @@ each change:
   suite of USS-AI-006, is a required check for those changes.
 - A rule can accept a run on a schedule or at a release instead of on each
   change, as USS-SAF-004 does for sanitizers. A check that its rule accepts at
-  such a time does not have to be a required check.
+  such a time does not have to be a required check. Where a rule accepts such a
+  time only for some checks, as USS-PRF-002 does for a slow benchmark, its other
+  checks are required checks.
 
 A host setting can block the merge in place of a required check, where the rule
 of that check says so (USS-DEP-007, USS-SEC-005 and USS-SEC-028).
@@ -319,43 +323,56 @@ with fewer permissions limits the damage.
 - **Category:** Safety
 - **Verify:** In the CI configuration, no job that has access to secrets or a
   write token runs code from an untrusted change (a pull request from a fork,
-  for example). Look at triggers that run with the target repository's
-  privileges (such as `pull_request_target` or `workflow_run` on GitHub) for a
-  checkout of the change's code. Find each branch of the repository that holds
-  an unmerged commit from a fork. The activity log of the host shows that a
-  maintainer pushed it. No CI job, app, or mirror setting copies the branches of
-  forks into the repository. A job under the exception meets every condition of
-  its list. Read what holds the run until the approval, such as a GitHub
-  environment whose required reviewers are all maintainers. Read the reference
-  that the job checks out, such as `github.event.pull_request.head.sha` on
-  GitHub. A branch name, or another reference that can move, fails. Read each
-  secret that the job can reach, and the permissions of its token. A job that
-  misses one condition fails, such as a job that a new push starts with no new
-  approval. On GitLab, a pipeline that a member starts in the parent project for
-  a fork does not meet the exception. It runs the newest commit of the fork, and
-  its job token can write releases and packages. The route there is a branch
-  that a maintainer pushed. Without access to the settings or the activity log
-  that show this, the auditor records `unverified`.
-- **References:** OpenSSF Scorecard v5.7.0 (Dangerous-Workflow); GitHub
-  Security Lab, Keeping your GitHub Actions and workflows secure Part 1:
-  Preventing pwn requests (read 2026-11-23); OpenSSF OSPS Baseline v2026.08.28
-  (OSPS-BR-01.03); GitHub Docs, Deployments and environments (read 2026-12-21),
-  Required reviewers and Environment secrets; GitHub Docs, Securely using
-  `pull_request_target` (read 2026-12-21); GitHub Docs, Managing GitHub Actions
-  settings for a repository (read 2026-12-21), Controlling changes from forks to
-  workflows in public repositories; GitLab Docs, Merge request pipelines (read
-  2026-12-21), Run pipelines in the parent project; GitLab Docs, CI/CD job token
-  (read 2026-12-21), Job token access
+  for example). On GitHub, a job has the secrets that its workflow file names
+  for it. On GitLab, a job has every CI/CD variable that is available to it,
+  also one that it does not use. Look at triggers that run with the target
+  repository's privileges (such as `pull_request_target` or `workflow_run` on
+  GitHub) for a checkout of the change's code. Find each branch whose jobs have
+  a secret or a write token, and that holds an unmerged commit from a fork.
+  Where it is not a branch of a merge queue, the activity log of the host shows
+  that a maintainer pushed that commit. No CI job, app, or mirror setting copies
+  the branches of forks into such a branch. In a merge queue with such jobs, no
+  change stays in the queue after a new push without a new approval by a
+  maintainer. The documentation or a setting of the host shows this. A job under
+  the exception meets every condition of its list. Read what holds the run until
+  the approval, such as a GitHub environment whose required reviewers are all
+  maintainers. Read the reference that the job checks out, such as
+  `github.event.pull_request.head.sha` on GitHub. A branch name, or another
+  reference that can move, fails. Read the secrets of the job, and the
+  permissions of its token. Any write permission fails. Examples on GitHub are
+  `actions: write`, `id-token: write`, and a token that can write the cache of
+  the default branch. A second job can post the result with a write token, when
+  it runs no code of the change and nothing built from it. A job that misses one
+  condition fails, such as a job that a new push starts with no new approval. On
+  GitLab, no pipeline for a fork in the parent project meets the exception,
+  because its job token can write releases and packages. The route there is a
+  branch that a maintainer pushed. Without access to the settings or the
+  activity log that show this, the auditor records `unverified`.
+- **References:** OpenSSF Scorecard v5.7.0 (Dangerous-Workflow); GitHub Security
+  Lab, Keeping your GitHub Actions and workflows secure Part 1: Preventing pwn
+  requests (read 2026-11-23); OpenSSF OSPS Baseline v2026.08.28 (OSPS-BR-01.03);
+  GitHub Docs (read 2026-12-21), Deployments and environments, Securely using
+  `pull_request_target`, `GITHUB_TOKEN`, Secrets, Workflow syntax for GitHub
+  Actions (`permissions`), Dependency caching reference, and Managing a merge
+  queue; GitLab Docs (read 2026-12-21), Merge request pipelines, CI/CD job
+  token, CI/CD variables, and Merge trains
 
 CI MUST NOT run code from an untrusted change (such as a pull request from a
 fork) in a job that has secrets or a write token.
 
-In a branch of the repository, a commit that a maintainer read and then pushed
-by hand is not an untrusted change. It is a change of that maintainer, with the
-same trust as a merged commit. A maintainer is a person who can write to the
-repository. This covers that one commit: a later commit in the fork needs a new
-reading and a new push. A copy that a bot, an app, or a job makes, such as a
-mirror of the branches of forks, is still an untrusted change.
+Two kinds of commit have the same trust as a merged commit, because a maintainer
+read them:
+
+- A commit that a maintainer read and then pushed by hand to a branch of the
+  repository. A copy that a bot, an app, or a job makes, such as a mirror of the
+  branches of forks, is still an untrusted change.
+- A commit that the host makes in a merge queue (a merge train on GitLab) from
+  changes that a maintainer read and accepted. A new push to a queued change is
+  an untrusted change until a maintainer reads and accepts it.
+
+A maintainer is a person who can write to the repository. To read a commit is to
+read every change that it has and the default branch does not. The trust covers
+that one commit: a later commit needs a new reading.
 
 There is one exception: the job of a check that cannot give its result without a
 secret, such as the key of a hosted model. The job can run the code of an
@@ -363,21 +380,19 @@ untrusted change when all of these are true:
 
 - A maintainer reads the commit. The maintainer then approves the run of the job
   for that commit, or starts it by hand with the SHA of the commit.
-- The approval is for that one commit. The job checks out the commit by its SHA,
-  so a push after the approval cannot reach the secret. Each new commit needs a
-  new approval.
-- The job can reach only the secrets that the check needs, and no release or
-  deployment credential. Its token cannot write to the repository, its packages,
-  or its releases.
+- The job checks out the commit by its SHA, so a push after the approval cannot
+  reach the secret. Each new commit needs a new approval. A label that still
+  counts after a new push is not enough.
+- The job has only the secrets that the check needs, and no release or
+  deployment credential. Its token has no write permission of any kind, and it
+  cannot request an identity token.
 
-An approval that also covers later commits is not enough. Examples are GitHub's
-approval setting for first-time contributors, and a label that still counts
-after a new push.
+A check that needs an identity token runs on a branch to which a maintainer
+pushed the commit.
 
-**Rationale:** Code from an untrusted change can read every secret and use
-every permission of the job that runs it. Some checks need a secret all the
-same. For them, the push or the approval makes a maintainer read the exact code
-before it can reach the secret.
+**Rationale:** Code from an untrusted change can read every secret and use every
+permission of the job that runs it. Some checks need a secret all the same. For
+them, a maintainer reads the exact code before it can reach the secret.
 
 ### USS-SUP-012: Keep untrusted data out of CI scripts
 
