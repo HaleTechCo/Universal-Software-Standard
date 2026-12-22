@@ -153,22 +153,25 @@ behavior, transactions and errors that cause faults in production.
   that program with the extension loaded. It is the public API only when none of
   these offers the task. Calling the entry point with arguments, environment,
   and standard streams counts as the built command when `main` only passes them
-  on and exits. The test replaces nothing that the project makes, such as its
-  own back end or user service. A test account, a test mode, or a stand-in is
-  enough for a service that others make, even a hosted tool with an installed
-  client. The test itself can do the work of a tool outside the interface, such
+  on and exits. A test account, a test mode, or a stand-in is enough for a
+  service that others make, even a hosted tool with an installed client. The
+  test can also replace a clock, and code that only connects to such a service.
+  It replaces no other code of the project, such as its own back end or user
+  service. The test itself can do the work of a tool outside the interface, such
   as a reverse proxy, and check how the software responds. No other test counts.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2
 
 Each main workflow MUST have an end-to-end test that drives the real interface
-and replaces no part of the software. A workflow that the project ships only as
-instructions for an AI agent needs none. The project lists its main workflows in
-a document (conventions section 14).
+and replaces no code of the project. The exceptions are a clock, and code that
+only connects to a service that others make. A workflow that the project ships
+only as instructions for an AI agent needs no test. The project lists its main
+workflows in a document (conventions section 14).
 
 **Rationale:** Unit tests pass while the pieces still fail to work together. A
 break in a main workflow stops the most users. End-to-end tests are slow to
 write and to run, so the rule does not ask for one for each guide. An AI agent
-can act differently on each run, so a test of a skill could not decide.
+can act differently on each run, so one end-to-end test of a skill could not
+decide.
 
 ### USS-TST-006: Test the API against its contract
 
