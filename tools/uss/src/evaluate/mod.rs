@@ -155,7 +155,7 @@ mod tests {
             .into_iter()
             .filter(|rule| is_core(rule))
             .count();
-        assert_eq!((floor, core), (69, 335));
+        assert_eq!((floor, core), (67, 333));
         assert!(
             applicable(&c, &r).iter().all(|rule| is_core(rule)),
             "a non-core rule applies to the all-false record"

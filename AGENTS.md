@@ -413,11 +413,11 @@ in `USS-SEC-013`.
     - A path setting is not a suppression when it covers only files that the
       repository does not hold. Examples are build output, installed
       dependencies and a virtual environment that Git ignores.
-    - A path setting of a prose linter can leave out text outside the
-      documentation that USS-DOC-011 defines. If it leaves out only such
-      text, and names the kind and the reason, it is not a suppression.
-      The setting can be in a configuration file or in the command that runs
-      the linter.
+    - A path setting of a prose linter can leave out doc comments, or text
+      outside the documentation that USS-DOC-010 defines. If it leaves out
+      only such text, and names the kind and the reason, it is not a
+      suppression. The setting can be in a configuration file or in the
+      command that runs the linter.
     - A default of a tool is not a suppression when the baseline of its
       profile (conventions section 12) keeps it.
     - A known-violations file (USS-QLT-001) is one suppression. Write one entry
@@ -723,8 +723,10 @@ templates and the `uss` tool.
   - `fix(standard)` for a fix that changes only the prose of rules.
   - `docs` for documents outside the product.
   - `ci` and `build` for CI settings and build settings.
-- Follow the Google developer documentation style guide in American English
-  (USS-DOC-010). Vale checks it in `cargo xtask check` (USS-DOC-011).
+- Follow the Google developer documentation style guide in American English.
+  It is the writing style guide of this repository (USS-DOC-010). Vale checks
+  it in `cargo xtask check`.
+- The next three items add to that guide. They are choices of this repository.
 - Write each group of text in one voice:
   - Rule text uses the third person and the RFC 2119 keywords.
   - The explanations of the standard, the ADRs, and the reference pages use
@@ -733,15 +735,15 @@ templates and the `uss` tool.
     Google guide does. Such text is in the root documents, `.github/` (the
     templates of issues and pull requests), the guides under `docs/`,
     `templates/`, and `skills/`.
-  - Rust doc comments use the third person (RFC 1574, USS-RUST-012). A summary
-    that starts with a verb reads `Returns`, not `Return`. A doc comment that
-    clap turns into `uss --help` text is UI text. It uses the imperative, as
-    `docs/cli.md` does.
+  - Rust doc comments use the third person (RFC 1574). A summary that starts
+    with a verb reads `Returns`, not `Return`. A doc comment that clap turns
+    into `uss --help` text is UI text. It uses the imperative, as `docs/cli.md`
+    does.
   - Steps follow the next item.
-- Write steps in the ASD-STE100 style (USS-DOC-007). Use one instruction in
-  each sentence, the imperative, and the active voice. Use at most 20 words in
-  a sentence of a step. Use at most 25 words in a sentence of any other text,
-  such as an explanation or reference text.
+- Write steps in the ASD-STE100 style. Use one instruction in each sentence,
+  the imperative, and the active voice. Use at most 20 words in a sentence of a
+  step. Use at most 25 words in a sentence of any other text, such as an
+  explanation or reference text.
 - Apply the word limits only to sentences of prose. A `Verify` value is prose.
   Table cells, code, quotations, and source lists (such as `References`) have
   no limit.

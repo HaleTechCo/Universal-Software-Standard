@@ -946,7 +946,7 @@ of a repository host, such as GitHub or GitLab. The tables of the modules
 (section 7) name the tools and their profiles. The Rust module names the profile
 of Clippy next to its table, because USS-RUST-001 requires that tool. Neither
 side restates the other's content. A core rule can also name the profile of a
-tool that no module covers, as USS-DOC-011 names the Vale profile. No module
+tool that no module covers, as USS-DOC-010 names the Vale profile. No module
 names a host profile. AGENTS.md names it.
 
 The strict profile binds a project that adopts USS-QLT-017. It also binds where
@@ -1101,17 +1101,17 @@ self-contained. Use the term as this section writes it.
 | compliant | A project is compliant when it meets the four conditions of "Compliance" in section 8. |
 | component | A part of a repository that the project releases on its own. It has its own record (section 11). "Component" also names a CI component and an SBOM component, which are not this term. |
 | contributor documentation | The documentation that tells people how to work on the project, such as `CONTRIBUTING.md` and `AGENTS.md`. |
-| copied text | Text from another source that the project changes only where the source marks a place for it (USS-DOC-011). |
+| copied text | Text from another source that the project changes only where the source marks a place for it (USS-DOC-010). |
 | data file | The file `.uss/audits/<date>.json` that `uss report` writes next to the report. `uss diff` reads it. See `uss show AGENTS.md`, section 11, and `uss diff --help`. |
-| dated working record | A record of one piece of past work that names its date and that the project does not update (USS-DOC-011). |
+| dated working record | A record of one piece of past work that names its date and that the project does not update (USS-DOC-010). |
 | developer | The person who owns the project. See `uss show AGENTS.md`. |
 | deviation | An entry in `deviations` in the record. It says that a project does not follow a rule (section 9). The outcome `deviation` is not this term. |
-| documentation | In USS-DOC-010, USS-DOC-011, and USS-QLT-010: the prose files that USS-DOC-011 lists. Other rules use the plain meaning of the word. For example, USS-DOC-005 accepts reference documentation that a tool generates from the code. |
+| documentation | In USS-DOC-010 and USS-QLT-010: the text that the project maintains for its users and contributors, as USS-DOC-010 defines it. Other rules use the plain meaning of the word. For example, USS-DOC-005 accepts reference documentation that a tool generates from the code. |
 | evidence | The proof that an audit gives for a result, such as a `file:line` (section 8). |
 | fact | A yes-or-no statement about a project (section 5). `standard/applicability.md` lists the facts. |
 | full audit | An audit whose results file has no `full-audit` key. It can be the base of a patch audit (section 11, "Patch audits"). |
 | generated code | Code that a tool makes from a source in the repository (section 8). |
-| generated text | Text that a tool writes from a source in the repository, and that nobody edits by hand (USS-DOC-011). |
+| generated text | Text that a tool writes from a source in the repository, and that nobody edits by hand (USS-DOC-010). |
 | known-bad fixture | A file that exists only as input to a test that proves a check rejects it (section 8). |
 | known violation | A violation that a known-violations file lists (USS-QLT-001). |
 | known-violations file | A committed file of a check that lists violations that existed when the project turned on the check or changed it (USS-QLT-001). Tools call it a baseline, a suppressions file, or a to-do file. USS-QLT-016 says how it can change. |
@@ -1125,8 +1125,8 @@ self-contained. Use the term as this section writes it.
 | outcome | The value of a result: `pass`, `fail`, `deviation`, `declined`, `unverified` or `not-applicable` (section 8). The result is the entry in the results file that holds it. |
 | patch audit | An audit that builds on an earlier full audit, which the `full-audit` key of its results file names (section 11, "Patch audits"). |
 | planned item | One fact, one stack entry or one adopted rule that the record lists in `planned` (section 5). |
-| prose file | A file in a markup or text format that people read, such as Markdown or plain text (USS-DOC-011). |
-| prose linter | A tool that checks the wording of prose against style rules, such as Vale (USS-DOC-011). |
+| prose file | A file in a markup or text format that people read, such as Markdown or plain text. |
+| prose linter | A tool that checks the wording of prose against style rules, such as Vale (USS-DOC-010). A spelling checker alone is not one. |
 | record | The file `.uss/record.yaml` of a project. See `uss show AGENTS.md`, and section 11 for its format. |
 | regulation module | A module file under `standard/modules/regulations/` (section 13). |
 | release audit | The audit of the commit to release (section 11, "Release audits"). See `uss show AGENTS.md`. |
@@ -1147,7 +1147,7 @@ self-contained. Use the term as this section writes it.
 | Standard Deviation | The document of a deviation. It records why a project does not follow a rule (section 9). |
 | stopped audit | An audit that did not finish: a results file that has no report, or that `git status` lists. See `uss show AGENTS.md`. |
 | strict profile | The vendor profile of a checking tool, as the strict level of its configuration (section 12). USS-QLT-017 offers it. |
-| suppression | A comment, an attribute, or a setting that turns off or relaxes a check for part of the code or of the documentation. A known-violations file is one suppression. USS-QLT-010 and USS-DOC-011 say what counts for each kind of check. |
+| suppression | A comment, an attribute, or a setting that turns off or relaxes a check for part of the code or of the documentation. A known-violations file is one suppression. USS-QLT-010 says what counts for each kind of check. |
 | test code | Code that only tests run (section 8). |
 | vendor profile | A file under `standard/vendors/` that states how one checking tool or repository host meets the rules (section 12). |
 | vendored code | Third-party source or binaries that the repository holds and builds or ships (intro of `standard/core/dependencies.md`). |
