@@ -134,6 +134,12 @@ pub fn source_for(standard_root: Option<&Path>) -> Box<dyn Source> {
     }
 }
 
+/// Writes `message` to `err`. Returns `code`, or the code for output that `uss`
+/// cannot write.
+fn fail(err: &mut dyn Write, code: i32, message: impl std::fmt::Display) -> i32 {
+    writeln!(err, "{message}").map_or(EXIT_USAGE, |()| code)
+}
+
 /// Prints `uss <version>`, the version in the standard's registry.
 fn run_version(src: &dyn Source, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     match load_registry(src) {
@@ -202,13 +208,9 @@ pub fn load_project(
         }
         1
     })?;
-    let record = read_record(src, record_path).map_err(|e| {
-        let _ = writeln!(err, "{e}");
-        1
-    })?;
+    let record = read_record(src, record_path).map_err(|e| fail(err, 1, e))?;
     if let Some(message) = version_mismatch(&record.standard.version, &catalog.registry.version) {
-        let _ = writeln!(err, "{message}");
-        return Err(1);
+        return Err(fail(err, 1, message));
     }
     Ok((catalog, record))
 }
@@ -216,8 +218,7 @@ pub fn load_project(
 /// Prints the whole catalog as indented JSON.
 fn run_export(src: &dyn Source, json: bool, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     if !json {
-        let _ = writeln!(err, "export: only --json is supported");
-        return EXIT_USAGE;
+        return fail(err, EXIT_USAGE, "export: only --json is supported");
     }
     let catalog = match load(src) {
         Ok(catalog) => catalog,
@@ -233,8 +234,7 @@ fn run_export(src: &dyn Source, json: bool, out: &mut dyn Write, err: &mut dyn W
     let text = match serde_json::to_string_pretty(&catalog.export()) {
         Ok(text) => text,
         Err(e) => {
-            let _ = writeln!(err, "export: {e}");
-            return 1;
+            return fail(err, 1, format_args!("export: {e}"));
         }
     };
     writeln!(out, "{text}").map_or(EXIT_USAGE, |()| 0)
@@ -267,11 +267,13 @@ fn run_show(src: &dyn Source, path: Option<&str>, out: &mut dyn Write, err: &mut
             |_| env!("CARGO_PKG_VERSION").to_string(),
             |registry| registry.version,
         );
-        let _ = writeln!(
+        return fail(
             err,
-            "uss show: no file \"{path}\" in USS {version}. Run \"uss show\" to list the files."
+            1,
+            format_args!(
+                "uss show: no file \"{path}\" in USS {version}. Run \"uss show\" to list the files."
+            ),
         );
-        return 1;
     };
     out.write_all(&bytes).map_or(EXIT_USAGE, |()| 0)
 }
@@ -483,10 +485,8 @@ fn refuse_patch_audit(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> Result<(), i32> {
-    let problems = patch_problems(src, record_path, record, results).map_err(|e| {
-        let _ = writeln!(err, "{e}");
-        1
-    })?;
+    let problems =
+        patch_problems(src, record_path, record, results).map_err(|e| fail(err, 1, e))?;
     if problems.is_empty() {
         return Ok(());
     }
@@ -524,8 +524,7 @@ fn run_report(
     let results = match read_results(src, results_path) {
         Ok(results) => results,
         Err(e) => {
-            let _ = writeln!(err, "{e}");
-            return 1;
+            return fail(err, 1, e);
         }
     };
     if let Err(code) =
@@ -558,15 +557,13 @@ fn run_report(
     ) {
         Ok(report) => report,
         Err(e) => {
-            let _ = writeln!(err, "{e}");
-            return 1;
+            return fail(err, 1, e);
         }
     };
     let json = match to_json(&data) {
         Ok(json) => json,
         Err(e) => {
-            let _ = writeln!(err, "{e}");
-            return 1;
+            return fail(err, 1, e);
         }
     };
     let target = out_path.map_or_else(
@@ -575,14 +572,16 @@ fn run_report(
     );
     if let Err(e) = std::fs::write(&target, report) {
         let name = target.to_string_lossy().replace('\\', "/");
-        let _ = writeln!(err, "{name}: cannot write the report: {e}");
-        return 1;
+        return fail(err, 1, format_args!("{name}: cannot write the report: {e}"));
     }
     let data_target = data_path(&target.to_string_lossy());
     if let Err(e) = std::fs::write(&data_target, json) {
         let name = data_target.replace('\\', "/");
-        let _ = writeln!(err, "{name}: cannot write the data file: {e}");
-        return 1;
+        return fail(
+            err,
+            1,
+            format_args!("{name}: cannot write the data file: {e}"),
+        );
     }
     let written = writeln!(out, "{}", evaluation.statement())
         .and_then(|()| writeln!(out, "{}", evaluation.score_line()))
@@ -658,16 +657,11 @@ fn calculate_new(
             .is_some_and(|e| normalise(&e.results) == normalise(&l.results))
     });
     if !latest {
-        let _ = writeln!(err, "{}", missing());
-        return Err(1);
+        return Err(fail(err, 1, missing()));
     }
-    let results = read_results(src, results_path).map_err(|e| {
-        let _ = writeln!(err, "{e}");
-        1
-    })?;
+    let results = read_results(src, results_path).map_err(|e| fail(err, 1, e))?;
     if results.standard.version != catalog.registry.version {
-        let _ = writeln!(err, "{}", missing());
-        return Err(1);
+        return Err(fail(err, 1, missing()));
     }
     let project = OsProject { root };
     let diagnostics = check_record(src, catalog, record, &project);
@@ -705,16 +699,17 @@ fn run_diff(
     let old = match read_data_file(src, &old_file) {
         Ok(Some(old)) => old,
         Ok(None) => {
-            let _ = writeln!(
+            return fail(
                 err,
-                "{}: no data file. uss diff needs the data file that uss report writes next to each report.",
-                shown(&old_file)
+                1,
+                format_args!(
+                    "{}: no data file. uss diff needs the data file that uss report writes next to each report.",
+                    shown(&old_file)
+                ),
             );
-            return 1;
         }
         Err(e) => {
-            let _ = writeln!(err, "{e}");
-            return 1;
+            return fail(err, 1, e);
         }
     };
     let new_file = data_for_results(&root, &record, new_path);
@@ -725,8 +720,7 @@ fn run_diff(
             Err(code) => return code,
         },
         Err(e) => {
-            let _ = writeln!(err, "{e}");
-            return 1;
+            return fail(err, 1, e);
         }
     };
     let comparison = compare(&old, &new, &catalog);
@@ -734,8 +728,7 @@ fn run_diff(
         match serde_json::to_string_pretty(&comparison) {
             Ok(text) => format!("{text}\n"),
             Err(e) => {
-                let _ = writeln!(err, "cannot write the comparison: {e}");
-                return 1;
+                return fail(err, 1, format_args!("cannot write the comparison: {e}"));
             }
         }
     } else {
@@ -906,8 +899,7 @@ fn run_release_check(
             }),
             Ok(None) => {}
             Err(e) => {
-                let _ = writeln!(err, "{e}");
-                return 1;
+                return fail(err, 1, e);
             }
         }
     }
@@ -934,13 +926,15 @@ fn run_release_check(
     let reports = match reports {
         Ok(reports) => reports,
         Err(e) => {
-            let _ = writeln!(err, "{e}");
-            return 1;
+            return fail(err, 1, e);
         }
     };
     if let Err(e) = std::fs::write(out_path, reports.join("\n---\n\n")) {
-        let _ = writeln!(err, "{}: cannot write the report: {e}", shown(out_path));
-        return 1;
+        return fail(
+            err,
+            1,
+            format_args!("{}: cannot write the report: {e}", shown(out_path)),
+        );
     }
     if audited
         .iter()
@@ -1051,6 +1045,29 @@ mod tests {
         assert!(err.contains("Usage: uss"), "stderr: {err}");
     }
 
+    /// A stream that refuses every write, as a closed standard error does.
+    struct Closed;
+
+    impl Write for Closed {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            Err(std::io::ErrorKind::BrokenPipe.into())
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn a_message_that_cannot_be_written_exits_with_2() {
+        let args = ["uss", "show", "no-such-file"].map(ToString::to_string);
+        let mut err = Vec::new();
+        assert_eq!(run(&args, &mut Vec::new(), &mut err), 1);
+        let message = String::from_utf8(err).unwrap();
+        assert!(message.contains("no file \"no-such-file\""), "{message}");
+        assert_eq!(run(&args, &mut Vec::new(), &mut Closed), EXIT_USAGE);
+    }
+
     #[test]
     fn run_version() {
         let (code, out, _err) = run_capture(&["version"]);
@@ -1062,7 +1079,9 @@ mod tests {
     #[test]
     fn run_version_standard_root() {
         let root = std::env::temp_dir().join(format!("uss-cli-root-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&root);
+        if root.exists() {
+            std::fs::remove_dir_all(&root).unwrap();
+        }
         std::fs::create_dir_all(root.join("standard")).unwrap();
         let root_arg = root.to_str().unwrap();
 
