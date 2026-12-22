@@ -225,21 +225,28 @@ old version first, or that starts from empty, is one they put off.
 - **Level:** MUST
 - **Applies when:** has-cli or has-ui or is-network-service
 - **Category:** Compatibility
-- **Verify:** Take the supported earlier versions: those that the support
-  policy names, or the releases of the last 12 months where there is none.
-  For each, take its documented configuration (the sample from that release,
-  with its options set). Upgrade a test instance that holds it to the latest
-  release: the software starts and behaves as that configuration says, either
-  because the latest release reads the old configuration as it is, or because
-  the upgrade converts it by itself, with no manual edit. A configuration that
-  needs a manual edit fails.
+- **Verify:** Take the supported versions: those that the support policy names,
+  or the releases of the last 12 months where there is none. For each, find the
+  latest release with the same MAJOR version. All versions below 1.0.0 have the
+  same MAJOR version, 0. Take the documented configuration of the supported
+  version (the sample from that release, with its options set). Upgrade a test
+  instance that holds it to that latest release. The software starts and behaves
+  as that configuration says, with no manual edit. Either the latest release
+  reads the old configuration as it is, or the upgrade converts it by itself. A
+  configuration that needs a manual edit fails. An upgrade to another MAJOR
+  version is not judged here. USS-REL-008 judges its migration guide, and
+  USS-REL-010 its automated migration.
 - **References:** none
 
-Configuration from every supported earlier version MUST keep working after an
-upgrade, or the upgrade MUST migrate it automatically.
+Within one MAJOR version, configuration from every supported earlier version
+MUST keep working after an upgrade, or the upgrade MUST migrate it
+automatically. All versions below 1.0.0 have the same MAJOR version, 0. For an
+upgrade to a new MAJOR version, USS-REL-008 and USS-REL-010 apply instead.
 
 **Rationale:** Configuration is where users keep their choices. Losing it makes
-each upgrade a rework. A change to stored data belongs to USS-DAT-001.
+each upgrade a rework. A new MAJOR version tells users to expect incompatible
+changes, and its migration guide covers the configuration. A change to stored
+data belongs to USS-DAT-001.
 
 ### USS-DST-012: Support rollback
 

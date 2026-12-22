@@ -249,13 +249,18 @@ where to start.
 - **Category:** Contributability
 - **Verify:** The CI configuration runs the required checks (USS-CTB-003) on
   pull requests from forks, for example through a `pull_request` trigger on
-  GitHub. The settings of the repository host do not stop these runs, or only
-  hold them for approval by a maintainer. Without access to the host's
-  settings, the auditor records `unverified`.
+  GitHub. A check that can give its result without a secret runs without one. A
+  check that needs a secret for its result runs under the exception of
+  USS-SUP-011, after a maintainer approves the run. A required check that runs
+  in neither way fails. The settings of the repository host do not stop these
+  runs, or only hold them for approval by a maintainer. Without access to the
+  host's settings, the auditor records `unverified`.
 - **References:** none
 
-CI MUST run the required checks on pull requests from forks. USS-SUP-011
-keeps secrets away from that code.
+CI MUST run the required checks on pull requests from forks. A check that can
+give its result without a secret runs without one. A check that needs a secret
+for its result runs only after a maintainer approves the run, as USS-SUP-011
+says.
 
 **Rationale:** An outside contributor has no other way to see whether their
 change passes, and a maintainer should not have to run the checks by hand to

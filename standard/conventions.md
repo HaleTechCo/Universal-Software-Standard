@@ -1095,6 +1095,7 @@ self-contained. Use the term as this section writes it.
 | release process | The CI workflow or the documented steps that build and publish a release. See `uss show AGENTS.md`. |
 | releases page | The page that lists the USS releases. See `uss show AGENTS.md`. |
 | report | The file `.uss/audits/<date>.md` that `uss report` writes from a results file. See `uss show AGENTS.md`, and section 11. |
+| required check | A CI check that has to pass before a change merges into the default branch. USS-SUP-008 and USS-CON-003 say which checks are required. |
 | results file | The file `.uss/audits/<date>.yaml` that holds the results and the evidence of one audit. See `uss show AGENTS.md`, and section 11. |
 | roadmap line | The line after the score line that counts the roadmap rules by their status (section 8, "Statements"). |
 | roadmap rule | A rule that planned items bring in (section 5). |

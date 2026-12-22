@@ -240,18 +240,31 @@ the record of what was released.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** The repository host's settings (for example GitHub branch
-  protection or rulesets, or GitLab merge request settings, read through the
-  host's settings or API) require CI checks to pass before a change merges
-  into the default branch, and those checks include every CI check that this
-  standard's rules require, such as the scans of USS-SEC-005, USS-SEC-028 and
-  USS-DEP-007. Without access to the settings, the auditor records
+- **Verify:** Read the repository host's settings (for example GitHub branch
+  protection or rulesets, or GitLab merge request settings) in its interface or
+  through its API. They require CI checks to pass before a change merges into
+  the default branch. Those checks include each required check that this rule
+  defines, such as the tests of USS-TST-001. The rule fails when CI runs a
+  required check that does not block the merge, and no accepted host setting
+  blocks it instead. A check that CI does not run as its rule says is judged by
+  that rule, not here. Without access to the settings, the auditor records
   `unverified`.
 - **References:** OpenSSF Scorecard v5.7.0 (Branch-Protection); OpenSSF OSPS
   Baseline v2026.08.28 (OSPS-QA-03.01)
 
 A change MUST reach the default branch only after the required CI checks pass.
-The required checks include every CI check that this standard's rules require.
+The required checks are the CI checks that the rules of this standard require on
+each change:
+
+- A rule that names no time for its CI check requires it on each change.
+- A check that a rule requires only for some changes, such as the evaluation
+  suite of USS-AI-006, is a required check for those changes.
+- A rule can accept a run on a schedule or at a release instead of on each
+  change, as USS-SAF-004 does for sanitizers. A check that its rule accepts at
+  such a time does not have to be a required check.
+
+A host setting can block the merge in place of a required check, where the rule
+of that check says so (USS-DEP-007, USS-SEC-005 and USS-SEC-028).
 
 **Rationale:** A check that a change can skip does not protect the default
 branch.
@@ -308,17 +321,57 @@ with fewer permissions limits the damage.
   write token runs code from an untrusted change (a pull request from a fork,
   for example). Look at triggers that run with the target repository's
   privileges (such as `pull_request_target` or `workflow_run` on GitHub) for a
-  checkout of the change's code.
+  checkout of the change's code. The one exception is a job that meets every
+  condition of the exception in this rule. First, its check cannot give a result
+  without the secret. Second, the job cannot start until a maintainer approves
+  that run, or starts it by hand for that commit. The CI configuration and the
+  host's settings show this. On GitHub, for example, the job names an
+  environment whose required reviewers are all maintainers. On GitLab, for
+  example, a member of the parent project starts the merge request pipeline in
+  that project. Third, the job checks out the approved commit by its SHA, such
+  as `github.event.pull_request.head.sha` on GitHub. A branch name, or another
+  reference that can move, fails. Fourth, list the secrets that the job can
+  reach. The check needs each one, and none is a release or deployment
+  credential. The token that the host gives the job cannot write to the
+  repository, its packages, or its releases. A job that misses one condition
+  fails, such as a job that a new push starts with no new approval. Without
+  access to the host's settings, the auditor records `unverified` for a job that
+  relies on the exception.
 - **References:** OpenSSF Scorecard v5.7.0 (Dangerous-Workflow); GitHub
   Security Lab, Keeping your GitHub Actions and workflows secure Part 1:
   Preventing pwn requests (read 2026-11-23); OpenSSF OSPS Baseline v2026.08.28
-  (OSPS-BR-01.03)
+  (OSPS-BR-01.03); GitHub Docs, Deployments and environments (read 2026-12-21),
+  Required reviewers and Environment secrets; GitHub Docs, Securely using
+  `pull_request_target` (read 2026-12-21); GitHub Docs, Managing GitHub Actions
+  settings for a repository (read 2026-12-21), Controlling changes from forks to
+  workflows in public repositories; GitLab Docs, Merge request pipelines (read
+  2026-12-21), Run pipelines in the parent project
 
 CI MUST NOT run code from an untrusted change (such as a pull request from a
 fork) in a job that has secrets or a write token.
 
+There is one exception: the job of a check that cannot give its result without a
+secret, such as the key of a hosted model. The job can run the code of an
+untrusted change when all of these are true:
+
+- A maintainer reads the commit, and then approves the run of the job for that
+  commit, or starts it by hand. A maintainer is a person who can write to the
+  repository.
+- The approval is for that one commit. The job checks out the commit by its SHA,
+  so a push after the approval cannot reach the secret. Each new commit needs a
+  new approval.
+- The job can reach only the secrets that the check needs, and no release or
+  deployment credential. Its token cannot write to the repository, its packages,
+  or its releases.
+
+An approval that also covers later commits is not enough. Examples are GitHub's
+approval setting for first-time contributors, and a label that still counts
+after a new push.
+
 **Rationale:** Code from an untrusted change can read every secret and use
-every permission of the job that runs it.
+every permission of the job that runs it. A check that needs a secret could
+never run for such a change without the exception. The approval makes a person
+read the exact code before it can reach the secret.
 
 ### USS-SUP-012: Keep untrusted data out of CI scripts
 

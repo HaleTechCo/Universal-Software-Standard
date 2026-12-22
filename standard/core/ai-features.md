@@ -172,15 +172,18 @@ the evaluation that the next rule asks for.
   prompt, or a model setting (such as temperature or a token limit), and a
   result below a threshold fails the job. Take the changes of those kinds merged
   since the last audit, or the last 12 months when there is none: the CI run of
-  each one ran the suite before it merged. In a test branch, worsen a prompt
-  until a case fails: the job fails. That a failed job blocks the merge is
-  judged by USS-SUP-008, not here. A change of those kinds that merged with no
-  suite run, a suite with no threshold, or a regression that does not fail the
-  job, fails.
+  each one ran the suite before it merged. A change from a fork is no exception.
+  Whether its run can have the secret that the suite needs is judged by
+  USS-SUP-011, not here. In a test branch, worsen a prompt until a case fails:
+  the job fails. That a failed job blocks the merge is judged by USS-SUP-008,
+  not here. A change of those kinds that merged with no suite run, a suite with
+  no threshold, or a regression that does not fail the job, fails.
 - **References:** NIST AI 100-1 (AI RMF 1.0, January 2023), 5.3 Measure
 
 An evaluation suite with pass thresholds MUST run in CI before each change of
 model, prompt or model settings merges, and a regression MUST fail the check.
+A change from a fork needs that run too. Where the suite needs a secret,
+USS-SUP-011 says when the run can have it.
 
 **Rationale:** A model's output cannot be checked by reading the code, so the
 change of a prompt is a change of behavior that only a run can show. A suite
