@@ -288,18 +288,19 @@ data store is USS's own.
 - **Verify:** Take each kind of personal data in the inventory (USS-PRV-001)
   that lists a backup among the places where it is stored. The inventory, or
   the documentation that it points to, gives the period within which deleted
-  data leaves the backups (the retention that USS-PRV-003 sets for it, plus
-  the longest time that a backup is kept). The retention setting of the backup
-  tool or the storage (an expiry rule, a lifecycle rule or a pruning policy)
-  is no longer than that period, and in the list of stored backups the oldest
-  is no older than it. A kind of data with no period for backups, or a backup
-  retention (such as 10 years) that is longer than the period that the
-  inventory gives, fails. Settings in a console that the auditor cannot open
-  are `unverified`.
+  data leaves the backups. For data with a retention period (USS-PRV-003), it is
+  that period plus the longest time that a backup is kept. For data that an
+  event deletes, it is only that longest time, from the event. The retention
+  setting of the backup tool or the storage (an expiry rule, a lifecycle rule or
+  a pruning policy) is no longer than that period, and in the list of stored
+  backups the oldest is no older than it. A kind of data with no period for
+  backups, or a backup retention (such as 10 years) that is longer than the
+  period that the inventory gives, fails. Settings in a console that the auditor
+  cannot open are `unverified`.
 - **References:** none
 
 Backup retention MUST be set so that deleted personal data leaves the backups
-within the documented retention period (USS-PRV-003).
+within the documented period. USS-PRV-003 says when the data itself is deleted.
 
 **Rationale:** Deleting data from production while old backups keep it only
 postpones the deletion. A fixed, short retention gives a date by which the data

@@ -29,13 +29,18 @@ refine apply as written.
   when the linter reports a finding, as the linter's documentation states for
   its exit status (Squawk exits with status 1). A migration file that the
   linter does not read, a linter that the job runs with failures tolerated and
-  a check that the configuration turns off fail.
+  a check that the configuration turns off fail. A drop or a truncation that
+  USS-DAT-002 allows can have a suppression. It covers only that operation, and
+  its reason names USS-DAT-002. A suppression of a drop or a truncation that
+  USS-DAT-002 does not allow fails.
 - **References:** Squawk 2.74.0, documentation, Rules (read 2026-11-24);
   Squawk 2.74.0, source of the linter and of the command line (read
   2026-11-24)
 
 CI MUST check each new migration for operations that lose data or hold long
-locks, and a finding MUST fail the build.
+locks, and a finding MUST fail the build. A drop or a truncation that
+USS-DAT-002 allows can have a suppression that covers only that operation. Its
+reason names USS-DAT-002.
 
 **Rationale:** A statement such as `DROP COLUMN` or `CREATE INDEX` without
 `CONCURRENTLY` is valid and reads as harmless in a review, yet it destroys data

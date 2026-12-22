@@ -171,7 +171,8 @@ the two finds the drift the day it happens, not when a client breaks.
   changes since the last audit, or the last 12 months when there is none.
   Each one has a test that builds data in the format it migrates from (a
   fixture or a database dump of the previous version), runs the migration and
-  checks the result: the structure is as expected, and the data is kept. A
+  checks the result: the structure is as expected, and the data is kept. Data
+  that USS-DAT-002 lets the migration delete does not have to be kept. A
   migration with no such test fails. A test that migrates an empty database
   does not count. A migration that only creates new objects needs no such
   test, as it has no older format to build. It touches no existing table or

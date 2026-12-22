@@ -24,19 +24,33 @@ Testing (TST) area holds the test of each migration (USS-TST-007).
   installer runs the pending ones when it starts or upgrades, with no manual
   step. Take each change to a schema, a file format, or a stored structure
   since the last audit, or the last 12 months when there is none: it comes
-  with a migration in the same change. Search the code for schema statements
-  (such as `CREATE`, `ALTER` and `DROP`) outside the migration files: none
-  changes a production schema. A change made by hand on a running database
-  fails.
+  with a migration in the same change. There are two exceptions. The first is a
+  change that only deletes data. A separate script in the repository, or a
+  separate, documented command of the software, can make it. An operator runs
+  that script or command on purpose, and no upgrade runs it or needs it. The
+  second is a store or a table that the software can build again, such as a
+  search index or a cache. The software built the whole content of that store or
+  table from other data, which it still keeps or can fetch again. Search the
+  code for schema statements (such as `CREATE`, `ALTER` and `DROP`) outside the
+  migration files and these exceptions: none changes a production schema. A
+  change made by hand on a running database, such as a typed `ALTER TABLE`,
+  fails. An operator's run of that script or command is not such a change.
 - **References:** none
 
 Each change to the structure of stored data (a database schema or a file format)
 MUST be made by a versioned migration in the repository, which runs
-automatically on upgrade.
+automatically on upgrade. There are two exceptions:
+
+- A separate script in the repository, or a separate, documented command of the
+  software, can make a change that only deletes data (USS-DAT-002). An operator
+  runs it on purpose, and no upgrade runs it or needs it.
+- A store or a table that the software can build again from other data, such as
+  a search index or a cache, is exempt.
 
 **Rationale:** A change that is made by hand differs between installations, so
 nobody can say what state a given database is in. A versioned migration gives
-every installation the same path, and the repository records it.
+every installation the same path, and the repository records it. The
+repository also holds a script that deletes data, so its effect is known.
 
 ### USS-DAT-002: No data loss in automatic migrations
 
@@ -49,23 +63,47 @@ every installation the same path, and the repository records it.
   table, or deletes rows. A rebuild passes when the migration copies every row
   and column into the replacement, drops the original in the same transaction,
   and has a test (USS-TST-007) that asserts the rows and values are unchanged;
-  all three are required. Where the structure must shrink, the repository has a
-  separate script or documented command, outside the automatic migrations, that
-  an operator runs on purpose.
+  all three are required. A migration of a later release can drop a structure,
+  such as a column or a table, when three things are true. First, no code of the
+  previous release reads it, and no code of another supported earlier release
+  does. Migrations do not count as such code. Second, a migration of an earlier
+  release copied the data in it that is still needed. The copy can have a new
+  form. Third, the changelog, as an earlier release shipped it, announces the
+  drop. Data counts as needed unless that announcement says that it is deleted.
+  The supported releases are those that the support policy named when the later
+  release shipped. With no policy, they are the releases of the 12 months before
+  it. Where the project publishes no releases, each deployment to production
+  counts as a release, and only the previous one counts as supported. Any file
+  of the repository can then hold the announcement. A migration can also delete
+  data that the software built from other data and can build again
+  (USS-DAT-001), such as a search index. Any other deletion in an automatic
+  migration fails. A separate script or command makes it instead, which an
+  operator runs on purpose (USS-DAT-001).
 - **References:** Martin Fowler, ParallelChange (read 2026-11-24), as an
   example
 
 A migration that runs automatically MUST NOT delete stored data: it never
-drops a table, a column or a field, or truncates, except a rebuild that copies
-all rows and columns into the replacement, drops the original in the same
-transaction, and has a test that the data is unchanged (USS-TST-007). Deleting
-data needs a separate step that an operator runs on purpose.
+drops a table, a column or a field, or truncates. There are three exceptions:
+
+- A rebuild copies all rows and columns into the replacement and drops the
+  original in the same transaction. A test shows that the data is unchanged
+  (USS-TST-007).
+- A migration of a later release drops a structure that no code of the previous
+  release, or of another supported earlier release, reads. A migration of an
+  earlier release copied the data that is still needed. The changelog of an
+  earlier release announced the drop.
+- The software built the deleted data from other data and can build it again
+  (USS-DAT-001), such as a search index.
+
+Any other deletion needs a separate step that an operator runs on purpose.
 
 **Rationale:** An upgrade that runs on its own cannot ask whether the data is
 still wanted, and a failed upgrade cannot get back what it has deleted. An
 operator who deletes on purpose has had the chance to take a backup first.
-Where a structure must go, the usual path (expand and contract) adds the new
-structure, moves the data, and removes the old one in a later, separate step.
+Where a structure must go, the usual path is expand and contract. It adds the
+new structure, moves the data, and removes the old one in a later release. By
+then no supported code reads it, and the announcement gave operators the same
+chance.
 
 ### USS-DAT-003: Document the data model
 
