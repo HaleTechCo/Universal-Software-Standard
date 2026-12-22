@@ -121,10 +121,11 @@ rule keeps a project from switching that off.
   version below it (such as `[1.2,1.9]`). A range with no lower or no upper
   bound (such as `(,1.0]` or `[1.5,)`), a range whose upper bound is beyond
   the next major version (such as `[1.0,3.0)`), a list of ranges that admits
-  more than one major version (such as `(,1.0],[1.2,)`), `LATEST` and
-  `RELEASE` fail. A version that ends in `-SNAPSHOT` fails in a released
-  build, which is a build whose project version has no `-SNAPSHOT`, such as
-  the build of a release tag.
+  more than one major version (such as `(,1.0],[1.2,)`), `LATEST` and `RELEASE`
+  fail. The exception of USS-DEP-001 for a library also holds here. It covers
+  only ranges with both bounds. A version that ends in `-SNAPSHOT` fails in a
+  released build, which is a build whose project version has no `-SNAPSHOT`,
+  such as the build of a release tag.
 - **References:** Apache Maven 3.10.2, POM Reference, Dependency Version
   Requirement Specification (read 2026-11-24); Apache Maven 4 API
   documentation, maven-artifact, deprecated list: `Artifact.LATEST_VERSION` and
@@ -134,7 +135,8 @@ rule keeps a project from switching that off.
 Each dependency MUST have an exact release version or a range bounded within
 one major version (such as `[1.2,2.0)`), directly or through
 `dependencyManagement` or a BOM, and never `LATEST`, `RELEASE`, a `-SNAPSHOT`
-version in a released build or an unbounded range.
+version in a released build or an unbounded range. The exception of USS-DEP-001
+for a library also holds here.
 
 **Rationale:** An unbounded range, `LATEST` and `RELEASE` let the build pick a
 new major version that nobody has tested, and a snapshot changes under the
@@ -197,14 +199,16 @@ wants in `dependencyManagement`.
   `allowMavenExtensionsValidationFailure` is `true`, and `skip` is not `true`.
   A lockfile generated with `reduced` set holds the artifacts that remain after
   conflict resolution and passes. Another tool that records the checksum of
-  each resolved artifact and fails the build on a difference meets the rule.
+  each resolved artifact and fails the build on a difference meets the rule. The
+  exception of USS-DEP-003 for compatibility jobs also holds here. Such a job
+  can skip the check.
 - **References:** maven-lockfile 5.19.0, README (read 2026-11-24);
   maven-lockfile 5.19.0, `ValidateMojo` source (read 2026-11-24); Apache Maven
   3.10.2, Command-Line Options (read 2026-11-24)
 
 A committed lockfile MUST record the checksum of every resolved artifact,
 transitive ones included, and CI MUST fail when the resolved set differs from
-it.
+it. The exception of USS-DEP-003 for compatibility jobs also holds here.
 
 **Rationale:** A POM names versions, not files, so two builds of the same
 version can fetch different bytes if a repository or a mirror serves them. The

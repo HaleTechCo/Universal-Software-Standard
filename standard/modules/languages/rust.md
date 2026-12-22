@@ -187,13 +187,15 @@ release and changes what the lints report without any change to the code.
 - **Verify:** `Cargo.lock` is in version control at the workspace root, for a
   library as well as for a binary. Each CI step that builds or tests the
   project passes `--locked` (or `--frozen`, which is `--locked` with
-  `--offline`). A step that builds or tests without either flag fails.
+  `--offline`). A step that builds or tests without either flag fails. The
+  exception of USS-DEP-003 for compatibility jobs also holds here.
 - **References:** The Cargo Book, cargo build, the `--locked` option (read
   2026-11-24); The Cargo Book, FAQ, Why have `Cargo.lock` in version control
   (read 2026-11-24)
 
 `Cargo.lock` MUST be committed, libraries included, and CI MUST build and test
-with `--locked`.
+with `--locked`. The exception of USS-DEP-003 for compatibility jobs also holds
+here.
 
 **Rationale:** With `--locked`, Cargo stops with an error when it would have to
 change `Cargo.lock`, so CI builds what the lockfile records and fails when the
@@ -215,15 +217,16 @@ fixes what the library's own CI tests.
   form (`1.2` implies `<2.0.0`, `^1.2`, `0.3` implies `<0.4.0`), a tilde, an
   exact `=` and a range with such a written bound pass. `*`, a lower bound
   with no upper bound (such as `>=1.2`) and an upper bound beyond the next
-  incompatible version (such as `<3` for a `1.x` version) fail. Each git
-  dependency names a `rev`; one that names a `branch` or a `tag`, or none of
-  the three, fails.
+  incompatible version (such as `<3` for a `1.x` version) fail. The exception of
+  USS-DEP-001 for a library also holds here, and each incompatible version then
+  counts as a major version. Each git dependency names a `rev`; one that names a
+  `branch` or a `tag`, or none of the three, fails.
 - **References:** The Cargo Book, Specifying Dependencies (read 2026-11-24)
 
 Each dependency MUST have a requirement with an upper bound, written or
 implied by the requirement's form, below the next incompatible version (Cargo's
 default caret form `1.2` implies `<2.0.0`), and each git dependency MUST name a
-`rev`.
+`rev`. The exception of USS-DEP-001 for a library also holds here.
 
 **Rationale:** A requirement with no upper bound accepts a new incompatible
 version, and a branch or tag of a git repository moves, so the same manifest

@@ -42,12 +42,19 @@ the Supply chain area.
   that admits at most one major version (an exact version, or a range that
   stops before the next major version). A requirement that is `*`, `latest`,
   a branch name, or a lower bound with no upper bound (an unbounded `>=`) is a
-  failure. A peer dependency range (npm `peerDependencies`, or the same field
-  of another ecosystem) may admit several major versions, such as
-  `^18 || ^19`, if it has an upper bound. Where the ecosystem has a default
-  range syntax, a requirement is read by the ecosystem's rules: for example
-  `1.2` in Cargo means `>=1.2.0, <2.0.0`, and `~=1.2` in Python means
-  `>=1.2, ==1.*`.
+  failure. Two kinds of requirement may admit several major versions, if they
+  have an upper bound. The first is a peer dependency range (npm
+  `peerDependencies`, or the same field of another ecosystem), such as
+  `^18 || ^19`. The second is a requirement of a library, such as `>=5,<7`, when
+  CI runs the tests with each published major version that it admits. A library
+  is a package whose public API other projects use (`is-library`). The tests run
+  on each change or on a schedule, and a failing test fails the CI run. The
+  combinations of several dependencies do not each need a run. A requirement
+  that also admits a major version newer than every published one fails, because
+  no test can cover it. A package that is not a library, such as an application,
+  has no such exception. Where the ecosystem has a default range syntax, a
+  requirement is read by the ecosystem's rules: for example `1.2` in Cargo means
+  `>=1.2.0, <2.0.0`, and `~=1.2` in Python means `>=1.2, ==1.*`.
 - **References:** The Cargo Book, Specifying Dependencies (read 2026-11-23);
   Python Packaging User Guide, Version specifiers (read 2026-11-23),
   Compatible release; Apache Maven Enforcer, Version Ranges (read 2026-11-23)
@@ -55,14 +62,20 @@ the Supply chain area.
 Every dependency in every manifest MUST be limited to a bounded range no wider
 than one major version (a "soft pin"), and never `*`, `latest`, a branch, or an
 unbounded `>=`. Examples of such a range are `1.2` in Cargo, `^1.2.0` in npm,
-`~=1.2` in Python and `[1.2,2.0)` in Maven. A peer dependency range may admit
-several major versions, such as `^18 || ^19`, if it has an upper bound.
+`~=1.2` in Python and `[1.2,2.0)` in Maven. There are two exceptions, and both
+need an upper bound:
+
+- A peer dependency range may admit several major versions, such as
+  `^18 || ^19`.
+- A dependency of a library may admit several major versions, such as `>=5,<7`,
+  when CI runs the library's tests with each of them.
 
 **Rationale:** A range with no upper bound accepts a new major version, which
 can break the build or bring in changed or hostile code without any change to
-the project. A bounded range keeps updates within the versions that the
-project expects. A peer dependency range may span several majors, because a
-library can support several majors of its host.
+the project. A bounded range keeps updates within the versions that the project
+expects. A library can support several majors of its host or of another
+dependency, so that its users can choose one. The tests show that each major
+works, and the upper bound keeps out a major that nobody has tested.
 
 ### USS-DEP-002: Commit a lockfile
 
@@ -108,7 +121,9 @@ that the code installed is the code that was resolved.
   ci`, `uv sync --locked`, `pip install --require-hashes -r requirements.txt`,
   and Maven run with trusted checksums and `failIfMissing` set. A step that
   resolves versions afresh (such as `npm install`, or a build that may rewrite
-  the lockfile) is a failure.
+  the lockfile) is a failure. The one exception is a step that only
+  compatibility jobs run (USS-SUP-006): it can resolve versions afresh, such as
+  the lowest that the manifest allows.
 - **References:** The Cargo Book, cargo build (read 2026-11-23), --locked
   option; npm Docs v10, `npm ci` (read 2026-11-23); uv Docs, "Locking and
   syncing" (read 2026-11-23); pip documentation v26.3, Secure installs; Apache
@@ -116,10 +131,14 @@ that the code installed is the code that was resolved.
 
 Builds and CI MUST install strictly from the lockfile, and CI MUST fail when
 the lockfile is out of date with the manifest. Examples of commands that do
-this are `cargo build --locked`, `npm ci` and `uv sync --locked`.
+this are `cargo build --locked`, `npm ci` and `uv sync --locked`. The one
+exception is a compatibility job (USS-SUP-006), which can resolve versions
+afresh.
 
 **Rationale:** An install that can update the lockfile silently takes in new
-versions, so the lockfile no longer describes what was built and tested.
+versions, so the lockfile no longer describes what was built and tested. A
+compatibility job tests other versions on purpose and publishes nothing, so
+those versions reach no user.
 
 ### USS-DEP-004: Declare direct dependencies
 
@@ -181,28 +200,50 @@ attack and to keep updated, and it brings its own vulnerabilities.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** No dependency in the lockfile is at a version whose release
-  line is end-of-life at the audit date. A dependency fails only on evidence
+  line is end-of-life at the audit date, unless a current assessment covers that
+  dependency. A dependency fails only on evidence
   of end-of-life: an end-of-life date from its supplier that has passed, a
   deprecation notice or an archive notice for the package or its release line,
   or a registry or scanner flag that marks it as end-of-life or unmaintained. A
   deprecation or archive notice that also says that the supplier still ships
   security fixes for the release line is not such evidence. The absence of a
   published support policy is not such evidence, so on its own it leads to
-  neither `fail` nor `unverified`.
+  neither `fail` nor `unverified`. The assessment is in a file of the
+  repository. It names the dependency, and says why the dependency stays, that
+  no known vulnerability affects the project, and what replaces it. The
+  replacement can be another package, the project's own code, or a newer version
+  of the package that brings the dependency in. The assessment also holds two
+  dates: the day when it was made, and its end, at most 180 days later. An
+  assessment that lacks one of these parts does not count. A complete one covers
+  the dependency up to and including its end. From the next day, the dependency
+  fails, until a new assessment with new dates judges each part again. No
+  assessment covers a dependency with a known vulnerability, unless an
+  assessment of USS-DEP-008 says why the project is not affected. A version that
+  only compatibility jobs install (USS-SUP-006) is not judged here.
 - **References:** CWE-1104; NIST SP 800-218 (SSDF 1.1) PW.4.4 (notional
   example on checking that a component is maintained and has not reached end
   of life)
 
-A project MUST NOT use a dependency at an end-of-life version. A version is
-end-of-life when evidence shows that its release line (the major or minor
-series, as the supplier defines it) no longer receives security fixes: an
-end-of-life date from the supplier that has passed, a deprecation notice or
-an archive notice, or a registry or scanner flag that marks it as end-of-life or
-unmaintained. A notice that says that the supplier still ships security fixes
-for the release line does not make it end-of-life.
+A project MUST NOT use a dependency at an end-of-life version, unless a current
+assessment in the repository covers it. A version is end-of-life when evidence
+shows that its release line (the major or minor series, as the supplier defines
+it) no longer receives security fixes: an end-of-life date from the supplier
+that has passed, a deprecation notice or an archive notice, or a registry or
+scanner flag that marks it as end-of-life or unmaintained. A notice that says
+that the supplier still ships security fixes for the release line does not make
+it end-of-life.
+
+The assessment says why the dependency stays, that no known vulnerability
+affects the project, and what replaces it. It gives the day when it was made,
+and its end, at most 180 days later. After its end, the dependency needs a new
+assessment that judges each part again. An assessment does not cover a
+dependency with a known vulnerability that affects the project. A version that
+only compatibility jobs install (USS-SUP-006) is exempt.
 
 **Rationale:** A flaw found in a version that is not fixed stays in every
-project that uses it.
+project that uses it. But a replacement takes time, and an archived package can
+have no known flaw. The assessment shows the risk, and its end brings the
+decision back.
 
 ## Vulnerabilities
 
@@ -473,7 +514,10 @@ library's users into version conflicts with their other dependencies.
 - **Category:** Safety
 - **Verify:** The CI configuration has a job that installs the lowest version
   that each dependency range allows, and runs the tests against it, as well as
-  the job that runs against the newest versions.
+  the job that runs against the newest versions. The first job can be a
+  compatibility job, which can resolve versions afresh (USS-DEP-003). A job that
+  installs from the lockfile counts as the second one when the project meets
+  USS-DEP-014, because updates then keep the lockfile current.
 - **References:** none
 
 CI SHOULD test the library against the lowest version in each dependency range,

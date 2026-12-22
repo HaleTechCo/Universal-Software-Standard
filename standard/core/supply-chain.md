@@ -25,12 +25,12 @@ Contributability (CTB) rule (USS-CTB-002).
   for tools, a dev container definition or a pinned base image) records the
   version of each compiler, runtime and build tool that the build uses. The
   build configuration of local builds and of CI reads that file or names the
-  same versions.
+  same versions. A compatibility job (USS-SUP-006) can use other versions.
 - **References:** NIST SP 800-218 (SSDF 1.1) PO.3.2
 
 The version of every compiler, runtime and build tool that the build uses MUST
 be pinned in a file in the repository, and local builds and CI MUST use that
-version.
+version. A compatibility job (USS-SUP-006) can use other versions.
 
 **Rationale:** A build that picks up whatever version is installed gives
 different results on different machines and can change without any change to
@@ -125,10 +125,11 @@ names one image, so the build gets the image that was reviewed.
   not go through a package manager's lockfile (an installer, a script, or a
   binary) names a fixed version, and the file is checked against a checksum or
   signature before it is used. CI components and container images are left to
-  USS-SUP-003 and USS-SUP-004. A tool that downloads files of its own during
-  the build or the tests (such as Playwright's browsers) passes when it runs
-  in the tool's container image, pinned by digest (USS-SUP-004), that already
-  holds those files.
+  USS-SUP-003 and USS-SUP-004. The dependencies of a manifest are left to
+  USS-DEP-003, also when a compatibility job resolves them afresh. A tool that
+  downloads files of its own during the build or the tests (such as Playwright's
+  browsers) passes when it runs in the tool's container image, pinned by digest
+  (USS-SUP-004), that already holds those files.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.4.4 (notional example on
   confirming integrity through digital signatures or other mechanisms);
   Playwright, Docker (read 2026-12-07)
@@ -153,18 +154,46 @@ build.
   supplier at the audit date, as the supplier's support policy or release
   history shows. Where the supplier gives security fixes only in its latest
   release (such as Rust), the release before the latest also counts as
-  supported. Where neither shows it, the auditor records `unverified`.
+  supported. Where neither shows it, the auditor records `unverified`. A version
+  that no longer receives security fixes passes only under two conditions.
+  First, only compatibility jobs use it: the normal build, a release build, a
+  deployment and a shipped image do not. Second, the documentation of the
+  project, such as its README or its support policy, says that the project
+  supports it. The documentation names that version, or a range that includes it
+  and has a lowest version. A field of a manifest, such as `requires-python`,
+  `engines.node` or a classifier, is not documentation. When the two differ, the
+  documentation decides.
 - **References:** The supplier's support policy for each platform; CWE-1104
 
 The project MUST NOT build with or run on a runtime, compiler, build tool or
 base image that its supplier no longer supports with security fixes. Where the
 supplier gives security fixes only in its latest release (such as Rust), the
-release before the latest counts as supported.
+release before the latest counts as supported. The one exception is a version
+that only compatibility jobs use, when the documentation of the project says
+that the project supports it.
+
+A compatibility job is a CI job that only builds and checks the project with
+other versions than its normal build uses. These are versions of its
+dependencies or of its platforms, such as Python, a JDK, or PostgreSQL. The
+normal build uses the versions of the lockfile (USS-DEP-002) and of the pins
+(USS-SUP-001). Each run of a matrix counts as a job of its own, and so does each
+environment of a test runner such as tox. All of these are true of the job:
+
+- Its name or configuration says which other versions it uses, such as the
+  lowest that the manifest allows, the newest, or a named major version.
+- It publishes nothing. No release, package, image, or deployment holds what it
+  installs or builds, and only compatibility jobs use that. A test report or a
+  coverage report does not count as published.
+- Another CI job tests the project with the versions of the normal build.
+
+The result of a compatibility job can still be a required check (USS-SUP-008).
 
 **Rationale:** A flaw found in an unsupported platform is not fixed, so every
 project that uses it keeps the flaw. The allowance for the release before the
 latest is a USS addition: it gives a project about one release cycle to update
-a pin.
+a pin. A project can support users who still run an old version. A job that only
+tests that version ships nothing from it, so the flaw does not reach the users
+through the project.
 
 ## Source and CI protection
 

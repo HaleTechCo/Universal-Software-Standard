@@ -1060,6 +1060,7 @@ self-contained. Use the term as this section writes it.
 | category | One of the score categories. Each rule counts toward one (section 6). |
 | check | A tool or a test that accepts or rejects the code, the settings, or the documentation of a project. Examples are a linter, a prose linter, a compiler, a type checker, a scanner, and a test. |
 | check integrity | The rules that keep a check honest: USS-QLT-006 to USS-QLT-015 (section 7 and the intro of `standard/core/code-quality.md`). |
+| compatibility job | A CI job that only builds and checks the project with other versions of its dependencies or platforms than its normal build uses, and that publishes nothing (USS-SUP-006). |
 | compliance statement | The sentence that says whether a project is compliant with one USS version on one date (section 8, "Statements"). `uss report` prints it. |
 | compliant | A project is compliant when it meets the four conditions of "Compliance" in section 8. |
 | component | A part of a repository that the project releases on its own. It has its own record (section 11). "Component" also names a CI component and an SBOM component, which are not this term. |

@@ -167,13 +167,15 @@ did not happen to hurt.
   fails. Second, CI builds with the release that `go.mod` names: a CI step
   installs the version that `go.mod` names (when both directives are present,
   the `toolchain` one), or CI sets `GOTOOLCHAIN` to that release (such as
-  `go1.27.4`) without the `+auto` or `+path` suffix.
+  `go1.27.4`) without the `+auto` or `+path` suffix. A compatibility job can use
+  another version, as USS-SUP-001 allows.
 - **References:** Go Toolchains (go.dev/doc/toolchain, read 2026-11-24)
 
 `go.mod` MUST name the exact Go release (a `toolchain` directive, or a `go`
 directive that names a patch release), and CI MUST build with that release:
 CI installs the version that `go.mod` names, or sets `GOTOOLCHAIN` to that
-release without `+auto` or `+path`.
+release without `+auto` or `+path`. A compatibility job can use another version,
+as USS-SUP-001 allows.
 
 **Rationale:** The directives alone are a minimum: the `go` command runs its
 own toolchain when that one is newer than the directives, so a build on a
@@ -192,19 +194,22 @@ release makes the build repeatable and a toolchain upgrade a reviewed change.
   `1.27` in `toolchain go1.27.4`; a `go.mod` with no `toolchain` directive has
   an implicit one with the release of its `go` directive), and the major
   release of each Go release in the CI test matrix are one of those two. An
-  older major release fails. The `go` directive, as the minimum language
-  version of the module, is not judged by this rule.
+  older major release fails. The one exception is a release that only
+  compatibility jobs use, under the conditions of USS-SUP-006. The `go`
+  directive, as the minimum language version of the module, is not judged by
+  this rule.
 - **References:** Go Release Policy (go.dev/doc/devel/release, read
   2026-11-24); Go Toolchains (go.dev/doc/toolchain, read 2026-11-24)
 
 The toolchain that the project builds with (the `toolchain` directive of
 `go.mod`, written or implicit) and the Go releases in the CI matrix MUST NOT be
-releases that the Go project no longer supports.
+releases that the Go project no longer supports. The one exception is a release
+that only compatibility jobs use, under the conditions of USS-SUP-006.
 
 **Rationale:** An unsupported Go release gets no security fixes, so a project
-that builds or tests with it keeps every flaw that is found after its end. A
-declared minimum such as the `go` directive is a compatibility promise
-(USS-DEP-016), not a platform that the project runs on.
+that builds with it keeps every flaw that is found after its end. A declared
+minimum such as the `go` directive is a compatibility promise (USS-DEP-016), not
+a platform that the project runs on.
 
 ### USS-GO-008: Build release binaries with -trimpath
 
