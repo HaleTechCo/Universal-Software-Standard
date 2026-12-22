@@ -134,26 +134,30 @@ behavior, transactions and errors that cause faults in production.
 - **Applies when:** has-ui or has-cli
 - **Category:** Reliability
 - **Verify:** Find the document that lists the main workflows: the tasks that
-  most users use the software for. An entry counts only when it names one task
-  and its result. The list holds a task for the main purpose that the README
-  states. It holds each task that the quick start (the documentation on how to
-  start, whatever its name) shows after installation. It also holds sign-in,
-  payment, and one task in which a user deletes data that they made, where the
-  software has them. Sign-in and payment count also when another service does
-  part of them. With no list, or with a list that leaves out one of these, the
-  rule fails. Guides and a quick start alone are not the list. The project
-  decides what else is a main workflow. Each listed workflow has an automated
-  end-to-end test. The test drives the real interface through the steps (from
-  the user documentation, where it gives them), and checks the result. The real
-  interface is the browser or the application for a UI, and the built command
-  for a CLI. It is the public API only for a task that users do from their own
-  code, when no UI or command offers it. A test that calls the program's entry
-  point, with its arguments, environment and standard streams, drives the real
-  interface when `main` does nothing but pass them to it and exit with its
-  result. When a third-party tool or service does a step of a listed workflow,
-  the test checks how the software responds. A test account, a test mode, or a
-  stand-in of that tool or service is enough. A test that calls internal
-  functions in place of the interface does not count.
+  most users use the software for. An entry counts only when it names a specific
+  task: "create an invoice" counts, and "use the app" does not. An entry that
+  names two tasks counts for both. The list holds a task for the main purpose
+  that the README states. It holds each task that the quick start (the
+  documentation on how to start, whatever its name) shows after installation. It
+  also holds sign-in, payment, and one task in which a user deletes data that
+  they made, where the software has them. Sign-in and payment count also when
+  another service does part of them. With no list, or with a list that leaves
+  out one of these, the rule fails. Guides and a quick start alone are not the
+  list. The project decides what else is a main workflow. Each listed workflow
+  has an automated end-to-end test. The test drives the real interface through
+  the steps (from the user documentation, where it gives them), and checks the
+  result of the task. The real interface is the browser or the application for a
+  UI, and the built command for a CLI. It is the public API only for a task that
+  users do from their own code, when no UI or command offers it. For an
+  extension of another tool, it is that tool with the extension loaded, and not
+  a stand-in. A test that calls the program's entry point, with its arguments,
+  environment, and standard streams, drives the real interface when `main` does
+  nothing but pass them to it and exit with its result. When a step is done in
+  another tool, the test does it against a real instance of the software, and
+  checks how the software responds. For a step in a third-party service, a test
+  account, a test mode, or a stand-in is enough. A test does not count when it
+  uses a stand-in for part of the software, or calls internal functions in place
+  of the interface.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2
 
 Each main workflow MUST have an end-to-end test that drives the real interface.
