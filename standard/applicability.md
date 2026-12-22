@@ -259,8 +259,8 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 
 ### has-plugin-marketplace
 
-- **Question:** Does the project run, or ship software for, a catalog of plugins for its own plugin interface? It counts when the project or the operator chooses what it lists.
-- **Definition:** Yes when the project runs, or ships software for, a catalog of plugins for its own plugin interface, from which users install. The project or the operator decides which plugins the catalog lists. A registry that another party runs does not count, also when the software searches it and installs from it.
+- **Question:** Does the project run, or ship software for, a catalog of plugins for its own plugin interface? It counts when the project or the operator runs it, also when anyone can publish there.
+- **Definition:** Yes when the project runs, or ships software for, a catalog of plugins for its own plugin interface, from which users install. The project or the operator runs the catalog, and so can remove a plugin from it. A catalog to which anyone can publish also counts. A registry that another party runs does not count, also when the software searches it and installs from it.
 - **Implies:** has-plugin-interface
 
 ### offers-multiple-languages

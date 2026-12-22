@@ -26,10 +26,10 @@ from that marketplace:
 - the developer of software that includes the host, such as an application
   that is built on a library or a framework.
 
-Who wrote the plugin does not matter. Trusted plugins include a package from a
-registry, and a file that the operator puts in a plugin directory. Every other
-plugin is an **untrusted plugin**, such as a plugin from the marketplace or a
-script that a customer uploads.
+Who wrote the plugin does not matter. For example, a package that one of them
+installs from a registry is trusted. So is a file that the operator puts in a
+plugin directory. Every other plugin is an **untrusted plugin**, such as a
+plugin from the marketplace or a script that a customer uploads.
 
 ## Plugin interface
 
@@ -145,13 +145,13 @@ installs one decides with that information.
   both. If it loads trusted plugins, its documentation says which rights they
   run with. Examples are all the rights of the host, or only the rights that
   its sandbox allows. Documentation that does not say which rights they run
-  with fails. If it loads untrusted plugins, find how they are isolated: a
-  separate process, a sandbox, a virtual machine, or a runtime with no access
-  to the host's memory. In a test instance, load three untrusted plugins: one
-  that crashes, one that loops forever, and one that attacks the host. The
-  attack tries to read the host's memory, or to change its code or state
-  outside the contract. The host keeps running, can stop each plugin, and its
-  own data is unchanged. Software that loads untrusted plugins into its own
+  with fails. If it loads untrusted plugins, find how they are isolated.
+  Examples are a separate process, a sandbox, a virtual machine, or a runtime
+  with no access to the host's memory. In a test instance, load three untrusted
+  plugins: one that crashes, one that loops forever, and one that attacks the
+  host. The attack tries to read the host's memory, or to change its code or
+  state outside the contract. The host keeps running, can stop each plugin, and
+  its own data is unchanged. Software that loads untrusted plugins into its own
   address space with no boundary fails.
 - **References:** none
 
@@ -160,11 +160,12 @@ over the host. A separate process or a sandbox can give that protection. A host
 that loads trusted plugins MUST document which rights they run with, such as
 all the rights of the host.
 
-**Rationale:** Nobody who answers for the host chose an untrusted plugin. A
-boundary that the operating system or the runtime enforces holds when the
-plugin is wrong or hostile. A convention that plugins behave does not. The
-rights of trusted plugins are documented because the person who installs one
-decides with that information.
+**Rationale:** Either nobody who answers for the host chose an untrusted
+plugin, or it comes from a marketplace that offers it to everyone. A boundary
+that the operating system or the runtime enforces holds when the plugin is
+wrong or hostile. A convention that plugins behave does not. The rights of
+trusted plugins are documented because the person who installs one decides with
+that information.
 
 ### USS-EXT-006: Manage the plugin lifecycle
 
@@ -221,17 +222,18 @@ their users do.
 - **Category:** Features
 - **Verify:** Adoption means that the project runs, or ships software for, a
   marketplace of plugins for its own plugin interface. The project or the
-  operator chooses what it lists, and users find and install plugins through
-  it. It is adopted when the documentation names the marketplace (a hosted
-  service, or software that an operator runs) and the host can list plugins
-  from it and install one with no manual file transfer. Install a listed plugin
-  through the host: it works. A marketplace that the documentation does not
-  describe fails once the MAY is adopted.
+  operator runs it and can remove a plugin from it, also when anyone can
+  publish there. Users find and install plugins through it. It is adopted when
+  the documentation names the marketplace (a hosted service, or software that
+  an operator runs) and the host can list plugins from it and install one with
+  no manual file transfer. Install a listed plugin through the host: it works.
+  A marketplace that the documentation does not describe fails once the MAY is
+  adopted.
 - **References:** none
 - **Adoption requires:** has-plugin-marketplace
 
-The project MAY run or ship a marketplace through which users find and install
-plugins.
+The project MAY run, or ship software for, a marketplace through which users
+find and install plugins.
 
 **Rationale:** A marketplace is where most users meet plugins, and so where the
 trust in them is decided. It also makes the project responsible for what it
