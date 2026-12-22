@@ -48,15 +48,16 @@ community of practitioners, so the project does not restate it.
   tool that implements the benchmark. Each Level 1 recommendation that applies
   to the options in it is met. A setting that breaks one passes only when every
   condition of the exception in the body is true of it. Any other setting that
-  breaks one fails the rule.
+  breaks one fails the rule. An added capability with no reason next to it
+  breaks the recommendation on capabilities.
 - **References:** CIS Docker Benchmark v1.9.0, section 5, Level 1
 
 Each Compose file and `docker run` instruction that the project publishes MUST
 meet the Level 1 recommendations of the CIS Docker Benchmark for the container
 runtime. The one exception is a setting that gives a right that a documented
 function of the software needs. A right is access or a privilege, such as a
-mount from the host, a host namespace, or a capability. All of these are true of
-the exception:
+mount from the host, a host namespace, or privileged mode. All of these are true
+of the exception:
 
 - The user documentation describes the function, and the function cannot work
   without the right. There is no exception where a narrower setting of the same
@@ -89,14 +90,16 @@ risk next to the setting let a user decide.
   writes to (found from the errors when a write fails) is a declared volume,
   tmpfs or mount in that file, instruction, or manifest. A container with a
   writable root filesystem, or one that writes to a path that is not declared,
-  fails.
+  fails. A container whose writable root filesystem USS-HRD-002 allows is
+  exempt.
 - **References:** Kubernetes documentation, Configure a Security Context for
   a Pod or Container (read 2026-11-24); Docker documentation, `docker
   container run`, `--read-only` (read 2026-11-24); Compose Specification,
   services, `read_only` (read 2026-11-24)
 
 Containers SHOULD run with a read-only root filesystem, and each path that the
-software writes to SHOULD be a declared volume.
+software writes to SHOULD be a declared volume. A container whose writable root
+filesystem USS-HRD-002 allows is exempt.
 
 **Rationale:** An attacker who runs code in the container cannot change the
 software or plant tools on a filesystem that is read-only. Naming each place

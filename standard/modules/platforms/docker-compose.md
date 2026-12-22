@@ -67,7 +67,9 @@ image, so the file starts the image that was reviewed.
   profile that such a command turns on, whoever built its image, also when the
   document offers it for evaluation or a trial. A file that only the
   contributor guide names, for local development, is not judged here. Each of
-  these holds, and a service for which one does not hold fails.
+  these holds, or the setting that breaks it meets every condition of the
+  exception in USS-HRD-002. A service for which neither is true fails. The
+  limits of (7) are not a right, so the exception does not cover them.
   (1) Non-root: `user` is set and is neither `root` nor a UID of 0 (a name, a
   UID, or either followed by `:` and a group passes); or `user` is not set and
   the user that the image sets (`USER` in its Dockerfile, shown by `docker
@@ -94,7 +96,8 @@ all of these ways: it runs as a non-root user; it drops all capabilities and
 adds back only the capabilities it needs, each with a comment that gives the
 reason; it sets `no-new-privileges`; it is not `privileged`; it uses no host
 network, PID or IPC namespace; and it has finite memory and PID limits (a value
-of `-1` means no limit).
+of `-1` means no limit). The one exception is a setting that a documented
+function of the software needs, on the conditions of USS-HRD-002.
 
 **Rationale:** A process that runs as root with every capability, or that
 shares the host's namespaces, can do far more to the host after a flaw than a
@@ -102,7 +105,8 @@ process that has been given only what it needs. `no-new-privileges` stops a
 program in the container from gaining rights through a set-user-ID file, and
 the two limits keep one runaway service from taking the host's memory or
 process table. A reason next to each added capability lets a reviewer judge
-whether it is still needed.
+whether it is still needed. Some functions need more, such as a VPN that changes
+the network of the host.
 
 ### USS-COMPOSE-003: Mount the root filesystem read-only
 
@@ -119,14 +123,16 @@ whether it is still needed.
   it for its documented tasks: it works, and each path that it writes to (found
   from the errors when a write fails) is a `tmpfs` entry or a volume of that
   service (a named volume or a bind mount). A service with a writable root
-  filesystem, or one that writes to a path that is not declared, fails.
+  filesystem, or one that writes to a path that is not declared, fails. A
+  service whose writable root filesystem USS-HRD-002 allows is exempt.
 - **References:** Compose Specification, services, `read_only`, `tmpfs` and
   `volumes` (read 2026-11-24); Docker documentation, `docker container run`,
   `--read-only` (read 2026-11-24); CIS Docker Benchmark v1.9.0, section 5,
   Level 1
 
 Each service that a command in a document for users starts SHOULD set
-`read_only: true`, with a `tmpfs` or a volume for each path that it writes.
+`read_only: true`, with a `tmpfs` or a volume for each path that it writes. A
+service whose writable root filesystem USS-HRD-002 allows is exempt.
 
 **Rationale:** An attacker who runs code in the container cannot change the
 software or plant tools on a filesystem that is read-only. Listing each place
