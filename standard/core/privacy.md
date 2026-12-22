@@ -68,42 +68,32 @@ not judge it: an export meant for sharing can leave out the IDs of persons.
 - **Applies when:** handles-personal-data and stores-persistent-data
 - **Category:** Safety
 - **Verify:** For each kind of personal data, the inventory (USS-PRV-001) gives
-  a retention period, an event that ends the storage, or both. With both, the
-  one that comes first ends the storage. An event concerns one user, one
-  account, or one record. An account can be that of a person or an organization.
-  A record includes the data that belongs to it, such as the messages of a
-  project or a workspace. The software sees the event happen. Examples are that
-  a user deletes the data, or that a user or an administrator deletes the
-  account. A person who uses the software to delete a record, such as a sales
-  employee, is a user. A period can start at an event, such as 30 days after the
-  user deletes the data. When a period ends, a job, a database expiry setting,
-  or a time to live (TTL) deletes the data, with no manual step. Read the job's
-  code or the setting. In a test instance, create data older than the period in
-  the inventory. For a period that starts at an event, make the event happen.
-  Then let the period pass, or set the date of the event back. Run the job, or
-  wait for the setting to act. The data is gone from indexes and caches too.
-  Expiry can remove whole time partitions (such as one for each month, in UTC).
-  It then drops a partition only after its newest record is past the period that
-  the expiry step uses. A record can then stay up to one partition's width
-  longer. The expiry step's period plus one partition's width is no longer than
-  the period in the inventory. When the event itself ends the storage, the
-  software deletes the data at the event, with no further manual step. In a test
-  instance, create the data and make the event happen. The data is gone from
-  indexes and caches too. Records for which the event cannot happen, such as
-  those of visitors with no account, need a period. This rule does not judge
-  copies in backups (USS-BAK-012, USS-DAT-005). Audit records are a kind of
-  their own, with a retention period (USS-AUD-007). An end that is neither a
-  period nor an event fails, such as `indefinitely` or `until the software is
-  removed`. So does an end that needs maintenance work by a person, such as
-  clearing a log or running an SQL statement. The deletion of an account is not
-  maintenance work.
+  a period, an event, or both. With both, the one that comes first ends the
+  storage. An event concerns one record, one user, or one account, with the data
+  that belongs to it. The account can be that of an organization. The software
+  sees the event happen, such as a deletion by a user or an administrator. A
+  period can start at an event. An end that is neither a period nor an event
+  fails, such as `indefinitely` or `until the software is removed`. So does an
+  end that needs maintenance work by a person, such as clearing a log or running
+  an SQL statement. Data that the software records by itself, such as an IP
+  address in a log, does not end by an administrator's deletion of one record.
+  Records that no event reaches, such as those of visitors with no account, need
+  a period. So do audit records (USS-AUD-007). In a test instance, create data.
+  Then make its event happen, let its period pass, or both, as the inventory
+  says. Setting the dates back can replace the wait. The data is gone from the
+  store, its indexes, and its caches, with no further manual step. A job, a
+  database expiry setting, or a time to live (TTL) ends a period. Expiry can
+  drop whole time partitions, each only after its newest record is past the
+  period of the expiry step. That period plus one partition's width is no longer
+  than the period in the inventory. USS-BAK-012 and USS-DAT-005 judge backups.
 - **References:** NIST Privacy Framework 1.0 (2020-01-16), CT.DM-P5
 
 Stored personal data MUST be deleted automatically when the period or the event
 in the inventory ends its storage. The deletion covers indexes and caches too.
 An event concerns one user, one account, or one record with the data that
 belongs to it, such as a workspace. A period can start at an event, such as 30
-days after the user deletes the data.
+days after the user deletes the data. Data that no such event ends needs a
+period.
 
 **Rationale:** A retention period that nobody enforces is a wish. Data that
 stays after its purpose has ended is held for no reason and can still leak.

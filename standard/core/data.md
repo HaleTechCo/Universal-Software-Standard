@@ -64,36 +64,27 @@ repository also holds a script that deletes data, so its effect is known.
 - **Category:** Reliability
 - **Verify:** Read each migration that runs on upgrade (USS-DAT-001), for those
   added since the last audit, or the last 12 months when there is none. None
-  drops a table or a column, removes a field from stored documents, truncates a
-  table, or deletes rows. A rebuild passes when the migration copies every row
-  and column into the replacement, drops the original in the same transaction,
-  and has a test (USS-TST-007) that asserts the rows and values are unchanged;
-  all three are required. A migration of a later release can drop a structure
-  (such as a table, a column, or a field of stored documents) under three
-  conditions. First, no code of the previous release or of another supported
-  earlier release reads it. Migrations do not count as such code. Second, the
-  changelog, as an earlier release shipped it, announces the drop. Third, a
-  migration of an earlier release copied its data, and the copy can have a new
-  form. Data that no such migration copied passes only when the announcement
-  names that data and says that the upgrade deletes it. An announcement that
-  names only the drop of the structure does not say so. The previous release is
-  the one before the later release in version order. The supported releases are
+  deletes stored data, except under one of the four exceptions of this rule. For
+  a rebuild, all parts of its exception are true, the test included. For a drop
+  in a later release, three things are true. First, no code of the previous
+  release in version order, or of another supported earlier release, reads the
+  structure. Migrations do not count as such code. The supported releases are
   those that the support policy named when the later release shipped. For a
-  later release that has not shipped, the policy as it is now counts. With no
-  policy, they are the releases of the 12 months before. Where the project
-  publishes no releases, each deployment to production counts as a release, and
-  only the previous one counts as supported. Any file of the repository can then
-  hold the announcement. A migration can also drop a structure that no release
-  and no deployment to production has held, when no migration moved older data
-  into it. It can also delete data that the software built from other data and
-  can build again (USS-DAT-001), such as a search index. Any other deletion of
-  stored data in an automatic migration fails. A separate script or command
-  makes it instead, which an operator runs on purpose (USS-DAT-001).
+  later release that has not shipped, use the policy as it is now. With no
+  policy, use the releases of the 12 months before. Second, the changelog, as an
+  earlier release shipped it, announces the drop. Third, a migration of an
+  earlier release copied the data, in any form. Data that no such migration
+  copied passes only when the announcement names it and says that the upgrade
+  deletes it. An announcement of only the drop does not say so. Where the
+  project publishes no releases, each deployment to production counts as a
+  release. Only the previous one then counts as supported, and any file of the
+  repository can hold the announcement. Any other deletion fails.
 - **References:** Martin Fowler, ParallelChange (read 2026-11-24), as an
   example
 
-A migration that runs automatically MUST NOT delete stored data: it never
-drops a table, a column or a field, or truncates. There are four exceptions:
+A migration that runs automatically MUST NOT delete stored data. It never drops
+a table, a column, or a field of stored documents, and it never truncates a
+table or deletes rows. There are four exceptions:
 
 - A rebuild copies all rows and columns into the replacement and drops the
   original in the same transaction. A test shows that the data is unchanged
