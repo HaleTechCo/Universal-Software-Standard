@@ -122,7 +122,9 @@ facts:
   # Does it load code that others write against its interface, such as
   # plugins, extensions, hooks, or user scripts?
   has-plugin-interface: false
-  # Does the project run or ship a catalog from which users install plugins?
+  # Does the project run, or ship software for, a catalog of plugins for its
+  # own plugin interface? It counts when the project or the operator chooses
+  # what it lists.
   has-plugin-marketplace: false
 
 # One decision for every applicable MAY rule. Run

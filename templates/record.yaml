@@ -168,7 +168,9 @@ facts:
   # plugins, extensions, hooks, or user scripts?
   # Answer this. false is not a default.
   has-plugin-interface: false
-  # Does the project run or ship a catalog from which users install plugins?
+  # Does the project run, or ship software for, a catalog of plugins for its
+  # own plugin interface? It counts when the project or the operator chooses
+  # what it lists.
   # Answer this. false is not a default.
   has-plugin-marketplace: false
 

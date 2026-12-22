@@ -144,25 +144,26 @@ record answers them.
 
 | Fact | Question | Definition |
 |---|---|---|
-| has-plugin-interface | Does it load code that others write against its interface, such as plugins, extensions, hooks or user scripts? | Yes when the software loads and runs code that is not part of it, through an interface that it offers. An interface that the documentation does not describe also counts. |
-| has-plugin-marketplace | Does the project run or ship a catalog from which users install plugins? | Yes when the project runs a service, or ships software, that lists plugins and installs one that a user picks. |
+| has-plugin-interface | Does it load code that others write against its interface, such as plugins, extensions, hooks, or user scripts? | Yes when the software loads and runs code that is not part of it, through an interface that it offers. An interface that the documentation does not describe also counts. A callback that the calling program passes to a library does not count. |
+| has-plugin-marketplace | Does the project run, or ship software for, a catalog of plugins for its own plugin interface? It counts when the project or the operator chooses what it lists. | Yes when the project runs, or ships software for, a catalog of plugins for its own plugin interface, from which users install. The project or the operator decides which plugins the catalog lists. A registry that another party runs does not count, also when the software searches it and installs from it. |
 
+- `has-plugin-marketplace` has `Implies: has-plugin-interface`.
 - USS-EXT-001 and USS-EXT-008 stay MAY rules. `Enables` becomes
   `Adoption requires`, with the same fact.
 - `Enables` stays in the conventions, because USS-I18N-006 uses it. The
   examples change to that rule.
-- The intro of the area defines **untrusted plugin**: a plugin that comes
-  from the project's marketplace, or that a person who does not operate the
-  host supplies, such as a customer who uploads a script. A plugin that the
-  operator or the developer of the host installs in another way is trusted,
-  whoever wrote it. That includes a package from a registry, and a file that
-  the operator puts in a plugin directory.
+- The intro of the area says that the project's marketplace is the catalog of
+  `has-plugin-marketplace`. A plugin is **trusted** when the operator of the
+  host, its developer, or the developer of software that includes the host
+  installs it, other than from that marketplace. Who wrote it does not matter.
+  Every other plugin is an **untrusted plugin**, such as one from the
+  marketplace or a script that a customer uploads.
 
 | Rule | Change |
 |---|---|
 | USS-EXT-003 | The `permissions` field is needed only when the host loads untrusted plugins. |
-| USS-EXT-004 | Applies to untrusted plugins. A host that loads only trusted plugins passes when its documentation says which rights a plugin runs with, such as all the rights of the host. |
-| USS-EXT-005 | The same condition as USS-EXT-004. |
+| USS-EXT-004 | The permission checks apply to untrusted plugins. A host that loads trusted plugins documents which rights they run with, such as all the rights of the host, also when it loads untrusted plugins too. |
+| USS-EXT-005 | The boundary checks apply to untrusted plugins. The documentation of rights is as in USS-EXT-004. |
 | USS-EXT-006 | A package manager that installs, upgrades and removes the plugin meets those parts. |
 
 ### 25. Patch releases can have a patch audit

@@ -255,12 +255,13 @@ Some facts imply others. If a fact is yes, every fact it implies is also yes.
 ### has-plugin-interface
 
 - **Question:** Does it load code that others write against its interface, such as plugins, extensions, hooks, or user scripts?
-- **Definition:** Yes when the software loads and runs code that is not part of it, through an interface that it offers. An interface that the documentation does not describe also counts.
+- **Definition:** Yes when the software loads and runs code that is not part of it, through an interface that it offers. An interface that the documentation does not describe also counts. A callback that the calling program passes to a library does not count.
 
 ### has-plugin-marketplace
 
-- **Question:** Does the project run or ship a catalog from which users install plugins?
-- **Definition:** Yes when the project runs a service, or ships software, that lists plugins and installs one that a user picks.
+- **Question:** Does the project run, or ship software for, a catalog of plugins for its own plugin interface? It counts when the project or the operator chooses what it lists.
+- **Definition:** Yes when the project runs, or ships software for, a catalog of plugins for its own plugin interface, from which users install. The project or the operator decides which plugins the catalog lists. A registry that another party runs does not count, also when the software searches it and installs from it.
+- **Implies:** has-plugin-interface
 
 ### offers-multiple-languages
 
