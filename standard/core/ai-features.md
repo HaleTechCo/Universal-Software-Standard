@@ -155,10 +155,10 @@ are the controls:
   limit that allows every target or any amount is no limit.
 - **Undo:** the software, or the service that holds the data, keeps the old
   state, such as in a trash folder or a version history. That is the state right
-  before the action, so Git counts only when the software saves that state
-  first, such as in a commit. A person can bring the old state back. An undo
-  that ends lasts at least one day, and the documentation states the time. A
-  restore from a backup does not count.
+  before the action, so Git counts only when that state is saved first, such as
+  in a commit. A person can bring the old state back. An undo that ends lasts at
+  least one day, and the documentation states the time. A restore from a backup
+  does not count.
 
 An action that affects only a throwaway copy, and not the original or another
 system, needs no control. What counts is what the action does, not what the

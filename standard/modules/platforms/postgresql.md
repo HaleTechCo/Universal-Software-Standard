@@ -192,7 +192,7 @@ the migrations keeps that power away from the running application.
   authentication on a Unix-domain socket. A client that answers an `md5` or
   `password` request from the server fails. So does a connection to a server
   that the project sets up to let the application in with no proof, such as with
-  `trust`.
+  `trust`. The server is not judged when only tests or contributors use it.
 - **References:** PostgreSQL 19 documentation, libpq connection parameters
   (`require_auth` and `sslmode`) and Password Authentication (read 2026-12-07);
   PostgreSQL 19 documentation, Trust Authentication (read 2026-12-21);
@@ -205,7 +205,8 @@ the migrations keeps that power away from the running application.
 
 The PostgreSQL client of the application SHOULD refuse the `md5` and `password`
 authentication methods. A server that the project sets up asks the application
-for proof, so `trust` does not meet this rule.
+for proof, so `trust` does not meet this rule. A server that only tests or
+contributors use can have `trust`.
 
 **Rationale:** The server chooses the method, so a client that accepts every
 method uses the weakest method that the server asks for. PostgreSQL 18
