@@ -119,13 +119,14 @@ its rules is the idea of USS-QLT-015.
   since the last audit, or the last 12 months when there is none. Split it into
   spans of three months, counted back from the audit date; a period shorter than
   three months is widened to three. Leave out each span that starts before the
-  first commit of the repository. With no release in the period, the full spans
-  decide. With no full span, as in a repository younger than three months, the
-  releases decide. With neither, no record is needed. A workflow needs no record
-  for a release that lacked it, or for a span that started before the software
-  had it. The project passes when, for every release in the period, or for every
-  full span, a record exists for every main workflow with both methods.
-  Otherwise, the rule fails.
+  first commit of the repository. Take the releases in the period. With none,
+  take the last release, unless users run newer code, as with continuous
+  deployment. With no release to take, the full spans decide. With no full span,
+  as in a repository younger than three months, the releases decide. With
+  neither, no record is needed. A workflow needs no record for a release that
+  lacked it, or for a span that started before the software had it. The project
+  passes when, for every release taken, or for every full span, a record exists
+  for every main workflow with both methods. Otherwise, the rule fails.
 - **References:** WCAG 2.2 (W3C Recommendation, December 12, 2024)
 
 The main workflows that use the UI MUST be tested by hand with a keyboard only,

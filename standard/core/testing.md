@@ -149,15 +149,16 @@ behavior, transactions and errors that cause faults in production.
   result of the task. The real interface is the browser or the application for a
   UI, and the built command for a CLI. It is the public API only for a task that
   users do from their own code, when no UI or command offers it. For an
-  extension of another tool, it is that tool with the extension loaded, and not
-  a stand-in. A test that calls the program's entry point, with its arguments,
-  environment, and standard streams, drives the real interface when `main` does
-  nothing but pass them to it and exit with its result. When a step is done in
-  another tool, the test does it against a real instance of the software, and
-  checks how the software responds. For a step in a third-party service, a test
-  account, a test mode, or a stand-in is enough. A test does not count when it
-  uses a stand-in for part of the software, or calls internal functions in place
-  of the interface.
+  extension whose code runs inside a program that users install, such as an
+  editor, it is that program with the extension loaded. A test that calls the
+  program's entry point, with its arguments, environment, and standard streams,
+  drives the real interface when `main` does nothing but pass them to it and
+  exit with its result. When a step is done in another tool, the test does it
+  against a real instance of the software, and checks how the software responds.
+  Skills that hold only instructions need no run in a real agent. For a step in
+  a third-party service, such as a hosted tool, a test account, a test mode, or
+  a stand-in is enough. A test does not count when it uses a stand-in for part
+  of the software, or calls internal functions in place of the interface.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2
 
 Each main workflow MUST have an end-to-end test that drives the real interface.
