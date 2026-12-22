@@ -174,8 +174,8 @@ in `USS-SEC-013`.
    that the registry does not list.
    - List each language of the code that the project ships (conventions
      section 5).
-   - If the registry does not list a language, list it by a short name in
-     lowercase, such as `c` or `cpp`.
+   - If the registry does not list a language, list it by a short lowercase
+     name, such as `c` or `cpp`.
    - If a tool generates shipped code from a document or a schema, list the
      language of that code.
    - Do not list a language for code that only builds, tests, or releases the
@@ -186,6 +186,8 @@ in `USS-SEC-013`.
      the software.
    - Do not list a language for code that a build compiles from source code in
      the repository, such as `dist/`.
+   - Do not list a language for vendored code, which is third-party code that
+     the repository holds.
 4. Read the definition of each fact in `uss show standard/applicability.md`.
 5. Answer every fact for the software as it is at the audited commit. Use
    the reading at the head of `uss show standard/applicability.md`. In an
@@ -236,13 +238,14 @@ in `USS-SEC-013`.
 9. If the project already had a record, run `uss check .uss/record.yaml`. Ask
    the developer to answer each fact that it names. Correct each other problem
    that it reports. `uss applicable` gives no warning about an unanswered fact.
-10. If the project has a record, compare its `facts` and its `planned` items
-    with the scan. Ask the developer about each fact that the scan does not
-    agree with. If the code already does a planned item, ask the developer.
-    The item then moves out of `planned`. A fact moves to `facts`, and a
-    stack entry to `stack`. A rule moves to `decisions`, as `adopt: true`.
-11. If a fact changes, run `uss applicable .uss/record.yaml`. Ask about the
-    new rules only. If a planned item changes, run
+10. If the project has a record, compare its `stack`, its `facts`, and its
+    `planned` items with the scan. Ask the developer about each fact that the
+    scan does not agree with. Ask also about each stack entry that is wrong or
+    missing. If the code already does a planned item, ask the developer. The
+    item then moves out of `planned`. A fact moves to `facts`, and a stack entry
+    to `stack`. A rule moves to `decisions`, as `adopt: true`.
+11. If a fact or a stack entry changes, run `uss applicable .uss/record.yaml`.
+    Ask about the new rules only. If a planned item changes, run
     `uss applicable --roadmap .uss/record.yaml`. Ask about the new rules only.
 12. Look for the USS snippet in `AGENTS.md` and `CLAUDE.md` in the project
     root. The heading "Universal Software Standard (USS)" starts the snippet.
@@ -433,10 +436,11 @@ in `USS-SEC-013`.
     For a known-violations file, step 19 decides.
 22. If the project gives no reason for a suppression, write
     `no reason given`.
-23. Add each finding of a secret scan or a static analysis that the
-    repository host dismissed to `suppressions`. USS-SEC-005 and USS-SEC-028
-    count such a finding as a suppression. Write its path as `file`, or its
-    URL when it has no path. Add its line as `line` when the host gives one.
+23. Add each dismissed finding of a secret scan or a static analysis to
+    `suppressions`. The dismissal is on the repository host or in the service of
+    the scanner. USS-SEC-005 and USS-SEC-028 count such a finding as a
+    suppression. Write its path as `file`, or its URL when it has no path. Add
+    its line as `line` when the host or the service gives one.
     Write its query or its secret type as `rule`. Write its dismissal comment
     as `reason`, or `no reason given` when it has none.
     - If outsiders can read the repository, a finding can give the place of a
@@ -516,8 +520,8 @@ Each release needs an audit of the release commit, and its report goes with
 the release. Do the audit as in "Audit an existing project," with these
 differences:
 
-1. If `uss check` reports no problem and the scan agrees with every fact in the
-   record, ask nothing.
+1. If `uss check` reports no problem and the scan agrees with the stack and
+   every fact in the record, ask nothing.
 2. Make sure that `publishes-releases` is true in the record that releases.
    `uss release-check` refuses a release when a record plans it and no record
    has it true.
@@ -552,8 +556,8 @@ compliant.
 audit:
 
 1. Ask nothing.
-2. Do not change `facts`, `planned`, `decisions`, or `deviations` in the
-   record.
+2. Do not change `stack`, `facts`, `planned`, `decisions`, or `deviations` in
+   the record.
 3. If `uss check` reports a problem that needs such a change, stop. Report
    the problem.
 4. Write each open question as an `unverified` result on each rule that
@@ -622,12 +626,12 @@ stopped patch audit. That file has the key `full-audit`.
 12. To each copied search, add that the new commits touch none of its paths.
 13. Copy `suppressions` from the full audit. Do not copy one whose `file` or
     `reason` is withheld.
-14. Look in the project files or on the repository host for each suppression
-    that you did not copy. Its `rule` names the check. If the project still has
-    it, write it as "Judge each rule" says.
+14. Look for each suppression that you did not copy. Look in the project files,
+    on the repository host, and in the service of the scanner. Its `rule` names
+    the check. If the project still has it, write it as "Judge each rule" says.
 15. Update the suppressions for the listed files, as "Judge each rule" says.
-16. Update the dismissed findings in them from the repository host. No listed
-    file shows these.
+16. Update the dismissed findings in them from the repository host and the
+    service of the scanner. No listed file shows these.
 17. Save the results file only now, with all that steps 9 to 16 wrote.
 18. Judge each rule that has no result, as "Judge each rule" says.
     - For a rule that fails only the last condition of step 11, judge only the

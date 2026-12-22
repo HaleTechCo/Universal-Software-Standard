@@ -218,11 +218,13 @@ attack and to keep updated, and it brings its own vulnerabilities.
   most 180 days later. An assessment that lacks one of these parts does not
   count. A complete one covers the dependency up to and including its end. From
   the next day, the dependency fails, until a new assessment with new dates
-  judges each part again. No assessment covers a dependency with a known
-  vulnerability, unless an assessment of USS-DEP-008 says why the project is not
-  affected. A finding that only says that the dependency is deprecated,
-  unmaintained, or end-of-life is not a known vulnerability. A version that only
-  compatibility jobs install (USS-SUP-006) is not judged here.
+  judges each part again. An assessment covers a dependency with a known
+  vulnerability only in two cases. An assessment of USS-DEP-008 says why the
+  project is not affected, or the scanner shows that no call reaches the
+  vulnerable function (USS-DEP-007). A finding that only says that the
+  dependency is deprecated, unmaintained, or end-of-life is not a known
+  vulnerability. A version that only compatibility jobs install (USS-SUP-006) is
+  not judged here.
 - **References:** CWE-1104; NIST SP 800-218 (SSDF 1.1) PW.4.4 (notional
   example on checking that a component is maintained and has not reached end
   of life)
@@ -484,22 +486,24 @@ sooner.
 - **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** The configuration of the update tool sets a minimum age for new
-  releases of at least three days: for example Renovate `minimumReleaseAge`,
-  or Dependabot `cooldown` (`default-days`), or a resolver setting such as uv
-  `exclude-newer` given as a duration. A release that fixes a known
-  vulnerability affecting the project may skip the minimum age, so a tool
-  that applies it only to other updates passes. Where no tool sets a minimum
-  age, the auditor records `fail`.
+- **Verify:** The update tool applies a minimum age of at least three days to
+  new releases. Its configuration sets the age, such as Renovate
+  `minimumReleaseAge`, Dependabot `cooldown` (`default-days`), or uv
+  `exclude-newer` given as a duration. With no setting, a default that the
+  documentation of the tool gives counts too, such as the default cooldown of
+  Dependabot on GitHub.com. A release that fixes a known vulnerability affecting
+  the project may skip the minimum age, so a tool that applies it only to other
+  updates passes. With neither a setting nor such a default, the auditor records
+  `fail`.
 - **References:** Renovate Docs, minimumReleaseAge (read 2026-11-23); GitHub
-  Docs, Dependabot options reference (read 2026-11-23), cooldown; uv Docs,
+  Docs, Dependabot options reference (read 2026-12-21), cooldown; uv Docs,
   Resolution (2026-11-05), exclude-newer
 
 A newly published dependency release SHOULD be adopted only after a minimum age
-of a few days, set in the update tool. A few days means at least three days.
-The update tool is the tool that picks new versions: an update bot, or the
-package manager's resolver. A release that fixes a known vulnerability
-affecting the project is exempt.
+of a few days, which the update tool applies. A few days means at least three
+days. The update tool is the tool that picks new versions: an update bot, or the
+package manager's resolver. A release that fixes a known vulnerability affecting
+the project is exempt.
 
 **Rationale:** A malicious or broken release is usually found and withdrawn
 within days of publication, so a delay keeps the project clear of most of

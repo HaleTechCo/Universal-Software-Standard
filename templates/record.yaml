@@ -21,7 +21,8 @@ stack:
   # language of code that only builds, tests, or releases the software, or that
   # only helps the developers. Also leave out a language of code that only your
   # team runs to deploy it, or that a build compiles from source code in the
-  # repository.
+  # repository. Leave out a language of vendored code too: third-party code that
+  # the repository holds.
   languages: []
   # Frameworks, such as react.
   frameworks: []

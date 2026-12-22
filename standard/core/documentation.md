@@ -201,21 +201,21 @@ fact for a public repository.
 - **Applies when:** always
 - **Category:** Maintainability
 - **Verify:** The contributor documentation, which can be a section of the
-  README, names the guide. An established guide counts by its name. A project's
-  own guide states rules that a reader can check a sentence against. Half a page
-  is enough, but "write clearly" is not a guide. With no guide, the project
-  fails, and nothing else is judged. The sample has ten steps, ten doc comments,
-  and ten sentences each from reference pages, ADRs, and other documents, or all
-  when there are fewer. The project fails when three or more of all these steps,
-  comments, and sentences break the same rule of the guide. A prose linter, such
-  as Vale (`standard/vendors/vale-cli/vale.md`), can replace a part of the
-  sample when three things hold. It runs the package of the guide, or rules that
-  the project wrote for the guide and that can fail the job. Each package rule
-  that the project turns off or lowers has a reason. The CI job can fail on a
-  finding, covers each prose file of the documentation, and passes. With the
-  package of an established guide, the auditor checks only the two rules that
-  USS adds. With other linter rules, the auditor also checks each rule of the
-  guide that they do not check.
+  README, names the guide. With no guide, the rule fails, and nothing else is
+  judged. An established guide counts by its name. A project's own guide states
+  rules that a reader can check a sentence against. Half a page is enough, but
+  "write clearly" is not a guide. Take ten steps, ten doc comments, and ten
+  sentences each from reference pages, ADRs, and other documents, or all when
+  there are fewer. The rule fails when three or more of them break the same one
+  rule. That is a rule of the guide, or one of the two that USS adds. A prose
+  linter, such as Vale (`standard/vendors/vale-cli/vale.md`), can replace the
+  sample for the rules that it checks, when all of these are true. It runs the
+  package of the guide, or rules that the project wrote for it and that can fail
+  the CI job. It covers each prose file of the documentation. The CI job can
+  fail on a finding, and passes. Each package rule that the project turns off or
+  lowers has a reason. Otherwise, the sample decides. The package of an
+  established guide replaces the sample for that whole guide, but not for the
+  two rules that USS adds.
 - **References:** none
 
 The contributor documentation SHOULD name one writing style guide, and the
@@ -224,7 +224,8 @@ adapt, or the project's own. USS adds two rules to every guide:
 
 - Each sentence of a step gives at most one instruction, as a command. Actions
   done at the same time are one instruction, and so are short actions that the
-  guide lets one sentence combine. A sentence that only explains, or gives the
+  guide lets one sentence combine. A guide that says nothing about combined
+  actions does not allow them. A sentence that only explains, or gives the
   expected result, is not a break.
 - Doc comments follow the convention that the intro of their language module
   names. With no such convention, one style throughout the project is enough.
@@ -234,7 +235,8 @@ its users and contributors, including doc comments. It does not include other
 comments, commit messages, the text of the user interface, or these:
 
 - Generated text: it comes from a command that the project runs on a source in
-  the repository, and nobody edits it by hand.
+  the repository, and nobody edits it by hand. The same source gives the same
+  text.
 - Copied text: it comes from another source, and the project changes only the
   places that the source marks.
 - A translation of a document whose original is also in the repository.

@@ -269,6 +269,9 @@ other than source code adds its language when the project ships it. This holds
 also when the repository does not hold the code. Examples are a client library
 from an OpenAPI document, and code from a protobuf definition.
 
+Vendored code (section 8) adds no language, also when the project ships it.
+USS-DEP-007 and USS-DEP-010 judge it.
+
 The project ships all of its code, with two exceptions. The first is code that
 only builds, tests, or releases the software, and code that only helps its
 developers. Examples are a code generator, a test, a release script, and a
@@ -744,7 +747,7 @@ does not match the schema, including one with an unknown key. Start from
 |---|---|---|
 | `standard.version` | always | The pinned USS version (section 10). |
 | `project.name` | always | The project's name. |
-| `stack` | when needed | `languages`, `frameworks`, `platforms` and `tools`: lists of stack identifiers (section 5), each without duplicates. |
+| `stack` | when needed | `languages`, `frameworks`, `platforms` and `tools`: lists of stack identifiers (section 5), each without duplicates. A language that the registry does not list has a short lowercase name. |
 | `facts` | always | `<fact-id>: true` or `<fact-id>: false` for each asked fact (section 5). |
 | `decisions` | when needed | `<rule-id>: { adopt: true }` or `<rule-id>: { adopt: false }` for each applicable MAY rule. |
 | `planned` | when needed | `facts`, `stack` and `adopt`: what the project plans to build but has not built (section 5). |
@@ -1111,7 +1114,7 @@ self-contained. Use the term as this section writes it.
 | fact | A yes-or-no statement about a project (section 5). `standard/applicability.md` lists the facts. |
 | full audit | An audit whose results file has no `full-audit` key. It can be the base of a patch audit (section 11, "Patch audits"). |
 | generated code | Code that a tool makes from a source in the repository (section 8). |
-| generated text | Text that comes from a command that the project runs on a source in the repository, and that nobody edits by hand (USS-DOC-010). |
+| generated text | Text that comes from a command that the project runs on a source in the repository, and that nobody edits by hand. The same source gives the same text (USS-DOC-010). |
 | known-bad fixture | A file that exists only as input to a test that proves a check rejects it (section 8). |
 | known violation | A violation that a known-violations file lists (USS-QLT-001). |
 | known-violations file | A committed file of a check that lists violations that existed when the project turned on the check or changed it (USS-QLT-001). Tools call it a baseline, a suppressions file, or a to-do file. USS-QLT-016 says how it can change. |
@@ -1143,11 +1146,11 @@ self-contained. Use the term as this section writes it.
 | score | The share of the counted rules of a category that pass (section 8). |
 | score line | The line after the compliance statement that gives the score of each category (section 8, "Statements"). |
 | shipped code | All code of a project, with two exceptions (section 5). One is code that only builds, tests, or releases the software, or only helps its developers. The other is code that only the team itself runs to deploy it. |
-| stack identifier | A name that `standard/registry.yaml` lists for a language, a framework, a platform or a tool (section 5). |
+| stack identifier | A name for a language, a framework, a platform or a tool (section 5). `standard/registry.yaml` lists the known ones. A language that it does not list has a short lowercase name. |
 | Standard Deviation | The document of a deviation. It records why a project does not follow a rule (section 9). |
 | stopped audit | An audit that did not finish: a results file that has no report, or that `git status` lists. See `uss show AGENTS.md`. |
 | strict profile | The vendor profile of a checking tool, as the strict level of its configuration (section 12). USS-QLT-017 offers it. |
 | suppression | A comment, an attribute, or a setting that turns off or relaxes a check for part of the code or of the documentation. A known-violations file is one suppression. USS-QLT-010 says what counts for each kind of check. |
 | test code | Code that only tests run (section 8). |
 | vendor profile | A file under `standard/vendors/` that states how one checking tool or repository host meets the rules (section 12). |
-| vendored code | Third-party source or binaries that the repository holds and builds or ships (intro of `standard/core/dependencies.md`). |
+| vendored code | Third-party source or binaries that the repository holds and builds or ships (intro of `standard/core/dependencies.md`). It adds no language to the stack (section 5). |
