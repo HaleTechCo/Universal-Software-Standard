@@ -80,7 +80,8 @@ pub struct Results {
     #[serde(default)]
     pub auditor: String,
     /// In a patch audit, the path of the results file of the full audit that
-    /// it builds on, relative to the directory of the record.
+    /// it builds on, such as `.uss/audits/2026-10-21.yaml`. It is relative to
+    /// the directory that holds the `.uss/` of the record.
     pub full_audit: Option<String>,
     /// Result per rule ID.
     pub results: BTreeMap<String, Entry>,

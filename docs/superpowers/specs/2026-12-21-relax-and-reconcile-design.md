@@ -178,14 +178,25 @@ accepts it for a release that raises only PATCH. `uss report` and
 
 The report says that it is a patch audit, and names the full audit. The
 results file still holds a result for each rule that applies. AGENTS.md gives
-the steps. The auditor copies the results of the full audit, then judges
-again:
+the steps. The auditor copies a result of the full audit only when all of these
+are true:
 
-- each rule whose evidence or search paths the new commits touch;
-- each rule with a history window ("since the last audit");
-- each rule whose result is not `pass` or `declined`.
+- The result is `pass` or `declined`.
+- The evidence of a `pass` names only files in the repository, or searches of
+  them. A host setting, a CI run, a scan, or the output of another command is
+  not such evidence.
+- The Verify has no history window ("since the last audit"). It judges no state
+  at the audit date, such as an end-of-life version or an assessment that
+  expires.
+- No new commit touches a file that the Verify covers. This includes a new file
+  of a kind that the Verify covers, also when the old evidence does not name it.
 
-If a fact of the record changed, the audit is a full audit.
+The auditor judges every other rule that applies, and always USS-REL-011. When
+only the last condition is false, the old evidence still holds for the files
+that the commits do not touch. The auditor then judges only the touched files.
+
+If the `facts` of the record differ from those at the full audit, the audit is
+a full audit.
 
 ---
 

@@ -1986,6 +1986,29 @@ results:
     }
 
     #[test]
+    fn release_check_accepts_patch_audit_of_a_component() {
+        let Some(repo) = new_repo() else { return };
+        write_file(repo.path(), "svc/.uss/record.yaml", RECORD_HEAD);
+        let a = first_commit(repo.path(), "components: [svc]\n");
+        write_file(repo.path(), "svc/.uss/audits/a.yaml", &audit_yaml(&a, PASS));
+        write_file(
+            repo.path(),
+            "svc/.uss/audits/b.yaml",
+            &patch_yaml(&a, ".uss/audits/a.yaml"),
+        );
+        write_file(
+            repo.path(),
+            "svc/.uss/record.yaml",
+            &format!("{RECORD_HEAD}{AUDIT_ENTRY}{PATCH_ENTRY}"),
+        );
+        audit_commit(repo.path(), &a, "components: [svc]\n");
+        let (code, out, err, report) = release_check(repo.path(), &[]);
+        assert_eq!(code, 0, "stdout: {out} stderr: {err}");
+        let text = std::fs::read_to_string(report).unwrap();
+        assert_eq!(text.matches("This is a patch audit.").count(), 1, "{text}");
+    }
+
+    #[test]
     fn patch_audit_with_missing_full_file() {
         for (full, want) in [
             (

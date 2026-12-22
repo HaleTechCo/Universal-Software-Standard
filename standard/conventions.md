@@ -802,9 +802,10 @@ finding or a secret-scanner ignore entry with no reason. For each one:
 ### Patch audits
 
 A patch audit is an audit whose results file has the key `full-audit`. A full
-audit has no such key. The value is a path, relative in the same way as a path
-in the record. A patch audit holds a result for each rule that applies, as a
-full audit does.
+audit has no such key. The value is the path of the results file of the full
+audit, such as `.uss/audits/2026-10-21.yaml`. It is relative to the directory
+that holds `.uss/`, as a path in the record is. A patch audit holds a result for
+each rule that applies, as a full audit does.
 
 A patch audit MUST meet all of these:
 

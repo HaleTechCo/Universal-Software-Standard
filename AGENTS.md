@@ -245,7 +245,8 @@ in `USS-SEC-013`.
 17. Start the results file `.uss/audits/<date>.yaml`, with the date of today.
     Set `standard.version` to the version that the record pins.
 18. If that file exists and is committed, write the new audit in it. Remove
-    its results and its suppressions. Keep its entry in `audits`.
+    its results, its suppressions, and its `full-audit` key. Keep its entry in
+    `audits`.
 19. Set `commit` to the full 40-character SHA that `git rev-parse HEAD`
     prints. Set `auditor` to who or what does the audit, such as `claude`.
     For example:
@@ -533,26 +534,49 @@ raises only PATCH. It holds a result for each rule that applies.
 
 1. In `audits` of the record, find the latest results file with no
    `full-audit` key.
-2. Do a full audit instead if one of these is true:
-   - No such results file exists.
+2. If no such file exists, do a full audit.
+3. Run `git log -1 --format=%H -- <full results file>`.
+4. Run `git show <sha>:./.uss/record.yaml` with that SHA. It shows the old
+   facts.
+5. Do a full audit instead if one of these is true:
    - No earlier release has the same MAJOR and MINOR numbers and a lower
      PATCH number.
-   - A fact in the record changed since the full audit.
+   - The `facts` in the record differ from the old facts.
    - The full audit used another USS version.
    - The full audit is more than six months old.
-   - The full audit has the date of today.
-3. Do steps 1 to 20 of "Audit an existing project." They start the new
-   results file. If a fact changes in them, do a full audit.
-4. Copy `results` and `suppressions` from the full audit into the new file.
-5. Set `full-audit` to the path of the full results file.
-6. Run `git diff --name-only <full commit> <commit>`. It lists the files that
-   the new commits touch. Each audit gives its SHA in `commit`.
-7. Judge again each rule whose evidence or search paths include a listed file.
-8. Judge again each rule with a history window, such as "since the last audit."
-9. Judge again each rule whose result is not `pass` or `declined`.
-10. Judge each rule that applies and has no result.
-11. Update `suppressions` for the listed files, as "Judge each rule" says.
-12. Do the steps in "Finish the audit."
+   - The full audit has the date of today. The new results file would
+     overwrite it.
+6. Do steps 1 to 20 of "Audit an existing project." They start the new
+   results file.
+7. If those steps change a fact, do a full audit.
+8. Set `full-audit` to the path of the full results file, such as
+   `.uss/audits/2026-10-21.yaml`. The path starts at the directory that holds
+   `.uss/`.
+9. Run `git diff --no-renames --name-only <full commit> <commit>`. It lists the
+   files that the new commits touch. Each results file has its SHA in `commit`.
+10. Copy a result from the full audit only if all of these are true:
+    - The rule still applies, or is still a roadmap rule.
+    - The rule is not USS-REL-011.
+    - The result is `pass` or `declined`.
+    - A `pass` has evidence that names only repository files, or searches of
+      them. A host setting, a CI run, a scan, or command output is other
+      evidence.
+    - The Verify has no history window, such as "since the last audit."
+    - The Verify judges no state at the audit date, such as an end-of-life
+      version or an expiry.
+    - The Verify covers no listed file. A new file of a covered kind counts,
+      also when the old evidence does not name it.
+11. To each copied search, add that the new commits touch none of its paths.
+12. Copy `suppressions` from the full audit.
+13. Update them for the listed files, as "Judge each rule" says.
+14. Update the dismissed findings in them from the repository host. No listed
+    file shows these.
+15. Save the results file only now, with all that steps 8 to 14 wrote.
+16. Judge each rule that has no result, as "Judge each rule" says.
+    - For a rule that fails only the last condition of step 10, judge only the
+      listed files. Keep its old evidence for the other files.
+17. Do the steps in "Finish the audit."
+18. Do steps 4 to 6 of "Release audit."
 
 ### Upgrade the pinned version
 

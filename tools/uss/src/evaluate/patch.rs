@@ -148,5 +148,6 @@ mod tests {
     fn six_months_before_borrows_a_year() {
         assert_eq!(six_months_before("2026-03-15"), "2025-09-15");
         assert_eq!(six_months_before("2026-08-31"), "2026-02-31");
+        assert_eq!(six_months_before("2026-12-15"), "2026-06-15");
     }
 }
