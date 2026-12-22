@@ -162,9 +162,9 @@ exist.
 - The data file of `NEW`, when it exists.
 - A calculation, when the data file does not exist. The command calculates the
   data as `uss report` does, but it writes no file. It refuses each patch audit
-  that `uss report` refuses. It calculates only when the results file pins the
-  version of the standard that this `uss` carries and `NEW` is the latest audit
-  in the record.
+  that `uss report` refuses. It calculates only when `NEW` is the latest audit
+  in the record. The results file must also pin the version of the standard that
+  this `uss` carries.
 
 With `--json`, the object has these keys: `format`, `before`, `after`,
 `worse`, `better`, `level-changed`, `new`, `removed`, `record-changes`,

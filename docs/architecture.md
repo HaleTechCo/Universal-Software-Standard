@@ -83,3 +83,5 @@ another `Source`. The library never reads a path by itself.
 - [0002: Use serde-saphyr for YAML](adr/0002-yaml-crate.md)
 - [0003: Ship the standard inside `uss`, and the workflows as a Claude
   plugin](adr/0003-deployable-parts.md)
+- [0004: Accept a reason in the record for a skipped SHOULD
+  rule](adr/0004-reasons-in-the-record.md)

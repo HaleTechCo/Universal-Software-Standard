@@ -246,7 +246,8 @@ user minutes instead of hours. Migrating stored data is USS-DAT-001.
 Each release MUST have an audit, against the USS version that the record pins,
 of the release commit or of a commit whose only later changes are under
 `.uss/`. A patch audit meets this rule only for a release that raises only
-PATCH, when the `facts` of the record equal those at the full audit.
+PATCH. It does so only when the `facts` of the record equal those at the full
+audit.
 
 **Rationale:** An audit of some earlier state says nothing about the release
 that users receive. The audit of the release commit itself does. A patch audit

@@ -146,9 +146,11 @@ The rest of the decision:
 **When outsiders can read the repository,** the results file and the full
 report are public too. So the conventions and AGENTS.md get one more rule.
 The evidence of a Safety `fail` then says only `Withheld: reported privately`,
-with the ID of the private report when there is one. The auditor gives the
-place and the method to the developer in private. After the fix, the evidence
-is written in full again.
+with the ID of the private report when there is one. A suppression that gives
+the place of such a failure is withheld in the same way. The auditor gives the
+place and the method to the developer in private. With no person present, the
+output names only the rule ID. After the fix, the evidence and the suppressions
+are written in full again. A patch audit does not copy a withheld suppression.
 
 ### 5. Plugin facts are asked
 

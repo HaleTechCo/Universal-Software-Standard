@@ -125,9 +125,9 @@ in `USS-SEC-013`.
 6. Add an entry to `deviations` in the record, with `rule`, `reason` and
    `date`. Write the reason that the developer gave, on one line.
 7. Never invent a reason. With no reason from the developer, add no entry.
-8. If the developer wants to deviate from a MUST or MUST NOT rule, write a
-   draft Standard Deviation. Tell the developer that the deviation makes the
-   project "not compliant."
+8. If the developer wants to deviate from a MUST or MUST NOT rule, ask for the
+   reason. Write a draft Standard Deviation with that reason. Tell the
+   developer that the deviation makes the project "not compliant."
 9. If the developer asks for a document for a SHOULD or SHOULD NOT rule, write
    a draft Standard Deviation too. Add its path to the entry as `document`.
 10. Write each draft at `docs/standard-deviations/<RULE-ID>.md`. Start from
@@ -217,37 +217,40 @@ in `USS-SEC-013`.
    results file. Then do the next step.
 8. If the project has no record, do the steps in "Start the record," under
    "Adopt a new project."
-9. If the project has a record, compare its `facts` and its `planned` items
-   with the scan. Ask the developer about each fact that the scan does not
-   agree with. If the code already does a planned item, ask the developer.
-   The item then moves out of `planned`. A fact moves to `facts`, and a
-   stack entry to `stack`. A rule moves to `decisions`, as `adopt: true`.
-10. If a fact changes, run `uss applicable .uss/record.yaml`. Ask about the
+9. If the project already had a record, run `uss check .uss/record.yaml`. Ask
+   the developer to answer each fact that it names. Correct each other problem
+   that it reports. `uss applicable` gives no warning about an unanswered fact.
+10. If the project has a record, compare its `facts` and its `planned` items
+    with the scan. Ask the developer about each fact that the scan does not
+    agree with. If the code already does a planned item, ask the developer.
+    The item then moves out of `planned`. A fact moves to `facts`, and a
+    stack entry to `stack`. A rule moves to `decisions`, as `adopt: true`.
+11. If a fact changes, run `uss applicable .uss/record.yaml`. Ask about the
     new rules only. If a planned item changes, run
     `uss applicable --roadmap .uss/record.yaml`. Ask about the new rules only.
-11. Look for the USS snippet in `AGENTS.md` and `CLAUDE.md` in the project
+12. Look for the USS snippet in `AGENTS.md` and `CLAUDE.md` in the project
     root. The heading "Universal Software Standard (USS)" starts the snippet.
-12. If the project has no USS snippet, add it as "Adopt a new project" says.
+13. If the project has no USS snippet, add it as "Adopt a new project" says.
     In that case, also offer the CI template if the project publishes
     releases on GitHub. With no person present, do not add the snippet.
     Report that it is missing.
-13. If the developer accepts the CI template, add it as "Adopt a new project"
+14. If the developer accepts the CI template, add it as "Adopt a new project"
     says. With no person present, do not offer it.
-14. If the project already had the USS snippet, check each formatter, spell
+15. If the project already had the USS snippet, check each formatter, spell
     checker, and linter that rewrites files. Make sure that each one excludes
     `.uss/audits/`. Add each exclusion that is missing. With no person
     present, do not add an exclusion. Report each one that is missing.
-15. Commit the files that you changed or added in this workflow. These can be
+16. Commit the files that you changed or added in this workflow. These can be
     the record, the draft Standard Deviations, the snippet, the CI template,
     and the exclusions.
-16. If you started or changed the record, read the rules that apply with
+17. If you started or changed the record, read the rules that apply with
     `uss applicable --full .uss/record.yaml`.
-17. Start the results file `.uss/audits/<date>.yaml`, with the date of today.
+18. Start the results file `.uss/audits/<date>.yaml`, with the date of today.
     Set `standard.version` to the version that the record pins.
-18. If that file exists and is committed, write the new audit in it. Remove
+19. If that file exists and is committed, write the new audit in it. Remove
     its results, its suppressions, and its `full-audit` key. Keep its entry in
     `audits`.
-19. Set `commit` to the full 40-character SHA that `git rev-parse HEAD`
+20. Set `commit` to the full 40-character SHA that `git rev-parse HEAD`
     prints. Set `auditor` to who or what does the audit, such as `claude`.
     For example:
 
@@ -262,7 +265,7 @@ in `USS-SEC-013`.
         result: pass
         evidence: src/db/query.go:42
     ```
-20. If the repository is on a host that has a profile under
+21. If the repository is on a host that has a profile under
     `standard/vendors/`, read that profile. GitHub and GitLab have one. Run
     `uss show standard/vendors/github/github.md` or
     `uss show standard/vendors/gitlab/gitlab.md`. Use the mapping table and
@@ -278,13 +281,16 @@ in `USS-SEC-013`.
 2. For each rule, apply its Verify exactly as written. Add nothing to it.
    Leave nothing out.
    - You may stop at the first part of a Verify that fails. In the evidence,
-     name each part that you did not judge.
+     name each part that you did not judge. Withheld evidence (step 5) names
+     no part.
    - A tool version outside the `Versions` of a profile is not a failure by
      itself. Check that each tool rule or setting that the profile names
      exists in that version (conventions section 12). A mapping whose tool
      rule does not exist in that version gives no evidence for its rule.
 3. Give each rule one result:
-   - `pass`: the project meets the rule.
+   - `pass`: the project meets the rule. If the record lists a deviation for
+     it, report that entry to the developer. Remove it when the developer
+     agrees. With no person present, only report it.
    - `fail`: the project does not meet the rule, and the record lists no
      deviation for it.
    - `deviation`: the project does not meet the rule, and the record lists a
@@ -300,22 +306,27 @@ in `USS-SEC-013`.
    For `deviation`, name the Standard Deviation, or give the reason in the
    record.
    - If outsiders can read the repository, treat each Safety `fail` as follows.
-     These points replace step 6 and the rest of this step.
+     These points replace every other instruction about its evidence, such as
+     steps 2 and 6.
    - Write only `evidence: 'Withheld: reported privately'`. Keep the quotes.
    - If a private report exists, add its ID after that text, inside the quotes.
    - Give the developer the place and the method in private.
-   - After the fix, write the evidence in full.
    - Do not give the place of a withheld failure in any other evidence or
-     reason.
+     reason. This includes the matches of a search (step 6).
    - Some suppressions give that place. An example is one that makes a Safety
      rule fail because it has no reason.
    - Such a suppression can be in a project file or a dismissed finding.
+   - It can also fail USS-QLT-009, which is not a Safety rule. As evidence for
+     that rule, give only the rule of the check and the number of such
+     suppressions. Name no file.
    - For each one, write `file: 'Withheld: reported privately'` and no `line`.
    - Write its `rule` as steps 21 and 23 say.
    - Write its `reason` as steps 22 and 23 say.
    - If that reason gives the place, write `'Withheld: reported privately'` as
      `reason`.
    - Give the developer that place in private.
+   - After the fix, write the evidence in full. Also write each of these
+     suppressions in full, if the project still has it.
 6. For a search, give the full command with its revision and its paths. Give
    its matches. If you leave out matches, say which and why.
    - The revision of a search is the audited commit.
@@ -433,21 +444,26 @@ in `USS-SEC-013`.
 
 #### Fix the project
 
-1. Fix the project only when the developer tells you to. Fix the MUST and
-   MUST NOT failures first.
-2. Then fix the SHOULD and SHOULD NOT failures that the developer chose to
+1. Fix the project only when the developer tells you to.
+2. If the audit is more than six months old, do a new full audit first.
+   Otherwise, step 7 gives its old evidence a new date, and patch audits can
+   build on it.
+3. Fix the MUST and MUST NOT failures first.
+4. Then fix the SHOULD and SHOULD NOT failures that the developer chose to
    comply with. Fix one area at a time.
-3. Apply the Verify of the rule to each fix. Change the result to `pass`
+5. Apply the Verify of the rule to each fix. Change the result to `pass`
    only when the Verify passes.
-4. After each area, commit the fixes. Set `commit` to the new SHA that
+6. After each area, commit the fixes. Set `commit` to the new SHA that
    `git rev-parse HEAD` prints.
-5. Set `date` to the date of today. If the date changed, rename the results
+7. Set `date` to the date of today. If the date changed, rename the results
    file, the report, and the data file. Change their entry in `audits` to
    match.
-6. Audit again each rule that you fixed, and each rule whose evidence the
+8. Audit again each rule that you fixed, and each rule whose evidence the
    fixes changed. Correct each `file:line` that a fix moved.
-7. Run `uss report .uss/audits/<date>.yaml` again. Commit the record, the
-   results file, the report, and the data file together.
+9. Write the withheld evidence and suppressions of each fixed rule in full, as
+   step 5 of "Judge each rule" says.
+10. Run `uss report .uss/audits/<date>.yaml` again. Commit the record, the
+    results file, the report, and the data file together.
 
 ### Projects with several released components
 
@@ -477,19 +493,23 @@ Each release needs an audit of the release commit, and its report goes with
 the release. Do the audit as in "Audit an existing project," with these
 differences:
 
-1. If the project has a record and the scan agrees with every fact in it, ask
-   nothing.
+1. If `uss check` reports no problem and the scan agrees with every fact in the
+   record, ask nothing.
 2. Make sure that `publishes-releases` is true in the record that releases.
    `uss release-check` refuses a release when a record plans it and no record
    has it true.
-3. To release from your computer, audit the commit to release. Commit the
-   record, the results file, the report, and the data file.
-4. Run `uss release-check`. It examines the latest audit of each record. It
+3. To release from your computer, audit the commit to release.
+4. Commit the record, the results file, the report, and the data file.
+5. Run `uss release-check`. It examines the latest audit of each record. It
    writes the reports to `uss-report.md`. These reports are public, so they
    leave out each failed Safety rule. While any record has one, every report
    only counts the suppressions.
-5. Delete `uss-report.md` after you read it. Do not commit it.
-6. Put the release tag on the commit that holds the results.
+6. Read `uss-report.md`. Look for text that still gives the place of a
+   withheld failure. It can be evidence or a reason with no rule ID.
+7. If you find such text, correct it in the results file or the record. Run
+   `uss report` again. Then start again at step 4.
+8. Delete `uss-report.md`. Do not commit it.
+9. Put the release tag on the commit that holds the results.
 
 For a release that raises only PATCH, you can do a patch audit. See "Patch
 audit."
@@ -521,8 +541,13 @@ audit:
 6. If USS-REL-011 does not apply to the record, stop. Report the question.
 7. Change no file outside `.uss/`, so that the audited commit stays the
    commit to release. Do not add the USS snippet or an exclusion of
-   `.uss/audits/` (steps 12 and 14 of "Audit an existing project"). Report
+   `.uss/audits/` (steps 13 and 15 of "Audit an existing project"). Report
    each one that is missing.
+8. If outsiders can read the repository or the log, your output can be public.
+   These points replace each step that gives the developer a place in private:
+   - In your output, name only the rule ID of each failed Safety rule.
+   - Say that its place is withheld.
+   - Make a private report on the host only when your instructions tell you to.
 
 Each `unverified` result makes the report say `Not compliant`, until a
 person answers its question.
@@ -531,6 +556,9 @@ person answers its question.
 
 A patch audit builds on an earlier full audit. It serves only a release that
 raises only PATCH. It holds a result for each rule that applies.
+
+Before each full audit that these steps ask for, delete the results file of a
+stopped patch audit. That file has the key `full-audit`.
 
 1. In `audits` of the record, find the latest results file with no
    `full-audit` key.
@@ -546,37 +574,43 @@ raises only PATCH. It holds a result for each rule that applies.
    - The full audit is more than six months old.
    - The full audit has the date of today. The new results file would
      overwrite it.
-6. Do steps 1 to 20 of "Audit an existing project." They start the new
+6. Do steps 1 to 21 of "Audit an existing project." They start the new
    results file.
-7. If those steps change a fact, do a full audit.
-8. Set `full-audit` to the path of the full results file, such as
+7. If those steps continue a stopped patch audit, go to step 18. If they
+   continue a stopped full audit, finish it as a full audit.
+8. If those steps change a fact, do a full audit.
+9. Set `full-audit` to the path of the full results file, such as
    `.uss/audits/2026-10-21.yaml`. The path starts at the directory that holds
    `.uss/`.
-9. Run `git diff --no-renames --name-only <full commit> <commit>`. It lists the
-   files that the new commits touch. Each results file has its SHA in `commit`.
-10. Copy a result from the full audit only if all of these are true:
+10. Run `git diff --no-renames --name-only <full commit> <commit>`. It lists the
+    files that the new commits touch. Each results file has its SHA in `commit`.
+11. Copy a result from the full audit only if all of these are true:
     - The rule still applies, or is still a roadmap rule.
     - The rule is not USS-REL-011.
     - The result is `pass` or `declined`.
     - A `pass` has evidence that names only repository files, or searches of
-      them. A host setting, a CI run, a scan, or command output is other
-      evidence.
+      them. A host setting, a CI run, a scan, or the output of another command
+      is other evidence.
     - The Verify has no history window, such as "since the last audit."
     - The Verify judges no state at the audit date, such as an end-of-life
       version or an expiry.
     - The Verify covers no listed file. A new file of a covered kind counts,
       also when the old evidence does not name it.
-11. To each copied search, add that the new commits touch none of its paths.
-12. Copy `suppressions` from the full audit.
-13. Update them for the listed files, as "Judge each rule" says.
-14. Update the dismissed findings in them from the repository host. No listed
+12. To each copied search, add that the new commits touch none of its paths.
+13. Copy `suppressions` from the full audit. Do not copy one whose `file` or
+    `reason` is withheld.
+14. Look in the project files or on the repository host for each suppression
+    that you did not copy. Its `rule` names the check. If the project still has
+    it, write it as "Judge each rule" says.
+15. Update the suppressions for the listed files, as "Judge each rule" says.
+16. Update the dismissed findings in them from the repository host. No listed
     file shows these.
-15. Save the results file only now, with all that steps 8 to 14 wrote.
-16. Judge each rule that has no result, as "Judge each rule" says.
-    - For a rule that fails only the last condition of step 10, judge only the
+17. Save the results file only now, with all that steps 9 to 16 wrote.
+18. Judge each rule that has no result, as "Judge each rule" says.
+    - For a rule that fails only the last condition of step 11, judge only the
       listed files. Keep its old evidence for the other files.
-17. Do the steps in "Finish the audit."
-18. Do steps 4 to 6 of "Release audit."
+19. Do the steps in "Finish the audit."
+20. Do steps 5 to 9 of "Release audit."
 
 ### Upgrade the pinned version
 

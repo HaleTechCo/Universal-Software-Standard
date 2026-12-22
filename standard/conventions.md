@@ -476,7 +476,8 @@ An audit gives each applicable rule exactly one outcome:
 | `not-applicable` | The rule does not apply to the project. | active rules that neither apply now nor are on the roadmap |
 
 - A `pass`, `fail` or `deviation` result MUST give evidence, such as a
-  `file:line`, a configuration key, or a CI job.
+  `file:line`, a configuration key, or a CI job. The one exception is withheld
+  evidence (section 11).
 - An auditor that cannot decide a rule MUST record `unverified`. It MUST NOT
   guess.
 - A Verify can judge each item of a set, such as each budget, each signed
@@ -539,10 +540,9 @@ not affect compliance.
 Scores answer the question "how much of the ideal is actually there?" They cover
 only the rules that apply now.
 
-- The score of a category is floor(passed × 100 ÷ counted): *counted* is the
-  number of applicable rules in the category that are not `declined`, and
-  *passed* is how many of them are `pass`. It is a whole percentage, rounded
-  down.
+- The score of a category is floor(passed × 100 ÷ counted), a whole percentage
+  rounded down. *Counted* is the number of applicable rules in the category that
+  are not `declined`. *Passed* is how many of them are `pass`.
 - A category with no counted rules shows `n/a`. This includes a category where
   every applicable rule is `declined`.
 - Every rule has equal weight, so a score reads plainly as the share of the
@@ -632,6 +632,8 @@ document of a deviation. The level of the rule sets what the entry needs:
 | MUST, MUST NOT | `rule`, `date`, `document`, `approved-by` | `reason`, `review-by` |
 | SHOULD, SHOULD NOT | `rule`, `date`, and `reason`, `document` or both | `approved-by`, `review-by` |
 
+- `date` is the date of the approval, or of the decision when nobody approved
+  the deviation.
 - `reason` MUST be one line with at least one visible character.
 - `document` MUST name a file that exists. Write it from
   `templates/standard-deviation.md`. The document states the rule ID and
@@ -792,13 +794,19 @@ the full report are public too. In that case, the following apply to each
 - After the fix, the evidence MUST be written in full again.
 
 In that case, other evidence, reasons, and suppressions MUST NOT give the place
-of a withheld failure. Some suppressions give that place, such as a dismissed
-finding or a secret-scanner ignore entry with no reason. For each one:
+of a withheld failure. Some suppressions give that place. Examples are a
+dismissed finding with no reason and a secret-scanner ignore entry with no
+reason. For each one:
 
 - The auditor MUST write `file: 'Withheld: reported privately'` and no `line`,
   in place of the path and the line.
 - A `reason` that gives the place MUST read `'Withheld: reported privately'`.
 - The auditor MUST give the place to the developer in private.
+- After the fix, the suppression MUST be written in full again, if the project
+  still has it.
+
+With no person present, the auditor has no private way to reach the developer.
+Its output then names only the rule ID, and says that the place is withheld.
 
 ### Patch audits
 
@@ -806,7 +814,8 @@ A patch audit is an audit whose results file has the key `full-audit`. A full
 audit has no such key. The value is the path of the results file of the full
 audit, such as `.uss/audits/2026-10-21.yaml`. It is relative to the directory
 that holds `.uss/`, as a path in the record is. A patch audit holds a result for
-each rule that applies, as a full audit does.
+each rule that applies, as a full audit does. It MUST NOT copy a withheld
+suppression from the full audit. The auditor finds that suppression again.
 
 A patch audit MUST meet all of these:
 
