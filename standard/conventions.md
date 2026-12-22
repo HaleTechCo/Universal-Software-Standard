@@ -421,14 +421,15 @@ this order. Reports show them in this order.
 
 ### Reference, don't reinvent
 
-Where an established standard or specification already defines something
-(SemVer, Keep a Changelog, RFC 9457, OpenAPI, WCAG, CycloneDX / SPDX, OWASP
-ASVS, SLSA, CIS Benchmarks, OpenTelemetry, NIST SSDF, the OpenSSF Compiler
-Hardening Guide, and so on), a rule MUST require conformance to it and cite
-it, and MUST NOT restate its content. USS adds only what nothing else covers,
-plus the glue: which standard, which level, and when it applies. When a widely
-adopted tool already encodes best practice, a module recommends the tool and
-does not restate its rules.
+Where an established standard or specification already defines something, a rule
+asks for conformance to it, at the level that "Choosing a level" gives. The rule
+MUST cite it, and MUST NOT restate its content. Examples are SemVer, Keep a
+Changelog, RFC 9457, OpenAPI, WCAG, CycloneDX, SPDX, and OWASP ASVS. Others are
+SLSA, CIS Benchmarks, OpenTelemetry, NIST SSDF, and the OpenSSF Compiler
+Hardening Guide. USS adds only what nothing else covers, plus the glue: which
+standard, which level, and when it applies. When a widely adopted tool already
+encodes best practice, a module recommends the tool and does not restate its
+rules.
 
 ### Choosing a level
 
@@ -436,8 +437,8 @@ does not restate its rules.
   applies to, and any team of any size can meet the rule. Examples: safety
   flags, input validation, secrets handling, pinned dependencies, tests in CI, a
   license file. Use MUST sparingly, as section 6 of RFC 2119 asks: to prevent
-  harm to users, or for what every project needs. Do not use it to impose a
-  method.
+  harm, and not to impose a method. USS also uses it for what every project
+  needs.
 - Use SHOULD or SHOULD NOT when the practice is valuable but legitimate
   reasons to skip it exist. Examples: an SBOM for an internal tool, signed
   artifacts, ARM64 builds, offline install.
@@ -1152,7 +1153,7 @@ self-contained. Use the term as this section writes it.
 | Standard Deviation | The document of a deviation. It records why a project does not follow a rule (section 9). |
 | stopped audit | An audit that did not finish: a results file that has no report, or that `git status` lists. See `uss show AGENTS.md`. |
 | strict profile | The vendor profile of a checking tool, as the strict level of its configuration (section 12). USS-QLT-017 offers it. |
-| suppression | A comment, an attribute, or a setting that turns off or relaxes a check for part of the code or of the documentation. A known-violations file is one suppression. USS-QLT-010 says what counts for each kind of check. |
+| suppression | A comment, an attribute, or a setting that turns off or relaxes a check for part of the code or of the documentation. A known-violations file is one suppression. USS-QLT-010 says what counts for each kind of check. USS-QLT-013 judges a skipped test, and USS-QLT-014 a coverage exclusion. |
 | test code | Code that only tests run (section 8). |
 | vendor profile | A file under `standard/vendors/` that states how one checking tool or repository host meets the rules (section 12). |
 | vendored code | Third-party source or binaries that the repository holds and builds or ships (intro of `standard/core/dependencies.md`). It adds no language to the stack (section 5). |

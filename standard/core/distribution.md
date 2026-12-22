@@ -229,10 +229,10 @@ old version first, or that starts from empty, is one they put off.
   Where there is no policy, or it names none, they are the releases of the last
   12 months. For each, find the latest release with the same MAJOR version. All
   versions below 1.0.0 have the same MAJOR version, 0. In another version
-  scheme, find the last release before the next breaking release instead. Its
-  documented mark shows a breaking release (USS-REL-001). With no such next
-  release, or with no documented mark, find the latest release. Take the
-  documented configuration of the supported version (the sample from that
+  scheme, find the last release before the next breaking release instead. The
+  documented mark of the scheme shows a breaking release (USS-REL-001). With no
+  such next release, or with no documented mark, find the latest release. Take
+  the documented configuration of the supported version (the sample from that
   release, with its options set). Upgrade a test instance that holds it to that
   latest release. The software starts and behaves as that configuration says,
   with no manual edit. Either the latest release reads the old configuration as

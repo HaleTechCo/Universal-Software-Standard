@@ -108,8 +108,11 @@ it is no longer a secret.
   of its own. In a file of listed findings, a finding with no reason of its own
   fails (USS-QLT-001). A finding dismissed on the repository host or in the
   service of the scanner counts as a suppression, and its dismissal comment
-  gives the reason. Without access to these dismissals, or to a host setting
-  that the scan or the block relies on, the auditor records `unverified`.
+  gives the reason. When a rule or a policy of the host or the service made the
+  dismissal, look for the reason in that rule or policy. It counts only when it
+  gives the reason for that one finding. Without access to these dismissals, or
+  to a host setting that the scan or the block relies on, the auditor records
+  `unverified`.
 - **References:** OWASP Secrets Management Cheat Sheet (read 2026-11-23),
   8 Detection; OpenSSF Concise Guide for Developing More Secure Software
   (2023-06-14), item 9; GitHub Docs, About GitHub Advanced Security (read
@@ -123,9 +126,11 @@ check, and USS-SUP-008 makes that check block the merge; or a host setting
 blocks the merge. An alert alone does not block the merge. A finding dismissed
 on the repository host or in the service of the scanner is a suppression, and
 its dismissal comment gives the reason. USS-QLT-012 does not apply to it,
-because the host or the service ties the dismissal to that one finding. Other
-suppressions follow the check-integrity rules USS-QLT-006 to USS-QLT-017. One
-reason for a whole file of listed findings excuses none of them (USS-QLT-001).
+because the host or the service ties the dismissal to that one finding. When a
+rule or a policy made the dismissal, it counts only when that rule or policy
+gives the reason for that one finding. Other suppressions follow the
+check-integrity rules USS-QLT-006 to USS-QLT-017. One reason for a whole file of
+listed findings excuses none of them (USS-QLT-001).
 
 **Rationale:** A blocked merge keeps a secret caught by the scan out of the
 default branch. An alert alone lets the change merge. USS-SEC-034 stops a
@@ -748,9 +753,11 @@ does.
   ruleset that requires code scanning results. An alert alone does not. Each
   suppression has a recorded reason of its own. So does each finding that a file
   lists (USS-QLT-001), and each finding dismissed on the repository host or in
-  the service of the scanner. The comment of a dismissal gives its reason.
-  Without access to these dismissals, or to a setting that the analysis or the
-  block relies on, the auditor records `unverified`.
+  the service of the scanner. The comment of a dismissal gives its reason. When
+  a rule or a policy of the host or the service made the dismissal, look for the
+  reason in that rule or policy. That reason covers only the rules or the paths
+  that it names. Without access to these dismissals, or to a setting that the
+  analysis or the block relies on, the auditor records `unverified`.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.7.2; GitHub Docs, Available
   rules for rulesets (read 2026-11-28), Require code scanning results
 
@@ -770,8 +777,9 @@ with a reason. The block is a required CI check (USS-SUP-008) or a host setting.
 A finding dismissed on the repository host or in the service of the scanner is a
 suppression, and its dismissal comment gives the reason. USS-QLT-012 does not
 apply to it, because the host or the service ties the dismissal to that one
-finding. Other suppressions follow the check-integrity rules USS-QLT-006 to
-USS-QLT-017.
+finding. When a rule or a policy made the dismissal, look for the reason in that
+rule or policy. That reason covers only the rules or the paths that it names.
+Other suppressions follow the check-integrity rules USS-QLT-006 to USS-QLT-017.
 
 **Rationale:** Static analysis finds many classes of flaw before they ship, and
 a finding that does not block the merge is easy to ignore.

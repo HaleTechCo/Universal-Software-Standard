@@ -93,8 +93,8 @@ identity that the Privacy area leaves to this area.
 Audit records SHOULD go to their own stream or store, which log-level settings
 cannot turn off.
 
-**Rationale:** Debug settings are changed to cut noise, and the audit trail
-disappears with the noise. A stream of its own can be given its own access,
+**Rationale:** Debug settings are changed to cut noise, and audit records in the
+same log can disappear with it. A stream of its own can be given its own access,
 its own retention, and its own protection.
 
 ### USS-AUD-004: Make the audit trail tamper-evident
@@ -169,24 +169,33 @@ records the same way.
   who holds it. Try to read the trail (through the UI, the API, the command line
   and the store) as a user without that permission: each is refused. Then read
   the routes, commands and screens of the software, for every role including the
-  most privileged: none changes or deletes an audit record, except that records
-  whose retention period (USS-AUD-007) has ended may be removed by a step
-  outside the software's own role (such as a storage lifecycle rule or a
-  separate retention process). A way to read the trail that needs no audit
-  permission, or one to change or delete any other record through the software,
-  fails.
+  most privileged. None changes or deletes an audit record. The one exception is
+  the expiry of records whose retention period (USS-AUD-007) has ended. A
+  storage lifecycle rule, a separate retention process, or a scheduled job of
+  the software can remove them. No role can start the expiry early or choose the
+  records. Where a role can change the retention period in the software, each
+  change leaves an audit record (USS-AUD-001). Expiry keeps that record for the
+  longer of the old and the new period. A way to read the trail that needs no
+  audit permission, or one to change or delete any other record through the
+  software, fails.
 - **References:** NIST SP 800-53 Rev. 5 (release 5.2.0), AU-9; OWASP ASVS
   5.0.0, V16.4.2
 
 The software MUST let only roles granted audit access read the audit trail, and
 MUST give no role a way to change or delete records through the software. The
-one exception is the removal of records whose retention period (USS-AUD-007)
-has ended, by a step outside the software's own role.
+one exception is the expiry of records whose retention period (USS-AUD-007) has
+ended. A step outside the software, or a scheduled job of the software, can
+remove them. No role can start it early or choose the records. Where a role can
+change the period in the software, each change leaves an audit record
+(USS-AUD-001). Expiry keeps that record for the longer of the old and the new
+period. At high assurance, USS-AUD-004 allows only a step outside the software's
+own role.
 
 **Rationale:** The trail names people and what they did, so reading it is a
-power of its own, and the most powerful role is the one whose actions it must
-be able to show. A trail cannot grow for ever, so expiry is the one removal
-that is left, and no role steers it.
+power of its own, and the most powerful role is the one whose actions it must be
+able to show. A trail cannot grow for ever, so expiry is the one removal that is
+left, and no role chooses its records. The record of a shorter period shows who
+shortened it.
 
 ### USS-AUD-007: Make audit retention configurable
 

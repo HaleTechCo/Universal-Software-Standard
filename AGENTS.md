@@ -440,9 +440,10 @@ in `USS-SEC-013`.
     `suppressions`. The dismissal is on the repository host or in the service of
     the scanner. USS-SEC-005 and USS-SEC-028 count such a finding as a
     suppression. Write its path as `file`, or its URL when it has no path. Add
-    its line as `line` when the host or the service gives one.
-    Write its query or its secret type as `rule`. Write its dismissal comment
-    as `reason`, or `no reason given` when it has none.
+    its line as `line` when the host or the service gives one. Write its query
+    or its secret type as `rule`. Write its dismissal comment as `reason`, or
+    the reason of the rule or the policy that dismissed it. Write
+    `no reason given` when it has none.
     - If outsiders can read the repository, a finding can give the place of a
       withheld failure.
     - For that finding, step 5 decides `file`, `line`, and `reason`.

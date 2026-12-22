@@ -24,8 +24,8 @@ Accessibility (ACC) area holds accessibility testing.
   recent run on the default branch passes. A kind of test can run at another
   time or place, or only for some changes, where another rule accepts that.
   Examples are fuzzing (USS-TST-011), an evaluation suite (USS-AI-006), and a
-  restore test (USS-BAK-004). Where the record deviates from such a rule, this
-  rule does not judge when, or if, CI runs that kind of test. A repeat of normal
+  restore test (USS-BAK-004). Where such a rule does not apply, or the record
+  deviates from it, its kind of test is not judged here. A repeat of normal
   tests with other versions (USS-DEP-017) or under a sanitizer (USS-SAF-004)
   does not replace their run on each change. Any other suite that the CI does
   not run on each change fails. So does a suite whose failures the job ignores.
@@ -40,8 +40,8 @@ Accessibility (ACC) area holds accessibility testing.
 CI MUST run the whole automated test suite on every change, and a failing test
 MUST fail the build. A kind of test can run at another time or place, or only
 for some changes, where another rule accepts that, such as fuzzing
-(USS-TST-011). Where the record deviates from such a rule, this rule does not
-judge the runs of that kind of test. The job MUST set no option that lets a run
+(USS-TST-011). Where such a rule does not apply, or the record deviates from it,
+its kind of test is not judged here. The job MUST set no option that lets a run
 with no test pass, and a test filter that matches nothing MUST fail the job.
 
 **Rationale:** A test that nobody runs protects nothing, and a failure that

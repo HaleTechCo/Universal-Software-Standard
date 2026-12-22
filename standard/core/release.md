@@ -46,7 +46,9 @@ define the public API, including any command-line interface, configuration and
 stored-data format.
 
 A project with another version scheme, such as calendar versions, records a
-deviation. Other rules then need two marks that its documentation gives:
+deviation. A project whose releases do not follow Semantic Versioning has
+another scheme, whatever its numbers look like. Other rules then need two marks
+that its documentation gives:
 
 - The mark of a breaking release. Such a release has an incompatible change to
   the public API. USS-REL-007, USS-REL-008, USS-REL-010 and USS-DST-011 use it
@@ -56,8 +58,9 @@ deviation. Other rules then need two marks that its documentation gives:
   With no documented mark, no release counts as one.
 
 A mark is a part of the version, or words in the changelog entry or the release
-notes. The mark of the changelog format (USS-REL-005) counts when the
-documentation names it as the mark of a breaking release.
+notes. Some published changelog formats give a mark for a breaking change, such
+as `**Breaking:**` of Common Changelog. When the project names such a format
+(USS-REL-005), that mark is the documented mark of a breaking release.
 
 **Rationale:** A version number is a promise about what an upgrade breaks.
 The promise only means something when users can read what the public API
@@ -253,7 +256,9 @@ time to move. A note in a changelog is read only by those who look.
   or the release holds an automated migration for it, such as a codemod, a
   script or a configuration converter, and the migration guide names it. Run it
   on a sample of the old form (code, configuration or a file): the output works
-  with the new version. A breaking change without one fails.
+  with the new version. A breaking change without one fails. A release that
+  counts as breaking only because no mark is documented (USS-REL-001) has no
+  change to migrate, and passes here.
 - **References:** none
 
 Each breaking change SHOULD come with an automated migration, such as a
@@ -280,8 +285,9 @@ user minutes instead of hours. Migrating stored data is USS-DAT-001.
   and MINOR numbers and a lower PATCH number. In another version scheme, it has
   the documented mark of a release with only fixes instead (USS-REL-001), and
   its changelog entry lists only fixes. Second, the `stack` and the `facts` of
-  the record equal those in that record at the last commit that changed the
-  results file of the full audit. If either one is not true, the rule fails.
+  the record equal the old ones. The old ones are in that record at the last
+  commit that changed the results file of the full audit. If either one is not
+  true, the rule fails.
 - **References:** none
 
 Each release MUST have an audit, against the USS version that the record pins,
