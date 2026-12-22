@@ -43,9 +43,11 @@ apply as written.
 ## Disclaimer
 
 USS compliance is not legal compliance, and this module is not legal advice.
-The module shows where USS helps meet the Directive and what is left. A
-qualified person confirms each row, and what is left, for the product or
-service, and for each member state where it is offered.
+The module shows where USS helps meet the Directive and what is left. Where a
+project deviates from a rule that a row names, such as a SHOULD rule, the
+obligation of that row stays open. A qualified person confirms each row, and
+what is left, for the product or service, and for each member state where it is
+offered.
 
 ## Obligations
 

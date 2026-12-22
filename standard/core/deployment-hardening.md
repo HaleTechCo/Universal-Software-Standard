@@ -51,26 +51,31 @@ community of practitioners, so the project does not restate it.
   mode, mounts, ports and resource limits, either by hand or with a tool that
   implements the benchmark. Each Level 1 recommendation that applies to the
   options in it is met. The one exception is a needed right, as the body defines
-  it. An added capability that Docker does not grant by default, such as
-  `SYS_ADMIN` or `ALL`, has to be a needed right. A default one that is added
-  back, such as `CHOWN`, needs only a reason next to it. A file or an
-  instruction for which one of these is not true fails the rule.
+  it. For added capabilities and the host address of a published port, the body
+  decides, whatever a tool reports. A file or an instruction that breaks a
+  recommendation in any other way fails the rule.
 - **References:** CIS Docker Benchmark v1.9.0, section 5, Level 1; Docker
   documentation, Running containers: Runtime privilege and Linux capabilities
-  (read 2026-12-21)
+  (read 2026-12-21); Docker documentation, Port publishing and mapping (read
+  2026-12-21)
 
 Each Compose file and `docker run` instruction that the project publishes MUST
 meet the Level 1 recommendations of the CIS Docker Benchmark for the container
 runtime. The one exception is a needed right.
 
 A **needed right** is one setting of one container or pod that gives access or a
-privilege. Examples are a host mount, a host namespace, root, and an added
-capability. All of these are true of it:
+privilege. Examples are a host mount, a host device, a host namespace, root, and
+an added capability. All of these are true of it:
 
 - A function that the user documentation describes cannot work without the
   setting. For a file that only contributors use, the contributor documentation
   counts. The function is what the user or the contributor gets, not how the
   software does it.
+- The setting of an optional function is off by default, such as in a Compose
+  profile of its own or behind a chart value. A commented line, or a separate
+  file or instruction, counts as off too. A function is optional when the main
+  purpose that the README states does not need it. A file that only contributors
+  use can have it on.
 - No narrower setting of the container is enough, such as one capability in
   place of `privileged`.
 - A comment next to the setting says why the function needs it, and what an
@@ -79,13 +84,20 @@ capability. All of these are true of it:
   such as `user: root` in Compose or `runAsUser: 0` in Kubernetes, and has the
   comment there.
 
-A capability that Docker grants by default can be added back with only a reason
-next to it.
+An added capability that Docker does not grant by default, such as `SYS_ADMIN`
+or `ALL`, has to be a needed right. A default one that is added back, such as
+`CHOWN`, needs only a reason next to it.
+
+A published port meets the recommendation on the host interface when it names a
+host address, also with `docker run -p`. So `127.0.0.1:8080:80` and
+`0.0.0.0:8080:80` meet it, and `8080:80` does not.
 
 **Rationale:** An image that is built well can still be started with every
 privilege. Users copy the project's published command, so it has to be a safe
 one. Some functions need a right that the benchmark refuses. The reason and the
-risk next to the setting let a user decide.
+risk next to the setting let a user decide. Docker publishes a port with no
+address on every address of the host. A stated `0.0.0.0` does the same, but a
+reader can see it.
 
 ### USS-HRD-003: Use a read-only root filesystem
 
@@ -144,13 +156,18 @@ Restricted profile of the Kubernetes Pod Security Standards. The one exception
 is a needed right.
 
 A **needed right** is one setting of one container or pod that gives access or a
-privilege. Examples are a host mount, a host namespace, root, and an added
-capability. All of these are true of it:
+privilege. Examples are a host mount, a host device, a host namespace, root, and
+an added capability. All of these are true of it:
 
 - A function that the user documentation describes cannot work without the
   setting. For a file that only contributors use, the contributor documentation
   counts. The function is what the user or the contributor gets, not how the
   software does it.
+- The setting of an optional function is off by default, such as in a Compose
+  profile of its own or behind a chart value. A commented line, or a separate
+  file or instruction, counts as off too. A function is optional when the main
+  purpose that the README states does not need it. A file that only contributors
+  use can have it on.
 - No narrower setting of the container is enough, such as one capability in
   place of `privileged`.
 - A comment next to the setting says why the function needs it, and what an
@@ -195,14 +212,17 @@ it.
   Pod that has no `restartPolicy: Never` (init containers and the containers of
   Jobs and CronJobs are not). Each one that accepts connections has a
   `readinessProbe`. A port that serves only probes or metrics does not count, so
-  a queue worker is exempt. A long-running container that accepts connections
-  and has no readiness probe fails.
+  a queue worker is exempt. The probe gets its answer from the software in the
+  container, such as from an endpoint or an open port. A long-running container
+  that accepts connections and has no readiness probe fails. So does a probe
+  that checks nothing, such as the command `true`.
 - **References:** Kubernetes documentation, Liveness, Readiness, and Startup
   Probes (read 2026-12-21)
 
 Every long-running container in the manifests and charts that accepts
-connections MUST have a readiness probe. A port that serves only probes or
-metrics does not count.
+connections MUST have a readiness probe. The probe gets its answer from the
+software in the container. A port that serves only probes or metrics does not
+count.
 
 **Rationale:** The readiness probe keeps traffic from a container that cannot
 serve it. The endpoint that the probe calls is USS-OBS-003. USS-HRD-009 judges

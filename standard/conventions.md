@@ -68,8 +68,8 @@ Headers, rules and facts use the same field syntax:
 - A continuation line starts with two spaces. Its text is added to the value
   of the field above it, after one space.
 - A field MUST NOT appear twice in one block.
-- In a field that holds a list (`Enables`, `Refines`, `Implies`), commas
-  separate the items.
+- In a field that holds a list (`Enables`, `Adoption requires`, `Refines`,
+  `Implies`), commas separate the items.
 
 Lines in a fenced code block (one that starts with ```` ``` ```` or `~~~`)
 are never read as headings or fields. A code fence MUST be closed.
@@ -936,7 +936,7 @@ the audits describe the release commit:
   suppressions and does not list them. Every report also replaces evidence, a
   document, or a reason that names such a rule. It leaves out and counts each
   record change that names one. The cause of a new or removed rule leaves out
-  that name, and no count shows this.
+  that name, or the record change that holds it. No count shows this.
 - A Safety roadmap rule that is to do keeps its row without its evidence. The
   compliance statement and the scores do not change.
 - This protection has limits. Other text can give the place of a flaw without
@@ -1131,7 +1131,7 @@ self-contained. Use the term as this section writes it.
 | manifest | A file that declares the dependencies of a project (intro of `standard/core/dependencies.md`). It is not the record. |
 | mapping | A row of the table that a vendor profile holds. It ties one rule to the settings of the tool (section 12). |
 | module | A file under `standard/modules/` that holds the rules for one technology, such as a language or a tool (section 2), or for one regulation (a regulation module, section 13). |
-| needed right | One setting of one container or pod that gives access or a privilege, and that a function in the user documentation cannot work without. For a file that only contributors use, the contributor documentation counts. A comment next to it gives the reason and the risk. USS-HRD-002 and USS-HRD-004 define it. |
+| needed right | One setting of one container or pod that gives access or a privilege, and that a function in the user documentation cannot work without. For a file that only contributors use, the contributor documentation counts. The setting of an optional function is off by default. A comment next to it gives the reason and the risk. USS-HRD-002 and USS-HRD-004 define it. |
 | Now and Planned | The two views in which `uss` resolves the facts (section 5, "Resolving facts"). |
 | obligations table | The table of a regulation module that maps each obligation of the law to the rules (section 13). |
 | outcome | The value of a result: `pass`, `fail`, `deviation`, `declined`, `unverified` or `not-applicable` (section 8). The result is the entry in the results file that holds it. |
