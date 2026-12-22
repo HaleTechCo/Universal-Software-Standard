@@ -233,18 +233,20 @@ itself.
 - **Verify:** Take the release schedule of Node.js at the audit date. A release
   line is end-of-life when the schedule marks it EOL or its end date has
   passed. The line of the Node.js release that the project pins (the release of
-  USS-TS-007) and each line in the CI test matrix are not end-of-life. The same
-  holds for the line in each container image that the project builds with or
-  runs on. Any of these lines that is end-of-life fails. The one exception is a
-  version that only compatibility jobs use, under the conditions of USS-SUP-006.
-  `engines.node`, the range of releases that the project declares it supports,
-  is not judged by this rule, so an `engines.node` of `>=22` does not fail it.
+  USS-TS-007) and each line in the CI configuration are not end-of-life. The
+  same holds for the line in each container image that the project builds with
+  or runs on. Any of these lines that is end-of-life fails. The one exception is
+  a version that only compatibility jobs use, under the conditions of
+  USS-SUP-006. `engines.node`, the range of releases that the project declares
+  it supports, is not judged by this rule, so an `engines.node` of `>=22` does
+  not fail it.
 - **References:** Node.js Release Working Group, release schedule (read
   2026-11-24); Node.js, Previous Releases (read 2026-11-24)
 
 The pinned Node.js release, the release lines in the container images, and the
-release lines in the CI matrix MUST NOT be end-of-life. The one exception is a
-version that only compatibility jobs use, under the conditions of USS-SUP-006.
+release lines in the CI configuration MUST NOT be end-of-life. The one exception
+is a version that only compatibility jobs use, under the conditions of
+USS-SUP-006.
 
 **Rationale:** An end-of-life line gets no security fixes, so a project that
 builds or runs on it keeps every flaw found after its end of life. A declared

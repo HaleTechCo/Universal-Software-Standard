@@ -33,13 +33,15 @@ candidate. The core rules that this module does not refine apply as written.
   distribution file in hexadecimal. A `distributionUrl` that names no exact
   release, or a missing `distributionSha256Sum`, fails. Each CI step that runs
   Maven calls the wrapper (`./mvnw` or `mvnw.cmd`) and not a `mvn` that the CI
-  image provides. The `mvnw` script of the default `only-script` type checks the
-  checksum and exits with status 1 on a mismatch.
+  image provides. A compatibility job can use another Maven version, without the
+  wrapper, as USS-SUP-001 allows. The `mvnw` script of the default `only-script`
+  type checks the checksum and exits with status 1 on a mismatch.
 - **References:** Apache Maven Wrapper 3.3.4, documentation (read 2026-11-24);
   Apache Maven Wrapper 3.3.4, `only-mvnw` script (read 2026-11-24)
 
 The project MUST build through the Maven Wrapper, which names an exact Maven
-version and the checksum of the distribution.
+version and the checksum of the distribution. A compatibility job can use
+another Maven version, without the wrapper, as USS-SUP-001 allows.
 
 **Rationale:** A build that calls whichever `mvn` is installed gives different
 results on different machines. The wrapper downloads the pinned Maven, and the
@@ -56,9 +58,9 @@ checksum stops a changed or replaced distribution from running.
   rule `requirePluginVersions`. The rule has no entry in `unCheckedPluginList`,
   `banLatest` and `banRelease` are `true` (their default) and the rule's level
   is not `WARN` (its default is `ERROR`). The execution does not set `fail` to
-  `false` (its default is `true`), and CI does not set `enforcer.skip`. The
-  build passes on the default branch, which shows that each plugin that the
-  rule checks has an explicit version.
+  `false` (its default is `true`), and CI does not set `enforcer.skip`, except
+  in a compatibility job (USS-SUP-006). The build passes on the default branch,
+  which shows that each plugin that the rule checks has an explicit version.
 - **References:** Apache Maven Enforcer 3.7.0, `requirePluginVersions` (read
   2026-11-24); Apache Maven Enforcer 3.7.0, `enforce` goal (read 2026-11-24);
   Apache Maven Enforcer 3.7.0, `AbstractEnforcerRule` source (read 2026-11-24)
@@ -157,13 +159,12 @@ that the project expects, as USS-DEP-001 asks.
   `requireUpperBoundDeps`. The rule has none of `includes` and `excludes`,
   and its `excludedScopes` (a parameter of both rules, with the default `test`
   and `provided`) is not wider than the default. Its level is not `WARN` (its
-  default is `ERROR`). The execution does not set `fail` to `false` (its
-  default is `true`), and CI does not set `enforcer.skip`. The build passes on
-  the default branch.
-  `dependencyConvergence` fails the build when two paths of the dependency tree
-  need different versions of an artifact; `requireUpperBoundDeps` fails it when
-  the resolved version is lower than the highest version that the tree
-  requests.
+  default is `ERROR`). The execution does not set `fail` to `false` (its default
+  is `true`), and CI does not set `enforcer.skip`, except in a compatibility job
+  (USS-SUP-006). The build passes on the default branch. `dependencyConvergence`
+  fails the build when two paths of the dependency tree need different versions
+  of an artifact; `requireUpperBoundDeps` fails it when the resolved version is
+  lower than the highest version that the tree requests.
 - **References:** Apache Maven Enforcer 3.7.0, `dependencyConvergence` (read
   2026-11-24); Apache Maven Enforcer 3.7.0, `requireUpperBoundDeps` (read
   2026-11-24); Apache Maven Enforcer 3.7.0, `enforce` goal (read 2026-11-24)

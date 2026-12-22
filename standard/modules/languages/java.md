@@ -211,14 +211,14 @@ change to the code.
 - **Refines:** USS-SUP-006
 - **Verify:** Take the feature release of each JDK or Java runtime that the
   project builds, tests, or runs with. These are the pin of USS-JAVA-007 (such
-  as 25 for `25.0.1`) and each JDK in the CI test matrix. They are also the JDK
-  or Java runtime in each container image that the project builds with or runs
-  on. Take the support roadmap that the vendor of each of those JDKs publishes
-  (such as the Eclipse Temurin support roadmap for a Temurin JDK). At the audit
-  date, the roadmap shows that each of those feature releases still receives
-  security updates. A feature release whose end date has passed fails. The one
-  exception is a release that only compatibility jobs use, under the conditions
-  of USS-SUP-006. The release that the code targets (`--release`, or
+  as 25 for `25.0.1`) and each JDK in the CI configuration. They are also the
+  JDK or Java runtime in each container image that the project builds with or
+  runs on. Take the support roadmap that the vendor of each of those JDKs
+  publishes (such as the Eclipse Temurin support roadmap for a Temurin JDK). At
+  the audit date, the roadmap shows that each of those feature releases still
+  receives security updates. A feature release whose end date has passed fails.
+  The one exception is a release that only compatibility jobs use, under the
+  conditions of USS-SUP-006. The release that the code targets (`--release`, or
   `maven.compiler.release` in Maven; `source` and `target` where it uses those)
   is not judged by this rule. Where neither the roadmap nor the vendor's release
   history shows it, the auditor records `unverified`.

@@ -175,17 +175,17 @@ a build that takes whichever version is installed is not repeatable.
 - **Verify:** Take the status table of the Python Developer's Guide at the
   audit date. The Python version that the project pins (the version of
   USS-PY-006, such as in `.python-version`) and each Python version in the CI
-  test matrix do not have the status end-of-life. The same holds for the Python
-  version in each container image that the project builds with or runs on. Any
-  of these versions that is end-of-life fails. The one exception is a version
-  that only compatibility jobs use, under the conditions of USS-SUP-006.
+  configuration do not have the status end-of-life. The same holds for the
+  Python version in each container image that the project builds with or runs
+  on. Any of these versions that is end-of-life fails. The one exception is a
+  version that only compatibility jobs use, under the conditions of USS-SUP-006.
   `requires-python`, the lowest version that the project declares it supports,
   is not judged by this rule.
 - **References:** Python Developer's Guide, Status of Python versions (read
   2026-11-24)
 
 The pinned Python version, the versions in the container images, and the
-versions in the CI matrix MUST NOT be end-of-life. The one exception is a
+versions in the CI configuration MUST NOT be end-of-life. The one exception is a
 version that only compatibility jobs use, under the conditions of USS-SUP-006.
 
 **Rationale:** An end-of-life version gets no security fixes, so a project that

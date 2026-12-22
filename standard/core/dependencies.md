@@ -47,14 +47,15 @@ the Supply chain area.
   `peerDependencies`, or the same field of another ecosystem), such as
   `^18 || ^19`. The second is a requirement of a library, such as `>=5,<7`, when
   CI runs the tests with each published major version that it admits. A library
-  is a package whose public API other projects use (`is-library`). The tests run
-  on each change or on a schedule, and a failing test fails the CI run. The
-  combinations of several dependencies do not each need a run. A requirement
-  that also admits a major version newer than every published one fails, because
-  no test can cover it. A package that is not a library, such as an application,
-  has no such exception. Where the ecosystem has a default range syntax, a
-  requirement is read by the ecosystem's rules: for example `1.2` in Cargo means
-  `>=1.2.0, <2.0.0`, and `~=1.2` in Python means `>=1.2, ==1.*`.
+  is a package with a public API that it offers for other projects to use
+  (`is-library`). The tests run on each change or on a schedule, and a failing
+  test fails the CI run. The combinations of several dependencies do not each
+  need a run. A requirement of this second kind fails when it also admits a
+  major version newer than every published one, because no test can cover it. A
+  package that is not a library, such as an application, has no such exception.
+  Where the ecosystem has a default range syntax, a requirement is read by the
+  ecosystem's rules: for example `1.2` in Cargo means `>=1.2.0, <2.0.0`, and
+  `~=1.2` in Python means `>=1.2, ==1.*`.
 - **References:** The Cargo Book, Specifying Dependencies (read 2026-11-23);
   Python Packaging User Guide, Version specifiers (read 2026-11-23),
   Compatible release; Apache Maven Enforcer, Version Ranges (read 2026-11-23)
@@ -199,27 +200,28 @@ attack and to keep updated, and it brings its own vulnerabilities.
 - **Level:** MUST NOT
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** No dependency in the lockfile is at a version whose release
-  line is end-of-life at the audit date, unless a current assessment covers that
-  dependency. A dependency fails only on evidence
-  of end-of-life: an end-of-life date from its supplier that has passed, a
-  deprecation notice or an archive notice for the package or its release line,
-  or a registry or scanner flag that marks it as end-of-life or unmaintained. A
-  deprecation or archive notice that also says that the supplier still ships
-  security fixes for the release line is not such evidence. The absence of a
-  published support policy is not such evidence, so on its own it leads to
-  neither `fail` nor `unverified`. The assessment is in a file of the
-  repository. It names the dependency, and says why the dependency stays, that
-  no known vulnerability affects the project, and what replaces it. The
-  replacement can be another package, the project's own code, or a newer version
-  of the package that brings the dependency in. The assessment also holds two
-  dates: the day when it was made, and its end, at most 180 days later. An
-  assessment that lacks one of these parts does not count. A complete one covers
-  the dependency up to and including its end. From the next day, the dependency
-  fails, until a new assessment with new dates judges each part again. No
-  assessment covers a dependency with a known vulnerability, unless an
-  assessment of USS-DEP-008 says why the project is not affected. A version that
-  only compatibility jobs install (USS-SUP-006) is not judged here.
+- **Verify:** No dependency in the lockfile is at a version whose release line
+  is end-of-life at the audit date, unless a current assessment covers that
+  dependency. A dependency fails only on evidence of end-of-life: an end-of-life
+  date from its supplier that has passed; a deprecation notice or an archive
+  notice for the package or its release line; or a registry or scanner flag that
+  marks it as end-of-life or unmaintained. A deprecation or archive notice that
+  also says that the supplier still ships security fixes for the release line is
+  not such evidence. The absence of a published support policy is not such
+  evidence, so on its own it leads to neither `fail` nor `unverified`. The
+  assessment is in a file of the repository. It names the dependency, and says
+  why the dependency stays, that no known vulnerability affects the project, and
+  what replaces it. The replacement can be another package, the project's own
+  code, or a newer version of the package that brings the dependency in. The
+  assessment also holds two dates: the day when it was made, and its end, at
+  most 180 days later. An assessment that lacks one of these parts does not
+  count. A complete one covers the dependency up to and including its end. From
+  the next day, the dependency fails, until a new assessment with new dates
+  judges each part again. No assessment covers a dependency with a known
+  vulnerability, unless an assessment of USS-DEP-008 says why the project is not
+  affected. A finding that only says that the dependency is deprecated,
+  unmaintained, or end-of-life is not a known vulnerability. A version that only
+  compatibility jobs install (USS-SUP-006) is not judged here.
 - **References:** CWE-1104; NIST SP 800-218 (SSDF 1.1) PW.4.4 (notional
   example on checking that a component is maintained and has not reached end
   of life)
@@ -276,13 +278,13 @@ CI or the repository host MUST scan all dependencies, direct, transitive and
 vendored, for known vulnerabilities on every change, and again while the code
 is unchanged. Every change means each pull request and each push to the
 default branch. A finding MUST block the merge of a pull request until it is
-fixed or has an assessment (USS-DEP-008). The merge is blocked in one of two
-ways: a finding fails a CI check, and USS-SUP-008 makes that check block the
-merge; or a host setting blocks the merge. An alert alone does not block the
-merge. A finding dismissed on the host is a recorded assessment. The scan of
-unchanged code runs on a schedule, or each time its vulnerability database
-adds an advisory, so it finds a vulnerability that is published after the
-last change.
+fixed or has an assessment (USS-DEP-008, or USS-DEP-006 for an unmaintained
+dependency). The merge is blocked in one of two ways: a finding fails a CI
+check, and USS-SUP-008 makes that check block the merge; or a host setting
+blocks the merge. An alert alone does not block the merge. A finding dismissed
+on the host is a recorded assessment. The scan of unchanged code runs on a
+schedule, or each time its vulnerability database adds an advisory, so it finds
+a vulnerability that is published after the last change.
 
 **Rationale:** Vulnerabilities in a dependency are found and published after
 the project has used it, so a check that runs only when the code changes
@@ -305,7 +307,9 @@ misses them.
   Where the tool supports an expiry date, so is one with no expiry date, and
   so is one past its expiry date; where it does not, an "affected"
   assessment states its expiry date in its text. A finding that is
-  neither fixed nor assessed is a failure.
+  neither fixed nor assessed is a failure. A finding that only says that a
+  dependency is deprecated, unmaintained, or end-of-life is judged by
+  USS-DEP-006, not here.
 - **References:** NIST SP 800-218 (SSDF 1.1) RV.2.1, RV.2.2; OSV schema 1.9.2
   (a format for vulnerability data that scanners read)
 
@@ -315,7 +319,8 @@ where the tool supports one, has an expiry date. An assessment says either
 why the product is not affected, or that the product is affected but no fix
 can be applied yet; the second kind links an issue that tracks the fix and
 expires at most 30 days after it is recorded. The target is that the scan has
-no open findings.
+no open findings. A finding that only says that a dependency is deprecated,
+unmaintained, or end-of-life is left to USS-DEP-006.
 
 **Rationale:** A scan that nobody acts on does not lower the risk. An
 assessment with no reason cannot be checked or reviewed, and an expiry date
@@ -496,8 +501,10 @@ them.
 - **Verify:** For each dependency of the library, the lower bound of the
   declared range is the lowest version that CI installs and tests (the lowest
   version of DEP-017). A lower bound above or below that version is a failure.
-  The upper bound follows DEP-001: it is the bound that DEP-001 sets, and the
-  auditor does not require it to equal the newest version tested.
+  The range covers each major version with which the library's tests pass in CI,
+  within the bound of USS-DEP-001. So `>=5,<6` fails when the tests also pass
+  with 6. The auditor does not require the upper bound to equal the newest
+  version tested.
 - **References:** none
 
 A library SHOULD declare the widest range of each dependency that it is tested
@@ -514,10 +521,8 @@ library's users into version conflicts with their other dependencies.
 - **Category:** Safety
 - **Verify:** The CI configuration has a job that installs the lowest version
   that each dependency range allows, and runs the tests against it, as well as
-  the job that runs against the newest versions. The first job can be a
-  compatibility job, which can resolve versions afresh (USS-DEP-003). A job that
-  installs from the lockfile counts as the second one when the project meets
-  USS-DEP-014, because updates then keep the lockfile current.
+  the job that runs against the newest versions. Either job can be a
+  compatibility job, which can resolve versions afresh (USS-DEP-003).
 - **References:** none
 
 CI SHOULD test the library against the lowest version in each dependency range,

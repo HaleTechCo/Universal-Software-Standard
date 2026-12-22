@@ -278,12 +278,12 @@ USS-RES-001 for the database.
   date. A major version is unsupported when the policy marks it unsupported or
   its final release date has passed. Collect each PostgreSQL major version that
   the project runs on or tests against: the image tags of the Compose files,
-  manifests and Dockerfiles, the versions in the CI matrix and its service
-  containers and the versions in the version files. None of them is unsupported.
-  The one exception is a version that only compatibility jobs use, under the
-  conditions of USS-SUP-006. A reference that names no major version (such as
-  `latest`) is not judged here. Where the policy cannot be read, record
-  `unverified`.
+  manifests and Dockerfiles, the versions in the CI configuration (its matrix
+  and service containers), and the versions in the version files. None of them
+  is unsupported. The one exception is a version that only compatibility jobs
+  use, under the conditions of USS-SUP-006. A reference that names no major
+  version (such as `latest`) is not judged here. Where the policy cannot be
+  read, record `unverified`.
 - **References:** PostgreSQL Global Development Group, Versioning Policy (read
   2026-11-24)
 

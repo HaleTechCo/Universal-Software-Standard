@@ -192,19 +192,21 @@ release makes the build repeatable and a toolchain upgrade a reviewed change.
   major releases are supported. The major release of the toolchain that the
   project builds with, which the `toolchain` directive of `go.mod` names (the
   `1.27` in `toolchain go1.27.4`; a `go.mod` with no `toolchain` directive has
-  an implicit one with the release of its `go` directive), and the major
-  release of each Go release in the CI test matrix are one of those two. An
-  older major release fails. The one exception is a release that only
-  compatibility jobs use, under the conditions of USS-SUP-006. The `go`
+  an implicit one with the release of its `go` directive), and the major release
+  of each Go release in the CI configuration are one of those two. The same
+  holds for the Go release in each container image that the project builds with
+  or runs on. An older major release fails. The one exception is a release that
+  only compatibility jobs use, under the conditions of USS-SUP-006. The `go`
   directive, as the minimum language version of the module, is not judged by
   this rule.
 - **References:** Go Release Policy (go.dev/doc/devel/release, read
   2026-11-24); Go Toolchains (go.dev/doc/toolchain, read 2026-11-24)
 
 The toolchain that the project builds with (the `toolchain` directive of
-`go.mod`, written or implicit) and the Go releases in the CI matrix MUST NOT be
-releases that the Go project no longer supports. The one exception is a release
-that only compatibility jobs use, under the conditions of USS-SUP-006.
+`go.mod`, written or implicit), the Go releases in the container images, and the
+Go releases in the CI configuration MUST NOT be releases that the Go project no
+longer supports. The one exception is a release that only compatibility jobs
+use, under the conditions of USS-SUP-006.
 
 **Rationale:** An unsupported Go release gets no security fixes, so a project
 that builds with it keeps every flaw that is found after its end. A declared

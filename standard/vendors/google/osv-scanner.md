@@ -40,7 +40,7 @@ over.
 | Rule | Category | Tool rules or settings | Coverage | How to verify |
 |---|---|---|---|---|
 | USS-DEP-007 | Safety | `osv-scanner scan source --recursive .` over every supported lockfile | partial: the CI job must run on each pull request, on each push to the default branch and on a schedule, and vendored code needs its own record | Read the CI job and its triggers; confirm that it fails on exit code 1. |
-| USS-DEP-008 | Safety | `IgnoredVulns` entries in `osv-scanner.toml`, each with `reason` and `effectiveUntil` | partial: an ignore for an affected product must link an issue and expire at most 30 days after it is recorded, and each finding that is not ignored must be fixed | Run the scan and expect exit code 0; read each `IgnoredVulns` entry for its reason and its date. |
+| USS-DEP-008 | Safety | `IgnoredVulns` entries in `osv-scanner.toml`, each with `reason` and `effectiveUntil` | partial: an ignore for an affected product must link an issue and expire at most 30 days after it is recorded, and each finding that is not ignored must be fixed; an entry for an advisory that only says that a package is unmaintained is judged by USS-DEP-006 | Run the scan and expect exit code 0; read each `IgnoredVulns` entry for its reason and its date. |
 
 ## Check-integrity guards
 

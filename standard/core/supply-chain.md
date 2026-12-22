@@ -126,10 +126,13 @@ names one image, so the build gets the image that was reviewed.
   binary) names a fixed version, and the file is checked against a checksum or
   signature before it is used. CI components and container images are left to
   USS-SUP-003 and USS-SUP-004. The dependencies of a manifest are left to
-  USS-DEP-003, also when a compatibility job resolves them afresh. A tool that
-  downloads files of its own during the build or the tests (such as Playwright's
-  browsers) passes when it runs in the tool's container image, pinned by digest
-  (USS-SUP-004), that already holds those files.
+  USS-DEP-003, also when a compatibility job resolves them afresh. A
+  compatibility job (USS-SUP-006) can download a toolchain with no fixed
+  version, such as the newest, through an installer of that toolchain (such as
+  rustup). A download of the installer itself still needs a fixed version and a
+  check. A tool that downloads files of its own during the build or the tests
+  (such as Playwright's browsers) passes when it runs in the tool's container
+  image, pinned by digest (USS-SUP-004), that already holds those files.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.4.4 (notional example on
   confirming integrity through digital signatures or other mechanisms);
   Playwright, Docker (read 2026-12-07)
@@ -137,7 +140,9 @@ names one image, so the build gets the image that was reviewed.
 Every file that the build or CI downloads outside a package manager's lockfile
 (installers, scripts, binaries) MUST be pinned to a version and checked against
 a checksum or signature. USS-SUP-003 and USS-SUP-004 cover CI components and
-container images.
+container images, and USS-DEP-003 covers the dependencies of a manifest. A
+compatibility job (USS-SUP-006) can download a toolchain with no fixed version,
+such as the newest, through an installer of that toolchain (such as rustup).
 
 **Rationale:** A download that is not checked runs whatever the server returns
 at that moment, so a compromised server or a changed file becomes part of the
@@ -175,16 +180,28 @@ that the project supports it.
 A compatibility job is a CI job that only builds and checks the project with
 other versions than its normal build uses. These are versions of its
 dependencies or of its platforms, such as Python, a JDK, or PostgreSQL. The
-normal build uses the versions of the lockfile (USS-DEP-002) and of the pins
-(USS-SUP-001). Each run of a matrix counts as a job of its own, and so does each
-environment of a test runner such as tox. All of these are true of the job:
+normal build uses these versions:
+
+- For a dependency, it is the version in the lockfile (USS-DEP-002).
+- For a platform with a pin, it is the pinned version (USS-SUP-001).
+- For any other platform, such as a database, it is the version that the project
+  deploys or that its Compose files name. A Compose file that only compatibility
+  jobs use does not count. With neither, it is a version that its supplier still
+  supports and that another CI job tests.
+
+Each run of a matrix counts as a job of its own, and so does each environment of
+a test runner such as tox. All of these are true of a compatibility job:
 
 - Its name or configuration says which other versions it uses, such as the
-  lowest that the manifest allows, the newest, or a named major version.
+  lowest that the manifest allows, the newest, or a named major version. A
+  command that resolves the versions afresh with no further option, such as
+  `pip install .`, says that the dependencies are the newest that the ranges
+  allow.
 - It publishes nothing. No release, package, image, or deployment holds what it
   installs or builds, and only compatibility jobs use that. A test report or a
   coverage report does not count as published.
-- Another CI job tests the project with the versions of the normal build.
+- Another CI job runs at least the same tests and checks with the versions of
+  the normal build.
 
 The result of a compatibility job can still be a required check (USS-SUP-008).
 
