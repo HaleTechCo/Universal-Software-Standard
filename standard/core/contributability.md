@@ -71,18 +71,25 @@ that changes the system is a risk that a contributor must trust.
 - **Applies when:** always
 - **Category:** Contributability
 - **Verify:** A documented command runs locally the same checks that CI requires
-  for a change: each job that the branch protection or the merge rules of the
-  project name as required, or each CI job when there are none. The CI
-  configuration calls that command, or the two lists of checks are the same. A
-  required CI job that the command does not run fails. Without access to the
+  for a change. These are the jobs that the branch protection or the merge rules
+  of the project name as required. Where they name none, these are all CI jobs
+  that run on a change. The CI configuration calls that command, or the two
+  lists of checks are the same, with one exception. A compatibility job
+  (USS-SUP-006), and a check that a rule requires only for some changes
+  (USS-SUP-008), can each have a documented command of its own. A required job
+  of these kinds that no documented command runs fails. So does any other
+  required CI job that the one command does not run. Without access to the
   branch protection or merge settings, the auditor records `unverified`.
 - **References:** none
 
-One documented command MUST run locally the same checks that CI requires.
+One documented command MUST run locally the same checks that CI requires. A
+compatibility job (USS-SUP-006), and a check that a rule requires only for some
+changes (USS-SUP-008), can each have a documented command of its own.
 
-**Rationale:** If a contributor can see a failure only after they push, each
-fix costs a wait. The same command in both places also keeps CI and the
-local checks from drifting apart.
+**Rationale:** If a contributor can see a failure only after they push, each fix
+costs a wait. The same command in both places also keeps CI and the local checks
+from drifting apart. A check that needs five runtimes or the key of a paid model
+would keep many contributors from running that command.
 
 ### USS-CTB-004: Run fast checks before each commit
 
@@ -249,13 +256,21 @@ where to start.
 - **Category:** Contributability
 - **Verify:** The CI configuration runs the required checks (USS-CTB-003) on
   pull requests from forks, for example through a `pull_request` trigger on
-  GitHub. The settings of the repository host do not stop these runs, or only
-  hold them for approval by a maintainer. Without access to the host's
-  settings, the auditor records `unverified`.
+  GitHub. A check that can give its result without a secret runs without one. A
+  check that needs a secret for its result runs as USS-SUP-011 allows. A
+  maintainer approves the run, pushes the commit to a branch of the repository,
+  or puts the change in a merge queue. Where the pull request does not show that
+  result, a maintainer gives it there. A required check that runs in none of
+  these ways fails. The settings of the repository host do not stop the runs on
+  pull requests from forks, or only hold them for approval by a maintainer.
+  Without access to the host's settings, the auditor records `unverified`.
 - **References:** none
 
-CI MUST run the required checks on pull requests from forks. USS-SUP-011
-keeps secrets away from that code.
+CI MUST run the required checks on pull requests from forks. A check that can
+give its result without a secret runs without one. A check that needs a secret
+for its result runs as USS-SUP-011 allows. A maintainer approves the run, pushes
+the commit to a branch of the repository, or puts the change in a merge queue.
+Where the pull request does not show that result, a maintainer gives it there.
 
 **Rationale:** An outside contributor has no other way to see whether their
 change passes, and a maintainer should not have to run the checks by hand to

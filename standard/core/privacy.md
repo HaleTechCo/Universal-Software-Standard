@@ -17,18 +17,20 @@ person.
 - **Applies when:** handles-personal-data
 - **Category:** Safety
 - **Verify:** The repository or the project's documentation holds an inventory
-  of personal data. For each kind of personal data (such as a name, an email
-  address, an IP address or a device identifier) it gives the purpose, each
-  place where the data is stored (a database, a log, a cache, a backup, a
-  third party) and how long it is kept. Search the code for fields and
-  columns that hold personal data, and for the personal data in each schema
+  of personal data. It has an entry for each kind of personal data, such as a
+  name, an email address, an IP address, or a device identifier. The entry
+  gives the purpose, and each place where the data is stored (a database, a log,
+  a cache, a backup, a third party). It also gives the period or the event that
+  ends the storage, as USS-PRV-003 describes them. Search the code for fields
+  and columns that hold personal data, and for the personal data in each schema
   (USS-DAT-003, where it applies): each one appears in the inventory. A kind
   of personal data that the code handles and the inventory omits fails.
 - **References:** NIST Privacy Framework 1.0 (2020-01-16), ID.IM-P5 and
   ID.IM-P6
 
 A maintained inventory MUST list each kind of personal data that the software
-handles, with its purpose, where it is stored and how long it is kept.
+handles. For each kind, it gives the purpose, where the data is stored, and the
+period or the event that ends the storage.
 
 **Rationale:** The software cannot limit, delete, or protect data that nobody
 has listed. The inventory is also the base for each answer to a user who asks
@@ -65,25 +67,38 @@ not judge it: an export meant for sharing can leave out the IDs of persons.
 - **Level:** MUST
 - **Applies when:** handles-personal-data and stores-persistent-data
 - **Category:** Safety
-- **Verify:** For each kind of personal data in the inventory (USS-PRV-001), a
-  retention period is given, and a job, a database expiry setting, or a time
-  to live (TTL) deletes the data when the period ends, with no manual step.
-  Read the job's code or the setting. In a test instance, create data older
-  than the period in the inventory. Run the job, or wait for the setting to
-  act. The data is gone from indexes and caches too. Expiry can remove whole
-  time partitions (such as one for each month, in UTC). It then drops a
-  partition only after its newest record is past the period that the expiry
-  step uses. A record can then stay up to one partition's width longer. The
-  expiry step's period plus one partition's width is no longer than the
-  period in the inventory. A retention period of `indefinitely`, or one that
-  only an operator's action ends, fails.
+- **Verify:** For each kind of personal data, the inventory (USS-PRV-001) gives
+  a period, an event, or both. With both, the one that comes first ends the
+  storage. An event concerns one record, one user, or one account, with the data
+  that belongs to it. The account can be that of an organization. The software
+  sees the event happen, such as a deletion by a user or an administrator. A
+  period can start at an event. An end that is neither a period nor an event
+  fails, such as `indefinitely` or `until the software is removed`. So does an
+  end that needs maintenance work by a person, such as clearing a log or running
+  an SQL statement. Data that the software records by itself, such as an IP
+  address in a log, does not end by an administrator's deletion of one record.
+  Records that no event reaches, such as those of visitors with no account, need
+  a period. So do audit records (USS-AUD-007). In a test instance, create data.
+  Then make its event happen, let its period pass, or both, as the inventory
+  says. Setting the dates back can replace the wait. The data is gone from the
+  store, its indexes, and its caches, with no further manual step. A job, a
+  database expiry setting, or a time to live (TTL) ends a period. Expiry can
+  drop whole time partitions, each only after its newest record is past the
+  period of the expiry step. That period plus one partition's width is no longer
+  than the period in the inventory. USS-BAK-012 and USS-DAT-005 judge backups.
 - **References:** NIST Privacy Framework 1.0 (2020-01-16), CT.DM-P5
 
-Stored personal data MUST be deleted automatically when its retention period
-in the inventory ends.
+Stored personal data MUST be deleted automatically when the period or the event
+in the inventory ends its storage. The deletion covers indexes and caches too.
+An event concerns one user, one account, or one record with the data that
+belongs to it, such as a workspace. A period can start at an event, such as 30
+days after the user deletes the data. Data that no such event ends needs a
+period.
 
 **Rationale:** A retention period that nobody enforces is a wish. Data that
 stays after its purpose has ended is held for no reason and can still leak.
+Data that a user keeps for their own use, such as contacts, has a purpose until
+that user deletes it.
 
 ### USS-PRV-004: Keep sensitive data out of logs and telemetry
 

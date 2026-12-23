@@ -106,22 +106,40 @@ getting fixes. How quickly the project answers a report is USS-SEC-030.
 
 ## Changelog
 
-### USS-REL-005: Follow Common Changelog
+### USS-REL-005: Keep a changelog for people
 
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Maintainability
-- **Verify:** The repository root has `CHANGELOG.md`. Read it against the Common
-  Changelog guide: it begins with `# Changelog`, has an entry for each release
-  tag since the last audit, or the last 12 months when there is none, newest
-  first, and each entry has a heading of the form `## VERSION - DATE`. Changes
-  sit under the guide's categories, in its order, with its wording and
-  references, and breaking changes are marked as the guide says. A release
-  without an entry, or a file that departs from the guide, fails.
-- **References:** Common Changelog (no version number; read 2026-11-24),
-  sections 2.1 to 2.4
+- **Verify:** The repository root has `CHANGELOG.md`. That file, or another
+  document in the repository such as `CONTRIBUTING.md`, names the published
+  format that the file follows. A published format is a public document that
+  others wrote about changelogs, such as Common Changelog or Keep a Changelog.
+  The documentation of the tool that generates the file also counts, when others
+  wrote it. Take the release tags since the last audit, or the last 12 months
+  when there is none. The file has an entry with a version and a date for each
+  one, with the newest version first. Read these entries against the format:
+  their layout, their categories, and their wording follow it. Each breaking
+  change has the mark that the format gives, such as `**Breaking:**` in Common
+  Changelog. Where the format gives no mark, as in Keep a Changelog, the entry
+  says in words that the change is breaking. A breaking change with neither
+  fails. A file with no named format, a release without a dated entry, or a
+  departure from the format fails too. Each entry gives the changes that matter
+  to users, in words that users understand. The format decides which changes
+  matter, where it says so. A list of every commit, such as a dump of `git log`,
+  fails under any format. So does an entry that only a contributor can
+  understand. Judge the content, not its origin: a tool can generate an entry
+  that passes.
+- **References:** Common Changelog (no version number; read 2026-12-21),
+  sections 2.1 to 2.4, 3.1, 3.2, and 4.1; Keep a Changelog 1.1.0
 
-CHANGELOG.md MUST follow Common Changelog.
+CHANGELOG.md MUST have a dated entry for each release, with the newest version
+first. It MUST follow one published format for changelogs that others wrote and
+that the project names in its repository. Examples are Common Changelog, Keep a
+Changelog, and the documentation of the tool that generates the file. An entry
+MUST mark each breaking change as the format says, or in words where the format
+gives no mark. An entry MUST give the changes that matter to users, in words
+that they understand. A person or a tool can write it.
 
 **Rationale:** A changelog written for people, in one known form, lets users
 and tools find what changed, and which changes break, without reading the
@@ -154,10 +172,10 @@ USS-SEC-031.
 - **Applies when:** always
 - **Category:** Compatibility
 - **Verify:** Take the changelog entries since the last audit, or the last 12
-  months when there is none. No entry is marked as breaking (Common Changelog
-  marks it with `**Breaking:**`), and no release raises MAJOR for an
-  incompatible change to the public API (USS-REL-001). A release that contains a
-  breaking change fails.
+  months when there is none. No entry marks a change as breaking, with the mark
+  of the project's changelog format or in words (USS-REL-005). No release raises
+  MAJOR for an incompatible change to the public API (USS-REL-001). A release
+  that contains a breaking change fails.
 - **References:** Semantic Versioning 2.0.0
 
 A release SHOULD NOT introduce a breaking change.
@@ -171,11 +189,11 @@ cannot be avoided, the rules that follow limit the cost.
 - **Applies when:** always
 - **Category:** Compatibility
 - **Verify:** Take each release since the last audit, or the last 12 months when
-  there is none, that has a breaking change (an entry marked breaking in the
-  changelog, or a raised MAJOR). A migration guide comes with it and is linked
-  from the release notes or the changelog. It starts from the previous major
-  version, and gives a step for each breaking change that the changelog lists. A
-  breaking release without such a guide fails.
+  there is none, that has a breaking change. Its changelog entry marks one
+  (USS-REL-005), or it raises MAJOR. A migration guide comes with it and is
+  linked from the release notes or the changelog. It starts from the previous
+  major version, and gives a step for each breaking change that the changelog
+  lists. A breaking release without such a guide fails.
 - **References:** none
 
 Each release with a breaking change MUST come with a migration guide that says

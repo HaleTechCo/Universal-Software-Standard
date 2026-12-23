@@ -150,6 +150,6 @@ Each change to pricing or to license terms SHOULD be announced in the
 changelog before it takes effect.
 
 **Rationale:** Customers plan budgets and contracts ahead. A change that they
-learn of after it applies leaves them no time to decide. The format of the
-changelog is held by the Release area (USS-REL-005); the notice period of a
-price increase is held by the Commercial licensing area (USS-COM-008).
+learn of after it applies leaves them no time to decide. The Release area holds
+the changelog and its format (USS-REL-005). The Commercial licensing area holds
+the notice period of a price increase (USS-COM-008).

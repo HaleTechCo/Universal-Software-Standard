@@ -33,13 +33,15 @@ candidate. The core rules that this module does not refine apply as written.
   distribution file in hexadecimal. A `distributionUrl` that names no exact
   release, or a missing `distributionSha256Sum`, fails. Each CI step that runs
   Maven calls the wrapper (`./mvnw` or `mvnw.cmd`) and not a `mvn` that the CI
-  image provides. The `mvnw` script of the default `only-script` type checks the
-  checksum and exits with status 1 on a mismatch.
+  image provides. A compatibility job can use another Maven version, without the
+  wrapper, as USS-SUP-001 allows. The `mvnw` script of the default `only-script`
+  type checks the checksum and exits with status 1 on a mismatch.
 - **References:** Apache Maven Wrapper 3.3.4, documentation (read 2026-11-24);
   Apache Maven Wrapper 3.3.4, `only-mvnw` script (read 2026-11-24)
 
 The project MUST build through the Maven Wrapper, which names an exact Maven
-version and the checksum of the distribution.
+version and the checksum of the distribution. A compatibility job can use
+another Maven version, without the wrapper, as USS-SUP-001 allows.
 
 **Rationale:** A build that calls whichever `mvn` is installed gives different
 results on different machines. The wrapper downloads the pinned Maven, and the
@@ -56,15 +58,15 @@ checksum stops a changed or replaced distribution from running.
   rule `requirePluginVersions`. The rule has no entry in `unCheckedPluginList`,
   `banLatest` and `banRelease` are `true` (their default) and the rule's level
   is not `WARN` (its default is `ERROR`). The execution does not set `fail` to
-  `false` (its default is `true`), and CI does not set `enforcer.skip`. The
-  build passes on the default branch, which shows that each plugin that the
-  rule checks has an explicit version.
+  `false` (its default is `true`), and CI does not set `enforcer.skip`, except
+  in a compatibility job (USS-SUP-006). The build passes on the default branch,
+  which shows that each plugin that the rule checks has an explicit version.
 - **References:** Apache Maven Enforcer 3.7.0, `requirePluginVersions` (read
   2026-11-24); Apache Maven Enforcer 3.7.0, `enforce` goal (read 2026-11-24);
   Apache Maven Enforcer 3.7.0, `AbstractEnforcerRule` source (read 2026-11-24)
 
 Each plugin MUST have an explicit version, enforced with the Enforcer rule
-`requirePluginVersions`.
+`requirePluginVersions`. A compatibility job (USS-SUP-006) can skip this check.
 
 **Rationale:** A plugin without a version takes the version that Maven or the
 latest release supplies, so the build changes with no change to the project.
@@ -121,10 +123,11 @@ rule keeps a project from switching that off.
   version below it (such as `[1.2,1.9]`). A range with no lower or no upper
   bound (such as `(,1.0]` or `[1.5,)`), a range whose upper bound is beyond
   the next major version (such as `[1.0,3.0)`), a list of ranges that admits
-  more than one major version (such as `(,1.0],[1.2,)`), `LATEST` and
-  `RELEASE` fail. A version that ends in `-SNAPSHOT` fails in a released
-  build, which is a build whose project version has no `-SNAPSHOT`, such as
-  the build of a release tag.
+  more than one major version (such as `(,1.0],[1.2,)`), `LATEST` and `RELEASE`
+  fail. The exception of USS-DEP-001 for a library also holds here. It covers
+  only ranges with both bounds. A version that ends in `-SNAPSHOT` fails in a
+  released build, which is a build whose project version has no `-SNAPSHOT`,
+  such as the build of a release tag.
 - **References:** Apache Maven 3.10.2, POM Reference, Dependency Version
   Requirement Specification (read 2026-11-24); Apache Maven 4 API
   documentation, maven-artifact, deprecated list: `Artifact.LATEST_VERSION` and
@@ -134,7 +137,8 @@ rule keeps a project from switching that off.
 Each dependency MUST have an exact release version or a range bounded within
 one major version (such as `[1.2,2.0)`), directly or through
 `dependencyManagement` or a BOM, and never `LATEST`, `RELEASE`, a `-SNAPSHOT`
-version in a released build or an unbounded range.
+version in a released build or an unbounded range. The exception of USS-DEP-001
+for a library also holds here.
 
 **Rationale:** An unbounded range, `LATEST` and `RELEASE` let the build pick a
 new major version that nobody has tested, and a snapshot changes under the
@@ -155,20 +159,19 @@ that the project expects, as USS-DEP-001 asks.
   `requireUpperBoundDeps`. The rule has none of `includes` and `excludes`,
   and its `excludedScopes` (a parameter of both rules, with the default `test`
   and `provided`) is not wider than the default. Its level is not `WARN` (its
-  default is `ERROR`). The execution does not set `fail` to `false` (its
-  default is `true`), and CI does not set `enforcer.skip`. The build passes on
-  the default branch.
-  `dependencyConvergence` fails the build when two paths of the dependency tree
-  need different versions of an artifact; `requireUpperBoundDeps` fails it when
-  the resolved version is lower than the highest version that the tree
-  requests.
+  default is `ERROR`). The execution does not set `fail` to `false` (its default
+  is `true`), and CI does not set `enforcer.skip`, except in a compatibility job
+  (USS-SUP-006). The build passes on the default branch. `dependencyConvergence`
+  fails the build when two paths of the dependency tree need different versions
+  of an artifact; `requireUpperBoundDeps` fails it when the resolved version is
+  lower than the highest version that the tree requests.
 - **References:** Apache Maven Enforcer 3.7.0, `dependencyConvergence` (read
   2026-11-24); Apache Maven Enforcer 3.7.0, `requireUpperBoundDeps` (read
   2026-11-24); Apache Maven Enforcer 3.7.0, `enforce` goal (read 2026-11-24)
 
 The build MUST run the Enforcer rule `dependencyConvergence` or
 `requireUpperBoundDeps`, so that conflict mediation never picks a version
-silently.
+silently. A compatibility job (USS-SUP-006) can skip this check.
 
 **Rationale:** When two dependencies need different versions of a third,
 Maven picks the one nearest to the project and says nothing, so the project
@@ -197,14 +200,16 @@ wants in `dependencyManagement`.
   `allowMavenExtensionsValidationFailure` is `true`, and `skip` is not `true`.
   A lockfile generated with `reduced` set holds the artifacts that remain after
   conflict resolution and passes. Another tool that records the checksum of
-  each resolved artifact and fails the build on a difference meets the rule.
+  each resolved artifact and fails the build on a difference meets the rule. The
+  exception of USS-DEP-003 for compatibility jobs also holds here. Such a job
+  can skip the check.
 - **References:** maven-lockfile 5.19.0, README (read 2026-11-24);
   maven-lockfile 5.19.0, `ValidateMojo` source (read 2026-11-24); Apache Maven
   3.10.2, Command-Line Options (read 2026-11-24)
 
 A committed lockfile MUST record the checksum of every resolved artifact,
 transitive ones included, and CI MUST fail when the resolved set differs from
-it.
+it. The exception of USS-DEP-003 for compatibility jobs also holds here.
 
 **Rationale:** A POM names versions, not files, so two builds of the same
 version can fetch different bytes if a repository or a mirror serves them. The

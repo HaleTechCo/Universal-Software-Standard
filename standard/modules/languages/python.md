@@ -156,11 +156,12 @@ warning keeps the exceptions few and reviewable.
   exact Python version, with major, minor and patch numbers (such as
   `3.13.2`). A range, or a version with no patch number, fails. Local
   development and CI use that version: CI reads the file or names the same
-  version.
+  version. A compatibility job can use another version, as USS-SUP-001 allows.
 - **References:** uv Docs, Python versions (read 2026-11-24)
 
 The repository MUST pin the exact Python version for development and CI, such
-as in `.python-version`.
+as in `.python-version`. A compatibility job can use another version, as
+USS-SUP-001 allows.
 
 **Rationale:** Python versions differ in behavior and in security fixes, so
 a build that takes whichever version is installed is not repeatable.
@@ -174,19 +175,23 @@ a build that takes whichever version is installed is not repeatable.
 - **Verify:** Take the status table of the Python Developer's Guide at the
   audit date. The Python version that the project pins (the version of
   USS-PY-006, such as in `.python-version`) and each Python version in the CI
-  test matrix do not have the status end-of-life. A pinned or tested version
-  that is end-of-life fails. `requires-python`, the lowest version that the
-  project declares it supports, is not judged by this rule.
+  configuration do not have the status end-of-life. The same holds for the
+  Python version in each container image that the project builds with or runs
+  on. Any of these versions that is end-of-life fails. The one exception is a
+  version that only compatibility jobs use, under the conditions of USS-SUP-006.
+  `requires-python`, the lowest version that the project declares it supports,
+  is not judged by this rule.
 - **References:** Python Developer's Guide, Status of Python versions (read
   2026-11-24)
 
-The pinned Python version and the versions in the CI matrix MUST NOT be
-end-of-life.
+The pinned Python version, the versions in the container images, and the
+versions in the CI configuration MUST NOT be end-of-life. The one exception is a
+version that only compatibility jobs use, under the conditions of USS-SUP-006.
 
-**Rationale:** An end-of-life version gets no security fixes, so a project
-that builds, tests or runs on it keeps every flaw that is found after its end
-of life. A declared minimum such as `requires-python` is a compatibility
-promise (USS-DEP-016), not a platform that the project runs on.
+**Rationale:** An end-of-life version gets no security fixes, so a project that
+builds or runs on it keeps every flaw found after its end of life. A declared
+minimum such as `requires-python` is a compatibility promise (USS-DEP-016), not
+a platform that the project runs on.
 
 ## Dependencies
 
@@ -221,11 +226,14 @@ the project points at it.
   compatible release (`~=`), or has an upper bound that excludes the next
   major version (`<` with the next major version, or `<=` with a version
   below it). `>=1.2,<2` and `~=1.2` pass. `>=1.2`, `>=1.2,<3`, `>=1.2,<=2`
-  and an unversioned name fail.
+  and an unversioned name fail. The exception of USS-DEP-001 for a library also
+  holds here. It can make `>=1.2,<3` pass, but never `>=1.2` or an unversioned
+  name.
 - **References:** PEP 440
 
 Each dependency specifier MUST have an upper bound below the next major
-version, such as `~=1.2` or `>=1.2,<2`.
+version, such as `~=1.2` or `>=1.2,<2`. The exception of USS-DEP-001 for a
+library also holds here.
 
 **Rationale:** A lower bound alone accepts every later release, so a new
 major version can change what the project builds with no change to the
@@ -243,13 +251,14 @@ project.
   that fails when the lockfile is out of date with `pyproject.toml` (such
   as `uv sync --locked`). A step that resolves versions afresh, or that uses
   the lockfile without checking that it is current (such as `--frozen`),
-  fails.
+  fails. The exception of USS-DEP-003 for compatibility jobs also holds here.
 - **References:** PEP 751; uv Docs, Locking and syncing (read 2026-11-24);
   uv Docs, Resolution (2026-11-05)
 
 CI and builds MUST install from a committed lockfile with hashes (such as
 `uv.lock`, or a PEP 751 `pylock.toml`), with a command that fails when the
-lockfile is out of date (such as `uv sync --locked`).
+lockfile is out of date (such as `uv sync --locked`). The exception of
+USS-DEP-003 for compatibility jobs also holds here.
 
 **Rationale:** The hashes show that the code that is installed is the code
 that was resolved, and the failing command shows that the lockfile still

@@ -191,11 +191,12 @@ check ends style arguments in review and keeps each diff to the change itself.
   Local builds and CI both read that file or name the same distribution and
   release. A pin that moves to newer updates (a range, `latest`, `lts`, or a
   name that the tool resolves to the newest update) fails, and so does a
-  build that uses the JDK that happens to be installed.
+  build that uses the JDK that happens to be installed. A compatibility job can
+  use another JDK, as USS-SUP-001 allows.
 - **References:** JEP 223, New Version-String Scheme (read 2026-11-24)
 
 The repository MUST pin the exact JDK distribution and release for development
-and CI.
+and CI. A compatibility job can use another JDK, as USS-SUP-001 allows.
 
 **Rationale:** JDK builds from different vendors differ in security fixes and in
 behavior, as do updates of one vendor. A build that takes the JDK that is
@@ -208,20 +209,25 @@ change to the code.
 - **Applies when:** always
 - **Category:** Safety
 - **Refines:** USS-SUP-006
-- **Verify:** Take the feature release of each JDK that the project builds and
-  tests with: the pin of USS-JAVA-007 (such as 25 for `25.0.1`) and each JDK in
-  the CI test matrix. Take the support roadmap that the vendor of each of those
-  JDKs publishes (such as the Eclipse Temurin support roadmap for a Temurin
-  JDK). At the audit date, the roadmap shows that each of those feature
-  releases still receives security updates. A feature release whose end date
-  has passed fails. The release that the code targets (`--release`, or
-  `maven.compiler.release` in Maven; `source` and `target` where it uses
-  those) is not judged by this rule. Where neither the roadmap nor the vendor's
-  release history shows it, the auditor records `unverified`.
+- **Verify:** Take the feature release of each JDK or Java runtime that the
+  project builds, tests, or runs with. These are the pin of USS-JAVA-007 (such
+  as 25 for `25.0.1`) and each JDK in the CI configuration. They are also the
+  JDK or Java runtime in each container image that the project builds with or
+  runs on. Take the support roadmap that the vendor of each of those JDKs
+  publishes (such as the Eclipse Temurin support roadmap for a Temurin JDK). At
+  the audit date, the roadmap shows that each of those feature releases still
+  receives security updates. A feature release whose end date has passed fails.
+  The one exception is a release that only compatibility jobs use, under the
+  conditions of USS-SUP-006. The release that the code targets (`--release`, or
+  `maven.compiler.release` in Maven; `source` and `target` where it uses those)
+  is not judged by this rule. Where neither the roadmap nor the vendor's release
+  history shows it, the auditor records `unverified`.
 - **References:** Eclipse Temurin, Support (Adoptium, read 2026-11-24)
 
-The project MUST NOT build or test with a JDK whose feature release its vendor
-no longer supports with security fixes.
+The project MUST NOT build, test, or run with a JDK or Java runtime whose
+feature release its vendor no longer supports with security fixes. The one
+exception is a release that only compatibility jobs use, under the conditions of
+USS-SUP-006.
 
 **Rationale:** A flaw that is found in a release that the vendor no longer
 updates is not fixed, so every build and every program on that release keeps

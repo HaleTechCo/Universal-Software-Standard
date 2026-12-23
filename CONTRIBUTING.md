@@ -72,6 +72,8 @@ Also follow these rules:
 - Do not reuse or renumber a rule ID. See section 4 of
   [`standard/conventions.md`](standard/conventions.md).
 - Keep the version at 0.1.0 until the first release.
+- Write `CHANGELOG.md` in the format of
+  [Common Changelog](https://common-changelog.org/).
 
 ## Add to the standard
 

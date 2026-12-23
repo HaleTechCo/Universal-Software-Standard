@@ -201,9 +201,10 @@ project gets, with no change of language.
   configuration installs the pinned Node.js release and package manager, for
   example with `actions/setup-node` reading the version file through
   `node-version-file`, and Corepack (or the package manager's own setup)
-  reading `packageManager`. A CI job that takes whichever version the runner
-  has fails. The npm that ships with the pinned Node.js release is pinned by
-  it, when CI uses that npm and installs no other.
+  reading `packageManager`. A CI job that takes whichever version the runner has
+  fails. A compatibility job can use another version, as USS-SUP-001 allows. The
+  npm that ships with the pinned Node.js release is pinned by it, when CI uses
+  that npm and installs no other.
 - **References:** npm Docs, package.json: `devEngines` (npm 11.20.0, read
   2026-11-24); Node.js, release index `dist/index.json` (the `npm` of each
   release, read 2026-12-07); pnpm Docs, package.json: `packageManager` and
@@ -213,7 +214,7 @@ project gets, with no change of language.
 
 The repository MUST pin the exact Node.js release and the package manager's
 version, such as in the `packageManager` field, and CI MUST install those
-versions.
+versions. A compatibility job can use another version, as USS-SUP-001 allows.
 
 **Rationale:** Node.js and the package manager differ in behavior and in
 security fixes from release to release, so a build that takes whichever
@@ -231,21 +232,26 @@ itself.
 - **Refines:** USS-SUP-006
 - **Verify:** Take the release schedule of Node.js at the audit date. A release
   line is end-of-life when the schedule marks it EOL or its end date has
-  passed. The line of the Node.js release that the project pins (the release
-  of USS-TS-007) and each line in the CI test matrix are not end-of-life. A
-  pinned or tested line that is end-of-life fails. `engines.node`, the range
-  of releases that the project declares it supports, is not judged by this
-  rule, so an `engines.node` of `>=22` does not fail it.
+  passed. The line of the Node.js release that the project pins (the release of
+  USS-TS-007) and each line in the CI configuration are not end-of-life. The
+  same holds for the line in each container image that the project builds with
+  or runs on. Any of these lines that is end-of-life fails. The one exception is
+  a version that only compatibility jobs use, under the conditions of
+  USS-SUP-006. `engines.node`, the range of releases that the project declares
+  it supports, is not judged by this rule, so an `engines.node` of `>=22` does
+  not fail it.
 - **References:** Node.js Release Working Group, release schedule (read
   2026-11-24); Node.js, Previous Releases (read 2026-11-24)
 
-The pinned Node.js release and the release lines in the CI matrix MUST NOT be
-end-of-life.
+The pinned Node.js release, the release lines in the container images, and the
+release lines in the CI configuration MUST NOT be end-of-life. The one exception
+is a version that only compatibility jobs use, under the conditions of
+USS-SUP-006.
 
 **Rationale:** An end-of-life line gets no security fixes, so a project that
-builds, tests or runs on it keeps every flaw that is found after its end of
-life. A declared minimum such as `engines.node` is a compatibility promise
-(USS-DEP-016), not a platform that the project runs on.
+builds or runs on it keeps every flaw found after its end of life. A declared
+minimum such as `engines.node` is a compatibility promise (USS-DEP-016), not a
+platform that the project runs on.
 
 ## Dependencies
 
@@ -267,15 +273,17 @@ life. A declared minimum such as `engines.node` is a compatibility promise
   below the next major version (`>=1.2.0 <2.0.0`) pass. `*`, an empty string,
   `x`, a dist-tag such as `latest`, a lower bound with no upper bound
   (`>=1.2.0`), a range that admits two major versions (`>=1.2.0 <3.0.0`, or
-  `1.2.0 - 2.0.0`), and a tarball URL fail. A git dependency passes only when
-  it names a commit hash (`#<commit>`); a branch, a tag, a `#semver:` range or
-  no suffix fails.
+  `1.2.0 - 2.0.0`), and a tarball URL fail. The exception of USS-DEP-001 for a
+  library also holds here. It covers only a range that admits several major
+  versions and has an upper bound. A git dependency passes only when it names a
+  commit hash (`#<commit>`); a branch, a tag, a `#semver:` range or no suffix
+  fails.
 - **References:** npm Docs, package.json: dependencies, URLs as dependencies,
   git URLs as dependencies (npm 11.20.0, read 2026-11-24)
 
 Each dependency MUST have a version range within one major version, such as
 `^1.2.0`; `*`, `latest`, `x`, a URL and a git reference without a commit do
-not meet this rule.
+not meet this rule. The exception of USS-DEP-001 for a library also holds here.
 
 **Rationale:** A range with no upper bound accepts a new major version, and a
 URL, a branch, or a tag can change what it serves, so the same manifest can
@@ -297,14 +305,16 @@ install different code with no change to the project.
   plain `pnpm install` or `yarn install` there passes unless the job turns the
   mode off (such as `--no-frozen-lockfile`, `frozenLockfile: false` or
   `CI=false` for pnpm). A step that resolves versions afresh (such as
-  `npm install`) fails.
+  `npm install`) fails. The exception of USS-DEP-003 for compatibility jobs also
+  holds here.
 - **References:** npm Docs, `npm ci` (npm 11.20.0, read 2026-11-24); pnpm Docs,
   `pnpm install`, `--frozen-lockfile` (read 2026-11-24); Yarn Docs,
   `yarn install`, `--immutable` (read 2026-11-24); Bun Docs, `bun install`,
   `--frozen-lockfile` (read 2026-11-24)
 
 The package manager's lockfile MUST be committed, and CI MUST install in the
-manager's frozen mode, such as `pnpm install --frozen-lockfile` or `npm ci`.
+manager's frozen mode, such as `pnpm install --frozen-lockfile` or `npm ci`. The
+exception of USS-DEP-003 for compatibility jobs also holds here.
 
 **Rationale:** The lockfile fixes the versions and their integrity hashes,
 and the frozen mode stops the install when it no longer matches

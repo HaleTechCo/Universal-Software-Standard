@@ -25,12 +25,12 @@ Contributability (CTB) rule (USS-CTB-002).
   for tools, a dev container definition or a pinned base image) records the
   version of each compiler, runtime and build tool that the build uses. The
   build configuration of local builds and of CI reads that file or names the
-  same versions.
+  same versions. A compatibility job (USS-SUP-006) can use other versions.
 - **References:** NIST SP 800-218 (SSDF 1.1) PO.3.2
 
 The version of every compiler, runtime and build tool that the build uses MUST
 be pinned in a file in the repository, and local builds and CI MUST use that
-version.
+version. A compatibility job (USS-SUP-006) can use other versions.
 
 **Rationale:** A build that picks up whatever version is installed gives
 different results on different machines and can change without any change to
@@ -125,10 +125,14 @@ names one image, so the build gets the image that was reviewed.
   not go through a package manager's lockfile (an installer, a script, or a
   binary) names a fixed version, and the file is checked against a checksum or
   signature before it is used. CI components and container images are left to
-  USS-SUP-003 and USS-SUP-004. A tool that downloads files of its own during
-  the build or the tests (such as Playwright's browsers) passes when it runs
-  in the tool's container image, pinned by digest (USS-SUP-004), that already
-  holds those files.
+  USS-SUP-003 and USS-SUP-004. The dependencies of a manifest are left to
+  USS-DEP-003, also when a compatibility job resolves them afresh. A
+  compatibility job (USS-SUP-006) can download a toolchain with no fixed
+  version, such as the newest, through an installer of that toolchain (such as
+  rustup). A download of the installer itself still needs a fixed version and a
+  check. A tool that downloads files of its own during the build or the tests
+  (such as Playwright's browsers) passes when it runs in the tool's container
+  image, pinned by digest (USS-SUP-004), that already holds those files.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.4.4 (notional example on
   confirming integrity through digital signatures or other mechanisms);
   Playwright, Docker (read 2026-12-07)
@@ -136,7 +140,9 @@ names one image, so the build gets the image that was reviewed.
 Every file that the build or CI downloads outside a package manager's lockfile
 (installers, scripts, binaries) MUST be pinned to a version and checked against
 a checksum or signature. USS-SUP-003 and USS-SUP-004 cover CI components and
-container images.
+container images, and USS-DEP-003 covers the dependencies of a manifest. A
+compatibility job (USS-SUP-006) can download a toolchain with no fixed version,
+such as the newest, through an installer of that toolchain (such as rustup).
 
 **Rationale:** A download that is not checked runs whatever the server returns
 at that moment, so a compromised server or a changed file becomes part of the
@@ -153,18 +159,68 @@ build.
   supplier at the audit date, as the supplier's support policy or release
   history shows. Where the supplier gives security fixes only in its latest
   release (such as Rust), the release before the latest also counts as
-  supported. Where neither shows it, the auditor records `unverified`.
-- **References:** The supplier's support policy for each platform; CWE-1104
+  supported. There, a pre-release build, such as a Rust nightly, also counts
+  while its version is not older than that release. Where neither the policy nor
+  the history shows support, the auditor records `unverified`. A version that no
+  longer receives security fixes passes only under two conditions. First, only
+  compatibility jobs use it: the normal build, a release build, a deployment and
+  a shipped image do not. Second, the documentation of the project, such as its
+  README or its support policy, says that the project supports it. The
+  documentation names that version, or a range that includes it and has a lowest
+  version. A field of a manifest, such as `requires-python`, `engines.node` or a
+  classifier, is not documentation. When the two differ, the documentation
+  decides.
+- **References:** The supplier's support policy for each platform; CWE-1104;
+  Miri README (read 2026-12-21) and Rust Fuzz Book, Setup (read 2026-12-21), as
+  examples of checks that need a nightly toolchain
 
 The project MUST NOT build with or run on a runtime, compiler, build tool or
 base image that its supplier no longer supports with security fixes. Where the
 supplier gives security fixes only in its latest release (such as Rust), the
-release before the latest counts as supported.
+release before the latest counts as supported. There, a pre-release build, such
+as a Rust nightly, also counts while its version is not older than that release.
+The one exception is a version that only compatibility jobs use, when the
+documentation of the project says that the project supports it.
+
+A compatibility job is a CI job that only builds and checks the project with
+other versions than its normal build uses. These are versions of its
+dependencies or of its platforms, such as Python, a JDK, or PostgreSQL. The
+normal build uses these versions:
+
+- For a dependency, it is the version in the lockfile (USS-DEP-002).
+- For a platform with a pin, it is the pinned version (USS-SUP-001).
+- For any other platform, such as a database, it is the version that the project
+  deploys or that its Compose files name. A Compose file that only compatibility
+  jobs use does not count. With neither, it is a version that its supplier still
+  supports and that another CI job tests.
+
+Each run of a matrix counts as a job of its own, and so does each environment of
+a test runner such as tox. All of these are true of a compatibility job:
+
+- Its name, configuration, or command says which other versions it uses, such as
+  the lowest allowed, the newest, or a named major version. Some commands
+  resolve the versions afresh with no option that selects other versions, such
+  as `pip install -e .[test]`. Such a command says that the dependencies are the
+  newest that the ranges allow.
+- It publishes nothing, and it has no credential that can publish or deploy. The
+  job token that GitLab gives every job does not count. No release, package,
+  image, or deployment holds what it installs or builds, and only compatibility
+  jobs use that. A test report or a coverage report does not count as published.
+- CI also runs the test suites and checks of the job with the lockfile, where
+  the project has one, and the pinned versions together. For an unsupported
+  version of another platform, such as a database, CI also runs them with the
+  normal version. A single test that can work with only some versions is not
+  part of this comparison.
+
+The result of a compatibility job can still be a required check (USS-SUP-008).
 
 **Rationale:** A flaw found in an unsupported platform is not fixed, so every
 project that uses it keeps the flaw. The allowance for the release before the
-latest is a USS addition: it gives a project about one release cycle to update
-a pin.
+latest is a USS addition: it gives a project about one release cycle to update a
+pin. Some checks, such as Miri and cargo-fuzz, need a nightly toolchain. A
+project can support users who still run an old version. A job that only tests
+that version ships nothing from it, so the flaw does not reach the users through
+the project.
 
 ## Source and CI protection
 
@@ -192,18 +248,39 @@ the record of what was released.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** The repository host's settings (for example GitHub branch
-  protection or rulesets, or GitLab merge request settings, read through the
-  host's settings or API) require CI checks to pass before a change merges
-  into the default branch, and those checks include every CI check that this
-  standard's rules require, such as the scans of USS-SEC-005, USS-SEC-028 and
-  USS-DEP-007. Without access to the settings, the auditor records
+- **Verify:** Read the repository host's settings (for example GitHub branch
+  protection or rulesets, or GitLab merge request settings) in its interface or
+  through its API. They require CI checks to pass before a change merges into
+  the default branch. Those checks include each required check that this rule
+  defines, such as the tests of USS-TST-001. The rule fails when CI runs a
+  required check that does not block the merge, and no accepted host setting
+  blocks it instead. A required check that runs only at other times, such as
+  each night, does not block the merge, so it fails here. A check that CI does
+  not run at all, or whose rule the record deviates from, is judged by that
+  rule, not here. Without access to the settings, the auditor records
   `unverified`.
 - **References:** OpenSSF Scorecard v5.7.0 (Branch-Protection); OpenSSF OSPS
   Baseline v2026.08.28 (OSPS-QA-03.01)
 
 A change MUST reach the default branch only after the required CI checks pass.
-The required checks include every CI check that this standard's rules require.
+The required checks are the CI checks that the rules of this standard require on
+each change:
+
+- A rule that names no time for its CI check requires it on each change. Where a
+  core rule accepts a run at another time instead, a module rule that refines it
+  accepts the same time. For example, USS-RUST-005 accepts the schedule of
+  USS-SAF-004.
+- A check that a rule requires only for some changes, such as the evaluation
+  suite of USS-AI-006, is a required check for those changes.
+- A rule can accept a run on a schedule or at a release instead of on each
+  change, as USS-SAF-004 does for sanitizers. A check that its rule accepts at
+  such a time does not have to be a required check. That rule judges whether the
+  time is right, not this one. Where a rule accepts such a time only for some
+  checks, as USS-PRF-002 does for a slow benchmark, its other checks are
+  required checks.
+
+A host setting can block the merge in place of a required check, where the rule
+of that check says so (USS-DEP-007, USS-SEC-005 and USS-SEC-028).
 
 **Rationale:** A check that a change can skip does not protect the default
 branch.
@@ -256,21 +333,70 @@ with fewer permissions limits the damage.
 - **Level:** MUST NOT
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** In the CI configuration, no job that has access to secrets or a
-  write token runs code from an untrusted change (a pull request from a fork,
-  for example). Look at triggers that run with the target repository's
-  privileges (such as `pull_request_target` or `workflow_run` on GitHub) for a
-  checkout of the change's code.
-- **References:** OpenSSF Scorecard v5.7.0 (Dangerous-Workflow); GitHub
-  Security Lab, Keeping your GitHub Actions and workflows secure Part 1:
-  Preventing pwn requests (read 2026-11-23); OpenSSF OSPS Baseline v2026.08.28
-  (OSPS-BR-01.03)
+- **Verify:** List each CI job that has a secret or a write token. On GitHub, a
+  job has the secrets that its workflow file names for it. On GitLab, every job
+  that runs in the project, not in a fork, is on the list, because its job token
+  can write. It also has every CI/CD variable that is available to it. No listed
+  job runs code from an untrusted change, except under the exception. Look for a
+  checkout of the change's code in triggers that run with the target
+  repository's privileges, such as `pull_request_target` or `workflow_run` on
+  GitHub. Outside a merge queue, find each branch that starts a listed job and
+  holds an unmerged commit from a fork. The activity log of the host shows that
+  a maintainer pushed that commit, and no job, app, or mirror setting did it. A
+  merge queue that starts a listed job drops a fork's change after a new push,
+  or needs a new approval by a maintainer. The documentation or a setting of the
+  host shows this. A queue that no change from a fork entered since the last
+  audit, or in the last 12 months when there is none, needs neither. A job under
+  the exception meets every condition of its list. Read what holds the run, such
+  as a GitHub environment whose required reviewers are all maintainers. Read the
+  reference that the job checks out, its secrets, and the permissions of its
+  token. A reference that can move, such as a branch name, fails. Any write
+  permission fails, such as `actions: write`, `id-token: write`, or a write to
+  the cache of the default branch on GitHub. A second job can post the result
+  with a write token, when it runs no code of the change and nothing built from
+  it. On GitLab, no pipeline for a fork in the parent project meets the
+  exception. Without access to the settings or the activity log, the auditor
+  records `unverified`.
+- **References:** OpenSSF Scorecard v5.7.0 (Dangerous-Workflow); GitHub Security
+  Lab, Keeping your GitHub Actions and workflows secure Part 1: Preventing pwn
+  requests (read 2026-11-23); OpenSSF OSPS Baseline v2026.08.28 (OSPS-BR-01.03);
+  GitHub Docs (read 2026-12-21), Deployments and environments, Securely using
+  `pull_request_target`, `GITHUB_TOKEN`, Secrets, Workflow syntax for GitHub
+  Actions (`permissions`), Dependency caching reference, and Managing a merge
+  queue; GitLab Docs (read 2026-12-21), Merge request pipelines, CI/CD job
+  token, CI/CD variables, and Merge trains
 
 CI MUST NOT run code from an untrusted change (such as a pull request from a
 fork) in a job that has secrets or a write token.
 
-**Rationale:** Code from an untrusted change can read every secret and use
-every permission of the job that runs it.
+In this rule and in USS-CTB-012, a maintainer is a person who can write to the
+repository. To read a commit is to read every change that it has and the default
+branch does not. Two kinds of commit have the same trust as a merged commit:
+
+- A commit that a maintainer read and then pushed by hand to a branch of the
+  repository. The commit that the host makes to test the merge of that commit
+  has the same trust. A copy that a bot, an app, or a job makes is still an
+  untrusted change.
+- A commit that the host makes in a merge queue (a merge train on GitLab) from
+  changes that a maintainer read and accepted. A new push from a fork to a
+  queued change is untrusted until a maintainer reads and accepts it.
+
+There is one exception: the job of a check that cannot give its result without a
+secret, such as the key of a hosted model. It can run the code of an untrusted
+change when all of these are true:
+
+- A maintainer read the commit, and then approved the run for that commit, or
+  started it by hand with the SHA. Each new commit needs a new approval.
+- The job checks out the commit by its SHA.
+- The job has only the secrets that the check needs, and no release or
+  deployment credential.
+- Its token has no write permission of any kind, and it cannot request an
+  identity token. A check that needs one runs on a branch that a maintainer
+  pushed.
+
+**Rationale:** Code from an untrusted change can read every secret and use every
+permission of the job that runs it. Where a check needs a secret, a maintainer
+reads the exact code first.
 
 ### USS-SUP-012: Keep untrusted data out of CI scripts
 

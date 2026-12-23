@@ -29,13 +29,18 @@ refine apply as written.
   when the linter reports a finding, as the linter's documentation states for
   its exit status (Squawk exits with status 1). A migration file that the
   linter does not read, a linter that the job runs with failures tolerated and
-  a check that the configuration turns off fail.
+  a check that the configuration turns off fail. A drop or a truncation that
+  USS-DAT-002 allows can have a suppression. It covers only that operation, and
+  its reason names USS-DAT-002. A suppression of a drop or a truncation that
+  USS-DAT-002 does not allow fails.
 - **References:** Squawk 2.74.0, documentation, Rules (read 2026-11-24);
   Squawk 2.74.0, source of the linter and of the command line (read
   2026-11-24)
 
 CI MUST check each new migration for operations that lose data or hold long
-locks, and a finding MUST fail the build.
+locks, and a finding MUST fail the build. A drop or a truncation that
+USS-DAT-002 allows can have a suppression that covers only that operation. Its
+reason names USS-DAT-002.
 
 **Rationale:** A statement such as `DROP COLUMN` or `CREATE INDEX` without
 `CONCURRENTLY` is valid and reads as harmless in a review, yet it destroys data
@@ -273,21 +278,23 @@ USS-RES-001 for the database.
   date. A major version is unsupported when the policy marks it unsupported or
   its final release date has passed. Collect each PostgreSQL major version that
   the project runs on or tests against: the image tags of the Compose files,
-  manifests and Dockerfiles, the versions in the CI matrix and its service
-  containers and the versions in the version files. None of them is
-  unsupported. A reference that names
-  no major version (such as `latest`) is not judged here. Where the policy
-  cannot be read, record `unverified`.
+  manifests and Dockerfiles, the versions in the CI configuration (its matrix
+  and service containers), and the versions in the version files. None of them
+  is unsupported. The one exception is a version that only compatibility jobs
+  use, under the conditions of USS-SUP-006. A reference that names no major
+  version (such as `latest`) is not judged here. Where the policy cannot be
+  read, record `unverified`.
 - **References:** PostgreSQL Global Development Group, Versioning Policy (read
   2026-11-24)
 
 The project MUST NOT run on, or test against, a PostgreSQL major version that
-the PostgreSQL project no longer supports.
+the PostgreSQL project no longer supports. The one exception is a version that
+only compatibility jobs use, under the conditions of USS-SUP-006.
 
 **Rationale:** The PostgreSQL project supports a major version for five years
-and then releases a last minor version, so a flaw found afterwards is not
-fixed in it. A project that tests against an unsupported version also
-invites its users to run on one.
+and then releases a last minor version, so a flaw found afterwards is not fixed
+in it. A project that uses an unsupported version in its own Compose files or
+main tests also invites its users to run on one.
 
 ### USS-PG-008: Test each supported major version
 
