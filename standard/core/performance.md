@@ -134,22 +134,6 @@ it catches a timer that fires every few minutes.
 
 ### USS-PRF-006: Measure carbon intensity
 
-- **Level:** SHOULD
-- **Applies when:** operates-service
-- **Category:** Efficiency
-- **Verify:** Open the project's calculation of the Software Carbon Intensity of
-  its production service: it states the software boundary and the functional
-  unit, and gives the energy, the carbon intensity of the grid, the embodied
-  emissions and the resulting score, as the SCI specification sets them. The
-  project keeps the score of each release since the last audit, or the last 12
-  months when there is none (such as a file in the repository, or a dashboard
-  that shows the history). A release with no score fails.
-- **References:** Green Software Foundation, Software Carbon Intensity (SCI)
-  Specification, version 1.1.0 (read 2026-11-24)
-
-The project SHOULD calculate the Software Carbon Intensity of the service that
-it operates, and track it from release to release.
-
-**Rationale:** What is not measured is not reduced. The score divides the
-emissions by a unit of work, so a service that grows can still see whether it
-got more efficient. The specification is also published as ISO/IEC 21031:2024.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** none

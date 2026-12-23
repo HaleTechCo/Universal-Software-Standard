@@ -122,6 +122,32 @@ remote-tracking branches are pruned. The `git reflog` entries are expired, and
   AGENTS.md "Conventions" names the guide and the voice of each group of text.
   The doc comments under `tools/` use the third person.
 
+## Done on 2026-12-21
+
+The standard is relaxed and reconciled. It has 441 active rules, and 269 of them
+are MUST or MUST NOT. Before, these numbers were 465 and 290. The reasons are in
+the [design](specs/2026-12-21-relax-and-reconcile-design.md). The work is four
+pull requests, one for each part. They merge in the order of the parts.
+
+- Part 1 (branch `feat/report-and-record`): the tool, the record, and the
+  report. A declined MAY rule leaves the scores. A reason in the record is
+  enough to skip a SHOULD rule. The public report withholds failed Safety
+  rules. A patch release can have a patch audit. The two facts on plugins are
+  questions now.
+- Part 2 (branch `fix/rule-conflicts`): the rules that contradicted each other.
+  Examples are the rules on compatibility jobs, on code from forks, and on
+  dropped data.
+- Part 3 (branch `feat/recommend-tools`): rules ask for outcomes, and modules
+  recommend tools. USS-DOC-010 is now the only rule on writing style. Known
+  violations can shrink over time (USS-QLT-016), and the strict profiles are
+  optional (USS-QLT-017). The Clippy and cargo-deny settings of this repository
+  hold the baselines of their profiles.
+- Part 4 (branch `feat/levels-and-scope`): 23 MUST rules are SHOULD rules now,
+  and some rules apply to fewer projects. New terms are the needed right and the
+  main workflow. The README says what compliance means.
+
+Section 7 lists what this work left open.
+
 ## 1. Reminders
 
 - [ ] **A second admin (USS-CTB-016).** Invite the second person as owner of
@@ -156,9 +182,8 @@ remote-tracking branches are pruned. The `git reflog` entries are expired, and
 | Succession text | Name the second admin, and where the release credentials are. | 2.1 |
 | USS-CTB-009 | Require the Developer Certificate of Origin with a CI job. The GitHub setting "Require contributors to sign off on web-based commits" covers only the commits made in the web editor. A squash merge that uses the pull request description may drop the `Signed-off-by` lines from `main`, and the rule reads the commits. | 2.3 |
 | USS-BAK-013 | A workflow that mirrors to GitLab or Codeberg. | 2.3 |
-| USS-DOC-007 | Request the free copy of ASD-STE100 Issue 9, and reword the Verify. | 2.3 |
 | USS-PRF-001 | A budget of 150 ms for `uss check` (median of 20 warm runs), with `cargo xtask bench`. | 2.3 |
-| CodeQL and USS-CTB-003 | CodeQL default setup is on, and it runs only in CI. It does not analyse pull requests from forks, so USS-SEC-028 needs a CodeQL workflow (advanced setup) with "Require code scanning results" in the ruleset (section 1). Make a ruling or a Standard Deviation for USS-CTB-003. Or rule that Clippy with a security lint set counts as the SAST tool. | 4.4 |
+| CodeQL and USS-CTB-003 | CodeQL default setup is on, and it runs only in CI. It does not analyse pull requests from forks, so USS-SEC-028 needs a CodeQL workflow (advanced setup) with "Require code scanning results" in the ruleset (section 1). USS-CTB-003 still asks for a local command that runs the same checks. Make a ruling or a Standard Deviation for it. Clippy is no way out: USS-SEC-028 counts a linter only with rules for injection and weak cryptography, and the Clippy profile has no row for that rule. | 4.4 |
 | Addition to ruling R4 | Add a `questions:` list to the results format, which `uss report` counts as "not compliant." Land it before 1.0.0. | 2.5 |
 | USS-SUP-009 and stale approvals | The rule needs an approval from someone other than the author, not an approval of the latest commits. Both host profiles recommend more (`require_last_push_approval`, `reset_approvals_on_push`). Decide whether the rule requires the approval of the latest commits. | — |
 | Release audit through a pull request | USS-SUP-018 makes every change go through a pull request. A squash merge gives the audited commit a new SHA, but the audit and fix steps of AGENTS.md assume direct commits to the default branch. Decide how a release audit goes through a pull request, and change "Release audit" and "Fix the project" to match. | — |
@@ -173,9 +198,11 @@ they can go into 0.1.0.
 - [ ] **Code in `tools/uss` (15 results):** start with the two defects,
       USS-UX-002 and USS-SEC-014. Then build one output layer for the other
       CLI results (report 4.2).
-- [ ] **Configuration and xtask (6 results):** cargo-deny 0.22.1, the Clippy
-      and cargo-deny baselines, a warning-free CI log, ShellCheck, and one
-      setup command (4.3).
+- [ ] **Configuration and xtask (3 results):** a warning-free CI log
+      (USS-QLT-003), ShellCheck (USS-QLT-001), and one setup command
+      (USS-CTB-001, now a SHOULD rule). Also move to cargo-deny 0.22.1, the
+      first version that its profile covers (4.3). The Clippy and cargo-deny
+      baselines are done.
 - [ ] **Scanners (USS-SEC-004, USS-SEC-005):** gitleaks in
       `cargo xtask check` through a pinned, hash-checked download (4.4).
       After the USS-CTB-003 decision, USS-SEC-028 needs a CodeQL workflow
@@ -209,10 +236,10 @@ they can go into 0.1.0.
       `offers-multiple-languages` (8A); the record key `project.language` and
       "Language of the audit" in AGENTS.md (8B); English as the normative text
       for translations (8C).
-- [ ] **Audit this repository again.** The current audit
+- [ ] **Audit this repository again, before 0.1.0.** The current audit
       (`.uss/audits/2026-11-25.yaml`) examines a commit from before the rule
-      changes of 2026-11-27 and the settings of 2026-11-28. Expect these
-      changes:
+      changes of 2026-11-27 and the settings of 2026-11-28. It is also against
+      the rules from before 2026-12-21. Expect these changes:
   - USS-LIC-004, USS-DST-014, USS-REL-003 and USS-REL-011 fail under the new
     step 16 until the release workflow exists;
   - USS-SEC-004 can pass with gitleaks;
@@ -225,7 +252,18 @@ they can go into 0.1.0.
     USS-CTB-012;
   - the eight new rules apply (USS-SUP-017 to USS-SUP-020, USS-SEC-034,
     USS-REL-013, USS-DOC-008 and USS-DOC-009), and USS-SEC-005, USS-SEC-028,
-    USS-DEP-007 and USS-SEC-029 have new texts.
+    USS-DEP-007 and USS-SEC-029 have new texts;
+  - seven more rules apply now and have no result yet: USS-DOC-010,
+    USS-I18N-006, USS-QLT-015, USS-QLT-016, USS-QLT-017, USS-REL-014 and
+    USS-SEC-035;
+  - 28 rules are retired. Two of them had an open result: USS-DOC-007
+    (`unverified`), which USS-DOC-010 replaces, and USS-RUST-010 (`fail`), which
+    USS-DEP-007 replaces;
+  - USS-CTB-001 and USS-OBS-002 are SHOULD rules now, and USS-I18N-002 no longer
+    applies;
+  - USS-RUST-001 and USS-QLT-006 can pass, because their texts changed and the
+    Clippy and cargo-deny baselines are in place;
+  - USS-TST-005 asks only for the main workflows (section 7).
 
 ## 5. Gaps left by the profile and baseline fixes
 
@@ -241,9 +279,12 @@ fact at the version of its profile.
       USS-QLT-010 does.
 - [ ] **`excludeBugsFile` and `chooseVisitors` in the SpotBugs profile.** No
       guard covers them. `excludeBugsFile` hides the findings of an earlier
-      report, so it tolerates known findings (USS-QLT-001).
-      `chooseVisitors` runs only the detectors that it names, so it turns the
-      others off, as `omitVisitors` does (USS-QLT-006). Add a guard for each.
+      report, so USS-QLT-001 and USS-QLT-016 judge it as a known-violations
+      file. Such a file cannot excuse a security finding of the SAST tool.
+      `chooseVisitors` runs only the detectors that it names and leaves the
+      others out, so USS-QLT-006 judges it. USS-QLT-007 and USS-QLT-008 judge
+      only rules that are turned off by name, as with `omitVisitors`. Add a
+      guard for each.
 - [ ] **The checks of USS-HRD-001.** The rule judges images by the Level 1
       recommendations of section 4 of the CIS Docker Benchmark v1.9.0, which
       needs registration to download. List those checks in the rule, as
@@ -282,18 +323,89 @@ fact at the version of its profile.
       A range such as pyright's `<1.2.0` covers every later 1.1.x release,
       so the out-of-range check of conventions section 12 never applies.
       Pick a narrower range, or change the check.
-- [ ] Settings and flags that leave code unchecked, in both type-checker
-      profiles. pyright and mypy skip hidden directories, such as
-      `.github/scripts/`. pyright's `--skipunannotated` skips the bodies of
-      functions with no annotations. Judge them in the USS-PY-003 rows of
-      both profiles.
+- [ ] Hidden directories in both type-checker profiles. pyright and mypy skip
+      them, such as `.github/scripts/`, and USS-PY-003 fails a file that the run
+      leaves out. Say so in the USS-PY-003 rows of both profiles. The rule
+      itself now decides the other case: a function with no annotations counts
+      as checked.
 - [ ] Install the Rust tree-sitter grammar for Vale (`Grammars = rust`, with
       `vale sync` or a pinned `grammar-rust` download with a checksum). Vale
       then reads Rust comments by syntax and stops warning W101. Until then,
       Vale finds comments by their delimiters and can read `/*` in a string
       literal as a comment.
-- [ ] USS-DOC-007 has the same gap as USS-DOC-010 had. Its Verify does not say
-      how to draw the sample, or that the evidence names the sampled
-      `file:line` ranges.
 - [ ] Vale's lists that it does not flag keep their comma style. A full pass
       for serial commas across all lists is open.
+
+## 7. Open after the work of 2026-12-21
+
+These risks stay, and the design accepts them:
+
+- The ID of a failed Safety rule is still in a public results file. It shows the
+  kind of the flaw, but not its place. To hide the ID too, commit the audit
+  after the fix.
+- 269 rules are still MUST or MUST NOT. A later review can go further.
+- A project can choose a weak linter. The floor of USS-QLT-006 limits this, but
+  does not prevent it.
+- USS-I18N-002 depends on an adopted MAY rule. A project with two languages can
+  decline USS-I18N-006, and USS-I18N-002 then does not apply.
+
+These points need a decision:
+
+- [ ] **A release audit with no person present.** `AGENTS.md` and the audit
+      skill leave five things open:
+  - how to combine the arguments `release` and `headless` of the skill;
+  - what the agent does with uncommitted files;
+  - whether the agent pushes the commit and the tag;
+  - what to do when the reason of a deviation gives the place of a flaw;
+  - what to do when the project has no record.
+- [ ] **The date of old evidence.** "Fix the project" gives old evidence a new
+      date when the audit is at most six months old. Repeated fixes can move
+      that date again and again. Decide on a limit.
+- [ ] **A stopped audit.** Step 5 of "Audit an existing project" runs
+      `git diff --name-only` without `--no-renames`. A file that moved into
+      `.uss/` then shows only its new path. Step 6 does not say which date a
+      continued audit has.
+- [ ] **The example in USS-SAF-001.** For a language with no module, this MUST
+      rule names integer-overflow checks in release builds as an example. The
+      rule for Rust, USS-RUST-004, is a SHOULD rule now. Decide whether the
+      example stays.
+- [ ] **Single items of the CIS Docker Benchmark.** USS-HRD-001 and USS-HRD-002
+      give each Level 1 recommendation the level MUST. USS-HRD-003, on the
+      read-only root filesystem, is a SHOULD rule. Decide whether other items
+      belong in a SHOULD rule too. USS-HRD-002 decides one item itself: a host
+      port below 1024 passes when people or programs outside the deployment have
+      to reach the software on it. The restart policy is still open. It asks for
+      `on-failure` with at most five attempts, so the usual
+      `restart: unless-stopped` may fail USS-HRD-002.
+- [ ] **A host plan that cannot enforce a rule.** This concerns USS-SUP-007,
+      USS-SUP-008 and USS-SUP-018, for example on a private repository with a
+      free plan. A Standard Deviation covers the case today, and the project is
+      then "not compliant."
+- [ ] **The other pricing rules, and USS-PG-009.** The review recommended no
+      change to them. USS-PG-009 now also fails a server that lets the
+      application in with no proof, such as with `trust`.
+- [ ] **Audit records that expire by whole partitions.** USS-AUD-006 keeps the
+      record of a change of the retention period for the longer period. That
+      record can hold back its whole partition, against USS-PRV-003. A project
+      avoids this when it stores these records apart. No rule says so.
+- [ ] **A back end in another repository.** USS-TST-005 lets a test use a
+      stand-in of a service that others make. It does not say whether a back end
+      of the same team in another repository is one.
+
+The review also left points that this file already lists. Section 3 has
+USS-CTB-003 with scans that run only on the host, the stale approvals of
+USS-SUP-009, and the loopback case of `has-web-ui`. Section 5 has the cost limit
+of USS-SEC-015 and the repeatable migrations of USS-DAT-008.
+
+These points need work:
+
+- [ ] **The main workflows of this repository.** USS-TST-005 asks for a document
+      that lists them, and for an end-to-end test of each one. This repository
+      has no such list. No test runs the built `uss` command, but the tests call
+      `uss::cli::run`. USS-TST-005 accepts that, because `main` only passes the
+      arguments and the streams on and exits. Write the list, then check that
+      each workflow in it has such a test. A workflow that an AI agent does from
+      a skill needs none.
+- [ ] **A test of `govulncheck` for another platform.** The Go module says that
+      a run with `GOOS` and `GOARCH` set scans for that platform. The text
+      follows the source code of the tool, and nobody has tested it.

@@ -190,8 +190,8 @@ runs `git`, so it needs a clone with full history. Each report has the
 "Changes since the last audit" section.
 
 The command checks a patch audit as `uss report` does, and refuses the release
-when the check fails. It does not examine the version number of the release or
-the facts. USS-REL-011 does that.
+when the check fails. It does not examine the version number of the release, or
+the `stack` and the `facts` of the record. USS-REL-011 does that.
 
 The command refuses a release when a record plans `publishes-releases` and no
 record has it true now. A release publishes, so answer the fact true in the
@@ -214,6 +214,10 @@ for every report in the file:
   since the last audit count suppression changes in the same way.
 - Evidence, a document, or a reason that names a failed Safety rule of any
   record reads `Withheld: this text names a withheld rule.`
+- The changes since the last audit leave out each record change that names such a
+  rule. The count of the changes that are left out includes it.
+- The cause of a new or removed rule leaves out the name of such a rule, or the
+  record change that holds it. No count shows that.
 
 A record that passes a rule keeps its row, also when another record fails that
 rule.

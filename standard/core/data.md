@@ -71,14 +71,15 @@ repository also holds a script that deletes data, so its effect is known.
   structure. Migrations do not count as such code. The supported releases are
   those that the support policy named when the later release shipped. For a
   later release that has not shipped, use the policy as it is now. With no
-  policy, use the releases of the 12 months before. Second, the changelog, as an
-  earlier release shipped it, announces the drop. Third, a migration of an
-  earlier release copied the data, in any form. Data that no such migration
-  copied passes only when the announcement names it and says that the upgrade
-  deletes it. An announcement of only the drop does not say so. Where the
-  project publishes no releases, each deployment to production counts as a
-  release. Only the previous one then counts as supported, and any file of the
-  repository can hold the announcement. Any other deletion fails.
+  policy, or one that names no release, use the releases of the 12 months
+  before. Second, the changelog, as an earlier release shipped it, announces the
+  drop. Third, a migration of an earlier release copied the data, in any form.
+  Data that no such migration copied passes only when the announcement names it
+  and says that the upgrade deletes it. An announcement of only the drop does
+  not say so. Where the project publishes no releases, each deployment to
+  production counts as a release. Only the previous one then counts as
+  supported, and any file of the repository can hold the announcement. Any other
+  deletion fails.
 - **References:** Martin Fowler, ParallelChange (read 2026-11-24), as an
   example
 

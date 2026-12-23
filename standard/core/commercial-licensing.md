@@ -60,16 +60,17 @@ that protect other customers, or when the published price is only a decoy.
 
 ### USS-COM-003: Sell each feature on its own
 
-- **Level:** SHOULD
+- **Level:** MAY
 - **Applies when:** always
 - **Category:** Fairness
 - **Verify:** List the features that the documentation, the pricing page and
   the license entitlements name (each flag or entitlement that the code
-  checks before it enables something). For each, find a published list price
-  for buying it on its own. A feature with no stand-alone price fails.
+  checks before it enables something). For each, find a published list price for
+  buying it on its own. A feature with no stand-alone price fails once the MAY
+  is adopted.
 - **References:** none
 
-Each feature SHOULD be available to buy on its own.
+Each feature MAY be available to buy on its own.
 
 **Rationale:** A customer who needs one feature should not pay for ten that
 they do not use. Bundles can still be offered next to the single prices.
@@ -289,16 +290,17 @@ work. The export of the data is held by USS-TRU-004.
 
 ### USS-COM-015: Offer several license models
 
-- **Level:** SHOULD
+- **Level:** MAY
 - **Applies when:** always
 - **Category:** Fairness
 - **Verify:** List the license models on the pricing page and in the license
   terms. A model is a distinct rule for what a license counts or how long it
   lasts, such as named user, concurrent, node-locked, subscription, or
-  perpetual. Fewer than three models that a customer can choose from fails.
+  perpetual. Fewer than three models that a customer can choose from fails once
+  the MAY is adopted.
 - **References:** none
 
-Customers SHOULD be able to choose from at least three license models, such as
+Customers MAY be able to choose from at least three license models, such as
 named user, concurrent, node-locked, subscription, and perpetual.
 
 **Rationale:** Customers use software in different ways: a fixed team, a pool

@@ -203,11 +203,12 @@ a test runner such as tox. All of these are true of a compatibility job:
   as `pip install -e .[test]`. Such a command says that the dependencies are the
   newest that the ranges allow.
 - It publishes nothing, and it has no credential that can publish or deploy. The
-  job token that GitLab gives every job does not count. A CI/CD variable that is
-  available to the job does count, so the project limits a publishing token to
-  the environment of the release job. No release, package, image, or deployment
-  holds what it installs or builds, and only compatibility jobs use that. A test
-  report or a coverage report does not count as published.
+  job token that GitLab gives every job does not count. A CI/CD variable that
+  holds such a credential, and that the job can read, does count. So the project
+  limits a publishing token to the environment of the release job. No release,
+  package, image, or deployment holds what it installs or builds, and only
+  compatibility jobs use that. A test report or a coverage report does not count
+  as published.
 - CI also runs the test suites and checks of the job with the lockfile, where
   the project has one, and the pinned versions together. For an unsupported
   version of another platform, such as a database, CI also runs them with the
@@ -273,7 +274,8 @@ each change:
   accepts the same time for that check. For example, USS-RUST-005 accepts the
   schedule of USS-SAF-004.
 - A check that a rule requires only for some changes, such as the evaluation
-  suite of USS-AI-006, is a required check for those changes.
+  suite of USS-AI-006, is a required check for those changes. A check whose rule
+  the record deviates from is not a required check.
 - A rule can accept a run on a schedule or at a release instead of on each
   change, as USS-SAF-004 does for sanitizers. A check that its rule accepts at
   such a time does not have to be a required check. That rule judges whether the

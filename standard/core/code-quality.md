@@ -89,16 +89,19 @@ each diff to the change itself.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Maintainability
-- **Verify:** For each compiler, type checker, and build tool in the CI
-  configuration, the build turns warnings into errors (such as `-Werror`,
-  `-D warnings` or a strict mode) or fails on any warning in its output. A
-  clean build on the default branch prints no warning. A warning from a package
-  manager that a dependency is deprecated, unmaintained or end-of-life is
-  judged by USS-DEP-006, not here.
+- **Verify:** Judge each compiler, type checker, and build tool in the CI
+  configuration that has a setting that turns its warnings into errors. A tool
+  with no such setting is not judged. For each judged tool, the setting is on,
+  such as `-Werror`, `-D warnings` or a strict mode. A judged tool with the
+  setting off passes only when the job fails on any warning in its output. A
+  clean build on the default branch prints no warning from a judged tool. A
+  warning from a package manager that a dependency is deprecated, unmaintained
+  or end-of-life is judged by USS-DEP-006, not here.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.6.2
 
-CI MUST treat the warnings of every compiler, type checker, and build tool as
-errors.
+CI MUST treat the warnings of each compiler, type checker, and build tool as
+errors, when the tool has a setting for it. A tool with no such setting is
+outside this rule.
 
 **Rationale:** A warning names a defect that the tool can see and the author
 may not. If warnings do not fail the build, new ones hide among the old.
@@ -158,19 +161,21 @@ cause.
   set of rules in the baseline of its USS vendor profile (conventions section
   12). The fourth is one complete package of another publisher that finds more
   than format faults, such as the Google style for Vale. Two kinds of set are
-  narrow: the profile of one plugin, and a package for one library or framework,
-  such as `eslint-plugin-react-hooks`. A narrow set counts only when another
-  linter of the same code turns on one of the four sets that is not narrow. A
-  package for a whole language, such as the recommended set of
-  typescript-eslint, is not narrow. An example of how a setting works is not a
-  recommendation. A group of rules of the tool itself, such as `I` of Ruff, is
-  not a package of another publisher. Some tools turn on no rule by default and
-  recommend no one set, such as Checkstyle. For such a tool, a set that the
-  project chose is enough. Each rule has the severity of the set or a higher
-  one. A lower one passes when the CI command fails on it, as with ESLint's
-  `--max-warnings 0`. USS-QLT-007 and USS-QLT-008 judge a rule of the set that
-  the project turns off. A rule that the configuration only leaves out fails. So
-  does a check with no rule on, whatever reasons the configuration gives.
+  narrow: the profile of one plugin, and a package for one library, one
+  framework, or one topic. Examples are `eslint-plugin-react-hooks`, and
+  `eslint-plugin-jsx-a11y` for accessibility. A narrow set counts only when
+  another linter of the same code turns on one of the four sets that is not
+  narrow. A package for a whole language or a whole style guide is not narrow.
+  Examples are the recommended set of typescript-eslint and the Google style for
+  Vale. An example of how a setting works is not a recommendation. A group of
+  rules of the tool itself, such as `I` of Ruff, is not a package of another
+  publisher. Some tools turn on no rule by default and recommend no one set,
+  such as Checkstyle. For such a tool, a set that the project chose is enough.
+  Each rule has the severity of the set or a higher one. A lower one passes when
+  the CI command fails on it, as with ESLint's `--max-warnings 0`. USS-QLT-007
+  and USS-QLT-008 judge a rule of the set that the project turns off. A rule
+  that the configuration only leaves out fails. So does a check with no rule on,
+  whatever reasons the configuration gives.
 - **References:** ESLint documentation, Getting Started, Configuration (read
   2026-12-21); Ruff documentation, The Ruff Linter, Rule selection (read
   2026-12-21); Checkstyle website, home page and Command Line (read
@@ -183,11 +188,11 @@ Each check that has rules to select MUST turn on at least one of these:
 - one complete rule package of another publisher that finds more than format
   faults.
 
-The profile of one plugin is narrow, and so is a package for one library or
-framework. A narrow set counts only when another linter of the same code turns
-on one that is not narrow. Some tools turn on no rule by default and recommend
-no one set. For such a tool, a set that the project chose is enough. No check
-runs with every rule off.
+The profile of one plugin is narrow, and so is a package for one library, one
+framework, or one topic, such as accessibility. A narrow set counts only when
+another linter of the same code turns on one that is not narrow. Some tools turn
+on no rule by default and recommend no one set. For such a tool, a set that the
+project chose is enough. No check runs with every rule off.
 
 **Rationale:** A project can reach zero violations by choosing a check with no
 rules. The default rules are a floor that every project can meet. USS-QLT-017
@@ -238,23 +243,24 @@ written. Where one finding is a false positive, a suppression with a reason
 - **Applies when:** always
 - **Category:** Maintainability
 - **Verify:** Search the code for each inline suppression (such as `# noqa`,
-  `# type: ignore`, `// nolint`, `// eslint-disable-next-line`,
-  `#[allow(...)]`, `@SuppressWarnings`). Each one names the specific rule it
-  suppresses and has a reason on the same line or directly above it, in the
-  syntax that the tool offers (such as Rust's `reason = "..."` parameter, or a
-  plain comment). A tool's own check can list the gaps, such as Ruff's
-  `PGH004`, golangci-lint's `nolintlint` and Clippy's
-  `allow_attributes_without_reason`. Some tools cannot name a rule inline,
-  such as gitleaks (`gitleaks:allow`) and detect-secrets
+  `# type: ignore`, `// nolint`, `// eslint-disable-next-line`, `#[allow(...)]`,
+  `@SuppressWarnings`). USS-QLT-013 judges a skipped test, and USS-QLT-014 a
+  coverage exclusion, not this rule. Each inline suppression names the specific
+  rule it suppresses. It has a reason on the same line or directly above it, in
+  the syntax that the tool offers. Examples are Rust's `reason = "..."`
+  parameter and a plain comment. A tool's own check can list the gaps, such as
+  Ruff's `PGH004`, golangci-lint's `nolintlint` and Clippy's
+  `allow_attributes_without_reason`. Some tools cannot name a rule inline, such
+  as gitleaks (`gitleaks:allow`) and detect-secrets
   (`pragma: allowlist secret`). An inline `gitleaks:allow` or
   `pragma: allowlist secret` names no rule, so the comment fails. The finding
   passes only through the ignore file of the tool. There, an entry passes when
   it names the finding by its key (for gitleaks, its fingerprint) and has a
-  reason. In `.gitleaksignore`, the reason is a `#` comment on the line
-  directly above the entry. The detect-secrets baseline is JSON and cannot
-  hold a comment, so its entry passes when a document in the repository names
-  the entry (its stable key, `hashed_secret`, with its file; a `--slim`
-  baseline has no line number) and gives the reason.
+  reason. In `.gitleaksignore`, the reason is a `#` comment on the line directly
+  above the entry. The detect-secrets baseline is JSON and cannot hold a
+  comment, so its entry passes when a document in the repository names the entry
+  (its stable key, `hashed_secret`, with its file; a `--slim` baseline has no
+  line number) and gives the reason.
 - **References:** gitleaks README (read 2026-12-06), the `gitleaks:allow`
   comment and the `.gitleaksignore` file; gitleaks source (read 2026-12-06),
   `detect/detect.go`, function `AddGitleaksIgnore`; detect-secrets README
@@ -263,8 +269,9 @@ written. Where one finding is a false positive, a suppression with a reason
   `save_to_file` and `format_for_output`;
   `detect_secrets/core/potential_secret.py`, method `json`
 
-Each inline suppression MUST name the specific rule that it suppresses and
-give a reason on the same line or directly above it.
+Each inline suppression MUST name the specific rule that it suppresses and give
+a reason on the same line or directly above it. USS-QLT-013 judges a skipped
+test, and USS-QLT-014 a coverage exclusion, not this rule.
 
 **Rationale:** A suppression that names its rule hides nothing else. The
 reason lets a reviewer, now or later, judge whether the suppression is still
@@ -280,7 +287,8 @@ right.
   file-level directives (such as `eslint-disable` at the top of a file,
   `# ruff: noqa`, `// @ts-nocheck`) and, in each configuration file of a check,
   for settings that turn rules off for named paths (such as Ruff's
-  `per-file-ignores` or golangci-lint's `linters.exclusions.rules`). A
+  `per-file-ignores` or golangci-lint's `linters.exclusions.rules`). USS-QLT-013
+  judges a skipped test, and USS-QLT-014 a coverage exclusion, not this rule. A
   suppression that names one rule and covers one line, statement, or block
   passes. A file-level directive or a path setting passes when it names its
   rules (or one linter of a tool that runs several) and its paths, and gives a
@@ -316,12 +324,14 @@ other than a secret scanner, with a reason. Generated code needs CI that shows
 it is current, and a known-bad fixture needs a test that shows each check still
 rejects it. A known-violations file (USS-QLT-001) is not a blanket suppression,
 and one reason for the whole file is enough. Any other file or path suppression
-MUST NOT leave out its rules or its reason. A prose linter's path setting can
-leave out doc comments and text outside the documentation of USS-DOC-010. It is
-not a suppression when it leaves out nothing else, and names the kind and the
-reason. The setting can be in a configuration file or in the command that runs
-the check. The kind and the reason can then sit next to the command. A list of
-the paths that a prose linter checks is not a suppression by itself.
+MUST NOT leave out its rules or its reason. USS-QLT-013 judges a skipped test,
+and USS-QLT-014 a coverage exclusion, not this rule. A prose linter's path
+setting can leave out doc comments and text outside the documentation of
+USS-DOC-010. It is not a suppression when it leaves out nothing else, and names
+the kind and the reason. The setting can be in a configuration file or in the
+command that runs the check. The kind and the reason can then sit next to the
+command. A list of the paths that a prose linter checks is not a suppression by
+itself.
 
 **Rationale:** A blanket suppression also hides every problem that is added
 later to the lines it covers.
@@ -352,32 +362,36 @@ problem is fixed, and then hides the next problem on that line.
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Maintainability
-- **Verify:** For each check that has suppressions, the configuration turns on
-  the tool's check for suppressions that suppress nothing, at a level that fails
-  the build. Examples are Ruff's `RUF100`, golangci-lint's `nolintlint` with
-  unused directives not allowed, ESLint's `--report-unused-disable-directives`
-  (or its severity option set to `error`), mypy's `warn_unused_ignores` and
-  Rust's `unfulfilled_lint_expectations`. Where the toolchain offers no such
-  check, a CI script that finds stale suppressions and fails passes; with
-  neither, the rule fails. A finding dismissed on the repository host or in the
-  service of the scanner is not judged here (USS-SEC-005, USS-SEC-028). The host
-  or the service ties the dismissal to that one finding, so a new finding raises
-  a new alert. A project's own check meets the rule when it fails on each entry
-  of an allow-list that matches nothing (such as a license exception or an
-  ignored advisory).
+- **Verify:** Take each tool that has suppressions and can report one that
+  suppresses nothing. The configuration turns that report on, at a level that
+  fails the build. Examples are Ruff's `RUF100`, golangci-lint's `nolintlint`
+  with unused directives not allowed, ESLint's
+  `--report-unused-disable-directives` (or its severity option set to `error`),
+  mypy's `warn_unused_ignores` and Rust's `unfulfilled_lint_expectations`. A
+  tool with no such report is not judged, and neither is a kind of suppression
+  that the report leaves out. The project needs no script of its own. An entry
+  of a known-violations file (USS-QLT-001) that matches no violation is also a
+  suppression that suppresses nothing. A finding dismissed on the repository
+  host or in the service of the scanner is not judged here (USS-SEC-005,
+  USS-SEC-028). The host or the service ties the dismissal to that one finding,
+  so a new finding raises a new alert. A check that the project wrote itself
+  counts as a tool. Its report meets the rule when the check fails on each entry
+  of an allow-list that matches nothing. Examples are a license exception and an
+  ignored advisory.
 - **References:** Ruff, unused-noqa (RUF100) (read 2026-11-24); golangci-lint,
   nolintlint settings (read 2026-11-24); ESLint, command line interface,
   `--report-unused-disable-directives` (read 2026-11-24); mypy configuration
   file, `warn_unused_ignores` (read 2026-11-24)
 
-A suppression that no longer suppresses anything MUST fail the check.
+A suppression that no longer suppresses anything MUST fail the check, when the
+tool can report it. A project does not have to write such a report itself.
 
 **Rationale:** Code and tools change. A suppression that nothing needs any more
 is noise at best, and at worst it hides a new problem.
 
 ### USS-QLT-013: Link each skipped test to an issue
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Maintainability
 - **Verify:** Search the tests for each skipped or disabled test (such as
@@ -385,18 +399,19 @@ is noise at best, and at worst it hides a new problem.
   a tracked issue, by its ID or link, in its reason or on its line, and that
   issue exists in the project's tracker. A skip that depends on the platform
   (such as a Windows-only test that is skipped on Linux) is a condition, not a
-  disabled test, and passes. A commented-out test is not judged here: it is dead
+  disabled test, and passes. A skip only under a sanitizer is also a condition,
+  and USS-SAF-004 judges it. A commented-out test is not judged here: it is dead
   code, which USS-QLT-004 forbids.
 - **References:** none
 
-Each skipped or disabled test MUST name a tracked issue.
+Each skipped or disabled test SHOULD name a tracked issue.
 
 **Rationale:** A skipped test is a check that is turned off. The issue is the
 record that someone intends to turn it on again.
 
 ### USS-QLT-014: Give a reason for each coverage exclusion
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Maintainability
 - **Verify:** In the coverage tool's configuration and in the code (such as
@@ -406,11 +421,11 @@ record that someone intends to turn it on again.
   passes.
 - **References:** none
 
-Each line, block or file excluded from coverage measurement MUST have its
+Each line, block or file excluded from coverage measurement SHOULD have its
 reason written next to it.
 
-**Rationale:** A coverage figure only means something if its exclusions are
-known. An exclusion with no reason lets untested code count as covered.
+**Rationale:** A coverage figure leaves out the excluded code. A reason next to
+each exclusion lets a reader judge whether that code needs a test.
 
 ### USS-QLT-015: Prove that each check rejects bad input
 

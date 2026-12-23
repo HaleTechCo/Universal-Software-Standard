@@ -15,7 +15,7 @@ Supply chain (SUP) area holds the protection of CI.
 
 ### USS-CTB-001: Set up the development environment with one command
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Contributability
 - **Verify:** The contributing guide, the README or an `AGENTS.md` file gives
@@ -30,8 +30,8 @@ Supply chain (SUP) area holds the protection of CI.
 - **References:** Development Containers Specification (containers.dev, read
   2026-11-24)
 
-One documented command, or a dev container, MUST set up a complete
-development environment from a fresh clone.
+One documented command, or a dev container, SHOULD set up a complete development
+environment from a fresh clone.
 
 **Rationale:** Each step that a newcomer does by hand is a place where they
 can fail, and most who fail do not ask for help.
@@ -41,15 +41,15 @@ can fail, and most who fail do not ask for help.
 - **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Contributability
-- **Verify:** The setup command (USS-CTB-001) and the guides install each
-  compiler, runtime and build tool for the project only: through a version
-  manager, a wrapper script, a project-local directory or a dev container. They
-  do not tell the contributor to install a tool for the whole system with a
-  system package manager or with administrator rights. A pin that a toolchain
-  reads by itself passes: the `go` and `toolchain` lines of `go.mod`, with the
-  default `GOTOOLCHAIN` setting of Go (`auto`); a `rust-toolchain.toml` file;
-  and the `.python-version` file of uv. A setup script that installs
-  system-wide is judged by USS-SUP-002, not here.
+- **Verify:** The guides install each compiler, runtime, and build tool for the
+  project only. The setup command of USS-CTB-001, where there is one, does the
+  same. Neither one tells the contributor to install a tool for the whole system
+  with a system package manager or with administrator rights. The ways that pass
+  are a version manager, a wrapper script, a project-local directory, and a dev
+  container. A pin that a toolchain reads by itself passes: the `go` and
+  `toolchain` lines of `go.mod`, with the default `GOTOOLCHAIN` setting of Go
+  (`auto`); a `rust-toolchain.toml` file; and the `.python-version` file of uv.
+  A setup script that installs system-wide is judged by USS-SUP-002, not here.
 - **References:** Go documentation, Go Toolchains: the `go` and `toolchain`
   lines of `go.mod` and the default `GOTOOLCHAIN=auto`, which downloads a newer
   toolchain that the module needs (go.dev/doc/toolchain, read 2026-12-07); uv
@@ -113,17 +113,17 @@ review or CI.
 - **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Contributability
-- **Verify:** The contributing guide states how long the one-command checks
-  (USS-CTB-003) take, and on what (a named machine class, or the CI job).
-  Compare with a run on the same kind of machine, either warm or cold as the
-  guide states: run the command, or read the duration of the matching CI job, on
-  the default branch. The time is not more than 25% above the stated time.
-  Without a run or a CI record, the auditor records `unverified` for the
-  second part.
+- **Verify:** The contributor documentation (such as a guide or the README)
+  states how long the one-command checks (USS-CTB-003) take, and on what. That
+  is a named machine class, or the CI job. Compare with a run on the same kind
+  of machine, either warm or cold as the documentation states. Run the command,
+  or read the duration of the matching CI job, on the default branch. The time
+  is not more than 25% above the stated time. Without a run or a CI record, the
+  auditor records `unverified` for the second part.
 - **References:** none
 
-The contributing guide SHOULD state how long the one-command checks take, and
-on what kind of machine, and the checks SHOULD stay within that time.
+The contributor documentation SHOULD state how long the one-command checks take,
+and on what kind of machine. The checks SHOULD stay within that time.
 
 **Rationale:** A contributor who knows that the checks take ten minutes starts
 them and waits, while one who does not may stop a run that is working. A stated
@@ -136,7 +136,7 @@ one, says nothing about the checks.
 
 ### USS-CTB-006: Write a contributing guide
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Contributability
 - **Verify:** The repository has a `CONTRIBUTING.md` file (or a guide that the
@@ -148,7 +148,7 @@ one, says nothing about the checks.
 - **References:** OpenSSF Best Practices Badge criteria (read 2026-11-24),
   `contribution` and `contribution_requirements`
 
-A `CONTRIBUTING.md` MUST cover the setup, the workflow for a change, how to
+A `CONTRIBUTING.md` SHOULD cover the setup, the workflow for a change, how to
 run the checks, and what makes a change acceptable.
 
 **Rationale:** A contributor who has to guess the process sends changes that
@@ -198,11 +198,12 @@ to expect and whom to tell when it fails.
 - **Level:** SHOULD
 - **Applies when:** accepts-external-contributions
 - **Category:** Contributability
-- **Verify:** The contributing guide asks for a `Signed-off-by` line under the
-  Developer Certificate of Origin. A CI job or a repository app checks that each
-  commit of a pull request has one. The project asks for no contributor license
-  agreement (CLA). The commits since the last audit, or the last 12 months when
-  there is none, that came from outside the team have the line.
+- **Verify:** The contributor documentation (such as a guide or the README) asks
+  for a `Signed-off-by` line under the Developer Certificate of Origin. A CI job
+  or a repository app checks that each commit of a pull request has one. The
+  project asks for no contributor license agreement (CLA). The commits since the
+  last audit, or the last 12 months when there is none, that came from outside
+  the team have the line.
 - **References:** Developer Certificate of Origin 1.1; OpenSSF OSPS Baseline
   v2026.08.28 (OSPS-LE-01.01)
 
@@ -236,15 +237,15 @@ report arrives with them instead of after three rounds of questions.
 - **Level:** SHOULD
 - **Applies when:** accepts-external-contributions
 - **Category:** Contributability
-- **Verify:** The contributing guide names the label for issues that suit a
-  first contribution (such as `good first issue`). The label exists in the
-  issue tracker, and at least one open issue carries it, or the guide says
-  that none is open at present. Without access to the tracker, the auditor
-  records `unverified`.
+- **Verify:** The contributor documentation (such as a guide or the README)
+  names the label for issues that suit a first contribution (such as
+  `good first issue`). The label exists in the issue tracker, and at least one
+  open issue carries it, or the documentation says that none is open at present.
+  Without access to the tracker, the auditor records `unverified`.
 - **References:** none
 
-Issues that suit a first contribution SHOULD carry a label that says so (such
-as `good first issue`), and the contributing guide SHOULD name the label.
+Issues that suit a first contribution SHOULD carry a label that says so (such as
+`good first issue`). The contributor documentation SHOULD name the label.
 
 **Rationale:** A newcomer cannot judge which issue is small. A label shows
 where to start.
@@ -281,12 +282,13 @@ review it.
 - **Level:** SHOULD
 - **Applies when:** accepts-external-contributions
 - **Category:** Contributability
-- **Verify:** The contributing guide says how changes are reviewed (who
-  reviews, and what approval a change needs before it is merged) and how soon
-  a contributor can expect a first response, as a number of days.
+- **Verify:** The contributor documentation (such as a guide or the README) says
+  how changes are reviewed: who reviews, and what approval a change needs to
+  merge. It also says how soon a contributor can expect a first response, as a
+  number of days.
 - **References:** none
 
-The contributing guide SHOULD say how changes are reviewed and how soon a
+The contributor documentation SHOULD say how changes are reviewed and how soon a
 contributor can expect a first response.
 
 **Rationale:** A contributor who hears nothing does not know if the change is

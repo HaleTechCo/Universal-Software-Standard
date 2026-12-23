@@ -73,8 +73,10 @@ another `Source`. The library never reads a path by itself.
    `uss report` writes the report and the data file next to it.
    `release-check` does the same for each record in a repository, after it
    proves that the audits are for the release commit, but it writes no data
-   file. Its reports go in one public file, so they withhold the failed Safety
-   rules of all records. It evaluates every record before it renders a report.
+   file. Its reports go in one public file. Each report leaves out the rows of
+   the Safety rules that its own record fails. Text and suppressions go by the
+   failed Safety rules of all records, so `release-check` evaluates every record
+   before it renders a report.
 6. `uss diff` compares two audits from their data files.
 
 ## Architecture decisions

@@ -17,7 +17,8 @@ install (DST) area points to the backup before an upgrade (USS-BAK-003).
 ### USS-BAK-001: Provide backup and restore
 
 - **Level:** MUST
-- **Applies when:** stores-persistent-data and publishes-releases
+- **Applies when:** (stores-user-data or is-network-service) and
+  stores-persistent-data and publishes-releases
 - **Category:** Reliability
 - **Verify:** The documentation describes how to back up and how to restore
   all the persistent data: built-in commands, or copy steps. List where the
@@ -46,7 +47,8 @@ procedure turns a loss into a restore.
 ### USS-BAK-002: Make backups consistent
 
 - **Level:** MUST
-- **Applies when:** stores-persistent-data and publishes-releases
+- **Applies when:** (stores-user-data or is-network-service) and
+  stores-persistent-data and publishes-releases
 - **Category:** Reliability
 - **Verify:** Take the documented backup (USS-BAK-001) of a test instance
   while a script writes to it, without stopping it unless the documentation
@@ -67,7 +69,8 @@ one change and half of another, and the first restore shows it, too late.
 ### USS-BAK-003: Back up before each upgrade
 
 - **Level:** SHOULD
-- **Applies when:** stores-persistent-data and publishes-releases
+- **Applies when:** (stores-user-data or is-network-service) and
+  stores-persistent-data and publishes-releases
 - **Category:** Reliability
 - **Verify:** Read the upgrade path (the upgrade command, the installer or
   the start-up code that runs migrations). It takes a backup of the persistent
@@ -87,8 +90,9 @@ makes a rollback possible.
 
 ### USS-BAK-004: Restore onto a fresh install
 
-- **Level:** MUST
-- **Applies when:** stores-persistent-data and publishes-releases
+- **Level:** SHOULD
+- **Applies when:** (stores-user-data or is-network-service) and
+  stores-persistent-data and publishes-releases
 - **Category:** Reliability
 - **Verify:** The CI configuration has a job that installs the current version
   on a clean machine or container, restores a backup into it, and checks the
@@ -99,7 +103,7 @@ makes a rollback possible.
 - **References:** NIST SP 800-34 Rev. 1 (May 2010, updated 2010-11-11),
   section 3.4.1
 
-A backup MUST restore onto a fresh install of the same version, and a CI test
+A backup SHOULD restore onto a fresh install of the same version, and a CI test
 proves it.
 
 **Rationale:** Someone who has lost a machine restores onto a new one, not
@@ -118,7 +122,8 @@ software changes.
   instance, take a backup with that option, setting or step: the backup file
   cannot be read without a key (opening it gives no plain data). When no test
   instance is available, the documentation and the code show the same. A
-  procedure that can write only plain backups fails.
+  procedure that can write only plain backups fails. Where USS-BAK-001 does not
+  apply and the project documents no backup procedure, the rule passes.
 - **References:** CWE-311; CIS Critical Security Controls v8.1, safeguard 11.3
 
 The backup procedure that the software offers (USS-BAK-001) SHOULD be able to
@@ -132,7 +137,7 @@ encryption on only when the software or its documentation gives a way to do it.
 
 ### USS-BAK-005: Set recovery objectives
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** operates-service and stores-persistent-data
 - **Category:** Reliability
 - **Verify:** List each production data store from the deployment
@@ -143,7 +148,7 @@ encryption on only when the software or its documentation gives a way to do it.
 - **References:** NIST SP 800-34 Rev. 1 (May 2010, updated 2010-11-11),
   section 3.4.1
 
-Each production data store MUST have a documented recovery point objective
+Each production data store SHOULD have a documented recovery point objective
 (RPO) and recovery time objective (RTO).
 
 **Rationale:** The objectives decide the schedule, the storage, and the cost of
@@ -157,50 +162,74 @@ the backups, and they say when a restore has taken too long.
 - **Verify:** For each production data store (USS-BAK-005), the deployment
   configuration or the backup tool's configuration has an automatic schedule
   (such as a cron job, a managed backup policy or a CI schedule), and the
-  interval between runs is no longer than the store's RPO. The listing of the
-  backups shows runs at that interval over the last 30 days. Settings in a
-  hosting console that the auditor cannot open are `unverified`. A backup that
-  a person starts by hand fails.
+  interval between runs is no longer than the store's RPO. For a store with no
+  documented RPO, it is at most one week. The backup listing or log shows runs
+  within that limit over the last 30 days, or since the store's first schedule
+  when that is later. When that window holds fewer than two runs, it starts at
+  the second-to-last run, or, with no such run, at the first schedule. A listing
+  needs to go back only as far as the retention keeps backups. Settings in a
+  hosting console that the auditor cannot open are `unverified`. A backup that a
+  person starts by hand fails, and so does a schedule with no run yet.
 - **References:** CIS Critical Security Controls v8.1, safeguard 11.2
 
-Backups MUST run automatically, on a schedule that meets the RPO.
+Backups MUST run automatically, on a schedule that meets the RPO. A store with
+no documented RPO (USS-BAK-005) MUST have a backup at least once a week.
 
 **Rationale:** A backup that depends on someone remembering stops the day that
-person is away. A schedule that fits the RPO is what keeps the RPO true.
+person is away. A schedule that fits the RPO is what keeps the RPO true. The
+floor of one week, for a store with no RPO, is that of CIS safeguard 11.2.
 
-### USS-BAK-007: Keep three copies, one immutable
+### USS-BAK-007: Keep an off-site, immutable backup
 
 - **Level:** MUST
 - **Applies when:** operates-service and stores-persistent-data
 - **Category:** Reliability
-- **Verify:** The documentation or the backup configuration shows, for each
-  production data store, three copies of the data (the production data counts
-  as one, as the body says), on two kinds of storage (such as disk and object
-  storage, or object storage and tape), with one copy in another location
-  than production (another site, region or provider account). One copy is
-  immutable (such as object lock or WORM storage with a retention period) or
-  offline (such as detached media). Without access to the storage settings,
-  the auditor records `unverified`.
-- **References:** CISA, Back Up Business Data (read 2026-11-24), the 3-2-1
-  rule; US-CERT, Data Backup Options (Ruggiero and Heckathorn, 2012),
-  the 3-2-1 rule; CISA #StopRansomware Guide (2023-09); CIS Critical Security
-  Controls v8.1, safeguard 11.4
+- **Verify:** For each production data store (USS-BAK-005), find the two kinds
+  of backup copy that the body defines. The backup configuration, or the
+  documentation of the project or the provider, shows each one. The schedule and
+  the backup listing or log show new copies of each kind as often as the body
+  says. USS-BAK-006 gives the window, which holds for each kind by itself. A
+  documented schedule that a person follows counts here, but only when a log
+  shows each new copy. A store that misses one of these fails. Without access to
+  the storage settings, the auditor records `unverified`.
+- **References:** CISA, Back Up Business Data (read 2026-12-21), the 3-2-1 rule;
+  CISA #StopRansomware Guide (2023-09); CIS Critical Security Controls v8.1,
+  safeguard 11.4; Amazon S3 documentation, Locking objects with Object Lock
+  (read 2026-12-21), as an example
 
-Backups MUST follow the 3-2-1 rule (three copies, counting the production
-data, on two kinds of storage, one off-site), and one copy MUST be immutable or
-offline.
+Each production data store MUST have two kinds of backup copy, and one copy can
+be both. A new copy of each kind MUST be made at least once a week, or once in
+each documented RPO (USS-BAK-005) when that is longer.
+
+- **Off-site:** the copy survives the loss of the building that holds the
+  production data. Examples are a copy in another region, and one in cloud
+  storage that keeps each object in several zones. A copy in the same building
+  or the same single zone does not count, also in another account.
+- **Immutable:** no account with access to production can change or delete the
+  copy. Examples are object lock in compliance mode, and a backup server where
+  such an account can only add copies. A lock in governance mode counts only
+  when no such account can lift it. Managed backups count only when no such
+  account can delete them, not even with the database. Each copy stays immutable
+  at least until the next immutable copy exists. An offline copy, such as on
+  detached media, counts in place of an immutable one.
+
+The production data and its live replicas are not backup copies.
 
 **Rationale:** Attackers who reach production look for the backups and delete or
-encrypt them. A copy that nobody can change, wherever the attacker is, leaves a
-way back. The production data counts as one of the three copies, as the US-CERT
-paper on backup options says: "1 primary and 2 backups."
+encrypt them. A copy that they cannot change leaves a way back. An off-site copy
+survives a fire or a flood. Another provider account protects against the loss
+of the account, not of the building. The interval of one week is a number that
+USS adds. A longer documented RPO replaces it, as in USS-BAK-006. CISA
+recommends the 3-2-1 rule: three copies, on two kinds of storage, with one
+off-site. USS asks for less, because these two properties already cover both
+losses.
 
 ### USS-BAK-008: Encrypt backups
 
 - **Level:** MUST
 - **Applies when:** operates-service and stores-persistent-data
 - **Category:** Safety
-- **Verify:** The backup configuration turns on encryption for each copy
+- **Verify:** The backup configuration turns on encryption for each backup copy
   (USS-BAK-007), either by the backup tool or by the storage layer. Take one
   backup file from storage: it cannot be read without a key (opening it gives no
   plain data). Without access to the storage settings, the auditor records

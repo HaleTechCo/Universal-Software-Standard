@@ -64,17 +64,22 @@ follow apply once the interface exists.
 - **Verify:** Find the documentation of the plugin contract (the functions,
   events, data formats and permissions that plugins use). It states a contract
   version, and the version follows Semantic Versioning 2.0.0 (a number of the
-  form MAJOR.MINOR.PATCH). It also states the compatibility guarantees: which
-  kinds of change keep a plugin that was written for an earlier version working,
-  and which kinds do not. In the contract's change history since the last audit,
-  or the last 12 months when there is none, each incompatible change, as SemVer
-  defines it, raises the MAJOR version; while MAJOR is 0, anything may change
-  (SemVer item 4), so no change fails. A contract with no version, no stated
-  guarantees, or an incompatible change under a lower increment fails.
+  form MAJOR.MINOR.PATCH). Another version scheme passes when the documentation
+  says what marks an incompatible change. It also states the compatibility
+  guarantees: which kinds of change keep a plugin that was written for an
+  earlier version working, and which kinds do not. In the contract's change
+  history since the last audit, or the last 12 months when there is none, each
+  incompatible change, as SemVer defines it, raises the MAJOR version; while
+  MAJOR is 0, anything may change (SemVer item 4), so no change fails. In
+  another scheme, each incompatible change has the documented mark. A contract
+  with no version, no stated guarantees, or an incompatible change under a lower
+  increment or without the mark fails. So does a contract in another scheme with
+  no documented mark.
 - **References:** Semantic Versioning 2.0.0, items 1 to 4, and 8
 
-The plugin contract MUST be documented and versioned under Semantic
-Versioning, with stated compatibility guarantees.
+The plugin contract MUST be documented and versioned, with stated compatibility
+guarantees. The version MUST follow Semantic Versioning, or another scheme whose
+documentation says what marks an incompatible change.
 
 **Rationale:** Plugin authors write against the contract, not against the
 software, so a change that breaks the contract breaks code that the project

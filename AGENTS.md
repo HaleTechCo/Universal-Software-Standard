@@ -440,9 +440,10 @@ in `USS-SEC-013`.
     `suppressions`. The dismissal is on the repository host or in the service of
     the scanner. USS-SEC-005 and USS-SEC-028 count such a finding as a
     suppression. Write its path as `file`, or its URL when it has no path. Add
-    its line as `line` when the host or the service gives one.
-    Write its query or its secret type as `rule`. Write its dismissal comment
-    as `reason`, or `no reason given` when it has none.
+    its line as `line` when the host or the service gives one. Write its query
+    or its secret type as `rule`. Write its dismissal comment as `reason`, or
+    the reason of the rule or the policy that dismissed it. Write
+    `no reason given` when it has none.
     - If outsiders can read the repository, a finding can give the place of a
       withheld failure.
     - For that finding, step 5 decides `file`, `line`, and `reason`.
@@ -475,6 +476,14 @@ in `USS-SEC-013`.
 2. If the audit is more than six months old, do a new full audit first.
    Otherwise, step 7 gives its old evidence a new date, and patch audits can
    build on it.
+   - A patch audit has the key `full-audit`. For a patch audit, use the age of
+     that full audit.
+   - `uss report` refuses a patch audit when its full audit is more than six
+     months older.
+   - If the audit, or the full audit of a patch audit, reaches that age while
+     you fix, commit the fixes. Undo your changes to the results file with
+     `git restore --staged --worktree .uss/audits/<date>.yaml`. Then do a new
+     full audit in place of steps 7 to 10.
 3. Fix the MUST and MUST NOT failures first.
 4. Then fix the SHOULD and SHOULD NOT failures that the developer chose to
    comply with. Fix one area at a time.
@@ -538,8 +547,8 @@ differences:
 8. Delete `uss-report.md`. Do not commit it.
 9. Put the release tag on the commit that holds the results.
 
-For a release that raises only PATCH, you can do a patch audit. See "Patch
-audit."
+For a release that raises only PATCH and lists only fixes, you can do a patch
+audit. See "Patch audit."
 
 In CI, the workflow from `templates/ci/uss-release.yml` runs
 `uss release-check` when you push a release tag. It attaches the report to a
@@ -582,7 +591,10 @@ person answers its question.
 #### Patch audit
 
 A patch audit builds on an earlier full audit. It serves only a release that
-raises only PATCH. It holds a result for each rule that applies.
+raises only PATCH and whose changelog entry lists only fixes. In another version
+scheme, the release has the documented mark of a release with only fixes in
+place of a higher PATCH number (USS-REL-001). A patch audit holds a result for
+each rule that applies.
 
 Before each full audit that these steps ask for, delete the results file of a
 stopped patch audit. That file has the key `full-audit`.
@@ -592,11 +604,15 @@ stopped patch audit. That file has the key `full-audit`.
 2. If no such file exists, do a full audit.
 3. Run `git log -1 --format=%H -- <full results file>`.
 4. Run `git show <sha>:./.uss/record.yaml` with that SHA. It shows the old
-   facts.
+   `stack` and the old `facts`.
 5. Do a full audit instead if one of these is true:
-   - No earlier release has the same MAJOR and MINOR numbers and a lower
-     PATCH number.
-   - The `facts` in the record differ from the old facts.
+   - The changelog entry of the release lists a change that is not a fix, as
+     USS-REL-001 defines it.
+   - With Semantic Versioning, no earlier release has the same MAJOR and MINOR
+     numbers and a lower PATCH number.
+   - With another version scheme, the release does not have the documented mark
+     of a release with only fixes.
+   - The `stack` or the `facts` in the record differ from the old ones.
    - The full audit used another USS version.
    - The full audit is more than six months old.
    - The full audit has the date of today. The new results file would
@@ -605,7 +621,7 @@ stopped patch audit. That file has the key `full-audit`.
    results file.
 7. If those steps continue a stopped patch audit, go to step 18. If they
    continue a stopped full audit, finish it as a full audit.
-8. If those steps change a fact, do a full audit.
+8. If those steps change a fact or a stack entry, do a full audit.
 9. Set `full-audit` to the path of the full results file, such as
    `.uss/audits/2026-10-21.yaml`. The path starts at the directory that holds
    `.uss/`.

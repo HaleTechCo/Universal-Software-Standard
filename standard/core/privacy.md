@@ -78,14 +78,15 @@ not judge it: an export meant for sharing can leave out the IDs of persons.
   an SQL statement. Data that the software itself records, such as an IP address
   in a log, does not end by an administrator's deletion of that single entry.
   Records that no event reaches, such as those of visitors with no account, need
-  a period. So do audit records (USS-AUD-007). In a test instance, create data.
-  Then make its event happen, let its period pass, or both, as the inventory
-  says. Setting the dates back can replace the wait. The data is gone from the
-  store, its indexes, and its caches, with no further manual step. A job, a
-  database expiry setting, or a time to live (TTL) ends a period. Expiry can
-  drop whole time partitions, each only after its newest record is past the
-  period of the expiry step. That period plus one partition's width is no longer
-  than the period in the inventory. USS-BAK-012 and USS-DAT-005 judge backups.
+  a period. So do audit records, whose retention period USS-AUD-007 defines. In
+  a test instance, create data. Then make its event happen, let its period pass,
+  or both, as the inventory says. Setting the dates back can replace the wait.
+  The data is gone from the store, its indexes, and its caches, with no further
+  manual step. A job, a database expiry setting, or a time to live (TTL) ends a
+  period. Expiry can drop whole time partitions, each only after its newest
+  record is past the period of the expiry step. That period plus one partition's
+  width is no longer than the period in the inventory. USS-BAK-012 and
+  USS-DAT-005 judge backups.
 - **References:** NIST Privacy Framework 1.0 (2020-01-16), CT.DM-P5
 
 Stored personal data MUST be deleted automatically when the period or the event

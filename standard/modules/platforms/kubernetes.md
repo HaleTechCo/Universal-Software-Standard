@@ -6,8 +6,8 @@
 
 This module covers projects that ship Kubernetes manifests or Helm charts. The
 Deployment hardening area holds the hardening fields of a workload
-(USS-HRD-004 to USS-HRD-008); this module adds the checks that run on them, the
-rules for Helm charts, and the Kubernetes form of two of them, the
+(USS-HRD-004 to USS-HRD-009). This module adds the checks that run on them, the
+rules for Helm charts, and the Kubernetes form of two of them. These two are the
 service-account token and the network policy. Kubernetes and Helm are the
 module's subject, so the module names their fields and commands directly. It
 names one tool without a profile, kubeconform, because it has no rule set. The
@@ -39,9 +39,15 @@ gives the outcome that a rule requires passes.
   tool (such as Kustomize) when it needs rendering. A policy linter then checks
   every rendered chart and manifest, with each of its checks that tests a
   requirement of USS-HRD-004, USS-HRD-005, USS-HRD-006 or USS-HRD-008 turned on
-  and none of them excluded. The linter's documentation names its checks: the
-  fields of the Restricted Pod Security Standard, the resource requests and
-  limits, the probes and the service-account token mount. The job exits with a
+  and none of them excluded. The linter's documentation names its checks. They
+  cover the fields of the Restricted Pod Security Standard, the resource
+  requests and limits, the readiness probe and the service-account token mount.
+  A suppression of one of these checks covers one object. It passes when the
+  object does not break the rule behind the check, and the reason names that
+  rule. Examples are a needed right (USS-HRD-004), and a Job with no readiness
+  probe. It also passes when the record lists a deviation for that rule that
+  covers the object. Any other suppression of these checks fails. USS-QLT-009
+  judges the reason of a suppression of another check. The job exits with a
   failure when the linter reports a violation, as the linter's documentation
   states for its exit status. A chart or manifest file that the linter does not
   read, or a linter that the job runs with failures tolerated, fails.
@@ -51,7 +57,10 @@ gives the outcome that a rule requires passes.
 
 CI MUST render every chart and manifest that the project ships and check the
 result with a policy linter that covers the hardening rules, and a violation
-MUST fail the build.
+MUST fail the build. An object that does not break the rule behind a check can
+have a suppression of that check, with a reason that names the rule. An object
+can also have one when the record lists a deviation for that rule that covers
+the object.
 
 **Rationale:** A missing hardening field is easy to write and hard to see in a
 review of a template. A linter that reads the rendered result finds it before

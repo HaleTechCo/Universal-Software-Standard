@@ -68,8 +68,8 @@ Headers, rules and facts use the same field syntax:
 - A continuation line starts with two spaces. Its text is added to the value
   of the field above it, after one space.
 - A field MUST NOT appear twice in one block.
-- In a field that holds a list (`Enables`, `Refines`, `Implies`), commas
-  separate the items.
+- In a field that holds a list (`Enables`, `Adoption requires`, `Refines`,
+  `Implies`), commas separate the items.
 
 Lines in a fenced code block (one that starts with ```` ``` ```` or `~~~`)
 are never read as headings or fields. A code fence MUST be closed.
@@ -421,21 +421,24 @@ this order. Reports show them in this order.
 
 ### Reference, don't reinvent
 
-Where an established standard or specification already defines something
-(SemVer, Keep a Changelog, RFC 9457, OpenAPI, WCAG, CycloneDX / SPDX, OWASP
-ASVS, SLSA, CIS Benchmarks, OpenTelemetry, NIST SSDF, the OpenSSF Compiler
-Hardening Guide, and so on), a rule MUST require conformance to it and cite
-it, and MUST NOT restate its content. USS adds only what nothing else covers,
-plus the glue: which standard, which level, and when it applies. When a widely
-adopted tool already encodes best practice, a module recommends the tool and
-does not restate its rules.
+Where an established standard or specification already defines something, a rule
+asks for conformance to it, at the level that "Choosing a level" gives. The rule
+MUST cite it, and MUST NOT restate its content. Examples are SemVer, Keep a
+Changelog, RFC 9457, OpenAPI, WCAG, CycloneDX, SPDX, and OWASP ASVS. Others are
+SLSA, CIS Benchmarks, OpenTelemetry, NIST SSDF, and the OpenSSF Compiler
+Hardening Guide. USS adds only what nothing else covers, plus the glue: which
+standard, which level, and when it applies. When a widely adopted tool already
+encodes best practice, a module recommends the tool and does not restate its
+rules.
 
 ### Choosing a level
 
 - Use MUST or MUST NOT when the absence is a defect in every project the rule
   applies to, and any team of any size can meet the rule. Examples: safety
-  flags, input validation, secrets handling, pinned dependencies, tests in CI,
-  a license file.
+  flags, input validation, secrets handling, pinned dependencies, tests in CI, a
+  license file. Use MUST sparingly, as section 6 of RFC 2119 asks: to prevent
+  harm, and not to impose a method. USS also uses it for what every project
+  needs.
 - Use SHOULD or SHOULD NOT when the practice is valuable but legitimate
   reasons to skip it exist. Examples: an SBOM for an internal tool, signed
   artifacts, ARM64 builds, offline install.
@@ -444,11 +447,11 @@ does not restate its rules.
 - Keep small projects light through applicability. A level MUST NOT be
   weakened for that purpose.
 - Scale the levels of an external standard with facts, not tiers. For OWASP
-  ASVS: Level 1 is a MUST when `has-web-ui or exposes-web-api`; Level 2 is
-  a MUST when, in addition, `handles-authentication or
-  handles-sensitive-data`; Level 3 is a SHOULD when, in addition,
-  `high-assurance`. SLSA build levels and CIS profiles follow the same
-  pattern.
+  ASVS, Level 1 is a MUST when `has-web-ui or exposes-web-api`. Level 2 is a
+  SHOULD when, in addition, `handles-authentication or handles-sensitive-data`.
+  It is a MUST when `high-assurance` is also true. Level 3 is a SHOULD when the
+  condition of Level 1 and `high-assurance` are true. SLSA build levels and CIS
+  profiles follow the same pattern.
 
 ### Check integrity
 
@@ -589,9 +592,9 @@ only the rules that apply now.
 - There is no overall score: one number would hide exactly the differences
   that the categories exist to show.
 
-A project is **as perfect as it can be** when it is compliant, with 100% in
-each category that has a score. This means zero deviations. It does not have
-to adopt every MAY rule.
+A project is **as perfect as it can be** under USS when it is compliant, with
+100% in each category that has a score. This means zero deviations. It does not
+have to adopt every MAY rule.
 
 ### Roadmap
 
@@ -838,8 +841,10 @@ reason. For each one:
 - After the fix, the suppression MUST be written in full again, if the project
   still has it.
 
-With no person present, the auditor has no private way to reach the developer.
-Its output then names only the rule ID, and says that the place is withheld.
+With no person present, the auditor cannot give the place to the developer
+directly. It makes a private report on the repository host only when its
+instructions say so. Its other output names only the rule ID, and says that the
+place is withheld.
 
 ### Patch audits
 
@@ -929,7 +934,9 @@ the audits describe the release commit:
 - One record can give the place of a failure in another, so this point holds for
   the whole file. While any record fails a Safety rule, every report counts the
   suppressions and does not list them. Every report also replaces evidence, a
-  document, or a reason that names such a rule.
+  document, or a reason that names such a rule. It leaves out and counts each
+  record change that names one. The cause of a new or removed rule leaves out
+  that name, or the record change that holds it. No count shows this.
 - A Safety roadmap rule that is to do keeps its row without its evidence. The
   compliance statement and the scores do not change.
 - This protection has limits. Other text can give the place of a flaw without
@@ -1120,9 +1127,11 @@ self-contained. Use the term as this section writes it.
 | known-violations file | A committed file of a check that lists violations that existed when the project turned on the check or changed it (USS-QLT-001). Tools call it a baseline, a suppressions file, or a to-do file. USS-QLT-016 says how it can change. |
 | level | One of the five keywords of a rule: `MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT` or `MAY` (sections 1 and 7). |
 | lockfile | A file that records the exact version of each dependency (intro of `standard/core/dependencies.md`). Write `lockfile`, not `lock file`. |
+| main workflow | A task that most users use the software for. The project lists its main workflows in a document. An entry counts only when it names a specific task: "create an invoice" counts, and "use the app" does not. An entry that names two tasks counts for both. The list holds a task for the main purpose that the README states. It holds each task that the quick start (the documentation on how to start, whatever its name) shows after installation. It also holds sign-in, payment, and one task in which a user deletes data that they made, where the software has them. Sign-in and payment count also when another service does part of them. Guides and a quick start alone are not the list. The project decides what else is a main workflow. |
 | manifest | A file that declares the dependencies of a project (intro of `standard/core/dependencies.md`). It is not the record. |
 | mapping | A row of the table that a vendor profile holds. It ties one rule to the settings of the tool (section 12). |
 | module | A file under `standard/modules/` that holds the rules for one technology, such as a language or a tool (section 2), or for one regulation (a regulation module, section 13). |
+| needed right | One setting of one container or pod that gives access or a privilege, and that a function in the user documentation cannot work without. For a file that only contributors use, the contributor documentation counts. The setting of an optional function is off by default, except in a file that only contributors use. A comment next to it gives the reason and the risk. USS-HRD-002 and USS-HRD-004 define it. |
 | Now and Planned | The two views in which `uss` resolves the facts (section 5, "Resolving facts"). |
 | obligations table | The table of a regulation module that maps each obligation of the law to the rules (section 13). |
 | outcome | The value of a result: `pass`, `fail`, `deviation`, `declined`, `unverified` or `not-applicable` (section 8). The result is the entry in the results file that holds it. |
@@ -1150,7 +1159,7 @@ self-contained. Use the term as this section writes it.
 | Standard Deviation | The document of a deviation. It records why a project does not follow a rule (section 9). |
 | stopped audit | An audit that did not finish: a results file that has no report, or that `git status` lists. See `uss show AGENTS.md`. |
 | strict profile | The vendor profile of a checking tool, as the strict level of its configuration (section 12). USS-QLT-017 offers it. |
-| suppression | A comment, an attribute, or a setting that turns off or relaxes a check for part of the code or of the documentation. A known-violations file is one suppression. USS-QLT-010 says what counts for each kind of check. |
+| suppression | A comment, an attribute, or a setting that turns off or relaxes a check for part of the code or of the documentation. A known-violations file is one suppression. USS-QLT-010 says what counts for each kind of check. USS-QLT-013 judges a skipped test, and USS-QLT-014 a coverage exclusion. |
 | test code | Code that only tests run (section 8). |
 | vendor profile | A file under `standard/vendors/` that states how one checking tool or repository host meets the rules (section 12). |
 | vendored code | Third-party source or binaries that the repository holds and builds or ships (intro of `standard/core/dependencies.md`). It adds no language to the stack (section 5). |

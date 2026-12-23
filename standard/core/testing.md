@@ -24,22 +24,25 @@ Accessibility (ACC) area holds accessibility testing.
   recent run on the default branch passes. A kind of test can run at another
   time or place, or only for some changes, where another rule accepts that.
   Examples are fuzzing (USS-TST-011), an evaluation suite (USS-AI-006), and a
-  restore test (USS-BAK-004). A repeat of normal tests with other versions
-  (USS-DEP-017) or under a sanitizer (USS-SAF-004) does not replace their run on
-  each change. Any other suite that the CI does not run on each change fails. So
-  does a suite whose failures the job ignores. The latest run of each suite ran
-  tests: its log shows a count above zero. For a suite that runs on each change,
-  that is the latest run on the default branch. The job sets no option that lets
-  a run with no test pass (such as Jest's `--passWithNoTests`), and a test
-  filter that matches nothing fails the job.
+  restore test (USS-BAK-004). Where such a rule does not apply, or the record
+  deviates from it, its kind of test is not judged here. A repeat of normal
+  tests with other versions (USS-DEP-017) or under a sanitizer (USS-SAF-004)
+  does not replace their run on each change. Any other suite that the CI does
+  not run on each change fails. So does a suite whose failures the job ignores.
+  The latest run of each suite ran tests: its log shows a count above zero. For
+  a suite that runs on each change, that is the latest run on the default
+  branch. The job sets no option that lets a run with no test pass (such as
+  Jest's `--passWithNoTests`), and a test filter that matches nothing fails the
+  job.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2; Jest, command line
   options, `--passWithNoTests` (read 2026-12-07)
 
 CI MUST run the whole automated test suite on every change, and a failing test
 MUST fail the build. A kind of test can run at another time or place, or only
 for some changes, where another rule accepts that, such as fuzzing
-(USS-TST-011). The job MUST set no option that lets a run with no test pass, and
-a test filter that matches nothing MUST fail the job.
+(USS-TST-011). Where such a rule does not apply, or the record deviates from it,
+its kind of test is not judged here. The job MUST set no option that lets a run
+with no test pass, and a test filter that matches nothing MUST fail the job.
 
 **Rationale:** A test that nobody runs protects nothing, and a failure that
 does not stop the change is soon ignored.
@@ -130,40 +133,61 @@ behavior, transactions and errors that cause faults in production.
 - **Level:** MUST
 - **Applies when:** has-ui or has-cli
 - **Category:** Reliability
-- **Verify:** List the workflows that the user documentation describes (each
-  task that a guide, a tutorial or a getting-started page walks through). For
-  each one, an automated end-to-end test drives the real interface (the
-  browser or the application for a UI, the built command for a CLI) through
-  the steps in the documentation and checks the result. A test that calls the
-  program's entry point, with its arguments, environment and standard streams,
-  drives the real interface when `main` does nothing but pass them to it and
-  exit with its result. A documented procedure that is done in another tool is
-  in scope: a test that does its steps against a real instance, and checks how
-  the software responds, passes. A workflow that the documentation describes
-  and no end-to-end test covers fails. A test that calls internal functions in
-  place of the interface does not count.
+- **Verify:** Find the document that lists the main workflows: the tasks that
+  most users use the software for. An entry counts only when it names a specific
+  task: "create an invoice" counts, and "use the app" does not. An entry that
+  names two tasks counts for both. The list holds a task for the main purpose
+  that the README states. It holds each task that the quick start (the
+  documentation on how to start, whatever its name) shows after installation. It
+  also holds sign-in, payment, and one task in which a user deletes data that
+  they made, where the software has them. Sign-in and payment count also when
+  another service does part of them. With no list, or with a list that leaves
+  out one of these, the rule fails. Guides and a quick start alone are not the
+  list. The project decides what else is a main workflow. Each listed workflow
+  has an automated end-to-end test. The test drives the real interface through
+  the steps (from the user documentation, where it gives them) and checks the
+  result. The real interface is the UI (in a browser for a web UI) or the built
+  command. For an extension that runs inside an installed program, such as an
+  editor or a browser, it is that program with the extension loaded. The public
+  API counts only when none of these offers the task. Calling the entry point
+  counts as the built command when `main` only passes arguments, environment,
+  and standard streams on and exits. The test replaces no code of the project,
+  its own back end included. The exceptions are a clock, and code, such as a
+  mail adapter, that only connects to a service or a device that others make. A
+  test account, a test mode, or a stand-in is enough for such a service or
+  device. This includes a hosted tool with an installed client. The test itself
+  can do the work of a tool outside the interface, such as a reverse proxy, and
+  check the response. A workflow that the project ships only as instructions for
+  an AI agent, such as a skill, needs no test. No other test counts.
 - **References:** NIST SP 800-218 (SSDF 1.1) PW.8.2
 
-Each workflow that the user documentation describes MUST have an end-to-end
-test that drives the real interface.
+Each main workflow MUST have an end-to-end test that drives the real interface
+and replaces no code of the project. The exceptions are a clock, and code that
+only connects to a service or a device that others make. A workflow that the
+project ships only as instructions for an AI agent needs no test. The project
+lists its main workflows in a document (conventions section 14).
 
-**Rationale:** Unit tests pass while the pieces still fail to work together.
-The documented workflows are the ones that users try first.
+**Rationale:** Unit tests pass while the pieces still fail to work together. A
+break in a main workflow stops the most users. End-to-end tests are slow to
+write and to run, so the rule does not ask for one for each guide. An AI agent
+can act differently on each run, so one end-to-end test of a skill could not
+decide.
 
 ### USS-TST-006: Test the API against its contract
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** exposes-network-api
 - **Category:** Reliability
 - **Verify:** CI runs tests (or a contract-test tool) against the running API,
   such as a test instance, that send requests and check each response against
   the contract (USS-API-001): the status, the fields and their types, and the
-  error format. Each operation in the contract has at least one such test.
-  The tests fail when the API and the contract differ. A test that checks
-  only that the service answers fails.
+  error format. Each operation in the contract has at least one such test. The
+  tests fail when the API and the contract differ. A test that checks only that
+  the service answers fails. With no contract, there is nothing to compare, and
+  the rule passes. USS-API-001 judges the missing contract.
 - **References:** OpenAPI Specification 3.2.1
 
-Tests MUST check that the running API's requests and responses match its
+Tests SHOULD check that the running API's requests and responses match its
 contract (USS-API-001).
 
 **Rationale:** A contract only helps while it is true. A test that compares

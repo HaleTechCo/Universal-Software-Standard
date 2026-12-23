@@ -10,11 +10,10 @@ checks and unsafe code, the pinned toolchain, and how the project keeps
 the rules name them. The strict profile of Clippy is
 `standard/vendors/rust-lang/clippy.md`. This repository's own `Cargo.toml` lint
 table is an example of its baseline. The module names Miri without a profile.
-USS-RUST-003 and USS-RUST-004 are the Rust safety checks that USS-SAF-001 makes
-binding. The core rules that this module does not refine apply as written. Its
-dependency rules judge only the third-party packages that its own language's
-code imports or that a manifest for that language declares (conventions section
-5).
+USS-RUST-003 is the Rust safety check that USS-SAF-001 makes binding. The core
+rules that this module does not refine apply as written. Its dependency rules
+judge only the third-party packages that its own language's code imports or that
+a manifest for that language declares (conventions section 5).
 
 For USS-DOC-010, the wording of doc comments follows Rust RFC 1574
 (<https://rust-lang.github.io/rfcs/1574-more-api-documentation-conventions.html>,
@@ -104,10 +103,9 @@ unchecked code by accident or in a later change.
 
 ### USS-RUST-004: Keep overflow checks in release builds
 
-- **Level:** MUST
+- **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Safety
-- **Refines:** USS-SAF-001
 - **Verify:** The release profile sets `overflow-checks = true`: in
   `[profile.release]` of the workspace root `Cargo.toml` (Cargo reads profile
   settings only from that manifest), or in a Cargo configuration file or the
@@ -117,12 +115,12 @@ unchecked code by accident or in a later change.
 - **References:** The Cargo Book, Profiles, overflow-checks (read 2026-11-24);
   CWE-190
 
-The release profile MUST set `overflow-checks = true`.
+The release profile SHOULD set `overflow-checks = true`.
 
 **Rationale:** Without the check, integer arithmetic in a release build wraps
 around without notice, and a wrapped size or index becomes a wrong result or a
 memory error. The check turns the overflow into a panic at the line where it
-happens.
+happens. The check costs run time, which some code cannot pay.
 
 ### USS-RUST-005: Run Miri on unsafe code
 
@@ -131,18 +129,31 @@ happens.
 - **Category:** Safety
 - **Refines:** USS-SAF-004
 - **Verify:** A CI step runs the tests that exercise the project's unsafe code
-  under Miri (such as `cargo miri test`, which may select tests by name). A step
-  that leaves out a test that exercises unsafe code fails. The step can run on
-  the schedule that USS-SAF-004 accepts.
-- **References:** Miri README (`rust-lang/miri`, read 2026-11-24)
+  under Miri (such as `cargo miri test`, which may select tests by name). A test
+  is exempt when Miri stops it with the error `unsupported operation`, also with
+  `-Zmiri-disable-isolation`. Run each marked test to see this, such as with
+  `cargo miri test -- --ignored`. An exempt test has a mark in the code with the
+  reason, such as `#[cfg_attr(miri, ignore = "calls the C library zlib")]`. A CI
+  step runs it with another memory-error sanitizer, such as AddressSanitizer on
+  a nightly toolchain. The step is not needed when no such sanitizer supports a
+  target that the test can run on. Any other test of unsafe code that is left
+  out fails, such as a slow one, or one with no mark or no reason. Each step can
+  run on the schedule that USS-SAF-004 accepts.
+- **References:** Miri README (`rust-lang/miri`, read 2026-12-21); The Rust
+  Unstable Book, `sanitizer`, AddressSanitizer (read 2026-12-21); The Rust
+  Reference, Testing attributes, `ignore` (read 2026-12-21)
 
-CI MUST run the tests that exercise unsafe code under Miri.
+CI MUST run the tests that exercise unsafe code under Miri. A test that Miri
+cannot run, such as one that calls foreign code, is exempt. It is marked with
+the reason, and CI runs it with another memory-error sanitizer, unless none
+supports a target that the test can run on.
 
 **Rationale:** Miri runs a test in an interpreter that detects undefined
 behavior, such as an out-of-bounds access, a use after free, or a misaligned
 read, and the compiler cannot check that in unsafe code. Miri finds a problem
 only in an execution that a test runs, so the tests have to reach the unsafe
-code.
+code. Miri has no access to foreign code. AddressSanitizer runs such a test and
+finds its memory errors, but not every kind of undefined behavior.
 
 ### USS-RUST-006: Write a SAFETY comment for each unsafe block
 
@@ -183,7 +194,8 @@ on, and a wrong reason is visible there.
   `rust-toolchain.toml`, they are in the `components` list. A CI job that takes
   whichever toolchain the runner has fails. A compatibility job can use another
   version, as USS-SUP-001 allows. A component of another toolchain, such as Miri
-  on a dated nightly, is not judged here.
+  on a dated nightly, is not judged here. Nor is a dated nightly that only runs
+  a sanitizer, such as AddressSanitizer.
 - **References:** The rustup Book, Overrides, the toolchain file (read
   2026-11-24); mise documentation, Rust (read 2026-12-21); Nix Reference Manual,
   `nix flake`, `flake.lock` (read 2026-12-21)
