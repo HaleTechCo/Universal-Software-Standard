@@ -12,11 +12,11 @@ reports missing, unused, transitive and misplaced dependencies, and standard
 library modules that are declared as dependencies. Its source repository,
 `https://github.com/osprey-oss/deptry`, is in the `osprey-oss` GitHub
 organization (the address of the older `fpgmaas/deptry` repository leads
-there). The Python module recommends it in USS-PY-014. Put the baseline below
-in `pyproject.toml`. The rules that the mappings name use the codes of the
-deptry 0.25.1 documentation (read 2026-11-24). In the 0.25.1 source
-(`python/deptry/core.py`), `deptry .` exits with a non-zero status when it
-finds any violation.
+there). The Python module recommends it. Put the baseline below in
+`pyproject.toml`. The rules that the mappings name use the codes of the deptry
+0.25.1 documentation (read 2026-11-24). In the 0.25.1 source
+(`python/deptry/core.py`), `deptry .` exits with a non-zero status when it finds
+any violation.
 
 Community-maintained: written by USS contributors until the vendor takes it
 over.
@@ -43,6 +43,6 @@ over.
 
 deptry has no setting that reports a disabled rule or an ignore that no longer
 ignores anything, in the settings that its documentation lists (read
-2026-11-24). The baseline, with all five rules on, is the floor that
-USS-QLT-006 sets. A project that sets `ignore` or `per_rule_ignores` gives a
-reason for each, as USS-QLT-007 requires.
+2026-11-24). deptry turns on all five rules by default, so the baseline is
+also the floor that USS-QLT-006 sets. A project that sets `ignore` or
+`per_rule_ignores` gives a reason for each, as USS-QLT-007 requires.

@@ -85,3 +85,5 @@ another `Source`. The library never reads a path by itself.
   plugin](adr/0003-deployable-parts.md)
 - [0004: Accept a reason in the record for a skipped SHOULD
   rule](adr/0004-reasons-in-the-record.md)
+- [0005: Require outcomes in rules and recommend tools in
+  modules](adr/0005-require-outcomes-recommend-tools.md)

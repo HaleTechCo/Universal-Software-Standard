@@ -218,11 +218,13 @@ attack and to keep updated, and it brings its own vulnerabilities.
   most 180 days later. An assessment that lacks one of these parts does not
   count. A complete one covers the dependency up to and including its end. From
   the next day, the dependency fails, until a new assessment with new dates
-  judges each part again. No assessment covers a dependency with a known
-  vulnerability, unless an assessment of USS-DEP-008 says why the project is not
-  affected. A finding that only says that the dependency is deprecated,
-  unmaintained, or end-of-life is not a known vulnerability. A version that only
-  compatibility jobs install (USS-SUP-006) is not judged here.
+  judges each part again. An assessment covers a dependency with a known
+  vulnerability only in two cases. An assessment of USS-DEP-008 says why the
+  project is not affected, or the scanner shows that no call reaches the
+  vulnerable function (USS-DEP-007). A finding that only says that the
+  dependency is deprecated, unmaintained, or end-of-life is not a known
+  vulnerability. A version that only compatibility jobs install (USS-SUP-006) is
+  not judged here.
 - **References:** CWE-1104; NIST SP 800-218 (SSDF 1.1) PW.4.4 (notional
   example on checking that a component is maintained and has not reached end
   of life)
@@ -263,30 +265,35 @@ decision back.
   default branch. A finding blocks the merge of the pull request, through a
   failing CI check that USS-SUP-008 requires, or through a host setting (read
   through the host's settings or API). Second, it checks the unchanged code
-  again, on a schedule or each time its vulnerability database adds an
-  advisory. A finding of this second scan raises an alert or fails the run.
-  Alerts alone, such as GitHub Dependabot alerts on their own, do not block
-  the merge. A finding dismissed on the host is a recorded assessment, which
-  USS-DEP-008 judges. A scanner that reads only the manifest, or only direct
-  dependencies, is a failure. Without access to the CI configuration, or to a
-  host setting that a scan or the block relies on, the auditor records
-  `unverified`.
+  again, on a schedule or each time its vulnerability database adds an advisory.
+  A finding of this second scan raises an alert or fails the run. Alerts alone,
+  such as GitHub Dependabot alerts on their own, do not block the merge. A
+  finding dismissed on the repository host or in the service of the scanner is a
+  recorded assessment, which USS-DEP-008 judges. A scanner that reads only the
+  manifest, or only direct dependencies, is a failure. A vulnerability is not a
+  finding of a scanner when that scanner shows that no call (direct or through a
+  dependency) reaches the vulnerable function. A finding of another scanner
+  stays a finding. Without access to the CI configuration, or to a host setting
+  that a scan or the block relies on, the auditor records `unverified`.
 - **References:** NIST SP 800-218 (SSDF 1.1) RV.1.1; OSV schema 1.9.2 (a
   format for vulnerability data that scanners read); GitHub Docs, Dependabot
   alerts (read 2026-11-28)
 
 CI or the repository host MUST scan all dependencies, direct, transitive and
-vendored, for known vulnerabilities on every change, and again while the code
-is unchanged. Every change means each pull request and each push to the
-default branch. A finding MUST block the merge of a pull request until it is
-fixed or has an assessment (USS-DEP-008). A finding that only says that a
-dependency is deprecated, unmaintained, or end-of-life needs the assessment of
-USS-DEP-006 instead. The merge is blocked in one of two ways: a finding fails a
-CI check, and USS-SUP-008 makes that check block the merge; or a host setting
-blocks the merge. An alert alone does not block the merge. A finding dismissed
-on the host is a recorded assessment. The scan of unchanged code runs on a
-schedule, or each time its vulnerability database adds an advisory, so it finds
-a vulnerability that is published after the last change.
+vendored, for known vulnerabilities on every change, and again while the code is
+unchanged. Every change means each pull request and each push to the default
+branch. A finding MUST block the merge of a pull request until it is fixed or
+has an assessment (USS-DEP-008). A vulnerability is not a finding of a scanner
+when that scanner shows that no call, direct or through a dependency, reaches
+the vulnerable function. A finding of another scanner stays a finding. A finding
+that only says that a dependency is deprecated, unmaintained, or end-of-life
+needs the assessment of USS-DEP-006 instead. The merge is blocked in one of two
+ways: a finding fails a CI check, and USS-SUP-008 makes that check block the
+merge; or a host setting blocks the merge. An alert alone does not block the
+merge. A finding dismissed on the repository host or in the service of the
+scanner is a recorded assessment. The scan of unchanged code runs on a schedule,
+or each time its vulnerability database adds an advisory, so it finds a
+vulnerability that is published after the last change.
 
 **Rationale:** Vulnerabilities in a dependency are found and published after
 the project has used it, so a check that runs only when the code changes
@@ -298,30 +305,33 @@ misses them.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** In the result of the dependency scan of USS-DEP-007 for the
-  audited commit (the latest CI run, or a run of the scanner), every finding
-  is fixed (the dependency is at a version that the finding does not cover),
-  or the scanner reads a recorded assessment for it (such as an ignore entry
-  or a VEX statement in the file that the scanner is configured to read). An
-  assessment either says why the product is not affected, or says that the
-  product is affected and no fix can be applied yet. An assessment of the
-  second kind links an issue that tracks the fix and expires at most 30 days
-  after it was recorded. A recorded assessment without a reason is a failure.
-  Where the tool supports an expiry date, so is one with no expiry date, and
-  so is one past its expiry date; where it does not, an "affected"
-  assessment states its expiry date in its text. A finding that is
+  audited commit (the latest CI run, or a run of the scanner), every finding is
+  fixed (the dependency is at a version that the finding does not cover), or the
+  scanner reads a recorded assessment for it (such as an ignore entry or a VEX
+  statement in the file that the scanner is configured to read). A dismissal on
+  the repository host or in the service of the scanner is such an assessment,
+  and its comment gives the reason. Without access to these dismissals, the
+  auditor records `unverified`. An assessment either says why the product is not
+  affected, or says that the product is affected and no fix can be applied yet.
+  An assessment of the second kind links an issue that tracks the fix and
+  expires at most 30 days after it was recorded. A recorded assessment without a
+  reason is a failure. Where the tool supports an expiry date, so is one with no
+  expiry date, and so is one past its expiry date; where it does not, an
+  "affected" assessment states its expiry date in its text. A finding that is
   neither fixed nor assessed is a failure. A finding that only says that a
   dependency is deprecated, unmaintained, or end-of-life is judged by
   USS-DEP-006, not here.
 - **References:** NIST SP 800-218 (SSDF 1.1) RV.2.1, RV.2.2; OSV schema 1.9.2
   (a format for vulnerability data that scanners read)
 
-Each known vulnerability that the scan reports MUST be fixed, or have a
-recorded assessment that the scanner reads, that gives a reason and that,
-where the tool supports one, has an expiry date. An assessment says either
-why the product is not affected, or that the product is affected but no fix
-can be applied yet; the second kind links an issue that tracks the fix and
-expires at most 30 days after it is recorded. The target is that the scan has
-no open findings. A finding that only says that a dependency is deprecated,
+Each finding of the dependency scan (USS-DEP-007) MUST be fixed, or have a
+recorded assessment that the scanner reads. A dismissal on the repository host
+or in the service of the scanner is such an assessment. The assessment gives a
+reason, and has an expiry date where the tool supports one. An assessment says
+either why the product is not affected, or that the product is affected but no
+fix can be applied yet; the second kind links an issue that tracks the fix and
+expires at most 30 days after it is recorded. The target is that the scan has no
+open findings. A finding that only says that a dependency is deprecated,
 unmaintained, or end-of-life is left to USS-DEP-006.
 
 **Rationale:** A scan that nobody acts on does not lower the risk. An
@@ -454,14 +464,21 @@ adds attack surface, and it gives nothing back.
 - **Applies when:** always
 - **Category:** Safety
 - **Verify:** The repository holds the configuration of an update tool (such as
-  `renovate.json` or `.github/dependabot.yml`) that covers every manifest. The
-  dependency updates merged since the last audit, or the last 12 months when
-  there is none, were opened as pull requests by the tool.
-- **References:** Renovate Docs, Configuration options (read 2026-11-23);
-  GitHub Docs, Dependabot options reference (read 2026-11-23)
+  `renovate.json` or `.github/dependabot.yml`) that covers every manifest.
+  Several tools can share the manifests. The tool of a manifest is on, and it
+  proposes new versions, not only fixes for known vulnerabilities. In the last
+  12 months, it opened a pull request, or its log shows that it ran and had no
+  update to propose yet. Any other case fails, such as a tool that never ran, is
+  turned off, or is paused. Dependabot is off with
+  `open-pull-requests-limit: 0`. An update that a person opens by hand does not
+  fail the rule.
+- **References:** Renovate Docs, Configuration options, `enabled` (read
+  2026-12-21); GitHub Docs, Dependabot options reference,
+  `open-pull-requests-limit` (read 2026-12-21)
 
-Dependency updates SHOULD arrive as automated pull requests (such as from
-Renovate or Dependabot).
+An update tool, such as Renovate or Dependabot, SHOULD open pull requests for
+new versions of the dependencies in every manifest. A person can also open an
+update by hand.
 
 **Rationale:** Small updates that arrive often are easier to review and test
 than a large update after a long gap, and security fixes reach the project
@@ -472,22 +489,24 @@ sooner.
 - **Level:** SHOULD
 - **Applies when:** always
 - **Category:** Safety
-- **Verify:** The configuration of the update tool sets a minimum age for new
-  releases of at least three days: for example Renovate `minimumReleaseAge`,
-  or Dependabot `cooldown` (`default-days`), or a resolver setting such as uv
-  `exclude-newer` given as a duration. A release that fixes a known
-  vulnerability affecting the project may skip the minimum age, so a tool
-  that applies it only to other updates passes. Where no tool sets a minimum
-  age, the auditor records `fail`.
+- **Verify:** The update tool applies a minimum age of at least three days to
+  new releases. Its configuration sets the age, such as Renovate
+  `minimumReleaseAge`, Dependabot `cooldown` (`default-days`), or uv
+  `exclude-newer` given as a duration. With no setting, a default that the
+  documentation of the tool gives counts too, such as the default cooldown of
+  Dependabot on GitHub.com. A release that fixes a known vulnerability affecting
+  the project may skip the minimum age, so a tool that applies it only to other
+  updates passes. With neither a setting nor such a default, the auditor records
+  `fail`.
 - **References:** Renovate Docs, minimumReleaseAge (read 2026-11-23); GitHub
-  Docs, Dependabot options reference (read 2026-11-23), cooldown; uv Docs,
+  Docs, Dependabot options reference (read 2026-12-21), cooldown; uv Docs,
   Resolution (2026-11-05), exclude-newer
 
 A newly published dependency release SHOULD be adopted only after a minimum age
-of a few days, set in the update tool. A few days means at least three days.
-The update tool is the tool that picks new versions: an update bot, or the
-package manager's resolver. A release that fixes a known vulnerability
-affecting the project is exempt.
+of a few days, which the update tool applies. A few days means at least three
+days. The update tool is the tool that picks new versions: an update bot, or the
+package manager's resolver. A release that fixes a known vulnerability affecting
+the project is exempt.
 
 **Rationale:** A malicious or broken release is usually found and withdrawn
 within days of publication, so a delay keeps the project clear of most of

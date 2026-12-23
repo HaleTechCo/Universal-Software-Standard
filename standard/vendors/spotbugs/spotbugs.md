@@ -11,27 +11,27 @@ SpotBugs reads the compiled classes of a Java project and reports bug patterns
 in them, in categories such as correctness, bad practice, security, and
 performance. Find Security Bugs is a SpotBugs plugin that adds detectors for
 security flaws: injection, unsafe deserialization, unsafe XML parsing, weak
-cryptography and hard-coded secrets. The Java module recommends the pair in
-USS-JAVA-004. Put the baseline below in the `build` section of `pom.xml`; the
-`check` goal binds to the `verify` phase and runs the `spotbugs` goal first.
-The plugin version 4.10.5.0 uses SpotBugs 4.10.5. The settings that the
+cryptography and hard-coded secrets. The Java module recommends the pair. Put
+the baseline below in the `build` section of `pom.xml`; the `check` goal binds
+to the `verify` phase and runs the `spotbugs` goal first. Another build tool
+sets the same effort, threshold, plugin, and failure options under its own
+names. The plugin version 4.10.5.0 uses SpotBugs 4.10.5. The settings that the
 profile names are those of spotbugs-maven-plugin 4.10.5.0 (its source and goal
 pages), of the SpotBugs bug descriptions, and of Find Security Bugs 1.14.0 (its
-bug-pattern list and metadata), read 2026-11-24. `effort` takes `Min`,
-`Default` or `Max`, and `threshold` takes `High`, `Default`, `Low`, `Ignore` or
-`Exp`; `Low` reports findings of low priority and above. The `check` goal ends
-the build with an error when SpotBugs reports a finding or an error, so Maven
-exits with a non-zero status; it tolerates findings only when
-`maxAllowedViolations` is above 0, and it counts only findings at or above
-`failThreshold` when that is set. The plugin analyzes the test classes only
-when `includeTests` is `true` (its default is `false`), so the baseline sets
-it, as USS-JAVA-002 asks for test code to be checked. A suppression is
-`@SuppressFBWarnings` with the bug pattern in `value` and the reason in
-`justification`; the tool does
-not require `justification`, and an annotation with no `value` suppresses every
-warning in its scope without a report, so the auditor reads each annotation.
-The baseline has no exclude filter. A project may add one
-(`excludeFilterFile`), and the guards say what each of its entries needs.
+bug-pattern list and metadata), read 2026-11-24. `effort` takes `Min`, `Default`
+or `Max`, and `threshold` takes `High`, `Default`, `Low`, `Ignore` or `Exp`;
+`Low` reports findings of low priority and above. The `check` goal ends the
+build with an error when SpotBugs reports a finding or an error, so Maven exits
+with a non-zero status; it tolerates findings only when `maxAllowedViolations`
+is above 0, and it counts only findings at or above `failThreshold` when that is
+set. The plugin analyzes the test classes only when `includeTests` is `true`
+(its default is `false`), so the baseline sets it, as USS-JAVA-002 asks for test
+code to be checked. A suppression is `@SuppressFBWarnings` with the bug pattern
+in `value` and the reason in `justification`; the tool does not require
+`justification`, and an annotation with no `value` suppresses every warning in
+its scope without a report, so the auditor reads each annotation. The baseline
+has no exclude filter. A project may add one (`excludeFilterFile`), and the
+guards say what each of its entries needs.
 
 Community-maintained: written by USS contributors until the vendor takes it
 over.
@@ -105,5 +105,5 @@ over.
 |---|---|---|
 | A suppression that suppresses nothing is a finding | `US_USELESS_SUPPRESSION_ON_*`, reported at `threshold` `Low` | USS-QLT-012 |
 | No finding is tolerated | `maxAllowedViolations` at 0 and no `failThreshold` | USS-QLT-001 |
-| No detector is switched off | no `omitVisitors` | USS-QLT-006 |
+| No detector is switched off | no `omitVisitors` | USS-QLT-007, USS-QLT-008 |
 | Each exclude filter entry that limits bug patterns to code has a reason | each `Match` of the file that `excludeFilterFile` (or `excludeFilterFiles`) names that has a `<Bug>` with its bug patterns and also names the code that it covers (its classes, packages, source files, methods or fields) has an XML comment that gives its reason; a `Match` that names bug patterns and no code turns those patterns off for the whole project, which USS-QLT-007 and USS-QLT-008 judge, and USS-QLT-010 does not judge it; a `Match` with no `<Bug>` excludes every bug pattern for its code, and so do `onlyAnalyze` (which restricts the analysis to the classes and packages that it lists) for the classes that it leaves out and an `includeFilterFile` or `includeFilterFiles` entry (only the bugs that match it are reported) for what it does not match, so each passes only when that code is generated code, vendored code and known-bad fixtures (conventions section 8), each with a reason, under the conditions of USS-QLT-010 (CI shows that the generated code is current, and a test shows that SpotBugs still rejects each known-bad fixture), or only classes that the repository does not hold (SpotBugs 4.10.5, `docs/filter.rst`; spotbugs-maven-plugin 4.10.5.0, `SpotBugsMojo.groovy`; read 2026-12-06 and 2026-12-07) | USS-QLT-007, USS-QLT-008, USS-QLT-010 |

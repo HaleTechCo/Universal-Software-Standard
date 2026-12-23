@@ -9,19 +9,21 @@
 kube-linter reads Kubernetes YAML files, Helm charts, and Kustomize directories
 and reports objects that break its built-in checks, such as a container that
 runs as root, has no resource limits or has no probe. The Kubernetes module
-recommends it in USS-K8S-002. Put the baseline below in `.kube-linter.yaml` (or
+recommends it. Put the baseline below in `.kube-linter.yaml` (or
 `.kube-linter.yml`, which kube-linter reads too) in the repository root. The
-checks and settings that the mappings name are those of kube-linter 0.8.3, from
-its documentation and source (read 2026-11-24). The baseline turns on every
-built-in check, including the ones that are off by default. `kube-linter lint`
-returns the error "found N lint errors" when it reports anything, and `main`
-turns that into exit status 1, so a CI job fails on a finding. It lints a chart
-directory by rendering the chart with its `values.yaml` through the Helm 3
-library that it embeds; a project that renders its charts with Helm 4 can lint
-the rendered output instead. The checks report on Deployments, StatefulSets,
-DaemonSets, ReplicaSets, Pods, Jobs, CronJobs and similar workloads (its
-`DeploymentLike` kind), on their pod specs, with init containers and
-ephemeral containers included unless a mapping says otherwise.
+option `--config` names another file. The options `--add-all-built-in`,
+`--exclude` and `--ignore-paths` set the same values in the command, so the
+auditor reads the CI command too. The checks and settings that the mappings name
+are those of kube-linter 0.8.3, from its documentation and source (read
+2026-11-24). The baseline turns on every built-in check, including the ones that
+are off by default. `kube-linter lint` returns the error "found N lint errors"
+when it reports anything, and `main` turns that into exit status 1, so a CI job
+fails on a finding. It lints a chart directory by rendering the chart with its
+`values.yaml` through the Helm 3 library that it embeds; a project that renders
+its charts with Helm 4 can lint the rendered output instead. The checks report
+on Deployments, StatefulSets, DaemonSets, ReplicaSets, Pods, Jobs, CronJobs and
+similar workloads (its `DeploymentLike` kind), on their pod specs, with init
+containers and ephemeral containers included unless a mapping says otherwise.
 
 The Restricted Pod Security Standard that USS-HRD-004 requires is not mapped as
 one rule: kube-linter tests a part of it. It checks the host namespaces
@@ -51,7 +53,7 @@ whose meaning depends on an organization's own labels or annotations:
 `required-label-owner` (requires a label with the key `owner`) and
 `required-annotation-email` (requires an annotation with the key `email` and an
 email address as its value). A project has no such label or annotation unless
-its organization defines them, so these two cannot set a floor for every
+its organization defines them, so these two do not fit every
 project; they are the only built-in checks of kube-linter 0.8.3 that read an
 organization's own label or annotation keys. A project that needs another
 exception uses the annotation with its reason, not an exclusion.
@@ -69,7 +71,7 @@ checks:
   addAllBuiltIn: true
   exclude:
     # These two checks require label and annotation keys that only an
-    # organization defines, so they cannot be a floor for every project.
+    # organization defines, so they do not fit every project.
     - required-label-owner
     - required-annotation-email
   # No other check is turned off. An exception for one object is an
@@ -99,7 +101,7 @@ checks:
 
 | Guard | Setting | Rule |
 |---|---|---|
-| Every built-in check is on, except the two that depend on an organization's labels | `checks.addAllBuiltIn: true`, and a `checks.exclude` that lists only `required-label-owner` and `required-annotation-email` (an exclusion always wins over the checks that are on) | USS-QLT-006, USS-QLT-007 |
-| No path is skipped | no `checks.ignorePaths` entry, except entries for generated code, vendored code and known-bad fixtures (conventions section 8), each with a reason, under the conditions of USS-QLT-010 (CI shows that the generated code is current, and a test shows that kube-linter still rejects each known-bad fixture), and entries that cover only files that the repository does not hold | USS-QLT-006 |
+| Every built-in check is on, except the two that depend on an organization's labels | `checks.addAllBuiltIn: true`, and a `checks.exclude` that lists only `required-label-owner` and `required-annotation-email` (an exclusion always wins over the checks that are on) | USS-QLT-007, USS-QLT-017 |
+| No path is skipped | no `checks.ignorePaths` entry, except entries for generated code, vendored code and known-bad fixtures (conventions section 8), each with a reason, under the conditions of USS-QLT-010 (CI shows that the generated code is current, and a test shows that kube-linter still rejects each known-bad fixture), and entries that cover only files that the repository does not hold | USS-QLT-010 |
 | A suppression names one check and gives the reason | the annotation `ignore-check.kube-linter.io/<check>` with the reason as its value (the documentation encourages the reason and describes no setting that requires it) | USS-QLT-009 |
 | No blanket suppression | the annotation `kube-linter.io/ignore-all` is not used outside generated code, vendored code and known-bad fixtures (conventions section 8), each with a reason, under the conditions of USS-QLT-010 (CI shows that the generated code is current, and a test shows that kube-linter still rejects each known-bad fixture) | USS-QLT-010 |

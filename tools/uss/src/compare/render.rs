@@ -1,7 +1,7 @@
 //! The Markdown section that lists the changes since the last audit.
 
 use std::collections::BTreeSet;
-use std::fmt::Write as _;
+use std::fmt;
 
 use super::data::ScoreData;
 use super::diff::{Cause, Comparison, Moved};
@@ -100,45 +100,52 @@ impl Withheld {
 /// hides, and only counts the suppression changes when `withheld` says so.
 #[must_use]
 pub fn section(previous: &Previous, withheld: &Withheld) -> String {
-    let mut out = String::from("## Changes since the last audit\n\n");
-    match previous {
-        Previous::First => out.push_str("This is the first audit in the record.\n"),
-        Previous::Missing { path } => {
-            let _ = writeln!(
-                out,
-                "The previous audit has no data file (`{path}`), so this report cannot compare with it."
-            );
-        }
-        Previous::Unreadable { path, reason } => {
-            let _ = writeln!(
-                out,
-                "The data file of the previous audit (`{path}`) cannot be read: {}",
-                text(reason)
-            );
-        }
-        Previous::Found(c) => found(&mut out, c, withheld),
-    }
-    out
+    Section { previous, withheld }.to_string()
 }
 
-fn found(out: &mut String, c: &Comparison, withheld: &Withheld) {
+/// The text of the section.
+struct Section<'a> {
+    previous: &'a Previous,
+    withheld: &'a Withheld,
+}
+
+impl fmt::Display for Section<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("## Changes since the last audit\n\n")?;
+        match self.previous {
+            Previous::First => f.write_str("This is the first audit in the record.\n"),
+            Previous::Missing { path } => writeln!(
+                f,
+                "The previous audit has no data file (`{path}`), so this report cannot compare with it."
+            ),
+            Previous::Unreadable { path, reason } => writeln!(
+                f,
+                "The data file of the previous audit (`{path}`) cannot be read: {}",
+                text(reason)
+            ),
+            Previous::Found(c) => found(f, c, self.withheld),
+        }
+    }
+}
+
+fn found(out: &mut fmt::Formatter<'_>, c: &Comparison, withheld: &Withheld) -> fmt::Result {
     let commit: String = c.before.commit.chars().take(7).collect();
-    let _ = writeln!(
+    writeln!(
         out,
         "Compared with the audit of {} (USS {}, commit `{commit}`).",
         c.before.date, c.before.standard_version
-    );
+    )?;
     if c.is_unchanged() {
-        out.push_str("\nNothing changed.\n");
-        return;
+        out.write_str("\nNothing changed.\n")?;
+        return Ok(());
     }
-    let _ = write!(
+    write!(
         out,
         "\n- Before: {}\n- After: {}\n- Scores: {}\n",
         text(&c.before.statement),
         text(&c.after.statement),
         scores(&c.before.scores, &c.after.scores)
-    );
+    )?;
     let kept = |rows: &[Moved]| -> Vec<Moved> {
         rows.iter()
             .filter(|m| !withheld.hides_change(m))
@@ -163,60 +170,61 @@ fn found(out: &mut String, c: &Comparison, withheld: &Withheld) {
         } else {
             "changes of withheld Safety rules are"
         };
-        let _ = writeln!(out, "\n{left_out} {changes} left out.");
+        writeln!(out, "\n{left_out} {changes} left out.")?;
     }
-    moved(out, "Worse", &worse);
-    moved(out, "Better", &better);
-    moved(out, "Level changed", &level_changed);
+    moved(out, "Worse", &worse)?;
+    moved(out, "Better", &better)?;
+    moved(out, "Level changed", &level_changed)?;
     if !new.is_empty() {
-        group(out, "New", new.len());
-        out.push_str("| Rule | Level | Outcome | Cause |\n| --- | --- | --- | --- |\n");
+        group(out, "New", new.len())?;
+        out.write_str("| Rule | Level | Outcome | Cause |\n| --- | --- | --- | --- |\n")?;
         for a in new {
-            let _ = writeln!(
+            writeln!(
                 out,
                 "| {} | {} | {} | {} |",
                 cell(&a.id),
                 cell(&a.level),
                 a.outcome,
                 cell(&cause(&a.cause, withheld))
-            );
+            )?;
         }
     }
     if !c.removed.is_empty() {
-        group(out, "Removed", c.removed.len());
-        out.push_str("| Rule | Cause |\n| --- | --- |\n");
+        group(out, "Removed", c.removed.len())?;
+        out.write_str("| Rule | Cause |\n| --- | --- |\n")?;
         for d in &c.removed {
-            let _ = writeln!(
+            writeln!(
                 out,
                 "| {} | {} |",
                 cell(&d.id),
                 cell(&cause(&d.cause, withheld))
-            );
+            )?;
         }
     }
     if !record.is_empty() {
-        group(out, "Record changes", record.len());
+        group(out, "Record changes", record.len())?;
         for r in record {
-            let _ = writeln!(out, "- {}", text(r));
+            writeln!(out, "- {}", text(r))?;
         }
     }
     let n = c.suppressions_added.len() + c.suppressions_removed.len();
     if n > 0 {
-        group(out, "Suppressions", n);
+        group(out, "Suppressions", n)?;
         if withheld.hides_suppressions() {
             let line = suppressions_left_out(n, "suppression change");
-            let _ = writeln!(out, "{line}");
-            return;
+            writeln!(out, "{line}")?;
+            return Ok(());
         }
         for (word, list) in [
             ("Added", &c.suppressions_added),
             ("Removed", &c.suppressions_removed),
         ] {
             for s in list {
-                let _ = writeln!(out, "- {word}: `{}`, {}", s.file, text(&s.rule));
+                writeln!(out, "- {word}: `{}`, {}", s.file, text(&s.rule))?;
             }
         }
     }
+    Ok(())
 }
 
 /// Returns the line that stands for `count` suppression rows of a public
@@ -229,31 +237,32 @@ pub(crate) fn suppressions_left_out(count: usize, noun: &str) -> String {
     )
 }
 
-fn group(out: &mut String, name: &str, count: usize) {
-    let _ = write!(out, "\n### {name} ({count})\n\n");
+fn group(out: &mut fmt::Formatter<'_>, name: &str, count: usize) -> fmt::Result {
+    write!(out, "\n### {name} ({count})\n\n")
 }
 
-fn moved(out: &mut String, name: &str, rows: &[Moved]) {
+fn moved(out: &mut fmt::Formatter<'_>, name: &str, rows: &[Moved]) -> fmt::Result {
     if rows.is_empty() {
-        return;
+        return Ok(());
     }
-    group(out, name, rows.len());
-    out.push_str("| Rule | Level | Before | After |\n| --- | --- | --- | --- |\n");
+    group(out, name, rows.len())?;
+    out.write_str("| Rule | Level | Before | After |\n| --- | --- | --- | --- |\n")?;
     for m in rows {
         let level = if m.level_before == m.level_after {
             m.level_after.clone()
         } else {
             format!("{} → {}", m.level_before, m.level_after)
         };
-        let _ = writeln!(
+        writeln!(
             out,
             "| {} | {} | {} | {} |",
             cell(&m.id),
             cell(&level),
             m.before,
             m.after
-        );
+        )?;
     }
+    Ok(())
 }
 
 fn percent(p: Option<u32>) -> String {
@@ -303,14 +312,14 @@ fn cause(c: &Cause, withheld: &Withheld) -> String {
             retired_in,
             replaced_by,
         } => {
-            let mut s = String::from("Retired");
-            if let Some(v) = retired_in {
-                let _ = write!(s, " in {v}");
-            }
-            if let Some(r) = replaced_by.as_ref().filter(|r| !withheld.names(r)) {
-                let _ = write!(s, ", replaced by {r}");
-            }
-            s
+            let version = retired_in
+                .as_ref()
+                .map_or_else(String::new, |v| format!(" in {v}"));
+            let successor = replaced_by
+                .as_ref()
+                .filter(|r| !withheld.names(r))
+                .map_or_else(String::new, |r| format!(", replaced by {r}"));
+            format!("Retired{version}{successor}")
         }
         Cause::Unknown => "Cause unknown".to_string(),
     }

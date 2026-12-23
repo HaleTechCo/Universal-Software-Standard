@@ -6,17 +6,26 @@
 
 This module covers Rust projects: Clippy and rustfmt, the compiler's safety
 checks and unsafe code, the pinned toolchain, and how the project keeps
-`Cargo.toml` and `Cargo.lock`, and the wording of doc comments. Clippy and
-rustfmt ship with the toolchain, so their rules are MUSTs, not tool SHOULDs;
-Clippy has no separate tool rule, and USS-RUST-001 names it directly. This
-repository's own `Cargo.toml` lint table is an example of the Clippy baseline.
-The module uses two vendor profiles: `standard/vendors/rust-lang/clippy.md` and
-`standard/vendors/embarkstudios/cargo-deny.md`. It names Miri without a profile.
+`Cargo.toml` and `Cargo.lock`. Clippy and rustfmt ship with the toolchain, so
+the rules name them. The strict profile of Clippy is
+`standard/vendors/rust-lang/clippy.md`. This repository's own `Cargo.toml` lint
+table is an example of its baseline. The module names Miri without a profile.
 USS-RUST-003 and USS-RUST-004 are the Rust safety checks that USS-SAF-001 makes
 binding. The core rules that this module does not refine apply as written. Its
 dependency rules judge only the third-party packages that its own language's
 code imports or that a manifest for that language declares (conventions section
 5).
+
+For USS-DOC-010, the wording of doc comments follows Rust RFC 1574
+(<https://rust-lang.github.io/rfcs/1574-more-api-documentation-conventions.html>,
+read 2026-12-21).
+
+This table recommends tools. An audit does not judge it, and any other tool that
+gives the outcome that a rule requires passes.
+
+| Purpose | Recommended tool | Strict profile |
+|---|---|---|
+| Check the advisories, licenses, bans, and sources of the dependencies | cargo-deny | `standard/vendors/embarkstudios/cargo-deny.md` |
 
 ## Checks
 
@@ -32,25 +41,16 @@ code imports or that a manifest for that language declares (conventions section
   the environment variable `CARGO_BUILD_WARNINGS=deny`, or
   `build.warnings = "deny"` in a Cargo configuration file. The job fails when
   the command exits with a non-zero status (it does so when a lint at deny
-  level fires, or when a warning is an error). The effective lint levels set
-  each lint of the baseline of the Clippy profile
-  (`standard/vendors/rust-lang/clippy.md`) that the profile applies to the
-  project at `deny` or `forbid`. Cargo's `[lints]` or `[workspace.lints]`
-  tables, `rustflags` in a Cargo configuration file, command-line `-D` flags
-  and crate attributes (`#![deny(...)]`) are all places that set a level. A run
-  on the default branch reports no finding.
+  level fires, or when a warning is an error). A run on the default branch
+  reports no finding.
 - **References:** The Clippy Book, Usage (read 2026-11-24); The rustc Book,
-  Lints, lint levels (read 2026-11-24); The Cargo Book, The Manifest Format,
-  the `[lints]` section (read 2026-11-24)
+  Lints, lint levels (read 2026-11-24)
 
-CI MUST run `cargo clippy` on all targets and features with warnings as
-errors, at the lint levels of the Clippy profile
-(`standard/vendors/rust-lang/clippy.md`).
+CI MUST run `cargo clippy` on all targets and features with warnings as errors.
 
 **Rationale:** Clippy ships with the toolchain and finds correctness, style and
-performance problems that the compiler does not report. Its lints that are off
-by default hold the checks that keep unwrap calls, placeholders and unexplained
-suppressions out of the code, so the levels matter as much as the run.
+performance problems that the compiler does not report. Most of its default
+lints only warn, so the build has to treat a warning as an error.
 
 ### USS-RUST-002: Check formatting with rustfmt
 
@@ -78,16 +78,25 @@ itself.
 - **Applies when:** not has-memory-unsafe-code
 - **Category:** Safety
 - **Refines:** USS-SAF-001
-- **Verify:** For each crate of the project, the effective lint table sets
-  `unsafe_code = "forbid"`: the `[lints.rust]` table of its `Cargo.toml`, or
-  the `[workspace.lints.rust]` table of the workspace root that the crate
-  inherits with `workspace = true` under `[lints]`. A crate whose table sets
-  another level, or none, fails.
+- **Verify:** Each package of the project forbids unsafe code in one of two
+  ways. First, its effective lint table sets `unsafe_code = "forbid"`. The table
+  is `[lints.rust]` in its `Cargo.toml`, or `[workspace.lints.rust]` of the
+  workspace root, which the package inherits with `workspace = true` under
+  `[lints]`. Second, the root file of each of its targets holds
+  `#![forbid(unsafe_code)]`. Each target is a crate of its own, so the attribute
+  in `src/lib.rs` does not cover `src/main.rs`. The root files are `src/lib.rs`,
+  `src/main.rs`, `build.rs`, and the root of each target in `src/bin/`,
+  `examples/`, `tests/`, and `benches/`. `cargo metadata --no-deps` lists the
+  root file of each target as `src_path`. A package with neither way fails, and
+  so does one with a target that the second way leaves out.
 - **References:** The Cargo Book, The Manifest Format, the `[lints]` section
-  (read 2026-11-24); The rustc Book, Lints, lint levels (read 2026-11-24)
+  (read 2026-11-24); The Cargo Book, Cargo Targets (read 2026-12-21); The rustc
+  Book, Lints, lint levels (read 2026-12-21)
 
-A crate with no unsafe code MUST set `unsafe_code = "forbid"` in its lint
-table.
+A crate with no unsafe code MUST forbid it. The lint table of its package sets
+`unsafe_code = "forbid"`, or its root file holds `#![forbid(unsafe_code)]`. Each
+target of a package, such as a library, a binary, a test, or a build script, is
+a crate of its own.
 
 **Rationale:** `forbid` makes the compiler reject each `unsafe` block, and an
 attribute in the source cannot lower it, so a crate that needs none cannot gain
@@ -156,32 +165,41 @@ on, and a wrong reason is visible there.
 
 ## Toolchain
 
-### USS-RUST-007: Pin the toolchain in rust-toolchain.toml
+### USS-RUST-007: Pin the exact toolchain
 
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
 - **Refines:** USS-SUP-001
-- **Verify:** `rust-toolchain.toml` exists and its `channel` names an exact
-  release with three numbers (such as `1.100.0`). A channel of `stable`, `beta`,
-  or `nightly`, or a release with no patch number (such as `1.100`), fails. Its
-  `components` list holds each component of that release that the CI steps use
-  (such as `rustfmt` for `cargo fmt` and `clippy` for `cargo clippy`). A
-  component of another toolchain, such as Miri on a dated nightly, is not on
-  this list.
+- **Verify:** A file in the repository fixes one exact Rust release, and CI and
+  the documented local build both take their toolchain from it. In
+  `rust-toolchain.toml`, the `channel` names the release with three numbers
+  (such as `1.100.0`). In the version file of a version manager, such as
+  `mise.toml`, the version does the same. In these files, `stable`, `beta`,
+  `nightly`, `latest`, or a release with no patch number (such as `1.100`)
+  fails. For a Nix flake, `flake.lock` fixes the release. The same file, or the
+  flake, also gives each component of that release that the CI steps use.
+  Examples are `rustfmt` for `cargo fmt` and `clippy` for `cargo clippy`. In
+  `rust-toolchain.toml`, they are in the `components` list. A CI job that takes
+  whichever toolchain the runner has fails. A compatibility job can use another
+  version, as USS-SUP-001 allows. A component of another toolchain, such as Miri
+  on a dated nightly, is not judged here.
 - **References:** The rustup Book, Overrides, the toolchain file (read
-  2026-11-24)
+  2026-11-24); mise documentation, Rust (read 2026-12-21); Nix Reference Manual,
+  `nix flake`, `flake.lock` (read 2026-12-21)
 
-`rust-toolchain.toml` MUST pin an exact Rust release, such as `1.100.0`, with
-the components of that release that CI uses.
+A file in the repository MUST pin an exact Rust release, such as `1.100.0`, with
+the components of that release that CI uses. An example is
+`rust-toolchain.toml`. CI and local builds MUST take their toolchain from that
+file. A compatibility job can use another version, as USS-SUP-001 allows.
 
-**Rationale:** Rustup reads the file, so every local build and CI run uses the
-same compiler, Clippy, and rustfmt. A channel such as `stable` moves with each
-release and changes what the lints report without any change to the code.
+**Rationale:** All local builds and CI runs then use the same compiler, Clippy,
+and rustfmt. A channel such as `stable` moves with each release and changes what
+the lints report without any change to the code.
 
 ## Dependencies
 
-### USS-RUST-008: Build with --locked
+### USS-RUST-008: Build only from the lockfile
 
 - **Level:** MUST
 - **Applies when:** has-dependencies
@@ -190,20 +208,26 @@ release and changes what the lints report without any change to the code.
 - **Verify:** `Cargo.lock` is in version control at the workspace root, for a
   library as well as for a binary. Each CI step that builds or tests the
   project passes `--locked` (or `--frozen`, which is `--locked` with
-  `--offline`). A step that builds or tests without either flag fails. The
-  exception of USS-DEP-003 for compatibility jobs also holds here.
+  `--offline`). A step with neither flag passes only with a separate check. That
+  check is another CI step for the same commit, which fails when `Cargo.lock` is
+  out of date, such as `cargo metadata --locked`. A step with neither flag and
+  no such check fails. The exception of USS-DEP-003 for compatibility jobs also
+  holds here.
 - **References:** The Cargo Book, cargo build, the `--locked` option (read
-  2026-11-24); The Cargo Book, FAQ, Why have `Cargo.lock` in version control
-  (read 2026-11-24)
+  2026-12-21); The Cargo Book, FAQ, Why have `Cargo.lock` in version control
+  (read 2026-11-24); `NixOS/nixpkgs` source, `cargo-build-hook.sh` (read
+  2026-12-21)
 
 `Cargo.lock` MUST be committed, libraries included, and CI MUST build and test
-with `--locked`. The exception of USS-DEP-003 for compatibility jobs also holds
-here.
+from it. CI MUST fail when `Cargo.lock` is out of date, in each build step (with
+`--locked`) or in a separate step. The exception of USS-DEP-003 for
+compatibility jobs also holds here.
 
 **Rationale:** With `--locked`, Cargo stops with an error when it would have to
 change `Cargo.lock`, so CI builds what the lockfile records and fails when the
-lockfile is out of date. A library's lockfile does not reach its users, but it
-fixes what the library's own CI tests.
+lockfile is out of date. Some build tools do not pass the flag, such as the
+build hook of `buildRustPackage` in `nixpkgs`. A library's lockfile does not
+reach its users, but it fixes what the library's own CI tests.
 
 ### USS-RUST-009: Bound each version requirement
 
@@ -241,29 +265,9 @@ bound a range below the next major version.
 
 ### USS-RUST-010: Check dependencies with cargo-deny
 
-- **Level:** SHOULD
-- **Applies when:** has-dependencies
-- **Category:** Safety
-- **Refines:** USS-DEP-001, USS-DEP-007, USS-LIC-003
-- **Verify:** CI runs `cargo deny check` (with no check named, it runs the
-  advisories, licenses, bans, and sources checks), and the job fails when it
-  exits with a non-zero status (the status is a bit set of the checks that
-  reported an error). The `deny.toml` that it reads (or the file named with
-  `--config`) includes the baseline of the cargo-deny profile
-  (`standard/vendors/embarkstudios/cargo-deny.md`). A project that uses
-  another tool fails this rule (it records a Standard Deviation) and meets the
-  outcome rule through that tool, configured to at least the baseline that
-  USS-QLT-006 sets.
-- **References:** cargo-deny Book, the `check` command and the configuration
-  pages (read 2026-11-24)
-
-The project SHOULD check advisories, licenses, bans, and sources with
-cargo-deny, configured per its vendor profile
-(`standard/vendors/embarkstudios/cargo-deny.md`).
-
-**Rationale:** One tool, with one configuration file, reads `Cargo.lock` and
-checks every dependency, direct and transitive, against the advisory database,
-a license policy, a ban list, and a list of allowed sources.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-DEP-007
 
 ### USS-RUST-011: Test the minimal versions
 
@@ -293,32 +297,6 @@ transitive dependency with a wrong lower bound does not block the check.
 
 ### USS-RUST-012: Word doc comments to RFC 1574
 
-- **Level:** SHOULD
-- **Applies when:** always
-- **Category:** Accessibility & Usability
-- **Refines:** USS-DOC-010
-- **Verify:** Find the doc comment convention that the style guide of the
-  project names (USS-DOC-010). It is RFC 1574. A project with no guide
-  fails. A guide that names the convention of the language names this one. A
-  guide that names another convention fails. Take a sample of the `///` and
-  `//!` doc comments of public items. A public item is one that the public
-  API of the crate reaches from the crate root. An item that is `pub` in a
-  private module does not count, unless the crate root re-exports it. The
-  sample has at least ten comments, or all of them when there are fewer.
-  When two or more files hold doc comments, it takes them from at least two
-  files. Check the summary line of each comment. A summary line that begins
-  with a verb has the verb in the third person singular present, such as
-  `Returns` and not `Return`. A summary line in the imperative fails. A
-  summary line that is a noun phrase passes. No common linter checks the
-  mood, so the audit reads the sample. The evidence names the file and the
-  lines of each comment in the sample and of each one that fails.
-- **References:** Rust RFC 1574, More API Documentation Conventions (read
-  2026-12-10), Summary sentence
-
-Each doc comment of a public item SHOULD follow RFC 1574. The style guide of
-the project names it, and the code follows it everywhere.
-
-**Rationale:** The RFC says that the summary line is in the third person
-singular present indicative form. The RFC adds that this means `Returns` in
-place of `Return`. One mood in all summaries makes the pages of `cargo doc` read
-the same in each crate.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-DOC-010

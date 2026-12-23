@@ -75,8 +75,8 @@ not judge it: an export meant for sharing can leave out the IDs of persons.
   period can start at an event. An end that is neither a period nor an event
   fails, such as `indefinitely` or `until the software is removed`. So does an
   end that needs maintenance work by a person, such as clearing a log or running
-  an SQL statement. Data that the software records by itself, such as an IP
-  address in a log, does not end by an administrator's deletion of one record.
+  an SQL statement. Data that the software itself records, such as an IP address
+  in a log, does not end by an administrator's deletion of that single entry.
   Records that no event reaches, such as those of visitors with no account, need
   a period. So do audit records (USS-AUD-007). In a test instance, create data.
   Then make its event happen, let its period pass, or both, as the inventory

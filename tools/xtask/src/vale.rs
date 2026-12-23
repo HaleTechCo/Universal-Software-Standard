@@ -99,13 +99,47 @@ pub fn vale_asset(os: &str, arch: &str) -> Option<(&'static str, &'static str)> 
 /// The SHA-256 of some bytes, as lowercase hex.
 #[must_use]
 pub fn sha256_hex(bytes: &[u8]) -> String {
-    use std::fmt::Write;
     Sha256::digest(bytes)
         .iter()
-        .fold(String::with_capacity(64), |mut text, byte| {
-            let _ = write!(text, "{byte:02x}");
-            text
-        })
+        .flat_map(|byte| [byte >> 4, byte & 0xf])
+        .filter_map(|digit| char::from_digit(digit.into(), 16))
+        .collect()
+}
+
+/// Turns the result of a removal into an error that names the path. A path that
+/// is already gone is no error.
+fn removed(result: std::io::Result<()>, path: &Path) -> Result<(), String> {
+    match result {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+            Err(format!("Cannot remove {}: {error}", path.display()))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Removes a file, if it exists.
+fn remove_file(path: &Path) -> Result<(), String> {
+    removed(std::fs::remove_file(path), path)
+}
+
+/// Removes a directory with its contents, if it exists.
+fn remove_dir(path: &Path) -> Result<(), String> {
+    removed(std::fs::remove_dir_all(path), path)
+}
+
+/// Adds the error of a cleanup to the message of the failure before it.
+fn with_cleanup(message: String, cleanup: Result<(), String>) -> String {
+    match cleanup {
+        Ok(()) => message,
+        Err(error) => format!("{message} {error}"),
+    }
+}
+
+/// Prints the error of a cleanup that the installation does not need.
+fn warn(cleanup: Result<(), String>) {
+    if let Err(error) = cleanup {
+        eprintln!("warning: {error}");
+    }
 }
 
 /// Checks the SHA-256 of a file. The error names the file and both checksums.
@@ -144,8 +178,10 @@ fn download(url: &str, file: &Path) -> Result<(), String> {
     if status.success() {
         Ok(())
     } else {
-        let _ = std::fs::remove_file(file);
-        Err(format!("Cannot download {url}."))
+        Err(with_cleanup(
+            format!("Cannot download {url}."),
+            remove_file(file),
+        ))
     }
 }
 
@@ -156,14 +192,12 @@ fn fetch_verified(url: &str, file: &Path, sha256: &str) -> Result<(), String> {
             .map_err(|error| format!("Cannot create {}: {error}", parent.display()))?;
     }
     download(url, file)?;
-    verify_sha256(file, sha256).inspect_err(|_| {
-        let _ = std::fs::remove_file(file);
-    })
+    verify_sha256(file, sha256).map_err(|error| with_cleanup(error, remove_file(file)))
 }
 
 /// Unpacks an archive into an empty directory.
 fn extract(archive: &Path, into: &Path) -> Result<(), String> {
-    let _ = std::fs::remove_dir_all(into);
+    remove_dir(into)?;
     std::fs::create_dir_all(into)
         .map_err(|error| format!("Cannot create {}: {error}", into.display()))?;
     let flags = if archive.extension().is_some_and(|ext| ext == "zip") {
@@ -181,8 +215,10 @@ fn extract(archive: &Path, into: &Path) -> Result<(), String> {
     if status.success() {
         Ok(())
     } else {
-        let _ = std::fs::remove_dir_all(into);
-        Err(format!("Cannot unpack {}.", archive.display()))
+        Err(with_cleanup(
+            format!("Cannot unpack {}.", archive.display()),
+            remove_dir(into),
+        ))
     }
 }
 
@@ -212,16 +248,18 @@ pub fn install_vale(root: &Path) -> Result<PathBuf, String> {
     let partial = dir.with_file_name(format!("{VALE_VERSION}.partial"));
     let extracted = extract(&archive, &partial);
     // Nothing reuses the archive: the binary in `dir` is the cache.
-    let _ = std::fs::remove_file(&archive);
+    warn(remove_file(&archive));
     extracted?;
-    let _ = std::fs::remove_dir_all(&dir);
+    remove_dir(&dir)?;
     std::fs::rename(&partial, &dir)
         .map_err(|error| format!("Cannot move {}: {error}", partial.display()))?;
     if binary.exists() {
         Ok(binary)
     } else {
-        let _ = std::fs::remove_dir_all(&dir);
-        Err(format!("{asset} holds no {}.", binary.display()))
+        Err(with_cleanup(
+            format!("{asset} holds no {}.", binary.display()),
+            remove_dir(&dir),
+        ))
     }
 }
 
@@ -272,12 +310,14 @@ pub fn install_google_style(root: &Path) -> Result<(), String> {
         .join(format!("Google-{GOOGLE_STYLE_VERSION}"))
         .join("Google");
     if !source.is_dir() {
-        let _ = std::fs::remove_dir_all(&unpacked);
-        return Err(format!("{} holds no Google directory.", archive.display()));
+        return Err(with_cleanup(
+            format!("{} holds no Google directory.", archive.display()),
+            remove_dir(&unpacked),
+        ));
     }
-    let _ = std::fs::remove_dir_all(&style);
+    remove_dir(&style)?;
     copy_dir(&source, &style)?;
-    let _ = std::fs::remove_dir_all(&unpacked);
+    warn(remove_dir(&unpacked));
     std::fs::write(&marker, GOOGLE_STYLE_VERSION)
         .map_err(|error| format!("Cannot write {}: {error}", marker.display()))
 }
@@ -399,7 +439,8 @@ pub fn check_prose(root: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::{
-        lintable_files, prose_failed, sha256_hex, vale_arguments, vale_asset, verify_sha256,
+        lintable_files, prose_failed, remove_dir, remove_file, sha256_hex, vale_arguments,
+        vale_asset, verify_sha256, with_cleanup,
     };
     use std::path::Path;
 
@@ -494,12 +535,32 @@ mod tests {
     }
 
     #[test]
+    fn removal_of_a_missing_path_is_no_error() {
+        let path = std::env::temp_dir().join("xtask-vale-no-such-path");
+        assert_eq!(remove_file(&path), Ok(()));
+        assert_eq!(remove_dir(&path), Ok(()));
+    }
+
+    #[test]
+    fn a_failed_removal_names_the_path() {
+        let path = std::env::temp_dir().join("xtask-vale-not-a-file-test");
+        std::fs::create_dir_all(&path).expect("make the test directory");
+        let error = remove_file(&path).expect_err("a directory is not a file");
+        std::fs::remove_dir(&path).expect("remove the test directory");
+        assert!(error.contains("xtask-vale-not-a-file-test"));
+        assert_eq!(
+            with_cleanup("Cannot download x.".to_string(), Err(error.clone())),
+            format!("Cannot download x. {error}")
+        );
+    }
+
+    #[test]
     fn verify_sha256_rejects_mismatch() {
         let path = std::env::temp_dir().join("xtask-vale-mismatch-test.txt");
         std::fs::write(&path, b"abc").expect("write the test file");
         let wrong = "0".repeat(64);
         let error = verify_sha256(&path, &wrong).expect_err("a wrong checksum fails");
-        let _ = std::fs::remove_file(&path);
+        std::fs::remove_file(&path).expect("remove the test file");
         assert!(error.contains(&wrong));
         assert!(error.contains("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
         assert!(error.contains("xtask-vale-mismatch-test.txt"));

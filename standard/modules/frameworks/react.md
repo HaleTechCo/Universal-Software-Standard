@@ -7,18 +7,20 @@
 This module covers projects that use React: the lint rules that only React code
 needs, the safe use of `dangerouslySetInnerHTML` and `StrictMode`. The
 TypeScript and JavaScript module (`standard/modules/languages/typescript.md`)
-holds the rest of the lint, so a React project meets it as well. The module
-uses two vendor profiles. The first is
-`standard/vendors/facebook/eslint-plugin-react-hooks.md`, for an ESLint plugin
-whose guards are those of the ESLint profile
-(`standard/vendors/eslint/eslint.md`). The second is
-`standard/vendors/oxc-project/oxlint.md`, for a separate linter with guards of
-its own. The module names no tool without a profile. The rules were checked
-against React 19.3.1, eslint-plugin-react-hooks 7.1.1 and Oxlint 1.95.0, the
-current releases on 2026-11-24. USS-REACT-006 is the React safety check that
+holds the rest of the lint, so a React project meets it as well. The rules were
+checked against React 19.3.1, eslint-plugin-react-hooks 7.1.1 and Oxlint 1.95.0,
+the current releases on 2026-11-24. USS-REACT-006 is the React safety check that
 USS-SAF-001 makes binding for a React project, because a framework module has
 no language module of its own to name it. The core rules that this module does
 not refine apply as written.
+
+This table recommends tools. An audit does not judge it, and any other tool that
+gives the outcome that a rule requires passes.
+
+| Purpose | Recommended tool | Strict profile |
+|---|---|---|
+| Check the Rules of Hooks and the dependencies of hooks | eslint-plugin-react-hooks | `standard/vendors/facebook/eslint-plugin-react-hooks.md` |
+| Lint JSX for accessibility | Oxlint | `standard/vendors/oxc-project/oxlint.md` |
 
 ### USS-REACT-001: Lint the Rules of Hooks
 
@@ -57,31 +59,9 @@ level that the job ignores is soon unread.
 
 ### USS-REACT-002: Lint with eslint-plugin-react-hooks
 
-- **Level:** SHOULD
-- **Applies when:** always
-- **Category:** Maintainability
-- **Refines:** USS-QLT-001
-- **Verify:** CI runs `eslint` on the project's components and hooks, and the
-  job fails when ESLint exits with status 1 (which it does when a rule at error
-  level fires or when the warnings exceed `--max-warnings`). The ESLint
-  configuration includes the baseline of the profile
-  `standard/vendors/facebook/eslint-plugin-react-hooks.md`: the flat
-  `recommended` configuration of eslint-plugin-react-hooks, and then
-  `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` set to
-  `"error"`, or to `"warn"` with `--max-warnings 0`. A project that uses another
-  tool fails this rule (it records a Standard Deviation) and meets the outcome
-  rule through that tool, configured to at least the baseline that USS-QLT-006
-  sets.
-- **References:** eslint-plugin-react-hooks 7.1.1, README (read 2026-11-24);
-  ESLint 10.15.0 documentation, Command Line Interface (exit codes)
-
-The project SHOULD lint with eslint-plugin-react-hooks, configured as its
-vendor profile says.
-
-**Rationale:** The plugin is the one that the React documentation names for
-the Rules of Hooks, and it is written by the team that writes React. The
-profile sets both hook checks to errors as its floor, which the preset leaves
-at warn for the dependency check.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-REACT-001
 
 ### USS-REACT-003: Lint JSX for accessibility
 
@@ -123,34 +103,9 @@ so the checker of USS-ACC-002 on the rendered pages is still needed.
 
 ### USS-REACT-004: Lint JSX with Oxlint
 
-- **Level:** SHOULD
-- **Applies when:** has-web-ui
-- **Category:** Accessibility & Usability
-- **Refines:** USS-ACC-002
-- **Verify:** CI runs `oxlint` over all of the project's JSX files, and the job
-  fails when Oxlint exits with status 1, which it does when a rule at error
-  level fires, when warnings are denied and a rule at warn level fires, or
-  when the warnings exceed `--max-warnings`. Oxlint reads `.oxlintrc.json`,
-  `.oxlintrc.jsonc`, `oxlint.config.ts` or `oxlint.config.mts` from the current
-  directory, or the file that `--config` names, and the configuration includes
-  the baseline of the profile
-  `standard/vendors/oxc-project/oxlint.md`: `plugins` lists `jsx-a11y`, each
-  `jsx-a11y` rule of the baseline is set to `"error"` (or `"deny"`), and
-  `options.denyWarnings` is `true` (or `--deny-warnings` is passed). A project
-  that uses another tool fails this rule (it records a Standard Deviation) and
-  meets the outcome rule through that tool, configured to at least the
-  baseline that USS-QLT-006 sets.
-- **References:** Oxlint 1.95.0, documentation, Configuration and CLI (read
-  2026-11-24); Oxlint 1.95.0, source of the exit status in `result.rs` and
-  `lint.rs` (read 2026-11-24)
-
-The project SHOULD lint JSX with Oxlint, configured as its vendor profile
-says.
-
-**Rationale:** Oxlint has the rules of eslint-plugin-jsx-a11y under the same
-names and runs by itself, so it checks JSX whichever ESLint major version the
-project is on. The profile fixes the rule set and the exit status that make
-"no findings" mean the same in every project.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-REACT-003
 
 ### USS-REACT-005: No unsanitized HTML
 

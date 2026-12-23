@@ -7,8 +7,8 @@
 - **Versions:** >=1.1.415, <1.2.0
 
 pyright is a static type checker for Python. Its source repository is in the
-`microsoft` GitHub organization. The Python module names this profile for the
-other-tool route of USS-PY-004. Put the baseline below in `pyproject.toml`.
+`microsoft` GitHub organization. The Python module recommends mypy or pyright.
+Put the baseline below in `pyproject.toml`.
 Put the same keys in `pyrightconfig.json` if you prefer that file. When both
 files exist, pyright reads only `pyrightconfig.json` and ignores
 `[tool.pyright]` (`packages/pyright-internal/src/analyzer/service.ts` lines
@@ -19,9 +19,13 @@ level fails the job. With `--level error`, a warning does not count, and the
 exit status stays 0 (`packages/pyright-internal/src/pyright.ts` lines 378-385,
 502-512, 1260-1273 and 1301-1336). The settings, comments, and exit codes that
 the baseline and the mappings name are from the pyright 1.1.415 documentation
-and source (read 2026-12-08). Strict mode leaves eleven checks off. The
-baseline adds the two that match the mypy baseline: `reportUnreachable` and
-`reportUnnecessaryTypeIgnoreComment`.
+and source (read 2026-12-08). Strict mode requires an annotation on each
+parameter of a function. It infers the return type, and reports a type that it
+does not know (pyright documentation, Type inference, read 2026-12-09). Strict
+mode leaves eleven checks off. The baseline adds the two that match the mypy
+baseline: `reportUnreachable` and `reportUnnecessaryTypeIgnoreComment`. The
+default mode is `standard`, so `basic` is below the floor of USS-QLT-006
+(pyright documentation, Configuration, `typeCheckingMode`, read 2026-12-21).
 
 Community-maintained: written by USS contributors until the vendor takes it
 over.
@@ -39,9 +43,9 @@ reportUnnecessaryTypeIgnoreComment = "error"
 
 | Rule | Category | Tool rules or settings | Coverage | How to verify |
 |---|---|---|---|---|
-| USS-PY-003 | Safety | `typeCheckingMode = "strict"` | partial: CI must run `pyright --warnings` with no `--level error` on all Python code and fail on a non-zero exit status, and no file may be left out or checked in a lower mode, except as the USS-QLT-010 row allows | Read the CI job for the file arguments of the command, which override `include`, and the pyright settings for `include`, `exclude`, `ignore`, `executionEnvironments` and `# pyright:` comments; search with `git grep -n -e '#[[:space:]]*type:' -e '#[[:space:]]*pyright:'` for a `# type: ignore` before the first token of a file, which removes the file in effect unless `enableTypeIgnoreComments = false`; run `pyright --warnings` and expect exit status 0 (pyright 1.1.415, `docs/configuration.md`, `docs/command-line.md` note 1, `packages/pyright-internal/src/analyzer/program.ts` lines 2436-2449, `packages/pyright-internal/src/analyzer/sourceFile.ts` lines 1361-1372, read 2026-12-08). |
+| USS-PY-003 | Safety | `typeCheckingMode = "strict"` | partial: CI must run `pyright --warnings` with no `--level error` on all Python code and fail on a non-zero exit status, and no file may be left out or have every error turned off, except as the USS-QLT-010 row allows; strict mode is stricter than the rule, which asks for no mode | Read the CI job for the file arguments of the command, which override `include`, and the pyright settings for `include`, `exclude`, `ignore`, `executionEnvironments` and `# pyright:` comments; search with `git grep -n -e '#[[:space:]]*type:' -e '#[[:space:]]*pyright:'` for a `# type: ignore` before the first token of a file, which removes the file in effect unless `enableTypeIgnoreComments = false`; run `pyright --warnings` and expect exit status 0 (pyright 1.1.415, `docs/configuration.md`, `docs/command-line.md` note 1, `packages/pyright-internal/src/analyzer/program.ts` lines 2436-2449, `packages/pyright-internal/src/analyzer/sourceFile.ts` lines 1361-1372, read 2026-12-08). |
 | USS-PY-013 | Safety | `reportMissingImports` (`error` by default, and in strict mode), `reportMissingModuleSource` (`warning` by default, and in strict mode, which does not raise it) | partial: CI must run `pyright --warnings` with no `--level error` in an environment that it builds fresh, with only the declared packages and their dependencies, and `reportMissingModuleSource` must stay at `warning` or higher; an undeclared import that has a bundled third-party stub resolves to the stub and raises `reportMissingModuleSource`, not `reportMissingImports`, so `--warnings` makes it fail the job; an import that only another package declares resolves there, so USS-DEP-004 judges it | Read the CI job for the fresh environment and the pyright settings for `reportMissingModuleSource` and `reportMissingImports`; run `pyright --warnings` there and expect exit status 0 (pyright 1.1.415, `docs/import-resolution.md`, `docs/configuration.md`, `packages/pyright-internal/src/common/configOptions.ts` line 525, read 2026-12-08). |
-| USS-SAF-001 | Safety | `typeCheckingMode = "strict"`, the checks of the baseline | partial: the baseline covers the type-checking options that the Python module names, and CI must run `pyright --warnings` with no `--level error` on each build | Read the pyright settings and the CI job; run `pyright --warnings`. |
+| USS-SAF-001 | Safety | `typeCheckingMode = "strict"`, the checks of the baseline | partial: USS-PY-003 is the Python check that the rule makes binding, so CI must run `pyright --warnings` with no `--level error` on each build | Read the pyright settings and the CI job; run `pyright --warnings`. |
 | USS-QLT-003 | Maintainability | `--warnings`, and the checks of the baseline at `error` | partial: CI must fail the job on a non-zero exit status (pyright exits with 1 on an error, and with `--warnings` and no `--level error` on a warning too), and the project's other compilers and build tools need the same | Read the CI job; run `pyright --warnings` and expect exit status 0. |
 | USS-QLT-004 | Maintainability | `reportUnreachable`, and the strict checks `reportUnusedImport`, `reportUnusedClass`, `reportUnusedFunction` and `reportUnusedVariable` | partial: the checks find unreachable code that analysis can see, unused imports, unused local variables of a function (not a name that starts with an underscore), and unused functions and classes without a decorator that are local to a function, or have a module-level name that starts with an underscore, or, in a class, a name that starts with two underscores; they do not find an unused module or class variable, an instance attribute, a `type` alias statement (PEP 695), a name with two leading and two trailing underscores, an unused method with one underscore, an unused public or decorated function or class, an import of the form `import x as x` or `from y import x as x`, or commented-out code | Run `pyright --warnings`; search for the unused definitions that the checks do not find, and for commented-out code (pyright 1.1.415, `packages/pyright-internal/src/analyzer/checker.ts` lines 3857-4057 and 4324-4343, read 2026-12-08). |
 | USS-QLT-009 | Maintainability | the rule list of `# pyright: ignore[...]` | partial: no pyright setting reports an ignore comment that names no rule, or that gives no reason; a `# type: ignore[...]` list does not limit what pyright suppresses (see the USS-QLT-010 row), so only `# pyright: ignore[rule]` names the rule that it suppresses; when `enableTypeIgnoreComments = false`, a `# type: ignore` is not a pyright suppression, and the profile of the tool that reads it judges it | Run `pyright --warnings`; search with `git grep -n -e '#[[:space:]]*type:' -e '#[[:space:]]*pyright:'` for each `# pyright: ignore` and `# type: ignore`, and read its rule list and its reason. |

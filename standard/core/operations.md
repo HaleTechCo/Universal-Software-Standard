@@ -10,7 +10,7 @@ runbooks that keep it there, and what the team does and says when it fails. Its
 rules count toward Reliability. The Observability (OBS) area holds the metrics
 that the symptom alerts read (USS-OBS-004) and the Backup (BAK) area holds the
 alert on failed backups (USS-BAK-010). The Documentation (DOC) area holds the
-style of instructions, which the runbooks follow (USS-DOC-007). The incident
+writing style, which the runbooks also follow (USS-DOC-010). The incident
 response here is operational: restoring the service. Handling a reported
 vulnerability and its advisory belong to the Security (SEC) area (USS-SEC-029 to
 USS-SEC-031).

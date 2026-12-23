@@ -7,11 +7,16 @@
 This module covers projects that use PostgreSQL: how their migrations are
 checked and set up, how the application connects, and which PostgreSQL major
 versions they run on. PostgreSQL is the module's subject, so it names its
-settings and statements directly. It uses one vendor profile,
-`standard/vendors/sbdchd/squawk.md`, and names no tool without a profile. The
-rules were checked against the PostgreSQL 19 documentation and Squawk 2.74.0,
-the current releases on 2026-11-24. The core rules that this module does not
-refine apply as written.
+settings and statements directly. The rules were checked against the PostgreSQL
+19 documentation and Squawk 2.74.0, the current releases on 2026-11-24. The core
+rules that this module does not refine apply as written.
+
+This table recommends tools. An audit does not judge it, and any other tool that
+gives the outcome that a rule requires passes.
+
+| Purpose | Recommended tool | Strict profile |
+|---|---|---|
+| Lint the migrations | Squawk | `standard/vendors/sbdchd/squawk.md` |
 
 ### USS-PG-001: Lint migrations for unsafe operations
 
@@ -51,38 +56,9 @@ the rules of the core area still judge what a migration does to stored data.
 
 ### USS-PG-002: Lint migrations with Squawk
 
-- **Level:** SHOULD
-- **Applies when:** stores-persistent-data
-- **Category:** Reliability
-- **Refines:** USS-DAT-002
-- **Verify:** CI runs `squawk` (or `squawk check`) over the migration files,
-  and the job fails when Squawk exits with status 1, which it does when it
-  reports a violation. Squawk reads `.squawk.toml` (from the current directory
-  upwards) or the file that `--config` names, and the configuration includes
-  the baseline of the profile `standard/vendors/sbdchd/squawk.md`: `pg_version`
-  is set (or `--pg-version` gives it) to a version no higher than the oldest
-  PostgreSQL major version that the project supports, and `excluded_rules`
-  lists no rule. The job passes no `--exclude` option (it replaces the list of
-  the configuration file). A path that `excluded_paths` lists, or that a
-  `--exclude-path` option of the job lists (it replaces that list), passes
-  only when it covers only files that the repository does not hold, or when it
-  covers generated code, vendored code or known-bad fixtures (conventions
-  section 8) and has a reason next to it. For generated code, CI shows that it
-  is current; for a known-bad fixture, a test shows that Squawk still rejects
-  it (USS-QLT-010). A project that uses another tool fails this rule (it
-  records a Standard Deviation) and meets the outcome rule through that tool,
-  configured to at least the baseline that USS-QLT-006 sets.
-- **References:** Squawk 2.74.0, documentation, Squawk CLI and Rules (read
-  2026-11-24); Squawk 2.74.0, source of `config.rs` and `reporter.rs` (read
-  2026-11-24)
-
-The project SHOULD lint its migrations with Squawk, configured as its vendor
-profile says.
-
-**Rationale:** Squawk reads PostgreSQL migration files without a database and
-has checks for most of the operations that lose data or hold long locks, so a
-project gets them without writing checks of its own. The profile fixes the
-configuration that makes "no findings" mean the same in every project.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-PG-001
 
 ### USS-PG-003: Set a lock timeout in migrations
 

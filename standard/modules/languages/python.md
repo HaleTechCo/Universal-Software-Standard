@@ -5,115 +5,85 @@
 - **Applies when:** lang.python
 
 This module covers Python projects: the linter and type checker, the warnings of
-the test run, the Python version, how the project declares, locks, and checks
-its dependencies, and the wording of docstrings. It uses five vendor profiles:
-`standard/vendors/astral-sh/ruff.md`, `standard/vendors/python/mypy.md`,
-`standard/vendors/microsoft/pyright.md`, `standard/vendors/osprey-oss/deptry.md`
-and `standard/vendors/google/osv-scanner.md`. It names two tools without a
-profile: uv, which sets the package manager's settings, and pytest. USS-PY-003
-is the Python safety check that USS-SAF-001 makes binding. The core rules that
-this module does not refine apply as written. Its dependency rules judge only
-the third-party packages that its own language's code imports or that a manifest
-for that language declares (conventions section 5).
+the test run, the Python version, and how the project declares, locks, and
+checks its dependencies. USS-PY-003 is the Python safety check that USS-SAF-001
+makes binding. The core rules that this module does not refine apply as written.
+Its dependency rules judge only the third-party packages that its own language's
+code imports or that a manifest for that language declares (conventions section
+5).
+
+For USS-DOC-010, the wording of docstrings follows PEP 257
+(<https://peps.python.org/pep-0257/>, read 2026-12-21) or the Google Python
+Style Guide (<https://google.github.io/styleguide/pyguide.html>, read
+2026-12-21). All docstrings of a project follow one of the two.
+
+This table recommends tools. An audit does not judge it, and any other tool that
+gives the outcome that a rule requires passes.
+
+| Purpose | Recommended tool | Strict profile |
+|---|---|---|
+| Lint and format | Ruff | `standard/vendors/astral-sh/ruff.md` |
+| Check types | mypy or pyright | `standard/vendors/python/mypy.md` or `standard/vendors/microsoft/pyright.md` |
+| Install Python, and lock and install the dependencies | uv | none |
+| Check the imports against the declared dependencies | deptry | `standard/vendors/osprey-oss/deptry.md` |
+| Scan the dependencies for known vulnerabilities | OSV-Scanner | `standard/vendors/google/osv-scanner.md` |
 
 ## Checks
 
-### USS-PY-001: Lint for correctness, style, imports, and security
+### USS-PY-001: Lint all Python code
 
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Maintainability
-- **Refines:** USS-QLT-001, USS-SEC-028
+- **Refines:** USS-QLT-001
 - **Verify:** The CI configuration runs a linter on all of the project's
   Python code (source, tests, and scripts), and the job fails on any
-  violation. The linter's configuration enables rules in each of four
-  groups: correctness (such as undefined names and unused imports), style,
-  import order, and security (such as the Bandit checks). A run on the
-  default branch reports no violation.
-- **References:** Ruff Docs, Rules (read 2026-11-24)
+  violation. A run on the default branch reports no violation.
+- **References:** none
 
-CI MUST lint all Python code with zero violations against a rule set that
-covers correctness, style, import order, and security.
+CI MUST lint all Python code, and any violation MUST fail the build.
 
-**Rationale:** The four groups find different defects. A rule set that leaves
-one out lets that kind of defect through, however clean the report is.
+**Rationale:** Python reports a mistake such as an undefined name only when the
+line runs. A linter finds it, also in code that no test runs.
 
 ### USS-PY-002: Lint and format with Ruff
 
-- **Level:** SHOULD
-- **Applies when:** always
-- **Category:** Maintainability
-- **Refines:** USS-QLT-001, USS-QLT-002, USS-SEC-028
-- **Verify:** CI runs `ruff check` on all Python code, and runs the formatter
-  on it as `ruff format --check` or in write mode (such as a pre-commit hook
-  run in CI). Each fails the job on a finding, and the write mode fails it
-  when the run changed any file. The Ruff configuration includes
-  the baseline of the Ruff profile (`standard/vendors/astral-sh/ruff.md`).
-  A project that uses another tool fails this rule (it records a Standard
-  Deviation) and meets the outcome rule through that tool, configured to at
-  least the baseline that USS-QLT-006 sets.
-- **References:** Ruff Docs, The Ruff Linter (read 2026-11-24); Ruff Docs,
-  The Ruff Formatter (read 2026-11-24)
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-PY-001
 
-The project SHOULD lint and format with Ruff, configured per its vendor
-profile (`standard/vendors/astral-sh/ruff.md`).
-
-**Rationale:** One tool, with one configuration file, covers the lint groups
-and the format check that the outcome rules need, and the profile gives it a
-tested floor.
-
-### USS-PY-003: Type-check in strict mode
+### USS-PY-003: Type-check in CI
 
 - **Level:** MUST
 - **Applies when:** always
 - **Category:** Safety
 - **Refines:** USS-SAF-001
 - **Verify:** CI runs a type checker on all of the project's Python code
-  (source, tests and scripts) with its strict mode on (for mypy,
-  `strict = true`; for pyright, `typeCheckingMode = "strict"`), and the job
-  fails on any error. A file left out of the run, or checked in a lower mode,
-  is a failure, except for generated code, vendored code and known-bad fixtures
-  (conventions section 8) that the configuration leaves out or relaxes with a
-  reason, under the conditions of USS-QLT-010 (CI shows that the generated
-  code is current, and a test shows that the type checker still rejects each
-  known-bad fixture). An exclusion that covers only files that the repository
-  does not hold leaves nothing out.
-- **References:** mypy 2.4.1 documentation, The mypy command line, `--strict`
-  and `--disallow-untyped-defs`; pyright 1.1.415 documentation,
-  Configuration, `typeCheckingMode`, `reportMissingParameterType` and
-  `reportUnknownParameterType`, and Type inference, Return Type Inference
-  (read 2026-12-09)
+  (source, tests and scripts), and the job fails on any error. A known violation
+  does not count as an error (USS-QLT-001). This rule asks for no strict mode,
+  and USS-QLT-006 judges the checks that the configuration turns on. A function
+  with no annotations counts as checked, also when the checker skips its body,
+  as mypy does by default. A file that the run leaves out fails, and so does a
+  file with every error turned off. The one exception is generated code,
+  vendored code and known-bad fixtures (conventions section 8), each with a
+  reason. USS-QLT-010 sets the other conditions. An exclusion that covers only
+  files that the repository does not hold leaves nothing out.
+- **References:** mypy 2.4.1 documentation, The mypy command line,
+  `--check-untyped-defs` (read 2026-12-21)
 
-CI MUST type-check all Python code in the type checker's strict mode.
-Generated code, vendored code and known-bad fixtures may be left out or
-relaxed, as USS-QLT-010 allows.
+CI MUST type-check all Python code, and any error MUST fail the build. A known
+violation (USS-QLT-001) does not count as an error. Generated code, vendored
+code and known-bad fixtures may be left out or relaxed, as USS-QLT-010 allows.
 
-**Rationale:** In strict mode both mypy and pyright require annotations on the
-parameters of a function. mypy also requires an annotation for the return type.
-pyright infers the return type from the `return` statements, and reports it when
-the type is unknown. The checker then sees the type of every value that crosses
-a function boundary, and a mismatch is a build error and not a runtime failure.
+**Rationale:** A type checker finds a value of the wrong type, such as a `None`
+that the code does not expect, before the code runs. Without it, the mistake is
+a failure at run time.
 
 ### USS-PY-004: Type-check with mypy
 
-- **Level:** SHOULD
-- **Applies when:** always
-- **Category:** Safety
-- **Refines:** USS-SAF-001
-- **Verify:** CI runs `mypy` on all Python code, and the job fails on any
-  error. The mypy configuration includes the baseline of the mypy profile
-  (`standard/vendors/python/mypy.md`). A project that uses another tool
-  fails this rule (it records a Standard Deviation) and meets the outcome rule
-  through that tool, configured to at least the baseline that USS-QLT-006
-  sets. For pyright, that baseline is the baseline of
-  `standard/vendors/microsoft/pyright.md`.
-- **References:** mypy 2.4.1 documentation, The mypy configuration file
-
-The project SHOULD type-check with mypy, configured per its vendor profile
-(`standard/vendors/python/mypy.md`).
-
-**Rationale:** One configuration sets the strict mode and the extra checks
-that the profile names, so the type check has a fixed floor.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-PY-003
 
 ### USS-PY-005: Turn warnings into errors in tests
 
@@ -245,46 +215,36 @@ project.
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-002, USS-DEP-003
-- **Verify:** The repository holds a lockfile (such as `uv.lock`, or a
-  PEP 751 `pylock.toml`) that records a hash for the files of each package
-  that it resolves. CI and the build scripts install from it with a command
-  that fails when the lockfile is out of date with `pyproject.toml` (such
-  as `uv sync --locked`). A step that resolves versions afresh, or that uses
-  the lockfile without checking that it is current (such as `--frozen`),
-  fails. The exception of USS-DEP-003 for compatibility jobs also holds here.
-- **References:** PEP 751; uv Docs, Locking and syncing (read 2026-11-24);
-  uv Docs, Resolution (2026-11-05)
+- **Verify:** The repository holds a lockfile that records a hash for the files
+  of each package that it resolves. Examples are `uv.lock`, a PEP 751
+  `pylock.toml`, and a requirements file that `pip-compile --generate-hashes`
+  writes. CI and the build scripts install from it. CI fails when it is out of
+  date with the file that it comes from, such as `pyproject.toml` or
+  `requirements.in`. An install command can check this itself, such as
+  `uv sync --locked`. A step that installs without this check, such as
+  `uv sync --frozen` or `pip install --require-hashes`, passes only with a
+  separate check. That check is another CI step for the same commit, which fails
+  when the lockfile is out of date. It can run `uv lock --check`, or run
+  `pip-compile` again and fail on a difference. An install that resolves
+  versions afresh fails. The exception of USS-DEP-003 for compatibility jobs
+  also holds here.
+- **References:** PEP 751; uv Docs, Locking and syncing (read 2026-12-21);
+  uv Docs, Resolution (2026-11-05); pip-tools README (read 2026-12-21)
 
-CI and builds MUST install from a committed lockfile with hashes (such as
-`uv.lock`, or a PEP 751 `pylock.toml`), with a command that fails when the
-lockfile is out of date (such as `uv sync --locked`). The exception of
-USS-DEP-003 for compatibility jobs also holds here.
+CI and builds MUST install from a committed lockfile with hashes, such as
+`uv.lock` or a PEP 751 `pylock.toml`. CI MUST fail when the lockfile is out of
+date, in the install command (such as `uv sync --locked`) or in a separate step.
+The exception of USS-DEP-003 for compatibility jobs also holds here.
 
 **Rationale:** The hashes show that the code that is installed is the code
-that was resolved, and the failing command shows that the lockfile still
-matches `pyproject.toml`.
+that was resolved. The check shows that the lockfile still matches
+`pyproject.toml`.
 
 ### USS-PY-011: Manage dependencies with uv
 
-- **Level:** SHOULD
-- **Applies when:** has-dependencies
-- **Category:** Safety
-- **Refines:** USS-DEP-002, USS-DEP-003, USS-SUP-001
-- **Verify:** The repository holds a `uv.lock`. CI installs the dependencies
-  with uv (such as `uv sync --locked`), and gets its Python version through
-  uv (such as `uv python install`, or uv's use of `.python-version`). A
-  project that uses another tool fails this rule (it records a Standard
-  Deviation) and meets the outcome rule through that tool, configured to at
-  least the baseline that USS-QLT-006 sets.
-- **References:** uv Docs, Locking and syncing (read 2026-11-24); uv Docs,
-  Python versions (read 2026-11-24)
-
-The project SHOULD resolve, lock, and install its dependencies and its Python
-version with uv.
-
-**Rationale:** One tool covers the resolver, the lockfile, the install
-command that checks the lockfile and the Python version, so the project
-needs no glue between them.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-PY-010
 
 ### USS-PY-012: Keep development dependencies out of the runtime set
 
@@ -348,105 +308,56 @@ change to the project.
 
 ### USS-PY-014: Check imports with deptry
 
-- **Level:** SHOULD
-- **Applies when:** has-dependencies
-- **Category:** Safety
-- **Refines:** USS-DEP-004, USS-DEP-013
-- **Verify:** CI runs `deptry` on the project, and the job fails on a
-  violation. The deptry configuration includes the baseline of the deptry
-  profile (`standard/vendors/osprey-oss/deptry.md`). A project that uses
-  another tool fails this rule (it records a Standard Deviation) and meets the
-  outcome rule through that tool, configured to at least the baseline that
-  USS-QLT-006 sets.
-- **References:** deptry Docs, Usage and Configuration (read 2026-11-24)
-
-The project SHOULD check its declared and imported dependencies with deptry,
-configured per its vendor profile (`standard/vendors/osprey-oss/deptry.md`).
-
-**Rationale:** One run reports undeclared, unused, transitive, and misplaced
-dependencies, from the metadata that `pyproject.toml` already holds.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-PY-013
 
 ### USS-PY-015: Scan with OSV-Scanner
 
-- **Level:** SHOULD
-- **Applies when:** has-dependencies
-- **Category:** Safety
-- **Refines:** USS-DEP-007
-- **Verify:** CI runs OSV-Scanner over the project's lockfile (`uv.lock` or
-  `pylock.toml`) with a configuration that includes the baseline of the
-  OSV-Scanner profile (`standard/vendors/google/osv-scanner.md`), and the
-  job fails on a finding. A project that uses another tool fails this rule (it
-  records a Standard Deviation) and meets the outcome rule through that tool,
-  configured to at least the baseline that USS-QLT-006 sets.
-- **References:** OSV-Scanner Docs, Supported Artifacts and Manifests (read
-  2026-11-24)
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-DEP-007
 
-The project SHOULD scan its lockfile with OSV-Scanner, configured per its
-vendor profile (`standard/vendors/google/osv-scanner.md`).
-
-**Rationale:** OSV-Scanner reads the lockfile, so it sees the transitive
-dependencies, and it reads the same vulnerability data for Python,
-TypeScript, and Maven projects.
-
-### USS-PY-016: Hold back new releases with uv
+### USS-PY-016: Wait before adopting new releases
 
 - **Level:** SHOULD
 - **Applies when:** has-dependencies
 - **Category:** Safety
 - **Refines:** USS-DEP-015
-- **Verify:** The uv configuration that applies to the project (`[tool.uv]`
-  in `pyproject.toml`, or `uv.toml`) sets `exclude-newer` to a duration of at
-  least three days (such as `3 days`, `1 week` or `P7D`). An absolute
-  timestamp, `false` and a missing setting fail.
-- **References:** uv Docs, Settings (read 2026-11-24), exclude-newer; uv
-  Docs, Configuration files (read 2026-11-24); uv Docs, Resolution
-  (2026-11-05), dependency cooldowns
+- **Verify:** The minimum release age of the resolver is at least three days.
+  The configuration or the commands of the project set it. A fixed date or
+  timestamp sets no age. For uv it is `exclude-newer` (such as `3 days` or
+  `P7D`) in `[tool.uv]` of `pyproject.toml`, or in `uv.toml`, and `false` turns
+  it off. For Poetry it is `solver.min-release-age` (in days, so at least `3`).
+  For PDM it is `exclude-newer` (such as `3d`) in `[tool.pdm.resolution]`. For
+  pip it is the option `--uploaded-prior-to` (such as `P3D`), and `pip-compile`
+  of pip-tools passes that option on to pip. Only a project whose resolver has
+  no such setting, in the version that the project uses, can use the age of its
+  update tool. That tool proposes the new versions of the project's Python
+  packages, and its age meets USS-DEP-015. Any other case fails.
+- **References:** uv Docs, Settings, `exclude-newer` (read 2026-12-21); uv Docs,
+  Resolution, dependency cooldowns (read 2026-12-21); Poetry Docs,
+  Configuration, `solver.min-release-age` (read 2026-12-21); PDM Docs,
+  `docs/usage/lockfile.md`, `exclude-newer` (read 2026-12-21); pip Docs,
+  `pip install`, `--uploaded-prior-to` (read 2026-12-21); pip-tools source,
+  `piptools/scripts/compile.py` (read 2026-12-21); Renovate Docs, Minimum
+  Release Age (read 2026-12-21)
 
-uv's `exclude-newer` SHOULD be set as a relative age of at least three days,
-so resolution ignores releases younger than that.
+The minimum release age of the resolver (such as uv `exclude-newer`) SHOULD be
+at least three days. A project whose resolver has no such setting SHOULD set the
+age in its update tool.
 
-**Rationale:** A relative age moves with the clock, so each new resolution
-keeps the delay. An absolute timestamp stops delaying anything once it is
-old.
+**Rationale:** A malicious or broken release is usually found and withdrawn
+within days. A delay keeps the project clear of most of them. By default, an
+update tool proposes only direct dependencies, and a resolver with no age can
+add a transitive release that is hours old. A duration moves with the clock, so
+each new resolution keeps the delay. A fixed timestamp stops delaying anything
+once it is old.
 
 ## Documentation
 
 ### USS-PY-017: Word docstrings to one convention
 
-- **Level:** SHOULD
-- **Applies when:** always
-- **Category:** Accessibility & Usability
-- **Refines:** USS-DOC-010
-- **Verify:** Find the docstring convention that the style guide of the
-  project names (USS-DOC-010). It is PEP 257 or the Google Python Style
-  Guide. A project with no guide fails. A guide that names neither, or names
-  both with no rule to pick one, fails. A guide that only names the
-  convention of the language fails, because Python has two. Take a sample of
-  the docstrings of public functions and methods. A function or method is
-  public when neither its name nor the names of its module and its package
-  start with an underscore. A function that the `__all__` of its module lists is
-  public too. The sample has at least ten docstrings, or all of them when there
-  are fewer. When two or more files hold docstrings, it takes them from at least
-  two files. Check the summary line of each docstring in the sample against the
-  convention. For PEP 257, it is a command, such as `Return the path.` For the
-  Google guide, it is a command or a description, such as `Returns the path.`,
-  and the style is the same within each file. A `@property` takes the style of
-  an attribute under the Google guide, such as `The Bigtable path.`, and a noun
-  phrase passes under PEP 257. A function or method that breaks the convention
-  fails. No linter in the baseline of the profiles checks this. The evidence
-  names the convention, and the file and the lines of each docstring in the
-  sample and of each one that fails.
-- **References:** PEP 257, Docstring Conventions (last modified 2024-04-17,
-  read 2026-12-10), One-line Docstrings; Google Python Style Guide (read
-  2026-12-10), section 3.8.3 on functions and methods
-
-The summary line of the docstring of each public function and method SHOULD
-follow one published convention: PEP 257 or the Google Python Style Guide.
-The style guide of the project names it, and the code follows it everywhere.
-Where the guide allows both, it picks one.
-
-**Rationale:** PEP 257 says the summary line gives the effect of the
-function or method as a command, not as a description. The Google guide
-accepts a description if each file keeps one style. A reader who knows which
-form to expect reads a summary faster. One named convention also settles a
-review comment on wording.
+- **Status:** Retired
+- **Retired in:** 0.1.0
+- **Replaced by:** USS-DOC-010

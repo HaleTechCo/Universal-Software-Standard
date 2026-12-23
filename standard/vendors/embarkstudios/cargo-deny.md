@@ -10,19 +10,18 @@ cargo-deny reads the dependency graph of a Cargo project, `Cargo.lock`
 included, and runs four checks on it: `advisories` (the RustSec advisory
 database and yanked crates), `licenses` (an allow list of SPDX licenses),
 `bans` (wildcard requirements and banned crates) and `sources` (the registries
-and git repositories that crates may come from). The Rust module recommends it
-in USS-RUST-010. Put the baseline below in `deny.toml` in the workspace root
-(cargo-deny also reads `.deny.toml`, `.cargo/deny.toml` and
-`.config/deny.toml`, or the file named with `--config`); this repository's own
-`deny.toml` is an example. The settings that the
-mappings name are those of cargo-deny 0.22.1, from its documentation (read
-2026-11-24). The license allow list in the baseline is an example: it is the
-project's own policy, and USS-LIC-003 asks for one that is compatible with the
-project's license and distribution. `cargo deny check` runs all four checks,
-and its exit status is a bit set of the checks that reported an error. A
-`reason` of an ignored advisory is optional in the tool, and a license
-exception has no `reason` field, so the auditor reads each ignore entry and
-each exception for its reason.
+and git repositories that crates may come from). The Rust module recommends it.
+Put the baseline below in `deny.toml` in the workspace root (cargo-deny also
+reads `.deny.toml`, `.cargo/deny.toml` and `.config/deny.toml`, or the file
+named with `--config`); this repository's own `deny.toml` is an example. The
+settings that the mappings name are those of cargo-deny 0.22.1, from its
+documentation (read 2026-11-24). The license allow list in the baseline is an
+example: it is the project's own policy, and USS-LIC-003 asks for one that is
+compatible with the project's license and distribution. `cargo deny check` runs
+all four checks, and its exit status is a bit set of the checks that reported an
+error. A `reason` of an ignored advisory is optional in the tool, and a license
+exception has no `reason` field, so the auditor reads each ignore entry and each
+exception for its reason.
 
 Community-maintained: written by USS contributors until the vendor takes it
 over.

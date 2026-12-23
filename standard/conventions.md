@@ -258,11 +258,35 @@ module file's `Applies when` header names: the audit applied the core rules to
 it directly.
 
 A language belongs in `stack.languages` when the repository holds code in it
-that the project ships, builds, tests or runs in CI, its own scripts included.
-There is no exemption for tooling. A language module's dependency rules judge
-the project's dependencies in that language: the third-party packages that its
-code in that language imports, or that a manifest for that language declares.
-A project with none passes each such rule (section 8).
+that the project ships. The code can ship as it is or in a compiled form. This
+holds for each language, also one that the registry does not list, such as C.
+
+Code that a build compiles from source code in the repository adds no language,
+also when the repository holds the output. So a TypeScript package that ships
+compiled JavaScript adds only TypeScript. The same holds for a TypeScript action
+that commits its compiled `dist/`. Code that a tool generates from something
+other than source code adds its language when the project ships it. This holds
+also when the repository does not hold the code. Examples are a client library
+from an OpenAPI document, and code from a protobuf definition.
+
+Vendored code (section 8) adds no language, also when the project ships it.
+USS-DEP-007 and USS-DEP-010 judge it.
+
+The project ships all of its code, with two exceptions. The first is code that
+only builds, tests, or releases the software, and code that only helps its
+developers. Examples are a code generator, a test, a release script, and a
+script that sets up a workstation. The second is code that only the team itself
+runs to deploy the software, such as the CDK code of a hosted service. An
+installer is shipped, and so is deployment code that others run. A project whose
+product is a set of scripts ships them.
+
+Code that is not shipped does not add its language. Core rules that cover all
+code, such as USS-QLT-001 and USS-QLT-002, still judge it. USS-SAF-001 does not.
+
+A language module's dependency rules judge the project's dependencies in that
+language: the third-party packages that its code in that language imports, or
+that a manifest for that language declares. A project with none passes each
+such rule (section 8).
 
 ### Expressions
 
@@ -402,9 +426,9 @@ Where an established standard or specification already defines something
 ASVS, SLSA, CIS Benchmarks, OpenTelemetry, NIST SSDF, the OpenSSF Compiler
 Hardening Guide, and so on), a rule MUST require conformance to it and cite
 it, and MUST NOT restate its content. USS adds only what nothing else covers,
-plus the glue: which standard, which level, and when it applies. The same
-goes for tools: when a widely adopted tool already encodes best practice, a
-module points to it.
+plus the glue: which standard, which level, and when it applies. When a widely
+adopted tool already encodes best practice, a module recommends the tool and
+does not restate its rules.
 
 ### Choosing a level
 
@@ -428,12 +452,14 @@ module points to it.
 
 ### Check integrity
 
-A rule that sets a "zero violations" or "all passing" target MUST be paired
-with check-integrity rules, because otherwise a project can meet it by
-switching the check off. The check-integrity rules cover every kind of check
-(linters, compilers, type checkers, security scanners, tests and coverage):
-they set a minimum configuration, need a reason for each disabled rule and
-each suppression, and make audits list every suppression.
+A rule that sets a "zero violations" or "all passing" target MUST be paired with
+check-integrity rules, because otherwise a project can meet it by switching the
+check off. The check-integrity rules cover every kind of check (linters,
+compilers, type checkers, security scanners, tests and coverage). They set the
+floor of each configuration (USS-QLT-006), and need a reason for each disabled
+rule and each suppression. They let a file of known violations only shrink
+(USS-QLT-016), and make audits list every suppression. The vendor profile of a
+tool gives a stricter level (section 12), which USS-QLT-017 offers.
 
 ### Module rules
 
@@ -442,11 +468,9 @@ each suppression, and make audits list every suppression.
   strongest of them: MUST and MUST NOT are one strength, SHOULD and
   SHOULD NOT another. A module never weakens a core rule or silently raises
   one.
-- The best tool for an outcome is a separate SHOULD rule, a tool rule. It
-  names the tool, and its vendor profile (section 12) when the tool has one,
-  refines the core rules whose outcome it serves, and is exempt from the
-  strength rule above.
-- A SHOULD rule that is not a tool rule MUST NOT refine a MUST rule.
+- A module names the outcome in a rule, and recommends a tool in the table
+  of its intro. An audit does not judge the table.
+- A SHOULD rule MUST NOT refine a MUST rule.
 - A module's MUST rules that refine USS-SAF-001 are the safety checks that
   USS-SAF-001 makes binding for its technology.
 - A module states the settings of its own technology: the compiler, the
@@ -454,8 +478,7 @@ each suppression, and make audits list every suppression.
   is a configuration (such as Maven, Compose or Kubernetes), that
   configuration. The configuration of a separate checking tool that has a
   rule set (a linter, a type checker, a scanner) belongs in the tool's vendor
-  profile (section 12). A tool without such a rule set is named by the rule
-  of its module and has no profile.
+  profile (section 12). A tool without such a rule set has no profile.
 - A regulation module (section 13) can set a stronger level than core where
   the law does. Its rules do not use `Refines`. Its obligations table maps the
   law to the rules instead.
@@ -520,6 +543,16 @@ A rule that judges the project's own configuration, such as image pinning,
 hardening or deployment manifests, does not judge a known-bad fixture. A rule
 on secrets, such as USS-SEC-004 and USS-COMPOSE-006, and a secret scanner
 still judge it.
+
+### Known violations
+
+A check can have a known-violations file. It lists violations that existed when
+the project turned on the check or changed it. USS-QLT-001 defines the file, and
+names the kinds of check that have no known violations, such as a secret scan. A
+rule can ask that a check reports no violation, or that a violation fails the
+build. Such a rule counts a known violation as none. USS-QLT-016 says how the
+file can change. A rule that judges the code itself, and not the report of a
+check, does not read the file.
 
 ### Compliance
 
@@ -714,7 +747,7 @@ does not match the schema, including one with an unknown key. Start from
 |---|---|---|
 | `standard.version` | always | The pinned USS version (section 10). |
 | `project.name` | always | The project's name. |
-| `stack` | when needed | `languages`, `frameworks`, `platforms` and `tools`: lists of stack identifiers (section 5), each without duplicates. |
+| `stack` | when needed | `languages`, `frameworks`, `platforms` and `tools`: lists of stack identifiers (section 5), each without duplicates. A language that the registry does not list has a short lowercase name. |
 | `facts` | always | `<fact-id>: true` or `<fact-id>: false` for each asked fact (section 5). |
 | `decisions` | when needed | `<rule-id>: { adopt: true }` or `<rule-id>: { adopt: false }` for each applicable MAY rule. |
 | `planned` | when needed | `facts`, `stack` and `adopt`: what the project plans to build but has not built (section 5). |
@@ -769,7 +802,7 @@ the format.
 | `auditor` | when known | Who or what ran the audit. |
 | `full-audit` | in a patch audit | The path of the results file of the full audit that the patch audit builds on (see "Patch audits"). |
 | `results` | always | `<rule-id>: { result: <outcome>, evidence: <text> }` for each rule (section 8). |
-| `suppressions` | when found | Every suppression in the project's checks: `file`, `line` (when known), `rule` (the suppressed check's own rule, such as `E501` or `clippy::unwrap_used`, not a USS rule ID, or `all` for a suppression of every rule) and `reason`. |
+| `suppressions` | when found | Every suppression in the project's checks: `file`, `line` (when known), `rule` (the suppressed check's own rule, such as `E501` or `clippy::unwrap_used`, not a USS rule ID, `all` for a suppression of every rule, or the name of the check, such as `eslint`, for a known-violations file) and `reason`. |
 
 ```yaml
 standard:
@@ -909,13 +942,19 @@ the audits describe the release commit:
 ## 12. Vendor profiles
 
 A vendor profile states how one checking tool or repository host meets rules of
-the standard. A tool profile holds the configuration of a separate tool whose
-rule set sets a floor, such as a linter, a type checker, or a scanner. A host
-profile holds the settings of a repository host, such as GitHub or GitLab. The
-modules name the tool and its profile. Neither side restates the other's
-content. A core rule can also name the profile of a tool that no module
-covers, as USS-DOC-011 names the Vale profile. No module names a host profile.
-AGENTS.md names it.
+the standard. A tool profile holds a strict configuration of a separate tool
+that has a rule set. Examples are a linter, a type checker, and a scanner. Such
+a profile is the strict profile of its tool. A host profile holds the settings
+of a repository host, such as GitHub or GitLab. The tables of the modules
+(section 7) name the tools and their profiles. The Rust module names the profile
+of Clippy next to its table, because USS-RUST-001 requires that tool. Neither
+side restates the other's content. A core rule can also name the profile of a
+tool that no module covers, as USS-DOC-010 names the Vale profile. No module
+names a host profile. AGENTS.md names it.
+
+The strict profile binds a project that adopts USS-QLT-017. It also binds where
+another rule names the baseline or a part of it, as USS-SEC-028 does.
+USS-QLT-006 sets the floor of a check, which can be lower.
 
 A profile is in `standard/vendors/<vendor>/<product>.md`: exactly one
 directory below `standard/vendors/`. `<vendor>` is the lowercase name of the
@@ -946,11 +985,11 @@ gives no evidence for its rule.
 The profile has these `##` sections, and no other:
 
 1. `## Baseline configuration`: exactly one fenced code block that holds the
-   configuration of the tool, ready to copy. It is the floor that the
-   check-integrity rules refer to (section 7). For a host, the block lists each
-   setting with its expected value, grouped by the API endpoint that reads it.
-   It is YAML keyed by endpoint, so that an auditor can compare it with the
-   output of `gh api` or `glab api`.
+   configuration of the tool, ready to copy. For a tool, it is the strict level
+   that USS-QLT-017 offers. For a host, the block lists each setting with its
+   expected value, grouped by the API endpoint that reads it. It is YAML keyed
+   by endpoint, so that an auditor can compare it with the output of `gh api`
+   or `glab api`.
 2. `## Mappings`: one table, below.
 3. `## Check-integrity guards`: the tool's own settings that make it report a
    disabled check, a blanket suppression, or a suppression that no longer
@@ -1056,27 +1095,29 @@ self-contained. Use the term as this section writes it.
 | audit | An examination of a project at one commit against the rules that apply now. It writes a results file and a report. It may also judge roadmap rules (section 8, "Roadmap"). |
 | audited commit | The commit that an audit examines. See `uss show AGENTS.md`. The `commit` key of the results file holds its SHA (section 11). |
 | auditor | The person or agent that runs an audit. The `auditor` key of the results file names it (section 11). |
-| baseline | The minimum configuration of a check. USS-QLT-006 sets it, in this order: the baseline configuration of the check's vendor profile (section 12); with no profile, the rule set that the module of the project's language names; with neither, the tool's own recommended set. |
+| baseline | The configuration that a vendor profile gives in its section `## Baseline configuration` (section 12). It binds a project that adopts USS-QLT-017, or where another rule names it. USS-QLT-006 sets the floor of a check, which can be lower. The list of known violations that some tools call a baseline is a known-violations file. |
 | category | One of the score categories. Each rule counts toward one (section 6). |
 | check | A tool or a test that accepts or rejects the code, the settings, or the documentation of a project. Examples are a linter, a prose linter, a compiler, a type checker, a scanner, and a test. |
-| check integrity | The rules that keep a check honest: USS-QLT-006 to USS-QLT-015 (section 7 and the intro of `standard/core/code-quality.md`). |
+| check integrity | The rules that keep a check honest: USS-QLT-006 to USS-QLT-017 (section 7 and the intro of `standard/core/code-quality.md`). |
 | compatibility job | A CI job that only builds and checks the project with other versions of its dependencies or platforms than its normal build uses. It publishes nothing, and it has no credential that can publish or deploy (USS-SUP-006). |
 | compliance statement | The sentence that says whether a project is compliant with one USS version on one date (section 8, "Statements"). `uss report` prints it. |
 | compliant | A project is compliant when it meets the four conditions of "Compliance" in section 8. |
 | component | A part of a repository that the project releases on its own. It has its own record (section 11). "Component" also names a CI component and an SBOM component, which are not this term. |
 | contributor documentation | The documentation that tells people how to work on the project, such as `CONTRIBUTING.md` and `AGENTS.md`. |
-| copied text | Text from another source that the project changes only where the source marks a place for it (USS-DOC-011). |
+| copied text | Text from another source that the project changes only where the source marks a place for it (USS-DOC-010). |
 | data file | The file `.uss/audits/<date>.json` that `uss report` writes next to the report. `uss diff` reads it. See `uss show AGENTS.md`, section 11, and `uss diff --help`. |
-| dated working record | A record of one piece of past work that names its date and that the project does not update (USS-DOC-011). |
+| dated working record | A record of one piece of work, such as a plan, a review, or a report, with its date in its name or first heading. The project does not update it after that work. An ADR or a release note is not one (USS-DOC-010). |
 | developer | The person who owns the project. See `uss show AGENTS.md`. |
 | deviation | An entry in `deviations` in the record. It says that a project does not follow a rule (section 9). The outcome `deviation` is not this term. |
-| documentation | In USS-DOC-010, USS-DOC-011, and USS-QLT-010: the prose files that USS-DOC-011 lists. Other rules use the plain meaning of the word. For example, USS-DOC-005 accepts reference documentation that a tool generates from the code. |
+| documentation | In USS-DOC-010 and USS-QLT-010: the text in the repository that the project maintains for its users and contributors. USS-DOC-010 lists what is not part of it, such as generated text and translations. Other rules use the plain meaning of the word. For example, USS-DOC-005 accepts reference documentation that a tool generates from the code. |
 | evidence | The proof that an audit gives for a result, such as a `file:line` (section 8). |
 | fact | A yes-or-no statement about a project (section 5). `standard/applicability.md` lists the facts. |
 | full audit | An audit whose results file has no `full-audit` key. It can be the base of a patch audit (section 11, "Patch audits"). |
 | generated code | Code that a tool makes from a source in the repository (section 8). |
-| generated text | Text that a tool writes from a source in the repository, and that nobody edits by hand (USS-DOC-011). |
+| generated text | Text that comes from a command that the project runs on a source in the repository, and that nobody edits by hand. The same source gives the same text (USS-DOC-010). |
 | known-bad fixture | A file that exists only as input to a test that proves a check rejects it (section 8). |
+| known violation | A violation that a known-violations file lists (USS-QLT-001). |
+| known-violations file | A committed file of a check that lists violations that existed when the project turned on the check or changed it (USS-QLT-001). Tools call it a baseline, a suppressions file, or a to-do file. USS-QLT-016 says how it can change. |
 | level | One of the five keywords of a rule: `MUST`, `MUST NOT`, `SHOULD`, `SHOULD NOT` or `MAY` (sections 1 and 7). |
 | lockfile | A file that records the exact version of each dependency (intro of `standard/core/dependencies.md`). Write `lockfile`, not `lock file`. |
 | manifest | A file that declares the dependencies of a project (intro of `standard/core/dependencies.md`). It is not the record. |
@@ -1087,8 +1128,8 @@ self-contained. Use the term as this section writes it.
 | outcome | The value of a result: `pass`, `fail`, `deviation`, `declined`, `unverified` or `not-applicable` (section 8). The result is the entry in the results file that holds it. |
 | patch audit | An audit that builds on an earlier full audit, which the `full-audit` key of its results file names (section 11, "Patch audits"). |
 | planned item | One fact, one stack entry or one adopted rule that the record lists in `planned` (section 5). |
-| prose file | A file in a markup or text format that people read, such as Markdown or plain text (USS-DOC-011). |
-| prose linter | A tool that checks the wording of prose against style rules, such as Vale (USS-DOC-011). |
+| prose file | A file in a markup or text format that people read, such as Markdown or plain text. A template for the output of a program, such as a Jinja report, is not one. |
+| prose linter | A tool that checks the wording of prose against style rules, such as Vale (USS-DOC-010). A spelling checker alone is not one. |
 | record | The file `.uss/record.yaml` of a project. See `uss show AGENTS.md`, and section 11 for its format. |
 | regulation module | A module file under `standard/modules/regulations/` (section 13). |
 | release audit | The audit of the commit to release (section 11, "Release audits"). See `uss show AGENTS.md`. |
@@ -1104,11 +1145,12 @@ self-contained. Use the term as this section writes it.
 | safety check | A check, a strict mode, or a hardening option of a toolchain that USS-SAF-001 makes binding. Each module names the safety checks of its technology (section 7, "Module rules"). |
 | score | The share of the counted rules of a category that pass (section 8). |
 | score line | The line after the compliance statement that gives the score of each category (section 8, "Statements"). |
-| stack identifier | A name that `standard/registry.yaml` lists for a language, a framework, a platform or a tool (section 5). |
+| shipped code | All code of a project, with two exceptions (section 5). One is code that only builds, tests, or releases the software, or only helps its developers. The other is code that only the team itself runs to deploy it. |
+| stack identifier | A name for a language, a framework, a platform or a tool (section 5). `standard/registry.yaml` lists the known ones. A language that it does not list has a short lowercase name. |
 | Standard Deviation | The document of a deviation. It records why a project does not follow a rule (section 9). |
 | stopped audit | An audit that did not finish: a results file that has no report, or that `git status` lists. See `uss show AGENTS.md`. |
-| suppression | A comment, an attribute, or a setting that turns off or relaxes a check for part of the code or of the documentation. USS-QLT-010 and USS-DOC-011 say what counts for each kind of check. |
+| strict profile | The vendor profile of a checking tool, as the strict level of its configuration (section 12). USS-QLT-017 offers it. |
+| suppression | A comment, an attribute, or a setting that turns off or relaxes a check for part of the code or of the documentation. A known-violations file is one suppression. USS-QLT-010 says what counts for each kind of check. |
 | test code | Code that only tests run (section 8). |
-| tool rule | A rule at the level `SHOULD` that names the best tool for an outcome (section 7, "Module rules"). |
 | vendor profile | A file under `standard/vendors/` that states how one checking tool or repository host meets the rules (section 12). |
-| vendored code | Third-party source or binaries that the repository holds and builds or ships (intro of `standard/core/dependencies.md`). |
+| vendored code | Third-party source or binaries that the repository holds and builds or ships (intro of `standard/core/dependencies.md`). It adds no language to the stack (section 5). |

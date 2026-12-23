@@ -131,3 +131,5 @@ devDependencies
 Standard Deviations?
 Codeberg
 (?i)hashers?
+PHPStan(?:'s)?
+Checkstyle

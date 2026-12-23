@@ -95,6 +95,10 @@ These workflows apply USS to one project. They use these terms:
    the order of their IDs, so the rules of each area are together. If the
    record plans items, also read the roadmap rules with
    `uss applicable --roadmap --full .uss/record.yaml`.
+   - Also read the intro of each module of the stack with `uss show`, such as
+     `uss show standard/modules/languages/go.md`.
+   - The intro recommends tools in a table. The text around the table can
+     change a result.
 10. Do not calculate applicability, scores, or compliance yourself. Only `uss`
     calculates them. If you cannot install `uss`, stop. Tell the developer
     why.
@@ -154,11 +158,9 @@ in `USS-SEC-013`.
    `.github/workflows/uss-release.yml`. Follow the comments in the file.
 5. Commit the record, the draft Standard Deviations, and the files that you
    changed.
-6. Read the rules that apply with `uss applicable --full .uss/record.yaml`.
-   Build the project to these rules.
-7. If the record plans items, read the roadmap rules with
-   `uss applicable --roadmap --full .uss/record.yaml`. Build each planned
-   item to these rules.
+6. Do step 9 of "Before every workflow" with the new record. Build the project
+   to the rules that apply.
+7. If the record plans items, build each planned item to the roadmap rules.
 8. Meet every MUST and MUST NOT rule. Only a Standard Deviation excuses one,
    and the project is then "not compliant."
 9. To get a report, do the steps in "Audit an existing project."
@@ -170,6 +172,22 @@ in `USS-SEC-013`.
 3. List the stack. Use the identifiers that
    `uss show standard/registry.yaml` lists. No module covers an identifier
    that the registry does not list.
+   - List each language of the code that the project ships (conventions
+     section 5).
+   - If the registry does not list a language, list it by a short lowercase
+     name, such as `c` or `cpp`.
+   - If a tool generates shipped code from a document or a schema, list the
+     language of that code.
+   - Do not list a language for code that only builds, tests, or releases the
+     software.
+   - Do not list a language for code that only helps the developers, such as a
+     workstation setup script.
+   - Do not list a language for code that only the team itself runs to deploy
+     the software.
+   - Do not list a language for code that a build compiles from source code in
+     the repository, such as `dist/`.
+   - Do not list a language for vendored code, which is third-party code that
+     the repository holds.
 4. Read the definition of each fact in `uss show standard/applicability.md`.
 5. Answer every fact for the software as it is at the audited commit. Use
    the reading at the head of `uss show standard/applicability.md`. In an
@@ -220,13 +238,14 @@ in `USS-SEC-013`.
 9. If the project already had a record, run `uss check .uss/record.yaml`. Ask
    the developer to answer each fact that it names. Correct each other problem
    that it reports. `uss applicable` gives no warning about an unanswered fact.
-10. If the project has a record, compare its `facts` and its `planned` items
-    with the scan. Ask the developer about each fact that the scan does not
-    agree with. If the code already does a planned item, ask the developer.
-    The item then moves out of `planned`. A fact moves to `facts`, and a
-    stack entry to `stack`. A rule moves to `decisions`, as `adopt: true`.
-11. If a fact changes, run `uss applicable .uss/record.yaml`. Ask about the
-    new rules only. If a planned item changes, run
+10. If the project has a record, compare its `stack`, its `facts`, and its
+    `planned` items with the scan. Ask the developer about each fact that the
+    scan does not agree with. Ask also about each stack entry that is wrong or
+    missing. If the code already does a planned item, ask the developer. The
+    item then moves out of `planned`. A fact moves to `facts`, and a stack entry
+    to `stack`. A rule moves to `decisions`, as `adopt: true`.
+11. If a fact or a stack entry changes, run `uss applicable .uss/record.yaml`.
+    Ask about the new rules only. If a planned item changes, run
     `uss applicable --roadmap .uss/record.yaml`. Ask about the new rules only.
 12. Look for the USS snippet in `AGENTS.md` and `CLAUDE.md` in the project
     root. The heading "Universal Software Standard (USS)" starts the snippet.
@@ -243,8 +262,8 @@ in `USS-SEC-013`.
 16. Commit the files that you changed or added in this workflow. These can be
     the record, the draft Standard Deviations, the snippet, the CI template,
     and the exclusions.
-17. If you started or changed the record, read the rules that apply with
-    `uss applicable --full .uss/record.yaml`.
+17. If you started or changed the record, do step 9 of "Before every workflow"
+    again.
 18. Start the results file `.uss/audits/<date>.yaml`, with the date of today.
     Set `standard.version` to the version that the record pins.
 19. If that file exists and is committed, write the new audit in it. Remove
@@ -397,23 +416,31 @@ in `USS-SEC-013`.
     - A path setting is not a suppression when it covers only files that the
       repository does not hold. Examples are build output, installed
       dependencies and a virtual environment that Git ignores.
-    - A path setting of a prose linter can leave out text outside the
-      documentation that USS-DOC-011 defines. If it leaves out only such
-      text, and names the kind and the reason, it is not a suppression.
-      The setting can be in a configuration file or in the command that runs
-      the linter.
+    - A path setting of a prose linter can leave out doc comments, or text
+      outside the documentation that USS-DOC-010 defines. If it leaves out
+      only such text, and names the kind and the reason, it is not a
+      suppression. The setting can be in a configuration file or in the
+      command that runs the linter.
+    - A list of the paths that a prose linter checks is not a suppression by
+      itself.
     - A default of a tool is not a suppression when the baseline of its
       profile (conventions section 12) keeps it.
+    - A known-violations file (USS-QLT-001) is one suppression. Write one entry
+      for the whole file, with its path as `file`. Write the name of the check
+      as `rule`, such as `eslint`. Start `reason` with the number of violations
+      that the file lists. Then give the reason of the project.
 20. Add `line` when you know it. It is the line of the comment, the attribute,
     or the setting.
 21. Write the rule of the check as `rule`, such as `clippy::unwrap_used`. Do
     not write a USS rule ID. For a suppression of every rule, write `all`.
+    For a known-violations file, step 19 decides.
 22. If the project gives no reason for a suppression, write
     `no reason given`.
-23. Add each finding of a secret scan or a static analysis that the
-    repository host dismissed to `suppressions`. USS-SEC-005 and USS-SEC-028
-    count such a finding as a suppression. Write its path as `file`, or its
-    URL when it has no path. Add its line as `line` when the host gives one.
+23. Add each dismissed finding of a secret scan or a static analysis to
+    `suppressions`. The dismissal is on the repository host or in the service of
+    the scanner. USS-SEC-005 and USS-SEC-028 count such a finding as a
+    suppression. Write its path as `file`, or its URL when it has no path. Add
+    its line as `line` when the host or the service gives one.
     Write its query or its secret type as `rule`. Write its dismissal comment
     as `reason`, or `no reason given` when it has none.
     - If outsiders can read the repository, a finding can give the place of a
@@ -493,8 +520,8 @@ Each release needs an audit of the release commit, and its report goes with
 the release. Do the audit as in "Audit an existing project," with these
 differences:
 
-1. If `uss check` reports no problem and the scan agrees with every fact in the
-   record, ask nothing.
+1. If `uss check` reports no problem and the scan agrees with the stack and
+   every fact in the record, ask nothing.
 2. Make sure that `publishes-releases` is true in the record that releases.
    `uss release-check` refuses a release when a record plans it and no record
    has it true.
@@ -529,8 +556,8 @@ compliant.
 audit:
 
 1. Ask nothing.
-2. Do not change `facts`, `planned`, `decisions`, or `deviations` in the
-   record.
+2. Do not change `stack`, `facts`, `planned`, `decisions`, or `deviations` in
+   the record.
 3. If `uss check` reports a problem that needs such a change, stop. Report
    the problem.
 4. Write each open question as an `unverified` result on each rule that
@@ -599,12 +626,12 @@ stopped patch audit. That file has the key `full-audit`.
 12. To each copied search, add that the new commits touch none of its paths.
 13. Copy `suppressions` from the full audit. Do not copy one whose `file` or
     `reason` is withheld.
-14. Look in the project files or on the repository host for each suppression
-    that you did not copy. Its `rule` names the check. If the project still has
-    it, write it as "Judge each rule" says.
+14. Look for each suppression that you did not copy. Look in the project files,
+    on the repository host, and in the service of the scanner. Its `rule` names
+    the check. If the project still has it, write it as "Judge each rule" says.
 15. Update the suppressions for the listed files, as "Judge each rule" says.
-16. Update the dismissed findings in them from the repository host. No listed
-    file shows these.
+16. Update the dismissed findings in them from the repository host and the
+    service of the scanner. No listed file shows these.
 17. Save the results file only now, with all that steps 9 to 16 wrote.
 18. Judge each rule that has no result, as "Judge each rule" says.
     - For a rule that fails only the last condition of step 11, judge only the
@@ -702,8 +729,10 @@ templates and the `uss` tool.
   - `fix(standard)` for a fix that changes only the prose of rules.
   - `docs` for documents outside the product.
   - `ci` and `build` for CI settings and build settings.
-- Follow the Google developer documentation style guide in American English
-  (USS-DOC-010). Vale checks it in `cargo xtask check` (USS-DOC-011).
+- Follow the Google developer documentation style guide in American English.
+  It is the writing style guide of this repository (USS-DOC-010). Vale checks
+  it in `cargo xtask check`.
+- The next three items add to that guide. They are choices of this repository.
 - Write each group of text in one voice:
   - Rule text uses the third person and the RFC 2119 keywords.
   - The explanations of the standard, the ADRs, and the reference pages use
@@ -712,15 +741,15 @@ templates and the `uss` tool.
     Google guide does. Such text is in the root documents, `.github/` (the
     templates of issues and pull requests), the guides under `docs/`,
     `templates/`, and `skills/`.
-  - Rust doc comments use the third person (RFC 1574, USS-RUST-012). A summary
-    that starts with a verb reads `Returns`, not `Return`. A doc comment that
-    clap turns into `uss --help` text is UI text. It uses the imperative, as
-    `docs/cli.md` does.
+  - Rust doc comments use the third person (RFC 1574). A summary that starts
+    with a verb reads `Returns`, not `Return`. A doc comment that clap turns
+    into `uss --help` text is UI text. It uses the imperative, as `docs/cli.md`
+    does.
   - Steps follow the next item.
-- Write steps in the ASD-STE100 style (USS-DOC-007). Use one instruction in
-  each sentence, the imperative, and the active voice. Use at most 20 words in
-  a sentence of a step. Use at most 25 words in a sentence of any other text,
-  such as an explanation or reference text.
+- Write steps in the ASD-STE100 style. Use one instruction in each sentence,
+  the imperative, and the active voice. Use at most 20 words in a sentence of a
+  step. Use at most 25 words in a sentence of any other text, such as an
+  explanation or reference text.
 - Apply the word limits only to sentences of prose. A `Verify` value is prose.
   Table cells, code, quotations, and source lists (such as `References`) have
   no limit.
